@@ -103,6 +103,9 @@ tadb87f1e = { $client } хочет скопировать это между эт
 # {client} wants to write this on {host}. It waits for you: where risky ones wait, every write does.
 t2b63bd77 = { $client } хочет записать это на { $host }. Запись ждёт вас: в режиме «Спрашивать о рискованных» ждёт каждая запись.
 
+# {client} wants to run this on {host}. It waits for you: shellwing cannot tell what it runs, its program coming from a variable, another command or a pipe.
+t4a3d83a5 = { $client } хочет выполнить это на { $host }. Команда ждёт вас: shellwing не может понять, что она запускает, — её программа берётся из переменной, другой команды или конвейера.
+
 # {client} wants to run this on {host}. It waits for you: its grant asks for every command.
 t2a306810 = { $client } хочет выполнить это на { $host }. Команда ждёт вас: предоставленный доступ требует подтверждать каждую команду.
 

@@ -103,6 +103,9 @@ tadb87f1e = { $client } veut copier ceci entre cet ordinateur et { $host }. Il v
 # {client} wants to write this on {host}. It waits for you: where risky ones wait, every write does.
 t2b63bd77 = { $client } veut écrire ceci sur { $host }. L'écriture vous attend : là où les commandes risquées attendent, chaque écriture attend.
 
+# {client} wants to run this on {host}. It waits for you: shellwing cannot tell what it runs, its program coming from a variable, another command or a pipe.
+t4a3d83a5 = { $client } veut exécuter ceci sur { $host }. La commande vous attend : shellwing ne peut pas savoir ce qu’elle exécute, son programme venant d’une variable, d’une autre commande ou d’un pipe.
+
 # {client} wants to run this on {host}. It waits for you: its grant asks for every command.
 t2a306810 = { $client } veut exécuter ceci sur { $host }. La commande vous attend : son accès demande votre accord pour chaque commande.
 

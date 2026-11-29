@@ -1295,9 +1295,30 @@ What happens to a command:
 
 The default for new grants is set under *When AI runs a command*, and the
 table of hosts given changes a grant's mode with a click. The risky list is
-yours to change, a line each: its words in a row in the command, case aside
-(`rm -rf`, `systemctl stop`, `drop`); a word ending in `/` begins one
-(`> /etc/`). *The usual list* goes back to shellwing's.
+yours to change, a line each (`rm -rf`, `systemctl stop`, `drop`), case
+aside. A line is looked for in the command as a shell reads it:
+
+- In each of its commands (split at `;`, `&&`, `|`…), its quotes and
+  backslashes taken away: `r''m -rf` and `\rm -rf` are `rm -rf`. What is
+  quoted, substituted (`$(…)`) or given to `-c` is read as a command too, so
+  `bash -c "rm -rf /"` and `psql -c 'DROP TABLE x'` count.
+- The line's words come in their order, others allowed between them
+  (`git -C repo push`). A path counts for its last part: `/bin/rm` is `rm`.
+- Its options come anywhere after its first word, in any order: `rm -rf`
+  fits `rm -f -r`, `rm -Rfv` and `rm -f x -r`. Some commands' spellings of
+  an option are the same: `rm --recursive --force`, `git push -f`,
+  `--force-with-lease` or a `+main` refspec for `git push --force`,
+  `kill -s KILL` for `kill -9`, `find -execdir` for `find -exec`.
+- A word ending in `/` begins a path: `> /etc/` fits `>> /etc/hosts` and
+  `2>/etc/x`, but `> /dev/` does not fit `/dev/null`.
+
+A command whose program shellwing cannot read waits as well: one from a
+variable or another command (`$X -rf /`), `eval`, or a shell reading code
+from a pipe (`curl … | sh`). With an empty list, nothing waits.
+
+The list catches the usual ways of doing damage, so you look at them; it is
+no wall against an agent bent on getting past it. For a host that matters,
+choose *Ask every time*. *The usual list* goes back to shellwing's.
 
 The table puts the hosts given under each client, a card each, that its
 title folds.
@@ -1482,8 +1503,10 @@ palette, opens a tab with every command AI clients ran:
   the wheel scrolls, a drag selects, Ctrl+C or Ctrl+Shift+C (Cmd+C on macOS)
   copies the selection, a link opens with Ctrl+click (Cmd+click), and the
   find shortcut (Ctrl+Shift+F, Cmd+F) finds in it.
-- **A command that waits for you** says why: the risky words it has, or that
-  its grant asks every time. *Run it*, *Run it, and this command again this
+- **A command that waits for you** says why: the line of the risky list it
+  fits (with how the command spells it, when that is otherwise:
+  `rm -rf (rm -f -r)`), that shellwing cannot tell what it runs, or that its
+  grant asks every time. *Run it*, *Run it, and this command again this
   session*, or *Refuse it*.
   - The agent is told it waits, and `job_output` tells it once you chose.
   - A notice says when one comes in, and *Actions* counts those waiting, even

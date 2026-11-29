@@ -13,6 +13,7 @@ pub mod mcp;
 pub mod notes;
 pub mod panes;
 pub mod read_tab;
+pub mod risky;
 pub mod snippets;
 pub mod socket;
 pub mod sudo;
@@ -171,6 +172,7 @@ impl End {
 }
 
 pub use files::{FileOp, WRITES};
+pub use risky::{UNREADABLE, risky};
 
 /// What quitting waits, when commands run, for their stops to reach their
 /// hosts: the app has 200 ms in all.
@@ -1297,28 +1299,6 @@ impl Hub {
     }
 }
 
-/// The words of `patterns` that make `command` risky: the first whose
-/// words come in a row in it, case aside; a word of a pattern ending in
-/// `/` begins one of the command's.
-pub fn risky(command: &str, patterns: &[String]) -> Option<String> {
-    let words: Vec<String> = command
-        .split(|c: char| c.is_whitespace() || ";&|()`".contains(c))
-        .filter(|w| !w.is_empty())
-        .map(|w| w.trim_matches(|c| c == '"' || c == '\'').to_lowercase())
-        .collect();
-    patterns.iter().find_map(|p| {
-        let want: Vec<String> = p.split_whitespace().map(str::to_lowercase).collect();
-        if want.is_empty() || want.len() > words.len() {
-            return None;
-        }
-        let fits = |w: &str, p: &str| w == p || (p.ends_with('/') && w.starts_with(p));
-        words
-            .windows(want.len())
-            .any(|win| win.iter().zip(&want).all(|(w, p)| fits(w, p)))
-            .then(|| p.trim().to_string())
-    })
-}
-
 /// Whether a grant holds now.
 /// What a paused client is told, whatever it asks.
 /// What a run may come with, besides its command (see [`Hub::run`]).
@@ -1480,30 +1460,6 @@ mod tests {
         });
         let s = job.wait(Duration::from_secs(5), true).await;
         assert_eq!((s.new.as_str(), s.end), ("ab", Some(End::Exited(Some(0)))));
-    }
-
-    #[test]
-    fn what_makes_a_command_risky() {
-        let p = shellwing_config::AiState::default().risky();
-        assert_eq!(
-            risky("sudo rm -rf /var/cache/app", &p).as_deref(),
-            Some("rm -rf")
-        );
-        assert_eq!(risky("cd /x && RM -RF tmp", &p).as_deref(), Some("rm -rf"));
-        assert_eq!(risky("echo hi > /etc/motd", &p).as_deref(), Some("> /etc/"));
-        assert_eq!(risky("psql -c 'DROP TABLE x'", &p).as_deref(), Some("drop"));
-        assert_eq!(
-            risky("sudo systemctl stop nginx", &p).as_deref(),
-            Some("systemctl stop")
-        );
-        assert_eq!(risky("df -h / && free -m", &p), None);
-        assert_eq!(
-            risky("cat ddrescue.log", &p),
-            None,
-            "dd is a word, not a part of one"
-        );
-        assert_eq!(risky("systemctl status nginx", &p), None);
-        assert_eq!(risky("anything", &[]), None);
     }
 
     /// How long it ran stops growing once it ended: asked later, it says

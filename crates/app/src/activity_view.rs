@@ -564,6 +564,12 @@ impl ActivityView {
                                 client = a.client.clone(),
                                 host = a.host.clone()
                             )
+                        } else if why == shellwing_core::ai::UNREADABLE {
+                            tr!(
+                                "{client} wants to run this on {host}. It waits for you: shellwing cannot tell what it runs, its program coming from a variable, another command or a pipe.",
+                                client = a.client.clone(),
+                                host = a.host.clone()
+                            )
                         } else if why.is_empty() {
                             tr!(
                                 "{client} wants to run this on {host}. It waits for you: its grant asks for every command.",
