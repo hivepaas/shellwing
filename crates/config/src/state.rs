@@ -48,7 +48,8 @@ pub struct AiState {
     pub default_mode: AiMode,
     /// What makes a command risky, for grants that ask for risky ones: a
     /// line each, its words in the command as a shell reads it, its options
-    /// in any order (`rm -rf`); a word ending in `/` begins one (`/etc/`).
+    /// in any order (`rm -rf`); a word ending in `/` begins one (`/etc/`),
+    /// and `> /etc/` is anything written there (`sed -i`, `cp`, `tee`…).
     /// None: [`DEFAULT_RISKY`]. How a line is read:
     /// `shellwing_core::ai::risky`.
     #[serde(default)]
@@ -122,9 +123,14 @@ pub const DEFAULT_RISKY: &[&str] = &[
     "zfs destroy",
     "lvremove",
     "redis-cli flushall",
-    "tee /etc/",
     "> /etc/",
     "> /dev/",
+    "> /boot/",
+    "> /usr/",
+    "> /bin/",
+    "> /sbin/",
+    "> /lib/",
+    "> ~/.ssh/",
 ];
 
 impl AiState {
