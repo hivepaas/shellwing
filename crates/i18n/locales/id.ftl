@@ -103,6 +103,9 @@ tadb87f1e = { $client } ingin menyalin ini antara komputer ini dan { $host }. In
 # {client} wants to write this on {host}. It waits for you: where risky ones wait, every write does.
 t2b63bd77 = { $client } ingin menulis ini di { $host }. Penulisan ini menunggu Anda: jika perintah berisiko menunggu, setiap penulisan juga menunggu.
 
+# {client} wants to run this on {host}. It waits for you: shellwing cannot tell what it runs, its program coming from a variable, another command or a pipe.
+t4a3d83a5 = { $client } ingin menjalankan ini di { $host }. Perintah ini menunggu Anda: shellwing tidak dapat mengetahui apa yang dijalankannya, karena programnya berasal dari variabel, perintah lain, atau pipe.
+
 # {client} wants to run this on {host}. It waits for you: its grant asks for every command.
 t2a306810 = { $client } ingin menjalankan ini di { $host }. Perintah ini menunggu Anda: aksesnya meminta persetujuan untuk setiap perintah.
 

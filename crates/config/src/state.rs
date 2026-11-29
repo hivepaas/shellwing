@@ -47,8 +47,10 @@ pub struct AiState {
     #[serde(default)]
     pub default_mode: AiMode,
     /// What makes a command risky, for grants that ask for risky ones: a
-    /// line each, its words in a row in the command (`rm -rf`); a word
-    /// ending in `/` begins one (`/etc/`). None: [`DEFAULT_RISKY`].
+    /// line each, its words in the command as a shell reads it, its options
+    /// in any order (`rm -rf`); a word ending in `/` begins one (`/etc/`).
+    /// None: [`DEFAULT_RISKY`]. How a line is read:
+    /// `shellwing_core::ai::risky`.
     #[serde(default)]
     pub risky: Option<Vec<String>>,
     /// How much AI activity this computer keeps, in all, in MB. None:
@@ -106,7 +108,21 @@ pub const DEFAULT_RISKY: &[&str] = &[
     "kubectl delete",
     "terraform destroy",
     "git push --force",
+    "git push --delete",
+    "git push --mirror",
     "git reset --hard",
+    "git clean -f",
+    "find -delete",
+    "find -exec rm",
+    "xargs rm",
+    "shred",
+    "rsync --delete",
+    "docker volume rm",
+    "docker volume prune",
+    "zfs destroy",
+    "lvremove",
+    "redis-cli flushall",
+    "tee /etc/",
     "> /etc/",
     "> /dev/",
 ];

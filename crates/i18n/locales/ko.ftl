@@ -103,6 +103,9 @@ tadb87f1e = { $client }이(가) 이 컴퓨터와 { $host } 사이에서 이것�
 # {client} wants to write this on {host}. It waits for you: where risky ones wait, every write does.
 t2b63bd77 = { $client }이(가) { $host }에 이것을 쓰려고 합니다. 지시를 기다립니다. '위험한 명령은 확인'에서는 모든 쓰기에 확인이 필요합니다.
 
+# {client} wants to run this on {host}. It waits for you: shellwing cannot tell what it runs, its program coming from a variable, another command or a pipe.
+t4a3d83a5 = { $client }이(가) { $host }에서 이것을 실행하려고 합니다. 지시를 기다립니다. 프로그램이 변수, 다른 명령 또는 파이프에서 오므로 shellwing은 무엇이 실행되는지 알 수 없습니다.
+
 # {client} wants to run this on {host}. It waits for you: its grant asks for every command.
 t2a306810 = { $client }이(가) { $host }에서 이것을 실행하려고 합니다. 지시를 기다립니다. 이 허용은 모든 명령마다 확인을 요구합니다.
 

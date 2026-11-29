@@ -35,6 +35,7 @@ tc50e2e47 = { $client } wants to run this snippet on { $host }, with the environ
 t67420739 = { $client } wants to run this snippet on { $host }. It waits for you every time: it is typed without Enter, to be read first.
 tadb87f1e = { $client } wants to copy this between this computer and { $host }. It waits for you: where risky ones wait, every copy does.
 t2b63bd77 = { $client } wants to write this on { $host }. It waits for you: where risky ones wait, every write does.
+t4a3d83a5 = { $client } wants to run this on { $host }. It waits for you: shellwing cannot tell what it runs, its program coming from a variable, another command or a pipe.
 t2a306810 = { $client } wants to run this on { $host }. It waits for you: its grant asks for every command.
 t85e6d49e = { $client } wants to run this on { $host }. It waits for you: it has { $words }, from the risky list.
 tc457169b = Trust and go on

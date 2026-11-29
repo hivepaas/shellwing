@@ -103,6 +103,9 @@ tadb87f1e = { $client } がこのコンピュータと { $host } の間でこれ
 # {client} wants to write this on {host}. It waits for you: where risky ones wait, every write does.
 t2b63bd77 = { $client } が { $host } にこれを書き込もうとしています。指示を待っています。「危険なものは確認」では、書き込みはすべて確認が必要です。
 
+# {client} wants to run this on {host}. It waits for you: shellwing cannot tell what it runs, its program coming from a variable, another command or a pipe.
+t4a3d83a5 = { $client } が { $host } でこれを実行しようとしています。指示を待っています。プログラムが変数、別のコマンド、またはパイプから来るため、shellwing には何が実行されるか判断できません。
+
 # {client} wants to run this on {host}. It waits for you: its grant asks for every command.
 t2a306810 = { $client } が { $host } でこれを実行しようとしています。指示を待っています。この許可では、すべてのコマンドに確認が必要です。
 

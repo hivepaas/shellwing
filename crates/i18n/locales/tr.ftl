@@ -103,6 +103,9 @@ tadb87f1e = { $client }, bunu bu bilgisayar ile { $host } arasında kopyalamak i
 # {client} wants to write this on {host}. It waits for you: where risky ones wait, every write does.
 t2b63bd77 = { $client }, bunu { $host } üzerine yazmak istiyor. Sizi bekliyor: "Riskli olanlar için sor" seçiliyken her yazma bekler.
 
+# {client} wants to run this on {host}. It waits for you: shellwing cannot tell what it runs, its program coming from a variable, another command or a pipe.
+t4a3d83a5 = { $client }, bunu { $host } üzerinde çalıştırmak istiyor. Sizi bekliyor: programı bir değişkenden, başka bir komuttan veya bir borudan geldiği için shellwing neyi çalıştırdığını anlayamıyor.
+
 # {client} wants to run this on {host}. It waits for you: its grant asks for every command.
 t2a306810 = { $client }, bunu { $host } üzerinde çalıştırmak istiyor. Sizi bekliyor: verilen erişim her komut için onay istiyor.
 

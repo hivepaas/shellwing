@@ -103,6 +103,9 @@ tadb87f1e = { $client } muốn chép nội dung này giữa máy này và { $hos
 # {client} wants to write this on {host}. It waits for you: where risky ones wait, every write does.
 t2b63bd77 = { $client } muốn ghi tệp này trên { $host }. Thao tác ghi đang chờ bạn: khi lệnh rủi ro phải chờ, mọi lần ghi đều chờ.
 
+# {client} wants to run this on {host}. It waits for you: shellwing cannot tell what it runs, its program coming from a variable, another command or a pipe.
+t4a3d83a5 = { $client } muốn chạy lệnh này trên { $host }. Lệnh đang chờ bạn: shellwing không biết được nó chạy gì, vì chương trình của nó đến từ một biến, một lệnh khác hoặc một pipe.
+
 # {client} wants to run this on {host}. It waits for you: its grant asks for every command.
 t2a306810 = { $client } muốn chạy lệnh này trên { $host }. Lệnh đang chờ bạn: quyền đã cấp yêu cầu hỏi trước mọi lệnh.
 

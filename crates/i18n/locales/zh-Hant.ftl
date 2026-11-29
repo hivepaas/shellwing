@@ -103,6 +103,9 @@ tadb87f1e = { $client } 想在這台電腦與 { $host } 之間複製這個。它
 # {client} wants to write this on {host}. It waits for you: where risky ones wait, every write does.
 t2b63bd77 = { $client } 想在 { $host } 上寫入此內容。它正在等你確認：在「有風險時詢問」模式下，每次寫入都要詢問。
 
+# {client} wants to run this on {host}. It waits for you: shellwing cannot tell what it runs, its program coming from a variable, another command or a pipe.
+t4a3d83a5 = { $client } 想在 { $host } 上執行此指令。它正在等你確認：shellwing 無法判斷它執行的是什麼，因為其程式來自變數、另一個指令或管線。
+
 # {client} wants to run this on {host}. It waits for you: its grant asks for every command.
 t2a306810 = { $client } 想在 { $host } 上執行此指令。它正在等你確認：其授權設定為每個指令都要詢問。
 
