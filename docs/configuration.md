@@ -1310,7 +1310,15 @@ aside. A line is looked for in the command as a shell reads it:
   `--force-with-lease` or a `+main` refspec for `git push --force`,
   `kill -s KILL` for `kill -9`, `find -execdir` for `find -exec`.
 - A word ending in `/` begins a path: `> /etc/` fits `>> /etc/hosts` and
-  `2>/etc/x`, but `> /dev/` does not fit `/dev/null`.
+  `2>/etc/x`, but `> /dev/` does not fit `/dev/null`. One beginning `~/` is
+  in any home: `> ~/.ssh/` fits `$HOME/.ssh/`, `/root/.ssh/` and `.ssh/`.
+- `>` and a path fits anything written there, not only by a redirection: a
+  file a program writes, changes or takes away there. So `> /etc/` fits
+  `tee /etc/hosts`, `sed -i … /etc/ssh/sshd_config`, `cp a.conf /etc/nginx/`,
+  `mv /etc/x /tmp/`, `chmod 777 /etc/shadow` and `wget -O /etc/…`, but not
+  `cat /etc/hosts` or `cp /etc/hosts /tmp/`. The usual list has it for
+  `/etc/`, `/dev/` (`dd of=/dev/sda`), `/boot/`, `/usr/`, `/bin/`, `/sbin/`,
+  `/lib/` and `~/.ssh/` (`>> ~/.ssh/authorized_keys`).
 
 A command whose program shellwing cannot read waits as well: one from a
 variable or another command (`$X -rf /`), `eval`, or a shell reading code

@@ -20,7 +20,11 @@
 //!   as the command's words split at spaces and operators.
 //!
 //! A word ending in `/` begins a path (`> /etc/`), save the harmless ones
-//! (`/dev/null`). With no line at all, nothing waits.
+//! (`/dev/null`); one beginning `~/` is in any home (`$HOME/.ssh/`,
+//! `/root/.ssh/`, `.ssh/`). A line `>` and such a path also fits a program
+//! that writes there, changes or takes away a file there: `tee`, `sed -i`,
+//! `cp` and `install` to it, `mv`, `rm`, `chmod`, `dd of=`, `curl -o`….
+//! With no line at all, nothing waits.
 
 /// Why a command waits when shellwing cannot tell what it runs: its program
 /// comes from a variable or another command (`$X -rf /`), it is `eval`, or a
@@ -80,8 +84,19 @@ fn in_a_row(command: &str, want: &[String]) -> bool {
 /// Whether `word` is a path that `start` (ending in `/`) begins, and not a
 /// harmless one: writing to `/dev/null` is not writing to `/dev/`.
 fn begins(word: &str, start: &str) -> bool {
-    start.ends_with('/')
-        && word.starts_with(start)
+    if !start.ends_with('/') {
+        return false;
+    }
+    // `~/.ssh/` is in any home: `$HOME/.ssh/`, `/root/.ssh/`, or `.ssh/`
+    // where the command starts, a home over SSH.
+    if let Some(in_home) = start.strip_prefix("~/") {
+        return word.starts_with(start)
+            || ["$home/", "${home}/", "./", ""]
+                .iter()
+                .any(|h| word.strip_prefix(h).is_some_and(|w| w.starts_with(in_home)))
+            || word.contains(&format!("/{in_home}"));
+    }
+    word.starts_with(start)
         && !matches!(
             word,
             "/dev/null" | "/dev/stdout" | "/dev/stderr" | "/dev/tty"
@@ -174,8 +189,22 @@ impl Pattern {
         })
     }
 
-    /// The words of `c` it fits, in their order there.
+    /// The words of `c` it fits, in their order there. A line `> /etc/`
+    /// also fits a program writing there: `sed /etc/hosts`.
     fn found(&self, c: &Command) -> Option<Vec<String>> {
+        self.in_words(c).or_else(|| {
+            let [to, start] = self.said.as_slice() else {
+                return None;
+            };
+            (to == ">" && start.ends_with('/'))
+                .then(|| c.writes.iter().find(|(_, f)| begins(f, start)))
+                .flatten()
+                .map(|(p, f)| vec![p.clone(), f.clone()])
+        })
+    }
+
+    /// The words of `c` it fits, as words of it.
+    fn in_words(&self, c: &Command) -> Option<Vec<String>> {
         let mut at = Vec::new();
         let mut from = 0;
         for (n, p) in self.words.iter().enumerate() {
@@ -284,6 +313,9 @@ struct Command {
     /// Its words, unquoted and in lower case; a redirection is `>` or `<`,
     /// its file the next word.
     words: Vec<String>,
+    /// The files its program writes, changes or takes away, with that
+    /// program as written: `(sed, /etc/hosts)`. In lower case.
+    writes: Vec<(String, String)>,
 }
 
 /// A command's simple commands, those read again from its quoted text
@@ -329,8 +361,13 @@ impl Read {
                     });
                 }
             }
+            let writes = writes(&c)
+                .into_iter()
+                .map(|(p, f)| (p.to_lowercase(), f.to_lowercase()))
+                .collect();
             self.commands.push(Command {
                 words: c.words.into_iter().map(|w| w.text.to_lowercase()).collect(),
+                writes,
             });
         }
         if depth < DEPTH {
@@ -409,13 +446,10 @@ fn shell(word: &str) -> Option<&'static str> {
         .map(|(_, code)| *code)
 }
 
-/// Whether shellwing cannot tell what `c` runs: its program is not a word
-/// written in it, it is `eval`, or a shell reads its code from a pipe or
-/// from a substitution (`bash <(curl …)`).
-fn unreadable(c: &Lexed) -> bool {
-    let words = &c.words;
+/// Where among `words` the program of their command is, past what runs it
+/// (`X=1 if ! { sudo -u app env Y=2 timeout 10 cmd`). None: it has none.
+fn program(words: &[Word]) -> Option<usize> {
     let mut i = 0;
-    // `X=1 if ! { sudo -u app env Y=2 timeout 10 cmd`.
     loop {
         while i < words.len() && !words[i].quoted && KEYWORDS.contains(&words[i].text.as_str()) {
             i += 1;
@@ -423,16 +457,11 @@ fn unreadable(c: &Lexed) -> bool {
         while i < words.len() && assigned(&words[i].text).is_some() {
             i += 1;
         }
-        let Some(w) = words.get(i) else {
-            return false;
-        };
+        let w = words.get(i)?;
         let name = w.text.rsplit('/').next().unwrap_or("").to_lowercase();
         let Some((wrapper, takes)) = WRAPPERS.iter().find(|(p, _)| *p == name) else {
-            break;
+            return Some(i);
         };
-        if w.dynamic_name() {
-            return true;
-        }
         i += 1;
         while let Some(o) = words
             .get(i)
@@ -448,6 +477,16 @@ fn unreadable(c: &Lexed) -> bool {
             i += 1;
         }
     }
+}
+
+/// Whether shellwing cannot tell what `c` runs: its program is not a word
+/// written in it, it is `eval`, or a shell reads its code from a pipe or
+/// from a substitution (`bash <(curl …)`).
+fn unreadable(c: &Lexed) -> bool {
+    let words = &c.words;
+    let Some(i) = program(words) else {
+        return false;
+    };
     let program = &words[i];
     if program.dynamic_name() {
         return true;
@@ -488,6 +527,133 @@ fn unreadable(c: &Lexed) -> bool {
         // Else it reads it, from a pipe or from what the command says.
         _ => c.piped,
     }
+}
+
+/// Programs that write, change or take away the files they are given, and
+/// which of those they are: [`Files`].
+const WRITERS: &[(&str, Files)] = &[
+    ("tee", Files::All),
+    ("touch", Files::All),
+    ("truncate", Files::All),
+    ("rm", Files::All),
+    ("rmdir", Files::All),
+    ("unlink", Files::All),
+    ("shred", Files::All),
+    ("mkdir", Files::All),
+    ("chmod", Files::All),
+    ("chown", Files::All),
+    ("chgrp", Files::All),
+    ("chattr", Files::All),
+    ("setfacl", Files::All),
+    ("mv", Files::All),
+    ("cp", Files::Last),
+    ("install", Files::Last),
+    ("ln", Files::Last),
+    ("rsync", Files::Last),
+    ("sed", Files::InPlace),
+    ("perl", Files::InPlace),
+    ("dd", Files::Of),
+    ("curl", Files::Output(&["-o", "--output"])),
+    (
+        "wget",
+        Files::Output(&["-O", "--output-document", "-P", "--directory-prefix"]),
+    ),
+];
+
+/// Which of the files a writer is given it writes.
+#[derive(Clone, Copy)]
+enum Files {
+    /// Every one: `rm a b`.
+    All,
+    /// The last, or that of `-t` (`--target-directory`): `cp a b /etc/`.
+    Last,
+    /// Every one, with `-i` (`--in-place`) alone: `sed -i s/a/b/ f`.
+    InPlace,
+    /// That of `of=`: `dd if=x of=/dev/sda`.
+    Of,
+    /// Those these options give, a word after them or after `=`.
+    Output(&'static [&'static str]),
+}
+
+/// The files the program of `c` writes, changes or takes away, with that
+/// program as written.
+fn writes(c: &Lexed) -> Vec<(String, String)> {
+    let words = &c.words;
+    let Some(i) = program(words) else {
+        return Vec::new();
+    };
+    let name = words[i]
+        .text
+        .rsplit('/')
+        .next()
+        .unwrap_or("")
+        .to_lowercase();
+    let Some((_, files)) = WRITERS.iter().find(|(w, _)| *w == name) else {
+        return Vec::new();
+    };
+    // What it is given, the files of its redirections aside.
+    let mut args: Vec<&str> = Vec::new();
+    let mut rest = words[i + 1..].iter();
+    while let Some(a) = rest.next() {
+        if !a.quoted && is_redirect(&a.text) {
+            rest.next();
+        } else {
+            args.push(&a.text);
+        }
+    }
+    let option = |a: &str| a.len() > 1 && a.starts_with('-');
+    let operands = || args.iter().copied().filter(|a| !option(a));
+    let given = |names: &[&str]| -> Vec<&str> {
+        let mut out = Vec::new();
+        for (n, a) in args.iter().enumerate() {
+            for o in names {
+                // `-o f`, or `-sSfo f`: a short one may end a cluster.
+                let ends = o.len() == 2 && is_cluster(a) && a.ends_with(&o[1..]);
+                if a == o || ends {
+                    out.extend(args.get(n + 1).copied());
+                } else if let Some(v) = a.strip_prefix(o).and_then(|r| r.strip_prefix('=')) {
+                    out.push(v);
+                }
+            }
+        }
+        out
+    };
+    let found: Vec<&str> = match files {
+        Files::All => operands().collect(),
+        Files::Last => {
+            let target = given(&["-t", "--target-directory"]);
+            if target.is_empty() {
+                operands().next_back().into_iter().collect()
+            } else {
+                target
+            }
+        }
+        Files::InPlace => {
+            let in_place = args.iter().any(|a| {
+                a.starts_with("--in-place")
+                    || (a.starts_with('-') && !a.starts_with("--") && {
+                        // `-i`, `-i.bak`, `-ni`, `-pi`.
+                        let letters: String = a[1..]
+                            .chars()
+                            .take_while(|c| c.is_ascii_alphabetic())
+                            .collect();
+                        letters.contains('i')
+                    })
+            });
+            if in_place {
+                operands().collect()
+            } else {
+                Vec::new()
+            }
+        }
+        Files::Of => args.iter().filter_map(|a| a.strip_prefix("of=")).collect(),
+        Files::Output(names) => given(names),
+    };
+    let program = words[i].text.clone();
+    found
+        .into_iter()
+        .map(|f| (program.clone(), f.to_string()))
+        .collect()
 }
 
 /// A word, as the shell reads it.
@@ -950,8 +1116,69 @@ mod tests {
                 "rsync --delete (rsync --delete-after)",
             ),
             ("shred -u secret.txt", "shred"),
-            ("echo x | sudo tee /etc/hosts", "tee /etc/"),
-            ("echo x | sudo tee -a /etc/hosts", "tee /etc/"),
+            // Written to, however.
+            ("echo x | sudo tee /etc/hosts", "> /etc/ (tee /etc/hosts)"),
+            (
+                "echo x | sudo tee -a /etc/hosts",
+                "> /etc/ (tee /etc/hosts)",
+            ),
+            (
+                "sudo sed -i 's/^#Port 22/Port 2222/' /etc/ssh/sshd_config",
+                "> /etc/ (sed /etc/ssh/sshd_config)",
+            ),
+            ("sed -i.bak s/a/b/ /etc/hosts", "> /etc/ (sed /etc/hosts)"),
+            (
+                "perl -pi -e 's/a/b/' /etc/hosts",
+                "> /etc/ (perl /etc/hosts)",
+            ),
+            ("cp nginx.conf /etc/nginx/", "> /etc/ (cp /etc/nginx/)"),
+            (
+                "sudo cp -t /etc/nginx/ a.conf b.conf",
+                "> /etc/ (cp /etc/nginx/)",
+            ),
+            (
+                "mv /etc/nginx/nginx.conf /tmp/",
+                "> /etc/ (mv /etc/nginx/nginx.conf)",
+            ),
+            (
+                "sudo install -m 755 tool /usr/local/bin/tool",
+                "> /usr/ (install /usr/local/bin/tool)",
+            ),
+            ("ln -sf /opt/x /usr/bin/x", "> /usr/ (ln /usr/bin/x)"),
+            ("chmod 777 /etc/shadow", "> /etc/ (chmod /etc/shadow)"),
+            (
+                "sudo chown app /etc/app.conf",
+                "> /etc/ (chown /etc/app.conf)",
+            ),
+            ("touch /etc/nologin", "> /etc/ (touch /etc/nologin)"),
+            (
+                "curl -fsSL -o /usr/bin/x https://x.example/x",
+                "> /usr/ (curl /usr/bin/x)",
+            ),
+            (
+                "curl -fsSLo /usr/bin/x https://x.example/x",
+                "> /usr/ (curl /usr/bin/x)",
+            ),
+            (
+                "wget -O /etc/apt/sources.list url",
+                "> /etc/ (wget /etc/apt/sources.list)",
+            ),
+            ("cp linux /boot/vmlinuz", "> /boot/ (cp /boot/vmlinuz)"),
+            ("ssh h 'sudo tee /etc/motd < m'", "> /etc/ (tee /etc/motd)"),
+            // Into the keys a host lets in, wherever its home is.
+            (
+                "echo ssh-ed25519 AAAA >> ~/.ssh/authorized_keys",
+                "> ~/.ssh/",
+            ),
+            ("echo k >> $HOME/.ssh/authorized_keys", "> ~/.ssh/"),
+            (
+                "echo k | tee -a .ssh/authorized_keys",
+                "> ~/.ssh/ (tee .ssh/authorized_keys)",
+            ),
+            (
+                "cp key.pub /root/.ssh/authorized_keys",
+                "> ~/.ssh/ (cp /root/.ssh/authorized_keys)",
+            ),
             ("docker volume prune -f", "docker volume prune"),
             ("redis-cli FLUSHALL", "redis-cli flushall"),
         ];
@@ -994,6 +1221,19 @@ mod tests {
             "awk '{print $1}' access.log | sort | uniq -c",
             "sudo -u app env A=1 timeout 10 ls",
             "bash script.sh",
+            "cp /etc/nginx/nginx.conf /tmp/",
+            "cp -r /etc/ backup/",
+            "rsync -a /etc/ backup/",
+            "sed -n 1,10p /etc/hosts",
+            "sed 's/a/b/' /etc/hosts > /tmp/hosts",
+            "cat ~/.ssh/config",
+            "ls -la ~/.ssh/",
+            "curl -o /tmp/x https://x.example/x",
+            "wget -o /etc/log https://x.example/x",
+            "touch /tmp/x",
+            "mkdir -p ~/apps",
+            "grep -r foo /etc/",
+            "sudo tee /tmp/x < /etc/hosts",
             "bash <<'EOF'\necho hi\nEOF",
         ] {
             assert_eq!(risky(command, &p), None, "{command}");
@@ -1041,6 +1281,13 @@ mod tests {
             Some("helm uninstall")
         );
         assert_eq!(risky("helm list", &p), None);
+        // Where `dd` itself is not on the list, what it writes is.
+        let p = vec!["> /dev/".to_string()];
+        assert_eq!(
+            risky("dd if=disk.img of=/dev/sda bs=4M", &p).as_deref(),
+            Some("> /dev/ (dd /dev/sda)")
+        );
+        assert_eq!(risky("dd if=/dev/sda of=/tmp/mbr bs=512 count=1", &p), None);
         // A line of options alone looks anywhere.
         let p = vec!["--no-verify".to_string()];
         assert_eq!(
