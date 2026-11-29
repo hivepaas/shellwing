@@ -1289,6 +1289,51 @@ scenario!(
 );
 
 scenario!(
+    /// The hosts to give, more than their list shows, scroll by the wheel
+    /// without the page under them, and by the bar every list has: its thumb
+    /// dragged to the bottom shows the last of them.
+    the_hosts_to_give_scroll_by_their_bar,
+    |ui| {
+        let hosts: String = (1..=30).map(|i| host(&format!("h{i:02}"), 2222)).collect();
+        ui.config_file("hosts.toml", &hosts);
+        ui.open();
+        ui.ws(|ws, window, cx| ws.open_settings(Page::Ai, window, cx));
+        ui.click("ai-add-client");
+        ui.click("ai-kind:codex");
+        ui.click("ai-give");
+        let list = ui.bounds("ai-hosts");
+        assert!(list.size.height <= gpui::px(300.), "{list:?}");
+        let last = ui.bounds("ai-pick:h30");
+        assert!(last.top() > list.bottom(), "the last is below what shows: {last:?} in {list:?}");
+
+        // The wheel over the list scrolls the list, and the page stays.
+        let first = ui.bounds("ai-pick:h01");
+        let mut vcx = gpui::VisualTestContext::from_window(ui.window().into(), &ui.cx);
+        vcx.simulate_event(gpui::ScrollWheelEvent {
+            position: list.center(),
+            delta: gpui::ScrollDelta::Lines(gpui::point(0., -3.)),
+            ..Default::default()
+        });
+        ui.cx.run_until_parked();
+        assert_eq!(ui.bounds("ai-hosts"), list, "the page scrolled");
+        assert!(ui.bounds("ai-pick:h01").top() < first.top(), "the list scrolled");
+
+        let x = list.right() - gpui::px(4.);
+        ui.flick(
+            gpui::point(x, list.top() + gpui::px(6.)),
+            gpui::point(x, list.bottom() + gpui::px(60.)),
+            Duration::ZERO,
+        );
+        ui.draw();
+        let last = ui.bounds("ai-pick:h30");
+        assert!(
+            last.bottom() <= list.bottom() + gpui::px(1.) && last.top() >= list.top(),
+            "scrolled to the end: {last:?} in {list:?}"
+        );
+    }
+);
+
+scenario!(
     /// Notes and snippets are given apart from files, and only when ticked:
     /// a host given as it comes has none of those rights, one given with
     /// them ticked has them, and they are kept.
