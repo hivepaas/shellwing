@@ -7,9 +7,9 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use gpui::{
-    Bounds, Context, DispatchPhase, IntoElement, MouseButton, MouseDownEvent, MouseMoveEvent,
-    MouseUpEvent, Pixels, Point, ScrollHandle, Styled, WeakEntity, canvas, fill, point, px, rgba,
-    size,
+    App, Bounds, Context, DispatchPhase, IntoElement, MouseButton, MouseDownEvent, MouseMoveEvent,
+    MouseUpEvent, Pixels, Point, ScrollHandle, Styled, WeakEntity, Window, canvas, fill, point, px,
+    rgba, size,
 };
 
 use crate::colors::colors;
@@ -46,90 +46,106 @@ pub fn overlay(handle: ScrollHandle, drag: Drag) -> impl gpui::IntoElement {
     canvas(
         |_, _, _| {},
         move |bounds: Bounds<Pixels>, _, window, _| {
-            let most = handle.max_offset().y;
-            let y = -handle.offset().y;
-            let view_h = bounds.size.height;
-            let Some((top, h)) = thumb(view_h, y, most) else {
-                return;
+            let (most, y) = (handle.max_offset().y, -handle.offset().y);
+            let to = move |y: Pixels, window: &mut Window, _: &mut App| {
+                handle.set_offset(point(handle.offset().x, -y));
+                window.refresh();
             };
-            // A strip wider than the thumb, easy to hit. Worked out before the
-            // thumb is drawn: whether the pointer is in it decides how wide
-            // the thumb is.
-            let strip = Bounds::new(
-                point(bounds.right() - px(STRIP_W), bounds.top()),
-                size(px(STRIP_W), view_h),
-            );
-            let hovered = strip.contains(&window.mouse_position());
-            let wide = drag.get().is_some() || hovered;
-            let w = px(if wide { WIDE } else { THIN });
-            let bar = Bounds::new(
-                point(bounds.right() - w - px(2.), bounds.top() + top),
-                size(w, h),
-            );
-            let color = if wide { colors().soft } else { colors().muted };
-            window.paint_quad(
-                fill(bar, rgba(crate::colors::with_alpha(color, 0x99))).corner_radii(w / 2.),
-            );
-            let (down, d) = (handle.clone(), drag.clone());
-            window.on_mouse_event(move |e: &MouseDownEvent, phase, window, cx| {
-                if phase != DispatchPhase::Capture
-                    || e.button != MouseButton::Left
-                    || !strip.contains(&e.position)
-                {
-                    return;
-                }
-                cx.stop_propagation();
-                let (most, y) = (down.max_offset().y, -down.offset().y);
-                let Some((top, h)) = thumb(view_h, y, most) else {
-                    return;
-                };
-                // Off the thumb: there first.
-                let at = e.position.y - strip.top();
-                let y = if at < top || at > top + h {
-                    let to = (at - h / 2.).max(px(0.)) / (view_h - h).max(px(1.));
-                    let y = (most * to).min(most);
-                    down.set_offset(point(down.offset().x, -y));
-                    y
-                } else {
-                    y
-                };
-                d.set(Some((e.position.y, y)));
-                window.refresh();
-            });
-            let (moved, d) = (handle.clone(), drag.clone());
-            window.on_mouse_event(move |e: &MouseMoveEvent, phase, window, _| {
-                let Some((y0, s0)) = d.get().filter(|_| phase == DispatchPhase::Capture) else {
-                    return;
-                };
-                let most = moved.max_offset().y;
-                let Some((_, h)) = thumb(view_h, s0, most) else {
-                    return;
-                };
-                let per = most / (view_h - h).max(px(1.));
-                let y = (s0 + (e.position.y - y0) * per).clamp(px(0.), most);
-                moved.set_offset(point(moved.offset().x, -y));
-                window.refresh();
-            });
-            let d = drag.clone();
-            window.on_mouse_event(move |_: &MouseUpEvent, phase, window, _| {
-                if phase == DispatchPhase::Capture && d.take().is_some() {
-                    window.refresh();
-                }
-            });
-            // Into the strip and out of it again: drawn afresh, so the width
-            // follows the pointer. Each frame remembers what it drew, and asks
-            // for another only when that stops being true.
-            window.on_mouse_event(move |e: &MouseMoveEvent, phase, window, _| {
-                if phase == DispatchPhase::Capture && strip.contains(&e.position) != hovered {
-                    window.refresh();
-                }
-            });
+            paint(bounds, y, most, drag, Rc::new(to), window);
         },
     )
     .absolute()
     .top_0()
     .left_0()
     .size_full()
+}
+
+/// Where a bar scrolls what it is beside to: `y` down, of the most.
+pub(crate) type ScrollTo = Rc<dyn Fn(Pixels, &mut Window, &mut App)>;
+
+/// Paints the bar at the right edge of `bounds`, over what is scrolled `y`
+/// of `most`, and takes the presses and drags on it, which scroll by `to`.
+/// For what scrolls by its own reckoning, as a field of several lines;
+/// [`overlay`] is it for a [`ScrollHandle`].
+pub(crate) fn paint(
+    bounds: Bounds<Pixels>,
+    y: Pixels,
+    most: Pixels,
+    drag: Drag,
+    to: ScrollTo,
+    window: &mut Window,
+) {
+    let view_h = bounds.size.height;
+    let Some((top, h)) = thumb(view_h, y, most) else {
+        return;
+    };
+    // A strip wider than the thumb, easy to hit. Worked out before the thumb
+    // is drawn: whether the pointer is in it decides how wide the thumb is.
+    let strip = Bounds::new(
+        point(bounds.right() - px(STRIP_W), bounds.top()),
+        size(px(STRIP_W), view_h),
+    );
+    let hovered = strip.contains(&window.mouse_position());
+    let wide = drag.get().is_some() || hovered;
+    let w = px(if wide { WIDE } else { THIN });
+    let bar = Bounds::new(
+        point(bounds.right() - w - px(2.), bounds.top() + top),
+        size(w, h),
+    );
+    let color = if wide { colors().soft } else { colors().muted };
+    window.paint_quad(fill(bar, rgba(crate::colors::with_alpha(color, 0x99))).corner_radii(w / 2.));
+    let (down, d) = (to.clone(), drag.clone());
+    window.on_mouse_event(move |e: &MouseDownEvent, phase, window, cx| {
+        if phase != DispatchPhase::Capture
+            || e.button != MouseButton::Left
+            || !strip.contains(&e.position)
+        {
+            return;
+        }
+        cx.stop_propagation();
+        // Off the thumb: there first.
+        let at = e.position.y - strip.top();
+        let y = if at < top || at > top + h {
+            let to = (at - h / 2.).max(px(0.)) / (view_h - h).max(px(1.));
+            let y = (most * to).min(most);
+            down(y, window, cx);
+            y
+        } else {
+            y
+        };
+        d.set(Some((e.position.y, y)));
+        window.refresh();
+    });
+    let (moved, d) = (to, drag.clone());
+    window.on_mouse_event(move |e: &MouseMoveEvent, phase, window, cx| {
+        let Some((y0, s0)) = d.get().filter(|_| phase == DispatchPhase::Capture) else {
+            return;
+        };
+        let Some((_, h)) = thumb(view_h, s0, most) else {
+            return;
+        };
+        let per = most / (view_h - h).max(px(1.));
+        moved(
+            (s0 + (e.position.y - y0) * per).clamp(px(0.), most),
+            window,
+            cx,
+        );
+        window.refresh();
+    });
+    let d = drag;
+    window.on_mouse_event(move |_: &MouseUpEvent, phase, window, _| {
+        if phase == DispatchPhase::Capture && d.take().is_some() {
+            window.refresh();
+        }
+    });
+    // Into the strip and out of it again: drawn afresh, so the width follows
+    // the pointer. Each frame remembers what it drew, and asks for another
+    // only when that stops being true.
+    window.on_mouse_event(move |e: &MouseMoveEvent, phase, window, _| {
+        if phase == DispatchPhase::Capture && strip.contains(&e.position) != hovered {
+            window.refresh();
+        }
+    });
 }
 
 /// Keeps hold of a thumb taken in a bar drawn by a view of its own (the

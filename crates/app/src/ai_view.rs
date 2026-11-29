@@ -220,8 +220,11 @@ impl AiView {
             .unwrap_or_default()
             .join("\n");
         let risky = cx.new(|cx| {
-            let mut i =
-                TextInput::said(|| tr!("A command with these words waits"), cx).multiline(4, 10);
+            let mut i = TextInput::said(|| tr!("A command with these words waits"), cx)
+                .multiline(4, 10)
+                // Its box pads it by 10 and 8: the bar along the box's edge,
+                // clear of its rounded corners.
+                .bar_at_edge(px(10.), px(6.));
             i.set_text(&words, 0..0, cx);
             i
         });
@@ -1700,6 +1703,12 @@ impl AiView {
 }
 
 impl AiView {
+    /// How far the risky list is scrolled down.
+    #[cfg(all(test, feature = "ui-tests"))]
+    pub fn risky_scrolled(&self, cx: &App) -> gpui::Pixels {
+        self.risky.read(cx).scrolled()
+    }
+
     /// Puts lines of the usual list in the risky list, where its cursor is
     /// once the person has put it somewhere, else at its end; kept as
     /// typed lines are.

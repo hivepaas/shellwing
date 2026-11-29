@@ -1800,3 +1800,37 @@ scenario!(
         assert_eq!(kept(ui), "dd | mkfs | rm -rf | hostname | shred | wipefs");
     }
 );
+
+scenario!(
+    /// A long risky list scrolls by the bar every list has, along the edge
+    /// of its box, in the padding beside the text: its thumb dragged down
+    /// shows the end.
+    a_long_risky_list_scrolls_by_the_bar_at_its_edge,
+    |ui| {
+        let lines: Vec<String> = (1..=30).map(|i| format!("\"word{i}\"")).collect();
+        std::fs::create_dir_all(ui.config_dir().join("state")).expect("state");
+        ui.config_file("state/ai.json", &format!(r#"{{"risky": [{}]}}"#, lines.join(",")));
+        ui.open();
+        ui.ws(|ws, window, cx| ws.open_settings(Page::Ai, window, cx));
+        ui.click("ai-risky");
+        ui.keys("ctrl-home");
+        let scrolled = |ui: &mut Ui| {
+            ui.ws(|ws, _, cx| {
+                let page = ws.settings_view()?.read(cx).ai_page()?;
+                Some(page.read(cx).risky_scrolled(cx))
+            })
+            .expect("Settings › AI")
+        };
+        let at_top = scrolled(ui);
+        // In the box's padding, right of the text: the bar's strip.
+        let field = ui.bounds("ai-risky");
+        let x = field.right() - gpui::px(4.);
+        ui.flick(
+            gpui::point(x, field.top() + gpui::px(10.)),
+            gpui::point(x, field.bottom() + gpui::px(40.)),
+            Duration::ZERO,
+        );
+        ui.draw();
+        assert!(scrolled(ui) > at_top + gpui::px(100.), "{:?} from {at_top:?}", scrolled(ui));
+    }
+);
