@@ -469,8 +469,8 @@ te371b0dd = Ризиковані: команда з будь-яким із ци�
 # The usual list
 tcc58d242 = Звичайний список
 
-# The usual list has lines this one does not: {lines}.
-t4aac2bc8 = У звичайному списку є рядки, яких немає в цьому: { $lines }.
+# Lines of the usual list this one does not have: a click puts one in where the cursor is in the list, or at its end.
+t99899f7d = Рядки звичайного списку, яких немає в цьому: клацання вставляє рядок туди, де стоїть курсор у списку, або в його кінець.
 
 # Add them
 t2ad0d606 = Додати їх

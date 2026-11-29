@@ -101,27 +101,17 @@ struct Lines {
     view_h: Pixels,
     /// The scroll bar's thumb, dragged: where the drag started, and the
     /// scroll then.
-    thumb_drag: Option<(Pixels, Pixels)>,
+    thumb_drag: crate::scrollbar::Drag,
+    /// How far the box drawn around the field pads it, at its right and
+    /// above and below: the scroll bar runs along the box's edge, over that
+    /// padding (see [`TextInput::bar_at_edge`]).
+    edge: Option<(Pixels, Pixels)>,
 }
-
-/// The scroll bar: its width, and the least its thumb is.
-const BAR_W: f32 = 6.;
-const THUMB_MIN: f32 = 24.;
 
 impl Lines {
     /// How far the text scrolls at most.
     fn most(&self) -> Pixels {
         (self.content_h - self.view_h).max(px(0.))
-    }
-
-    /// The thumb's top and height in a field `view_h` high.
-    fn thumb(&self) -> Option<(Pixels, Pixels)> {
-        if self.content_h <= self.view_h || self.view_h <= px(0.) {
-            return None;
-        }
-        let h = (self.view_h * (self.view_h / self.content_h)).max(px(THUMB_MIN));
-        let top = (self.view_h - h) * (self.scroll_y / self.most());
-        Some((top, h))
     }
 }
 
@@ -139,6 +129,24 @@ pub fn said<V: 'static>(
     placeholder: impl Fn() -> String + 'static,
 ) -> gpui::Entity<TextInput> {
     cx.new(|cx| TextInput::said(placeholder, cx))
+}
+
+/// Where in `text` lines `joined` go as lines of their own, for a cursor
+/// at `at`, and what goes there: before the line `at` starts, after the one
+/// it is within or ends.
+fn where_lines_go(text: &str, at: usize, joined: &str) -> (usize, String) {
+    let len = text.len();
+    let at = at.min(len);
+    let line_start = at == 0 || text.as_bytes()[at - 1] == b'\n';
+    if line_start && at < len {
+        (at, format!("{joined}\n"))
+    } else if line_start {
+        // At the end, after a new line or in no text.
+        (at, joined.to_string())
+    } else {
+        let end = text[at..].find('\n').map_or(len, |i| at + i);
+        (end, format!("\n{joined}"))
+    }
 }
 
 /// The word around `offset` in `text`: a run of letters and digits, or of
@@ -197,68 +205,6 @@ fn follow_drag(input: &Entity<TextInput>, window: &mut Window, cx: &App) {
     });
 }
 
-/// The scroll bar's thumb dragged (a press on the bar's strip starts it),
-/// anywhere in the window while the button is held.
-fn drag_thumb(input: &Entity<TextInput>, bounds: Bounds<Pixels>, window: &mut Window) {
-    // A strip wider than the thumb, easy to hit.
-    let strip = Bounds::new(
-        point(bounds.right() - px(BAR_W + 6.), bounds.top()),
-        size(px(BAR_W + 6.), bounds.size.height),
-    );
-    let down = input.clone();
-    window.on_mouse_event(move |e: &MouseDownEvent, phase, _, cx| {
-        if phase == gpui::DispatchPhase::Capture
-            && e.button == MouseButton::Left
-            && strip.contains(&e.position)
-        {
-            cx.stop_propagation();
-            down.update(cx, |i, cx| {
-                if let Some(l) = i.lines.as_mut() {
-                    // A press off the thumb pages the text there first.
-                    if let Some((top, h)) = l.thumb() {
-                        let y = e.position.y - strip.top();
-                        if y < top || y > top + h {
-                            let to = (y - h / 2.).max(px(0.)) / (l.view_h - h).max(px(1.));
-                            l.scroll_y = (l.most() * to).min(l.most());
-                        }
-                    }
-                    l.thumb_drag = Some((e.position.y, l.scroll_y));
-                }
-                cx.notify();
-            });
-        }
-    });
-    let moved = input.clone();
-    window.on_mouse_event(move |e: &MouseMoveEvent, phase, _, cx| {
-        if phase != gpui::DispatchPhase::Capture {
-            return;
-        }
-        moved.update(cx, |i, cx| {
-            let Some(l) = i.lines.as_mut() else {
-                return;
-            };
-            let (Some((y0, s0)), Some((_, h))) = (l.thumb_drag, l.thumb()) else {
-                return;
-            };
-            let per = l.most() / (l.view_h - h).max(px(1.));
-            l.scroll_y = (s0 + (e.position.y - y0) * per).clamp(px(0.), l.most());
-            cx.notify();
-        });
-    });
-    let up = input.clone();
-    window.on_mouse_event(move |_: &MouseUpEvent, phase, _, cx| {
-        if phase == gpui::DispatchPhase::Capture {
-            up.update(cx, |i, cx| {
-                if let Some(l) = i.lines.as_mut()
-                    && l.thumb_drag.take().is_some()
-                {
-                    cx.notify();
-                }
-            });
-        }
-    });
-}
-
 /// What a masked field shows for each character.
 const DOT: char = '•';
 
@@ -306,8 +252,25 @@ impl TextInput {
             caret_seen: None,
             content_h: px(0.),
             view_h: px(0.),
-            thumb_drag: None,
+            thumb_drag: Default::default(),
+            edge: None,
         });
+        self
+    }
+
+    /// How far a field of several lines is scrolled down.
+    #[cfg(all(test, feature = "ui-tests"))]
+    pub fn scrolled(&self) -> Pixels {
+        self.lines.as_ref().map_or(px(0.), |l| l.scroll_y)
+    }
+
+    /// For a field of several lines in a box that pads it by `right` and
+    /// by `vertical` above and below: its scroll bar runs along the box's
+    /// edge, in that padding, and not over the text.
+    pub fn bar_at_edge(mut self, right: Pixels, vertical: Pixels) -> Self {
+        if let Some(l) = self.lines.as_mut() {
+            l.edge = Some((right, vertical));
+        }
         self
     }
 
@@ -459,6 +422,23 @@ impl TextInput {
         self.marked = None;
         cx.emit(Changed);
         cx.notify();
+    }
+
+    /// Puts `lines` in as lines of their own, one step to undo: where the
+    /// cursor is at a line's start, after its line where it is within one,
+    /// or at the end when `at_end`. The cursor ends after them, so the
+    /// next ones follow.
+    pub fn insert_lines(&mut self, lines: &[String], at_end: bool, cx: &mut Context<Self>) {
+        if lines.is_empty() {
+            return;
+        }
+        let at = if at_end {
+            self.content.len()
+        } else {
+            self.cursor()
+        };
+        let (at, put) = where_lines_go(&self.content, at, &lines.join("\n"));
+        self.replace(at..at, &put, cx);
     }
 
     fn cursor(&self) -> usize {
@@ -1400,7 +1380,7 @@ impl Element for AreaElement {
             Bounds::new(
                 point(bounds.left() + gutter, bounds.top()),
                 size(
-                    (bounds.size.width - gutter - px(BAR_W + 6.)).max(px(20.)),
+                    (bounds.size.width - gutter - px(crate::scrollbar::WIDE + 4.)).max(px(20.)),
                     bounds.size.height,
                 ),
             )
@@ -1531,7 +1511,7 @@ impl Element for AreaElement {
         });
         let drawn = std::mem::take(&mut area.drawn);
         let (content_h, caret) = (area.content_h, area.caret);
-        let thumb = self.input.update(cx, |input, _| {
+        let bar = self.input.update(cx, |input, _| {
             input.last_bounds = Some(bounds);
             let lines = input.lines.as_mut()?;
             lines.drawn = drawn;
@@ -1540,38 +1520,56 @@ impl Element for AreaElement {
             lines.caret_seen = Some(caret);
             lines.content_h = content_h;
             lines.view_h = bounds.size.height;
-            lines.thumb()
+            Some((lines.most(), lines.thumb_drag.clone(), lines.edge))
         });
-        let bounds = field;
-        // The scroll bar, when the text is longer than the field.
-        if let Some((top, h)) = thumb {
-            let dragging = self
-                .input
-                .read(cx)
-                .lines
-                .as_ref()
-                .is_some_and(|l| l.thumb_drag.is_some());
-            let bar = Bounds::new(
-                point(bounds.right() - px(BAR_W) - px(1.), bounds.top() + top),
-                size(px(BAR_W), h),
+        // The scroll bar every list has, when the text is longer than the
+        // field: along the edge of its box, where it has one.
+        if let Some((most, drag, edge)) = bar {
+            let (right, vertical) = edge.unwrap_or_default();
+            let along = Bounds::new(
+                point(field.left(), field.top() - vertical),
+                size(
+                    field.size.width + right,
+                    field.size.height + vertical + vertical,
+                ),
             );
-            let color = if dragging {
-                colors().soft
-            } else {
-                colors().muted
+            let input = self.input.clone();
+            let to = move |y: Pixels, _: &mut Window, cx: &mut App| {
+                input.update(cx, |i, cx| {
+                    if let Some(l) = i.lines.as_mut() {
+                        l.scroll_y = y.clamp(px(0.), l.most());
+                    }
+                    cx.notify();
+                });
             };
-            window.paint_quad(
-                fill(bar, rgba(crate::colors::with_alpha(color, 0x99)))
-                    .corner_radii(px(BAR_W / 2.)),
-            );
-            drag_thumb(&self.input, bounds, window);
+            crate::scrollbar::paint(along, scroll_y, most, drag, std::rc::Rc::new(to), window);
         }
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{Paint, runs, word_around};
+    use super::{Paint, runs, where_lines_go, word_around};
+
+    #[test]
+    fn lines_go_in_as_lines_of_their_own() {
+        let put = |text: &str, at: usize| {
+            let (at, put) = where_lines_go(text, at, "x\ny");
+            format!("{}{put}{}", &text[..at], &text[at..])
+        };
+        assert_eq!(put("", 0), "x\ny");
+        assert_eq!(put("a\nb", 0), "x\ny\na\nb", "before the first");
+        assert_eq!(put("a\nb", 2), "a\nx\ny\nb", "before the second");
+        assert_eq!(
+            put("ab\ncd", 1),
+            "ab\nx\ny\ncd",
+            "after the one it is within"
+        );
+        assert_eq!(put("ab\ncd", 2), "ab\nx\ny\ncd", "after the one it ends");
+        assert_eq!(put("ab\ncd", 5), "ab\ncd\nx\ny", "after the last");
+        assert_eq!(put("ab\n", 3), "ab\nx\ny", "on the empty last line");
+        assert_eq!(put("ab", 99), "ab\nx\ny", "past the end: at it");
+    }
 
     #[test]
     fn code_is_painted_by_part_and_the_selection_goes_over_it() {

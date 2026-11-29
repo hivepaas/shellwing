@@ -451,8 +451,8 @@ te371b0dd = 危险：含有其中任何一项的命令会等你确认（每行�
 # The usual list
 tcc58d242 = 默认列表
 
-# The usual list has lines this one does not: {lines}.
-t4aac2bc8 = 默认列表中有此列表没有的行：{ $lines }。
+# Lines of the usual list this one does not have: a click puts one in where the cursor is in the list, or at its end.
+t99899f7d = 默认列表中有而此列表没有的行：点击一行即可将其插入列表中光标所在处，或列表末尾。
 
 # Add them
 t2ad0d606 = 添加

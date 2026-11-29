@@ -191,6 +191,9 @@ pub struct AiView {
     filter: Entity<TextInput>,
     /// The risky list, a line each.
     risky: Entity<TextInput>,
+    /// Whether the person has put the list's cursor somewhere: a line of
+    /// the usual list goes there, else at the end.
+    risky_placed: std::cell::Cell<bool>,
     /// A command to try against the list: whether it would wait, and why.
     try_command: Entity<TextInput>,
     /// How much AI activity this computer keeps, in MB.
@@ -217,8 +220,11 @@ impl AiView {
             .unwrap_or_default()
             .join("\n");
         let risky = cx.new(|cx| {
-            let mut i =
-                TextInput::said(|| tr!("A command with these words waits"), cx).multiline(4, 10);
+            let mut i = TextInput::said(|| tr!("A command with these words waits"), cx)
+                .multiline(4, 10)
+                // Its box pads it by 10 and 8: the bar along the box's edge,
+                // clear of its rounded corners.
+                .bar_at_edge(px(10.), px(6.));
             i.set_text(&words, 0..0, cx);
             i
         });
@@ -283,6 +289,7 @@ impl AiView {
             hosts_drag: Default::default(),
             filter,
             risky,
+            risky_placed: Default::default(),
             try_command,
             activity_mb,
             sudo_minutes,
@@ -1521,6 +1528,9 @@ impl AiView {
             );
         }
         let focused = self.risky.focus_handle(cx).is_focused(window);
+        if focused {
+            self.risky_placed.set(true);
+        }
         let usual = snap.state.risky.is_none();
         let lines = snap.state.risky();
         // The usual list's lines this one has not, as the app gains some.
@@ -1561,6 +1571,7 @@ impl AiView {
                                 .h(px(26.))
                                 .text_size(ui(12.))
                                 .on_click(cx.listener(|v, _, _, cx| {
+                                    v.risky_placed.set(false);
                                     v.change(cx, |s| s.risky = None);
                                     let words = shellwing_config::DEFAULT_RISKY.join("\n");
                                     v.risky.update(cx, |i, cx| i.set_text(&words, 0..0, cx));
@@ -1587,29 +1598,57 @@ impl AiView {
             )
             .when(!usual && !lacks.is_empty(), |d| {
                 let missing = lacks.iter().map(|l| l.to_string()).collect::<Vec<_>>();
+                let mut chips = div().flex().flex_wrap().gap(px(6.));
+                for line in &lacks {
+                    let line = line.to_string();
+                    let id = format!("ai-risky-usual-line:{line}");
+                    chips = chips.child(
+                        div()
+                            .id(SharedString::from(id.clone()))
+                            .debug_selector(move || id.clone())
+                            .h(px(22.))
+                            .px(px(8.))
+                            .flex()
+                            .items_center()
+                            .rounded_full()
+                            .border_1()
+                            .border_color(rgb(colors().line))
+                            .bg(rgb(colors().surface))
+                            .hover(|d| d.bg(rgb(colors().selected)))
+                            .cursor_pointer()
+                            .font_family(self.mono.clone())
+                            .text_size(ui(11.5))
+                            .child(format!("+ {line}"))
+                            .on_click(cx.listener(move |v, _, _, cx| {
+                                v.put_usual(std::slice::from_ref(&line), cx)
+                            })),
+                    );
+                }
                 d.child(
                     div()
                         .debug_selector(|| "ai-risky-lacks".into())
                         .flex()
-                        .items_center()
-                        .gap(px(10.))
-                        .child(div().flex_1().min_w_0().child(hint_text(&tr!(
-                            "The usual list has lines this one does not: {lines}.",
-                            lines = lacks.join(", ")
-                        ))))
+                        .flex_col()
+                        .gap(px(6.))
                         .child(
-                            outline_button("ai-risky-add-usual", &tr!("Add them"))
-                                .flex_shrink_0()
-                                .h(px(26.))
-                                .text_size(ui(12.))
-                                .on_click(cx.listener(move |v, _, _, cx| {
-                                    let mut lines = risky_lines(v.risky.read(cx).text());
-                                    lines.extend(missing.iter().cloned());
-                                    let text = lines.join("\n");
-                                    v.change(cx, |s| s.risky = kept_risky(lines));
-                                    v.risky.update(cx, |i, cx| i.set_text(&text, 0..0, cx));
-                                })),
-                        ),
+                            div()
+                                .flex()
+                                .items_center()
+                                .gap(px(10.))
+                                .child(div().flex_1().min_w_0().child(hint_text(&tr!(
+                                    "Lines of the usual list this one does not have: a click puts one in where the cursor is in the list, or at its end."
+                                ))))
+                                .child(
+                                    outline_button("ai-risky-add-usual", &tr!("Add them"))
+                                        .flex_shrink_0()
+                                        .h(px(26.))
+                                        .text_size(ui(12.))
+                                        .on_click(cx.listener(move |v, _, _, cx| {
+                                            v.put_usual(&missing, cx)
+                                        })),
+                                ),
+                        )
+                        .child(chips),
                 )
             })
             .child(
@@ -1660,6 +1699,25 @@ impl AiView {
                         .child(text),
                 )
             })
+    }
+}
+
+impl AiView {
+    /// How far the risky list is scrolled down.
+    #[cfg(all(test, feature = "ui-tests"))]
+    pub fn risky_scrolled(&self, cx: &App) -> gpui::Pixels {
+        self.risky.read(cx).scrolled()
+    }
+
+    /// Puts lines of the usual list in the risky list, where its cursor is
+    /// once the person has put it somewhere, else at its end; kept as
+    /// typed lines are.
+    fn put_usual(&mut self, lines: &[String], cx: &mut Context<Self>) {
+        let at_end = !self.risky_placed.get();
+        self.risky
+            .update(cx, |i, cx| i.insert_lines(lines, at_end, cx));
+        // The next ones follow these.
+        self.risky_placed.set(true);
     }
 }
 

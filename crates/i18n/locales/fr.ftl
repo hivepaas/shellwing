@@ -459,8 +459,8 @@ te371b0dd = Risqué : une commande contenant l'un de ces mots, un par ligne, vou
 # The usual list
 tcc58d242 = La liste habituelle
 
-# The usual list has lines this one does not: {lines}.
-t4aac2bc8 = La liste habituelle a des lignes que celle-ci n’a pas : { $lines }.
+# Lines of the usual list this one does not have: a click puts one in where the cursor is in the list, or at its end.
+t99899f7d = Lignes de la liste habituelle que celle-ci n’a pas : un clic en place une là où se trouve le curseur dans la liste, ou à la fin.
 
 # Add them
 t2ad0d606 = Les ajouter

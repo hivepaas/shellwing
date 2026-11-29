@@ -454,8 +454,8 @@ te371b0dd = Berisiko: perintah dengan salah satu kata ini, satu per baris, menun
 # The usual list
 tcc58d242 = Daftar bawaan
 
-# The usual list has lines this one does not: {lines}.
-t4aac2bc8 = Daftar bawaan punya baris yang tidak ada di daftar ini: { $lines }.
+# Lines of the usual list this one does not have: a click puts one in where the cursor is in the list, or at its end.
+t99899f7d = Baris daftar bawaan yang tidak ada di daftar ini: satu klik menaruh satu baris di posisi kursor dalam daftar, atau di akhirnya.
 
 # Add them
 t2ad0d606 = Tambahkan

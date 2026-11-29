@@ -451,8 +451,8 @@ te371b0dd = Rủi ro: lệnh có bất kỳ từ nào sau đây, mỗi từ mộ
 # The usual list
 tcc58d242 = Danh sách mặc định
 
-# The usual list has lines this one does not: {lines}.
-t4aac2bc8 = Danh sách mặc định có những dòng mà danh sách này chưa có: { $lines }.
+# Lines of the usual list this one does not have: a click puts one in where the cursor is in the list, or at its end.
+t99899f7d = Những dòng của danh sách mặc định mà danh sách này chưa có: bấm một dòng để chèn nó vào chỗ con trỏ trong danh sách, hoặc vào cuối.
 
 # Add them
 t2ad0d606 = Thêm vào

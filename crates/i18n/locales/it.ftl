@@ -459,8 +459,8 @@ te371b0dd = Rischiosi: un comando con una di queste parole, una per riga, ti asp
 # The usual list
 tcc58d242 = L'elenco di sempre
 
-# The usual list has lines this one does not: {lines}.
-t4aac2bc8 = L'elenco di sempre ha righe che questo non ha: { $lines }.
+# Lines of the usual list this one does not have: a click puts one in where the cursor is in the list, or at its end.
+t99899f7d = Righe dell'elenco di sempre che questo non ha: un clic ne mette una dove si trova il cursore nell'elenco, o alla fine.
 
 # Add them
 t2ad0d606 = Aggiungile

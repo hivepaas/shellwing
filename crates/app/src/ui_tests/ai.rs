@@ -1752,3 +1752,85 @@ scenario!(
         tried(ui, "sudo systemctl stop nginx", "waits");
     }
 );
+
+scenario!(
+    /// A line of the usual list that a list of the person's own lacks goes
+    /// in with a click: at the list's end until the person has put its
+    /// cursor somewhere, then before the line the cursor starts, or after
+    /// the one it is within; the next after it. One step undoes it.
+    a_line_of_the_usual_list_goes_where_the_cursor_is,
+    |ui| {
+        std::fs::create_dir_all(ui.config_dir().join("state")).expect("state");
+        ui.config_file("state/ai.json", r#"{"risky": ["rm -rf", "hostname"]}"#);
+        ui.open();
+        ui.ws(|ws, window, cx| ws.open_settings(Page::Ai, window, cx));
+        let kept = |ui: &mut Ui| {
+            ui.ws(|ws, _, cx| ws.ai_snapshot(cx).state.risky.clone())
+                .expect("a list of its own")
+                .join(" | ")
+        };
+        assert!(ui.find("ai-risky-usual-line:rm -rf").is_none(), "it has that one");
+
+        // No cursor put yet: at the end.
+        ui.click("ai-risky-usual-line:shred");
+        assert_eq!(kept(ui), "rm -rf | hostname | shred");
+        assert!(ui.find("ai-risky-usual-line:shred").is_none(), "it has it now");
+
+        // At a line's start: before it, and the next after that one.
+        ui.click("ai-risky");
+        ui.keys("up up up up home");
+        ui.click("ai-risky-usual-line:dd");
+        ui.click("ai-risky-usual-line:mkfs");
+        assert_eq!(kept(ui), "dd | mkfs | rm -rf | hostname | shred");
+
+        // Within a line: after it.
+        ui.click("ai-risky");
+        ui.keys("up up up up up home right");
+        ui.click("ai-risky-usual-line:fdisk");
+        assert_eq!(kept(ui), "dd | fdisk | mkfs | rm -rf | hostname | shred");
+
+        // One step undoes it.
+        ui.click("ai-risky");
+        ui.keys("ctrl-z");
+        assert_eq!(kept(ui), "dd | mkfs | rm -rf | hostname | shred");
+
+        // After a new line at the end: on that line.
+        ui.keys("down down down down down down end enter");
+        ui.click("ai-risky-usual-line:wipefs");
+        assert_eq!(kept(ui), "dd | mkfs | rm -rf | hostname | shred | wipefs");
+    }
+);
+
+scenario!(
+    /// A long risky list scrolls by the bar every list has, along the edge
+    /// of its box, in the padding beside the text: its thumb dragged down
+    /// shows the end.
+    a_long_risky_list_scrolls_by_the_bar_at_its_edge,
+    |ui| {
+        let lines: Vec<String> = (1..=30).map(|i| format!("\"word{i}\"")).collect();
+        std::fs::create_dir_all(ui.config_dir().join("state")).expect("state");
+        ui.config_file("state/ai.json", &format!(r#"{{"risky": [{}]}}"#, lines.join(",")));
+        ui.open();
+        ui.ws(|ws, window, cx| ws.open_settings(Page::Ai, window, cx));
+        ui.click("ai-risky");
+        ui.keys("ctrl-home");
+        let scrolled = |ui: &mut Ui| {
+            ui.ws(|ws, _, cx| {
+                let page = ws.settings_view()?.read(cx).ai_page()?;
+                Some(page.read(cx).risky_scrolled(cx))
+            })
+            .expect("Settings › AI")
+        };
+        let at_top = scrolled(ui);
+        // In the box's padding, right of the text: the bar's strip.
+        let field = ui.bounds("ai-risky");
+        let x = field.right() - gpui::px(4.);
+        ui.flick(
+            gpui::point(x, field.top() + gpui::px(10.)),
+            gpui::point(x, field.bottom() + gpui::px(40.)),
+            Duration::ZERO,
+        );
+        ui.draw();
+        assert!(scrolled(ui) > at_top + gpui::px(100.), "{:?} from {at_top:?}", scrolled(ui));
+    }
+);

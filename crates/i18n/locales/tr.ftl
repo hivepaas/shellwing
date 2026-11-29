@@ -459,8 +459,8 @@ te371b0dd = Riskli: bu sözcüklerden birini içeren bir komut sizi bekler; her 
 # The usual list
 tcc58d242 = Olağan liste
 
-# The usual list has lines this one does not: {lines}.
-t4aac2bc8 = Olağan listede bu listede olmayan satırlar var: { $lines }.
+# Lines of the usual list this one does not have: a click puts one in where the cursor is in the list, or at its end.
+t99899f7d = Olağan listede olup bu listede olmayan satırlar: bir tıklama, satırı listedeki imlecin olduğu yere ya da listenin sonuna koyar.
 
 # Add them
 t2ad0d606 = Ekle

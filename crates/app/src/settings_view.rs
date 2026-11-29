@@ -439,6 +439,12 @@ impl SettingsView {
             .clone()
     }
 
+    /// Settings › AI, once shown.
+    #[cfg(all(test, feature = "ui-tests"))]
+    pub fn ai_page(&self) -> Option<Entity<crate::ai_view::AiView>> {
+        self.ai.clone()
+    }
+
     /// Settings › AI, its form open to give `hosts` (specs).
     pub fn give_hosts(&mut self, hosts: Vec<String>, window: &mut Window, cx: &mut Context<Self>) {
         self.page = Page::Ai;
