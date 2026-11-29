@@ -184,6 +184,9 @@ t5f515591 = 尋找主機
 # A command with these words waits
 t1678b953 = 含有這些文字的指令會等待
 
+# Try a command: sudo rm -f -r /srv/old
+teae21d5e = 試一條指令：sudo rm -f -r /srv/old
+
 # Local folders
 t285839dd = 本機資料夾
 
@@ -450,6 +453,21 @@ te371b0dd = 風險：含有以下任一項（每行一項）的指令會等你�
 
 # The usual list
 tcc58d242 = 預設清單
+
+# The usual list has lines this one does not: {lines}.
+t4aac2bc8 = 預設清單中有此清單沒有的行：{ $lines }。
+
+# Add them
+t2ad0d606 = 加入
+
+# It runs at once where risky ones wait: no line of the list is in it.
+t3bec247c = 在風險指令需要等待的地方，它會立即執行：其中沒有清單裡的任何一行。
+
+# It waits for you: shellwing cannot tell what it runs, its program coming from a variable, another command or a pipe.
+t8810b528 = 它正在等你確認：shellwing 無法判斷它執行的是什麼，因為其程式來自變數、另一個指令或管線。
+
+# It waits for you: it has {words}, from the risky list.
+tf2b709df = 它正在等你確認：其中含有 { $words }，屬於風險清單。
 
 # Kept on this computer, as plain text, in parts of {part} MB: what each command printed, its first 64 KB. When they are more than this, the oldest part goes. AI activity shows the last 1000, and clears them all.
 tc60b799b = 以純文字保存在本機，每 { $part } MB 一個檔案：每個命令輸出的前 64 KB。超過此值時，最舊的檔案會被刪除。AI 活動顯示最近 1000 個，並可全部清除。

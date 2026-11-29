@@ -191,6 +191,8 @@ pub struct AiView {
     filter: Entity<TextInput>,
     /// The risky list, a line each.
     risky: Entity<TextInput>,
+    /// A command to try against the list: whether it would wait, and why.
+    try_command: Entity<TextInput>,
     /// How much AI activity this computer keeps, in MB.
     activity_mb: Entity<TextInput>,
     /// How long sudo's password may be kept for an agent, in minutes.
@@ -222,22 +224,13 @@ impl AiView {
         });
         // Kept as it is typed: a line each, the empty ones left out.
         cx.subscribe(&risky, |v: &mut AiView, input, _: &Changed, cx| {
-            let lines: Vec<String> = input
-                .read(cx)
-                .text()
-                .lines()
-                .map(str::trim)
-                .filter(|l| !l.is_empty())
-                .map(str::to_string)
-                .collect();
-            // The usual list is kept as such, so it follows the app's.
-            let usual = lines
-                .iter()
-                .map(String::as_str)
-                .eq(shellwing_config::DEFAULT_RISKY.iter().copied());
-            v.change(cx, |s| s.risky = (!usual).then_some(lines));
+            let lines = risky_lines(input.read(cx).text());
+            v.change(cx, |s| s.risky = kept_risky(lines));
         })
         .detach();
+        let try_command = crate::input::said(cx, || tr!("Try a command: sudo rm -f -r /srv/old"));
+        cx.subscribe(&try_command, |_, _, _: &Changed, cx| cx.notify())
+            .detach();
         let mb = workspace
             .upgrade()
             .and_then(|w| w.read(cx).ai_snapshot(cx).state.activity_mb)
@@ -290,6 +283,7 @@ impl AiView {
             hosts_drag: Default::default(),
             filter,
             risky,
+            try_command,
             activity_mb,
             sudo_minutes,
             mono: SharedString::default(),
@@ -1528,6 +1522,15 @@ impl AiView {
         }
         let focused = self.risky.focus_handle(cx).is_focused(window);
         let usual = snap.state.risky.is_none();
+        let lines = snap.state.risky();
+        // The usual list's lines this one has not, as the app gains some.
+        let lacks: Vec<&str> = shellwing_config::DEFAULT_RISKY
+            .iter()
+            .copied()
+            .filter(|d| !lines.iter().any(|l| l.trim().eq_ignore_ascii_case(d)))
+            .collect();
+        let trying = self.try_command.focus_handle(cx).is_focused(window);
+        let tried = self.try_command.read(cx).text().trim().to_string();
         div()
             .flex()
             .flex_col()
@@ -1582,7 +1585,100 @@ impl AiView {
                     .text_size(ui(12.5))
                     .child(self.risky.clone()),
             )
+            .when(!usual && !lacks.is_empty(), |d| {
+                let missing = lacks.iter().map(|l| l.to_string()).collect::<Vec<_>>();
+                d.child(
+                    div()
+                        .debug_selector(|| "ai-risky-lacks".into())
+                        .flex()
+                        .items_center()
+                        .gap(px(10.))
+                        .child(div().flex_1().min_w_0().child(hint_text(&tr!(
+                            "The usual list has lines this one does not: {lines}.",
+                            lines = lacks.join(", ")
+                        ))))
+                        .child(
+                            outline_button("ai-risky-add-usual", &tr!("Add them"))
+                                .flex_shrink_0()
+                                .h(px(26.))
+                                .text_size(ui(12.))
+                                .on_click(cx.listener(move |v, _, _, cx| {
+                                    let mut lines = risky_lines(v.risky.read(cx).text());
+                                    lines.extend(missing.iter().cloned());
+                                    let text = lines.join("\n");
+                                    v.change(cx, |s| s.risky = kept_risky(lines));
+                                    v.risky.update(cx, |i, cx| i.set_text(&text, 0..0, cx));
+                                })),
+                        ),
+                )
+            })
+            .child(
+                div()
+                    .debug_selector(|| "ai-risky-try".into())
+                    .px(px(10.))
+                    .py(px(6.))
+                    .rounded(px(8.))
+                    .border_1()
+                    .border_color(rgb(if trying {
+                        colors().accent
+                    } else {
+                        colors().field_edge
+                    }))
+                    .bg(rgb(colors().field))
+                    .font_family(self.mono.clone())
+                    .text_size(ui(12.5))
+                    .child(self.try_command.clone()),
+            )
+            .when(!tried.is_empty(), |d| {
+                let why = shellwing_core::ai::risky(&tried, &lines);
+                let (verdict, text) = match why.as_deref() {
+                    None => (
+                        "runs",
+                        tr!("It runs at once where risky ones wait: no line of the list is in it."),
+                    ),
+                    Some(shellwing_core::ai::UNREADABLE) => (
+                        "unreadable",
+                        tr!("It waits for you: shellwing cannot tell what it runs, its program coming from a variable, another command or a pipe."),
+                    ),
+                    Some(words) => (
+                        "waits",
+                        tr!(
+                            "It waits for you: it has {words}, from the risky list.",
+                            words = words.to_string()
+                        ),
+                    ),
+                };
+                d.child(
+                    div()
+                        .debug_selector(move || format!("ai-risky-verdict:{verdict}"))
+                        .text_size(ui(12.5))
+                        .text_color(rgb(if verdict == "runs" {
+                            colors().muted
+                        } else {
+                            colors().warn
+                        }))
+                        .child(text),
+                )
+            })
     }
+}
+
+/// The risky list as typed: a line each, the empty ones left out.
+fn risky_lines(text: &str) -> Vec<String> {
+    text.lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .map(str::to_string)
+        .collect()
+}
+
+/// The risky list to keep: None for the usual one, so it follows the app's.
+fn kept_risky(lines: Vec<String>) -> Option<Vec<String>> {
+    let usual = lines
+        .iter()
+        .map(String::as_str)
+        .eq(shellwing_config::DEFAULT_RISKY.iter().copied());
+    (!usual).then_some(lines)
 }
 
 fn heading(s: &str) -> gpui::Div {

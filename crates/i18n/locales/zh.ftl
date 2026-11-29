@@ -184,6 +184,9 @@ t5f515591 = 查找主机
 # A command with these words waits
 t1678b953 = 含有这些词语的命令会等待
 
+# Try a command: sudo rm -f -r /srv/old
+teae21d5e = 试一条命令：sudo rm -f -r /srv/old
+
 # Local folders
 t285839dd = 本地文件夹
 
@@ -447,6 +450,21 @@ te371b0dd = 危险：含有其中任何一项的命令会等你确认（每行�
 
 # The usual list
 tcc58d242 = 默认列表
+
+# The usual list has lines this one does not: {lines}.
+t4aac2bc8 = 默认列表中有此列表没有的行：{ $lines }。
+
+# Add them
+t2ad0d606 = 添加
+
+# It runs at once where risky ones wait: no line of the list is in it.
+t3bec247c = 在危险命令需要等待的地方，它会立即运行：其中没有列表里的任何一行。
+
+# It waits for you: shellwing cannot tell what it runs, its program coming from a variable, another command or a pipe.
+t8810b528 = 它在等你确认：shellwing 无法判断它运行的是什么，因为其程序来自变量、另一条命令或管道。
+
+# It waits for you: it has {words}, from the risky list.
+tf2b709df = 它在等你确认：其中含有危险列表里的 { $words }。
 
 # Kept on this computer, as plain text, in parts of {part} MB: what each command printed, its first 64 KB. When they are more than this, the oldest part goes. AI activity shows the last 1000, and clears them all.
 tc60b799b = 以明文保存在本机，每 { $part } MB 一个文件：每条命令输出的前 64 KB。超过此值时，最旧的文件会被删除。AI 活动显示最近 1000 条，并可全部清除。

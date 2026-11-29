@@ -1328,6 +1328,12 @@ The list catches the usual ways of doing damage, so you look at them; it is
 no wall against an agent bent on getting past it. For a host that matters,
 choose *Ask every time*. *The usual list* goes back to shellwing's.
 
+*Try a command*, under the list, says as you type whether a command would
+wait, and why: the line it fits and how the command spells it
+(`rm -rf (rm -f -r)`), or that shellwing cannot tell what it runs. A list
+of your own keeps its lines when shellwing's gains some: the page says
+which it lacks, and *Add them* puts them after yours.
+
 The table puts the hosts given under each client, a card each, that its
 title folds.
 

@@ -185,6 +185,9 @@ t5f515591 = Host suchen
 # A command with these words waits
 t1678b953 = Ein Befehl mit diesen Wörtern wartet
 
+# Try a command: sudo rm -f -r /srv/old
+teae21d5e = Befehl ausprobieren: sudo rm -f -r /srv/old
+
 # Local folders
 t285839dd = Lokale Ordner
 
@@ -455,6 +458,21 @@ te371b0dd = Riskant: Ein Befehl mit einem davon, eines pro Zeile, wartet auf dic
 
 # The usual list
 tcc58d242 = Die übliche Liste
+
+# The usual list has lines this one does not: {lines}.
+t4aac2bc8 = Die übliche Liste hat Zeilen, die dieser fehlen: { $lines }.
+
+# Add them
+t2ad0d606 = Hinzufügen
+
+# It runs at once where risky ones wait: no line of the list is in it.
+t3bec247c = Wo riskante Befehle warten, läuft er sofort: Keine Zeile der Liste ist darin.
+
+# It waits for you: shellwing cannot tell what it runs, its program coming from a variable, another command or a pipe.
+t8810b528 = Er wartet auf dich: shellwing kann nicht erkennen, was er ausführt, da sein Programm aus einer Variablen, einem anderen Befehl oder einer Pipe kommt.
+
+# It waits for you: it has {words}, from the risky list.
+tf2b709df = Er wartet auf dich: Er enthält { $words }, aus der Liste riskanter Wörter.
 
 # Kept on this computer, as plain text, in parts of {part} MB: what each command printed, its first 64 KB. When they are more than this, the oldest part goes. AI activity shows the last 1000, and clears them all.
 tc60b799b = Auf diesem Computer als Klartext gespeichert, in Teilen zu { $part } MB: was jeder Befehl ausgegeben hat, die ersten 64 KB davon. Sind es mehr als das, geht der älteste Teil. Die AI-Aktivität zeigt die letzten 1000 und leert alle.

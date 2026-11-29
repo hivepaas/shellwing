@@ -184,6 +184,9 @@ t5f515591 = Cari host
 # A command with these words waits
 t1678b953 = Perintah dengan kata-kata ini menunggu
 
+# Try a command: sudo rm -f -r /srv/old
+teae21d5e = Coba perintah: sudo rm -f -r /srv/old
+
 # Local folders
 t285839dd = Folder lokal
 
@@ -450,6 +453,21 @@ te371b0dd = Berisiko: perintah dengan salah satu kata ini, satu per baris, menun
 
 # The usual list
 tcc58d242 = Daftar bawaan
+
+# The usual list has lines this one does not: {lines}.
+t4aac2bc8 = Daftar bawaan punya baris yang tidak ada di daftar ini: { $lines }.
+
+# Add them
+t2ad0d606 = Tambahkan
+
+# It runs at once where risky ones wait: no line of the list is in it.
+t3bec247c = Di tempat perintah berisiko menunggu, perintah ini langsung berjalan: tidak ada baris daftar di dalamnya.
+
+# It waits for you: shellwing cannot tell what it runs, its program coming from a variable, another command or a pipe.
+t8810b528 = Perintah ini menunggu Anda: shellwing tidak dapat mengetahui apa yang dijalankannya, karena programnya berasal dari variabel, perintah lain, atau pipe.
+
+# It waits for you: it has {words}, from the risky list.
+tf2b709df = Perintah ini menunggu Anda: perintah ini memuat { $words }, dari daftar kata berisiko.
 
 # Kept on this computer, as plain text, in parts of {part} MB: what each command printed, its first 64 KB. When they are more than this, the oldest part goes. AI activity shows the last 1000, and clears them all.
 tc60b799b = Disimpan di komputer ini sebagai teks biasa, dalam bagian { $part } MB: keluaran setiap perintah, 64 KB pertamanya. Jika lebih dari ini, bagian tertua dihapus. Aktivitas AI menampilkan 1000 terakhir, dan dapat mengosongkan semuanya.

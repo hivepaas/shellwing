@@ -187,6 +187,9 @@ t5f515591 = Знайдіть хост
 # A command with these words waits
 t1678b953 = Команда з цими словами чекає
 
+# Try a command: sudo rm -f -r /srv/old
+teae21d5e = Перевірити команду: sudo rm -f -r /srv/old
+
 # Local folders
 t285839dd = Локальні папки
 
@@ -465,6 +468,21 @@ te371b0dd = Ризиковані: команда з будь-яким із ци�
 
 # The usual list
 tcc58d242 = Звичайний список
+
+# The usual list has lines this one does not: {lines}.
+t4aac2bc8 = У звичайному списку є рядки, яких немає в цьому: { $lines }.
+
+# Add them
+t2ad0d606 = Додати їх
+
+# It runs at once where risky ones wait: no line of the list is in it.
+t3bec247c = Там, де ризиковані команди чекають, вона виконається одразу: у ній немає жодного рядка списку.
+
+# It waits for you: shellwing cannot tell what it runs, its program coming from a variable, another command or a pipe.
+t8810b528 = Команда чекає на вас: shellwing не може зрозуміти, що вона запускає, — її програма береться зі змінної, іншої команди або конвеєра.
+
+# It waits for you: it has {words}, from the risky list.
+tf2b709df = Команда чекає на вас: у ній є { $words } зі списку ризикованих.
 
 # Kept on this computer, as plain text, in parts of {part} MB: what each command printed, its first 64 KB. When they are more than this, the oldest part goes. AI activity shows the last 1000, and clears them all.
 tc60b799b = Зберігається на цьому комп’ютері відкритим текстом, частинами по { $part } МБ: вивід кожної команди, його перші 64 КБ. Коли більше за це, найстаріша частина видаляється. Активність AI показує останні 1000 і очищає все.

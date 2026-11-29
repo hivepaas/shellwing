@@ -1706,3 +1706,49 @@ scenario!(
         assert_eq!(ui.view(|v, _| v.session().spec.clone()), "web");
     }
 );
+
+scenario!(
+    /// Settings › AI tries a command against the risky list, as it is now:
+    /// whether it would wait, and why. A list of the person's own that lacks
+    /// lines of the usual one says so, and adds them.
+    a_command_is_tried_against_the_risky_list,
+    |ui| {
+        ui.open();
+        ui.ws(|ws, window, cx| ws.open_settings(Page::Ai, window, cx));
+        assert!(ui.find("ai-risky-lacks").is_none(), "the usual list lacks nothing");
+        assert!(ui.find("ai-risky-verdict:runs").is_none(), "nothing tried yet");
+        let tried = |ui: &mut Ui, command: &str, verdict: &str| {
+            ui.click("ai-risky-try");
+            ui.keys("ctrl-a");
+            ui.type_text(command);
+            let selector = format!("ai-risky-verdict:{verdict}");
+            assert!(ui.find(&selector).is_some(), "{command}: not {verdict}");
+        };
+        tried(ui, "sudo rm -f -r /srv/old", "waits");
+        tried(ui, "df -h /", "runs");
+        tried(ui, "$CMD --now", "unreadable");
+        tried(ui, "sudo systemctl stop nginx", "waits");
+
+        // A list of the person's own: tried against it, as typed.
+        ui.click("ai-risky");
+        ui.keys("ctrl-a");
+        ui.type_text("rm -rf\nhostname");
+        let kept = ui.ws(|ws, _, cx| ws.ai_snapshot(cx).state.risky.clone());
+        assert_eq!(kept, Some(vec!["rm -rf".to_string(), "hostname".to_string()]));
+        assert!(ui.find("ai-risky-lacks").is_some(), "it lacks lines of the usual list");
+        tried(ui, "hostname", "waits");
+        tried(ui, "sudo systemctl stop nginx", "runs");
+
+        // Its own lines kept, and the usual list's after them.
+        ui.click("ai-risky-add-usual");
+        let kept = ui
+            .ws(|ws, _, cx| ws.ai_snapshot(cx).state.risky.clone())
+            .expect("a list of its own");
+        assert_eq!(&kept[..2], ["rm -rf", "hostname"]);
+        let usual = shellwing_config::DEFAULT_RISKY;
+        assert_eq!(kept.len(), 1 + usual.len(), "rm -rf is not there twice");
+        assert!(usual.iter().all(|u| kept.iter().any(|k| k == u)));
+        assert!(ui.find("ai-risky-lacks").is_none());
+        tried(ui, "sudo systemctl stop nginx", "waits");
+    }
+);

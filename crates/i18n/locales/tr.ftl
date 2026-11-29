@@ -185,6 +185,9 @@ t5f515591 = Bir ana makine arayın
 # A command with these words waits
 t1678b953 = Bu sözcükleri içeren bir komut bekler
 
+# Try a command: sudo rm -f -r /srv/old
+teae21d5e = Bir komut deneyin: sudo rm -f -r /srv/old
+
 # Local folders
 t285839dd = Yerel klasörler
 
@@ -455,6 +458,21 @@ te371b0dd = Riskli: bu sözcüklerden birini içeren bir komut sizi bekler; her 
 
 # The usual list
 tcc58d242 = Olağan liste
+
+# The usual list has lines this one does not: {lines}.
+t4aac2bc8 = Olağan listede bu listede olmayan satırlar var: { $lines }.
+
+# Add them
+t2ad0d606 = Ekle
+
+# It runs at once where risky ones wait: no line of the list is in it.
+t3bec247c = Riskli komutların beklediği yerde hemen çalışır: listenin hiçbir satırını içermiyor.
+
+# It waits for you: shellwing cannot tell what it runs, its program coming from a variable, another command or a pipe.
+t8810b528 = Sizi bekliyor: programı bir değişkenden, başka bir komuttan veya bir borudan geldiği için shellwing neyi çalıştırdığını anlayamıyor.
+
+# It waits for you: it has {words}, from the risky list.
+tf2b709df = Sizi bekliyor: riskli listeden { $words } içeriyor.
 
 # Kept on this computer, as plain text, in parts of {part} MB: what each command printed, its first 64 KB. When they are more than this, the oldest part goes. AI activity shows the last 1000, and clears them all.
 tc60b799b = Bu bilgisayarda düz metin olarak, { $part } MB’lık parçalarla saklanır: her komutun çıktısının ilk 64 KB’ı. Bundan fazlası olunca en eski parça silinir. AI etkinliği son 1000 komutu gösterir ve hepsini temizler.
