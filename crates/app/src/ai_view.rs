@@ -184,6 +184,10 @@ pub struct AiView {
     giving: Option<Giving>,
     /// Clients whose hosts the table folds away, by id.
     folded: BTreeSet<String>,
+    /// The hosts to give, a list of its own in the page: its scroll, and a
+    /// drag of its bar's thumb.
+    hosts_scroll: gpui::ScrollHandle,
+    hosts_drag: crate::scrollbar::Drag,
     filter: Entity<TextInput>,
     /// The risky list, a line each.
     risky: Entity<TextInput>,
@@ -282,6 +286,8 @@ impl AiView {
             showing: None,
             giving: None,
             folded: BTreeSet::new(),
+            hosts_scroll: gpui::ScrollHandle::new(),
+            hosts_drag: Default::default(),
             filter,
             risky,
             activity_mb,
@@ -1066,11 +1072,24 @@ impl AiView {
             .unwrap_or_default();
         let mut hosts = div()
             .id("ai-hosts")
+            .debug_selector(|| "ai-hosts".into())
             .flex()
             .flex_col()
             .gap(px(2.))
             .max_h(px(300.))
-            .overflow_y_scroll();
+            .overflow_y_scroll()
+            .track_scroll(&self.hosts_scroll)
+            .on_scroll_wheel({
+                // GPUI scrolls every list under the mouse, the page too: a
+                // list longer than it shows keeps the wheel to itself (its
+                // own scroll has run by then).
+                let scroll = self.hosts_scroll.clone();
+                move |_, _, cx| {
+                    if scroll.max_offset().y > px(0.) {
+                        cx.stop_propagation();
+                    }
+                }
+            });
         for p in &snap.picks {
             let shown: Vec<_> = p
                 .hosts
@@ -1301,7 +1320,17 @@ impl AiView {
                     .bg(rgb(colors().field))
                     .child(self.filter.clone()),
             )
-            .child(hosts)
+            // The bar every list has, over it: the wheel scrolls the page
+            // around it too, so the list is dragged by its own.
+            .child(
+                div()
+                    .relative()
+                    .child(hosts)
+                    .child(crate::scrollbar::overlay(
+                        self.hosts_scroll.clone(),
+                        self.hosts_drag.clone(),
+                    )),
+            )
             .child(chosen)
             .child(label_text(&tr!("To")))
             .child(clients)
