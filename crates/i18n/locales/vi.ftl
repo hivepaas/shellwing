@@ -184,6 +184,9 @@ t5f515591 = Tìm máy chủ
 # A command with these words waits
 t1678b953 = Lệnh có những từ này sẽ chờ
 
+# Try a command: sudo rm -f -r /srv/old
+teae21d5e = Thử một lệnh: sudo rm -f -r /srv/old
+
 # Local folders
 t285839dd = Thư mục trên máy
 
@@ -447,6 +450,21 @@ te371b0dd = Rủi ro: lệnh có bất kỳ từ nào sau đây, mỗi từ mộ
 
 # The usual list
 tcc58d242 = Danh sách mặc định
+
+# The usual list has lines this one does not: {lines}.
+t4aac2bc8 = Danh sách mặc định có những dòng mà danh sách này chưa có: { $lines }.
+
+# Add them
+t2ad0d606 = Thêm vào
+
+# It runs at once where risky ones wait: no line of the list is in it.
+t3bec247c = Ở nơi lệnh rủi ro phải chờ, lệnh này chạy ngay: nó không có dòng nào của danh sách.
+
+# It waits for you: shellwing cannot tell what it runs, its program coming from a variable, another command or a pipe.
+t8810b528 = Lệnh đang chờ bạn: shellwing không biết được nó chạy gì, vì chương trình của nó đến từ một biến, một lệnh khác hoặc một pipe.
+
+# It waits for you: it has {words}, from the risky list.
+tf2b709df = Lệnh đang chờ bạn: nó có { $words }, thuộc danh sách rủi ro.
 
 # Kept on this computer, as plain text, in parts of {part} MB: what each command printed, its first 64 KB. When they are more than this, the oldest part goes. AI activity shows the last 1000, and clears them all.
 tc60b799b = Được lưu trên máy này dưới dạng văn bản thường, chia thành các phần { $part } MB: output của mỗi lệnh, 64 KB đầu. Khi vượt mức này, phần cũ nhất bị xoá. Hoạt động AI hiện 1000 lệnh gần nhất, và có thể xoá tất cả.

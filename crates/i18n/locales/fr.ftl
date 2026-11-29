@@ -185,6 +185,9 @@ t5f515591 = Cherchez un serveur
 # A command with these words waits
 t1678b953 = Une commande avec ces mots attend
 
+# Try a command: sudo rm -f -r /srv/old
+teae21d5e = Essayer une commande : sudo rm -f -r /srv/old
+
 # Local folders
 t285839dd = Dossiers locaux
 
@@ -455,6 +458,21 @@ te371b0dd = Risqué : une commande contenant l'un de ces mots, un par ligne, vou
 
 # The usual list
 tcc58d242 = La liste habituelle
+
+# The usual list has lines this one does not: {lines}.
+t4aac2bc8 = La liste habituelle a des lignes que celle-ci n’a pas : { $lines }.
+
+# Add them
+t2ad0d606 = Les ajouter
+
+# It runs at once where risky ones wait: no line of the list is in it.
+t3bec247c = Là où les commandes risquées attendent, elle s’exécute aussitôt : aucune ligne de la liste ne s’y trouve.
+
+# It waits for you: shellwing cannot tell what it runs, its program coming from a variable, another command or a pipe.
+t8810b528 = La commande vous attend : shellwing ne peut pas savoir ce qu’elle exécute, son programme venant d’une variable, d’une autre commande ou d’un pipe.
+
+# It waits for you: it has {words}, from the risky list.
+tf2b709df = La commande vous attend : elle contient { $words }, de la liste des mots risqués.
 
 # Kept on this computer, as plain text, in parts of {part} MB: what each command printed, its first 64 KB. When they are more than this, the oldest part goes. AI activity shows the last 1000, and clears them all.
 tc60b799b = Gardée sur cet ordinateur, en texte clair, par parties de { $part } Mo : ce que chaque commande a affiché, ses 64 premiers Ko. Au-delà de cette taille, la partie la plus ancienne part. L’Activité AI montre les 1000 dernières, et les vide toutes.

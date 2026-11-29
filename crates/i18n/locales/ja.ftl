@@ -184,6 +184,9 @@ t5f515591 = ホストを検索
 # A command with these words waits
 t1678b953 = これらの語を含むコマンドは待機します
 
+# Try a command: sudo rm -f -r /srv/old
+teae21d5e = コマンドを試す: sudo rm -f -r /srv/old
+
 # Local folders
 t285839dd = ローカルフォルダ
 
@@ -447,6 +450,21 @@ te371b0dd = 危険：これらのいずれかを含むコマンドは指示を�
 
 # The usual list
 tcc58d242 = 標準のリスト
+
+# The usual list has lines this one does not: {lines}.
+t4aac2bc8 = 標準のリストには、このリストにない行があります: { $lines }。
+
+# Add them
+t2ad0d606 = 追加する
+
+# It runs at once where risky ones wait: no line of the list is in it.
+t3bec247c = 危険なコマンドを待たせる設定でも、すぐに実行されます。リストのどの行も含まれていません。
+
+# It waits for you: shellwing cannot tell what it runs, its program coming from a variable, another command or a pipe.
+t8810b528 = 指示を待ちます。プログラムが変数、別のコマンド、またはパイプから来るため、shellwing には何が実行されるか判断できません。
+
+# It waits for you: it has {words}, from the risky list.
+tf2b709df = 指示を待ちます。危険リストにある { $words } が含まれています。
 
 # Kept on this computer, as plain text, in parts of {part} MB: what each command printed, its first 64 KB. When they are more than this, the oldest part goes. AI activity shows the last 1000, and clears them all.
 tc60b799b = このコンピュータに平文で、{ $part } MB ずつのファイルに分けて保存されます: 各コマンドの出力の先頭 64 KB。この量を超えると最も古いファイルから消えます。AI アクティビティには直近 1000 件が表示され、すべて消去できます。

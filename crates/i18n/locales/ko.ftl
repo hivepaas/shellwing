@@ -184,6 +184,9 @@ t5f515591 = 호스트 찾기
 # A command with these words waits
 t1678b953 = 이 단어가 들어간 명령은 대기합니다
 
+# Try a command: sudo rm -f -r /srv/old
+teae21d5e = 명령 시험해 보기: sudo rm -f -r /srv/old
+
 # Local folders
 t285839dd = 로컬 폴더
 
@@ -447,6 +450,21 @@ te371b0dd = 위험: 이 중 하나라도 들어간 명령은 지시를 기다립
 
 # The usual list
 tcc58d242 = 기본 목록
+
+# The usual list has lines this one does not: {lines}.
+t4aac2bc8 = 기본 목록에는 이 목록에 없는 줄이 있습니다: { $lines }.
+
+# Add them
+t2ad0d606 = 추가
+
+# It runs at once where risky ones wait: no line of the list is in it.
+t3bec247c = 위험한 명령이 기다리는 곳에서도 바로 실행됩니다. 목록의 어떤 줄도 들어 있지 않습니다.
+
+# It waits for you: shellwing cannot tell what it runs, its program coming from a variable, another command or a pipe.
+t8810b528 = 지시를 기다립니다. 프로그램이 변수, 다른 명령 또는 파이프에서 오므로 shellwing은 무엇이 실행되는지 알 수 없습니다.
+
+# It waits for you: it has {words}, from the risky list.
+tf2b709df = 지시를 기다립니다. 위험 목록에 있는 { $words }이(가) 들어 있습니다.
 
 # Kept on this computer, as plain text, in parts of {part} MB: what each command printed, its first 64 KB. When they are more than this, the oldest part goes. AI activity shows the last 1000, and clears them all.
 tc60b799b = 이 컴퓨터에 평문으로, { $part } MB씩 나눠 보관됩니다: 각 명령 출력의 처음 64 KB. 이 크기를 넘으면 가장 오래된 부분이 지워집니다. AI 활동은 최근 1000개를 보여 주고, 모두 지울 수 있습니다.

@@ -709,7 +709,9 @@ impl Ui {
             last = Some(at.y);
             let mut vcx = gpui::VisualTestContext::from_window(self.window().into(), &self.cx);
             vcx.simulate_event(gpui::ScrollWheelEvent {
-                position: list.center(),
+                // At its left edge, in its margin: the middle may be over
+                // what scrolls on its own, as a long text field.
+                position: gpui::point(list.left() + gpui::px(4.), list.center().y),
                 delta: gpui::ScrollDelta::Lines(gpui::point(0., delta)),
                 ..Default::default()
             });
