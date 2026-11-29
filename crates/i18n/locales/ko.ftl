@@ -451,8 +451,8 @@ te371b0dd = 위험: 이 중 하나라도 들어간 명령은 지시를 기다립
 # The usual list
 tcc58d242 = 기본 목록
 
-# The usual list has lines this one does not: {lines}.
-t4aac2bc8 = 기본 목록에는 이 목록에 없는 줄이 있습니다: { $lines }.
+# Lines of the usual list this one does not have: a click puts one in where the cursor is in the list, or at its end.
+t99899f7d = 기본 목록에는 있지만 이 목록에는 없는 줄입니다. 클릭하면 목록의 커서 위치나 목록 끝에 넣습니다.
 
 # Add them
 t2ad0d606 = 추가

@@ -141,6 +141,24 @@ pub fn said<V: 'static>(
     cx.new(|cx| TextInput::said(placeholder, cx))
 }
 
+/// Where in `text` lines `joined` go as lines of their own, for a cursor
+/// at `at`, and what goes there: before the line `at` starts, after the one
+/// it is within or ends.
+fn where_lines_go(text: &str, at: usize, joined: &str) -> (usize, String) {
+    let len = text.len();
+    let at = at.min(len);
+    let line_start = at == 0 || text.as_bytes()[at - 1] == b'\n';
+    if line_start && at < len {
+        (at, format!("{joined}\n"))
+    } else if line_start {
+        // At the end, after a new line or in no text.
+        (at, joined.to_string())
+    } else {
+        let end = text[at..].find('\n').map_or(len, |i| at + i);
+        (end, format!("\n{joined}"))
+    }
+}
+
 /// The word around `offset` in `text`: a run of letters and digits, or of
 /// what is neither. A click just past a word's end (the right half of its
 /// last letter) takes that word.
@@ -459,6 +477,23 @@ impl TextInput {
         self.marked = None;
         cx.emit(Changed);
         cx.notify();
+    }
+
+    /// Puts `lines` in as lines of their own, one step to undo: where the
+    /// cursor is at a line's start, after its line where it is within one,
+    /// or at the end when `at_end`. The cursor ends after them, so the
+    /// next ones follow.
+    pub fn insert_lines(&mut self, lines: &[String], at_end: bool, cx: &mut Context<Self>) {
+        if lines.is_empty() {
+            return;
+        }
+        let at = if at_end {
+            self.content.len()
+        } else {
+            self.cursor()
+        };
+        let (at, put) = where_lines_go(&self.content, at, &lines.join("\n"));
+        self.replace(at..at, &put, cx);
     }
 
     fn cursor(&self) -> usize {
@@ -1571,7 +1606,27 @@ impl Element for AreaElement {
 
 #[cfg(test)]
 mod tests {
-    use super::{Paint, runs, word_around};
+    use super::{Paint, runs, where_lines_go, word_around};
+
+    #[test]
+    fn lines_go_in_as_lines_of_their_own() {
+        let put = |text: &str, at: usize| {
+            let (at, put) = where_lines_go(text, at, "x\ny");
+            format!("{}{put}{}", &text[..at], &text[at..])
+        };
+        assert_eq!(put("", 0), "x\ny");
+        assert_eq!(put("a\nb", 0), "x\ny\na\nb", "before the first");
+        assert_eq!(put("a\nb", 2), "a\nx\ny\nb", "before the second");
+        assert_eq!(
+            put("ab\ncd", 1),
+            "ab\nx\ny\ncd",
+            "after the one it is within"
+        );
+        assert_eq!(put("ab\ncd", 2), "ab\nx\ny\ncd", "after the one it ends");
+        assert_eq!(put("ab\ncd", 5), "ab\ncd\nx\ny", "after the last");
+        assert_eq!(put("ab\n", 3), "ab\nx\ny", "on the empty last line");
+        assert_eq!(put("ab", 99), "ab\nx\ny", "past the end: at it");
+    }
 
     #[test]
     fn code_is_painted_by_part_and_the_selection_goes_over_it() {

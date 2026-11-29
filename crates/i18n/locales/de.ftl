@@ -459,8 +459,8 @@ te371b0dd = Riskant: Ein Befehl mit einem davon, eines pro Zeile, wartet auf dic
 # The usual list
 tcc58d242 = Die übliche Liste
 
-# The usual list has lines this one does not: {lines}.
-t4aac2bc8 = Die übliche Liste hat Zeilen, die dieser fehlen: { $lines }.
+# Lines of the usual list this one does not have: a click puts one in where the cursor is in the list, or at its end.
+t99899f7d = Zeilen der üblichen Liste, die dieser fehlen: Ein Klick fügt eine dort ein, wo der Cursor in der Liste steht, oder an ihrem Ende.
 
 # Add them
 t2ad0d606 = Hinzufügen

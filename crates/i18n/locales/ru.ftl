@@ -469,8 +469,8 @@ te371b0dd = Рискованные: команда с любым из этих �
 # The usual list
 tcc58d242 = Обычный список
 
-# The usual list has lines this one does not: {lines}.
-t4aac2bc8 = В обычном списке есть строки, которых нет в этом: { $lines }.
+# Lines of the usual list this one does not have: a click puts one in where the cursor is in the list, or at its end.
+t99899f7d = Строки обычного списка, которых нет в этом: щелчок вставляет строку туда, где стоит курсор в списке, или в его конец.
 
 # Add them
 t2ad0d606 = Добавить их

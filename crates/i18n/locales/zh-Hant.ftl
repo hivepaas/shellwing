@@ -454,8 +454,8 @@ te371b0dd = 風險：含有以下任一項（每行一項）的指令會等你�
 # The usual list
 tcc58d242 = 預設清單
 
-# The usual list has lines this one does not: {lines}.
-t4aac2bc8 = 預設清單中有此清單沒有的行：{ $lines }。
+# Lines of the usual list this one does not have: a click puts one in where the cursor is in the list, or at its end.
+t99899f7d = 預設清單中有而此清單沒有的行：點一下即可將其插入清單中游標所在處，或清單末尾。
 
 # Add them
 t2ad0d606 = 加入

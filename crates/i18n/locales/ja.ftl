@@ -451,8 +451,8 @@ te371b0dd = 危険：これらのいずれかを含むコマンドは指示を�
 # The usual list
 tcc58d242 = 標準のリスト
 
-# The usual list has lines this one does not: {lines}.
-t4aac2bc8 = 標準のリストには、このリストにない行があります: { $lines }。
+# Lines of the usual list this one does not have: a click puts one in where the cursor is in the list, or at its end.
+t99899f7d = 標準のリストにあって、このリストにない行です。クリックすると、リスト内のカーソル位置、またはリストの末尾に追加します。
 
 # Add them
 t2ad0d606 = 追加する

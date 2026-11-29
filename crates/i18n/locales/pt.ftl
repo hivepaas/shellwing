@@ -459,8 +459,8 @@ te371b0dd = Arriscados: um comando com qualquer uma destas, uma por linha, esper
 # The usual list
 tcc58d242 = A lista de sempre
 
-# The usual list has lines this one does not: {lines}.
-t4aac2bc8 = A lista de sempre tem linhas que esta não tem: { $lines }.
+# Lines of the usual list this one does not have: a click puts one in where the cursor is in the list, or at its end.
+t99899f7d = Linhas da lista de sempre que esta não tem: um clique coloca uma onde está o cursor na lista, ou no final.
 
 # Add them
 t2ad0d606 = Adicioná-las
