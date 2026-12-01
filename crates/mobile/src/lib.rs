@@ -2010,11 +2010,13 @@ mod tests {
                 true,
                 vec![],
                 false,
+                true,
                 Some("# df -h".into()),
             )
             .expect("note");
         assert_eq!(app.notes(None)[0].title, "Disk");
         assert!(app.notes(None)[0].markdown);
+        assert!(app.notes(None)[0].shown_to_ai, "about no host, shown to AI");
         assert_eq!(app.note_text(note.clone()).expect("text"), "# df -h");
         let pi = app
             .save_note(
@@ -2024,6 +2026,7 @@ mod tests {
                 false,
                 vec!["pi".into()],
                 true,
+                false,
                 Some("secret".into()),
             )
             .expect("note");
@@ -2038,6 +2041,7 @@ mod tests {
             false,
             vec![],
             true,
+            false,
             None,
         )
         .expect("saved");

@@ -112,6 +112,7 @@ fun NoteEditorScreen(model: AppModel, note: NoteRow, onDone: () -> Unit) {
     var category by remember { mutableStateOf(note.category) }
     var markdown by remember { mutableStateOf(note.markdown) }
     var sensitive by remember { mutableStateOf(note.sensitive) }
+    var shownToAi by remember { mutableStateOf(note.shownToAi) }
     var hosts by remember { mutableStateOf(note.hosts) }
     // A sensitive note's text is not loaded until the owner says it is them.
     var shown by remember { mutableStateOf(!note.sensitive) }
@@ -138,7 +139,7 @@ fun NoteEditorScreen(model: AppModel, note: NoteRow, onDone: () -> Unit) {
         if (id.isEmpty() && title.isEmpty() && category.isEmpty() && hosts.isEmpty() && (text.isEmpty() || text == template)) return
         try {
             // A sensitive note not shown was not loaded: its text stays.
-            id = model.core?.saveNote(id, title, category, markdown, hosts, sensitive, if (shown) text else null) ?: id
+            id = model.core?.saveNote(id, title, category, markdown, hosts, sensitive, shownToAi, if (shown) text else null) ?: id
         } catch (e: Exception) {
             model.error = tr("Not saved: {error}", "error" to e.said())
         }
@@ -163,6 +164,15 @@ fun NoteEditorScreen(model: AppModel, note: NoteRow, onDone: () -> Unit) {
                             trailingIcon = { if (sensitive) Icon(Icons.Filled.Check, null) },
                             onClick = { menu = false; sensitive = !sensitive },
                         )
+                        // About no host, a note reaches no AI unless shown to it:
+                        // then any client holding Read notes on a host reads it.
+                        if (hosts.isEmpty() && !sensitive) {
+                            DropdownMenuItem(
+                                text = { Text(tr("Show to AI")) },
+                                trailingIcon = { if (shownToAi) Icon(Icons.Filled.Check, null) },
+                                onClick = { menu = false; shownToAi = !shownToAi },
+                            )
+                        }
                         DropdownMenuItem(
                             text = { Text(tr("Markdown")) },
                             trailingIcon = { if (markdown) Icon(Icons.Filled.Check, null) },
@@ -313,7 +323,7 @@ fun NoteReader(model: AppModel, note: NoteRow, session: SessionModel, onDone: ()
                     toggleTask(now, at)?.let { ticked ->
                         text = ticked
                         try {
-                            model.core?.saveNote(note.id, note.title, note.category, note.markdown, note.hosts, note.sensitive, ticked)
+                            model.core?.saveNote(note.id, note.title, note.category, note.markdown, note.hosts, note.sensitive, note.shownToAi, ticked)
                         } catch (e: Exception) {
                             model.error = e.said()
                         }

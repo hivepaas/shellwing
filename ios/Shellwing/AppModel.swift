@@ -369,13 +369,13 @@ final class AppModel: ObservableObject {
     /// Saves a note (`text` nil keeps its text); its id, or why not.
     func saveNote(
         id: String, title: String, category: String, markdown: Bool,
-        hosts: [String], sensitive: Bool, text: String?
+        hosts: [String], sensitive: Bool, shownToAi: Bool, text: String?
     ) -> Result<String, Error> {
         guard let core else { return .failure(MobileError.Failed(problem ?? "")) }
         return Result {
             try core.saveNote(
                 id: id, title: title, category: category, markdown: markdown,
-                hosts: hosts, sensitive: sensitive, text: text
+                hosts: hosts, sensitive: sensitive, shownToAi: shownToAi, text: text
             )
         }
     }
