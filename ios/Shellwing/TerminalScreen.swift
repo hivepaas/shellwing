@@ -16,7 +16,8 @@ struct TerminalScreen: View {
     @State private var reading = false
     /// What the last thing done said: a key installed, a password kept.
     @State private var said: String?
-    /// The window is wider than tall: held sideways.
+    /// The window is wider than tall: held sideways. The header then takes
+    /// one line, and the keys one row: the height it has least of.
     @State private var sideways = false
 
     var body: some View {
@@ -339,25 +340,42 @@ struct TerminalScreen: View {
     }
 
     private var header: some View {
-        HStack(spacing: 4) {
+        let oneLine = sideways
+        // Under the host's name: how it stands, or the title its shell set.
+        let under = model.title == model.spec ? model.status.said : model.title
+        return HStack(spacing: 4) {
             Button { dismiss() } label: {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 19, weight: .semibold))
-                    .frame(width: 44, height: 44)
+                    .frame(width: 44, height: oneLine ? 32 : 44)
             }
             .foregroundStyle(Dusk.accent)
             .accessibilityLabel(tr("Hosts"))
-            VStack(spacing: 1) {
+            if oneLine {
+                // The name, then the rest in brackets, on one line.
                 HStack(spacing: 7) {
                     Circle().fill(model.status.color).frame(width: 8, height: 8)
-                    Text(model.spec).font(.system(size: 16, weight: .semibold))
+                    Text(model.spec).font(.system(size: 15, weight: .semibold))
+                        .layoutPriority(1)
+                    Text("(\(under))")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Dusk.muted)
                 }
-                Text(model.title == model.spec ? model.status.said : model.title)
-                    .font(.system(size: 12))
-                    .foregroundStyle(Dusk.muted)
-                    .lineLimit(1)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity)
+            } else {
+                VStack(spacing: 1) {
+                    HStack(spacing: 7) {
+                        Circle().fill(model.status.color).frame(width: 8, height: 8)
+                        Text(model.spec).font(.system(size: 16, weight: .semibold))
+                    }
+                    Text(under)
+                        .font(.system(size: 12))
+                        .foregroundStyle(Dusk.muted)
+                        .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity)
             }
-            .frame(maxWidth: .infinity)
             Menu {
                 Button(tr("Paste"), systemImage: "doc.on.clipboard") {
                     if let s = UIPasteboard.general.string { model.paste(s) }
@@ -379,13 +397,13 @@ struct TerminalScreen: View {
             } label: {
                 Image(systemName: "ellipsis")
                     .font(.system(size: 18, weight: .semibold))
-                    .frame(width: 44, height: 44)
+                    .frame(width: 44, height: oneLine ? 32 : 44)
             }
             .foregroundStyle(Dusk.soft)
             .accessibilityLabel(tr("Actions"))
         }
         .padding(.horizontal, 6)
-        .frame(height: 52)
+        .frame(height: oneLine ? 34 : 52)
         .foregroundStyle(Dusk.text)
         .background(Dusk.chrome)
         .overlay(alignment: .bottom) { Dusk.line.frame(height: 1) }
