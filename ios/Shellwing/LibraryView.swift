@@ -793,7 +793,7 @@ struct NotesList: View {
         .toolbar {
             if session == nil {
                 NavigationLink {
-                    NoteEditor(note: NoteRow(id: "", title: "", category: "", markdown: true, sensitive: false, size: 0, hosts: [], here: false))
+                    NoteEditor(note: NoteRow(id: "", title: "", category: "", markdown: true, sensitive: false, size: 0, hosts: [], here: false, shownToAi: false))
                 } label: { Image(systemName: "plus") }
                 .accessibilityLabel(tr("New note"))
             }
@@ -847,6 +847,7 @@ struct NoteEditor: View {
     @State private var text = ""
     @State private var markdown = true
     @State private var sensitive = false
+    @State private var shownToAi = false
     @State private var hosts: [String] = []
     @State private var loaded = false
     /// A sensitive note's text, shown.
@@ -932,6 +933,11 @@ struct NoteEditor: View {
                 Menu {
                     Button(tr("For hosts…"), systemImage: "server.rack") { choosingHosts = true }
                     Toggle(tr("Sensitive"), systemImage: "lock", isOn: $sensitive)
+                    // About no host, a note reaches no AI unless shown to it:
+                    // then any client holding Read notes on a host reads it.
+                    if hosts.isEmpty && !sensitive {
+                        Toggle(tr("Show to AI"), systemImage: "sparkles", isOn: $shownToAi)
+                    }
                     Toggle(tr("Markdown"), systemImage: "textformat", isOn: $markdown)
                     if canRead {
                         if markdown {
@@ -982,6 +988,7 @@ struct NoteEditor: View {
             category = note.category
             markdown = note.markdown
             sensitive = note.sensitive
+            shownToAi = note.shownToAi
             hosts = note.hosts
             // A new note starts with a guide to write over, as the desktop's does.
             if !note.sensitive { text = note.id.isEmpty ? template : app.noteText(note.id) }
@@ -1033,7 +1040,7 @@ struct NoteEditor: View {
         let body: String? = canRead ? text : nil
         switch app.saveNote(
             id: id, title: title, category: category, markdown: markdown,
-            hosts: hosts, sensitive: sensitive, text: body
+            hosts: hosts, sensitive: sensitive, shownToAi: shownToAi, text: body
         ) {
         case .success(let saved): id = saved
         case .failure(let e): app.error = tr("Not saved: {error}", ["error": "\(e)"])
@@ -1125,7 +1132,7 @@ struct NoteReader: View {
         text = ticked
         if case .failure(let e) = app.saveNote(
             id: note.id, title: note.title, category: note.category, markdown: note.markdown,
-            hosts: note.hosts, sensitive: note.sensitive, text: ticked
+            hosts: note.hosts, sensitive: note.sensitive, shownToAi: note.shownToAi, text: ticked
         ) {
             app.error = "\(e)"
         }

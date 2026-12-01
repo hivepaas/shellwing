@@ -79,6 +79,9 @@ pub struct NoteRow {
     pub hosts: Vec<String>,
     /// About the session's host: offered first there.
     pub here: bool,
+    /// About no host, read by an AI client holding Read notes on any host.
+    /// Not when it is sensitive or about a host, whatever this says.
+    pub shown_to_ai: bool,
 }
 
 #[uniffi::export]
@@ -313,6 +316,7 @@ impl Shellwing {
                 category: n.category,
                 markdown: n.format == NoteFormat::Markdown,
                 sensitive: n.sensitive,
+                shown_to_ai: n.shown_to_ai,
                 size: n.size as u64,
                 here: host.as_ref().is_some_and(|h| n.hosts.contains(h)),
                 hosts: n.hosts,
@@ -370,6 +374,7 @@ impl Shellwing {
         markdown: bool,
         hosts: Vec<String>,
         sensitive: bool,
+        shown_to_ai: bool,
         text: Option<String>,
     ) -> Result<String, MobileError> {
         let vault = self.open_vault()?;
@@ -398,6 +403,7 @@ impl Shellwing {
         };
         n.hosts = hosts;
         n.sensitive = sensitive;
+        n.shown_to_ai = shown_to_ai;
         vault
             .save_note(&n, text.as_deref())
             .map_err(|e| MobileError::Failed(environment::said_error(&e)))

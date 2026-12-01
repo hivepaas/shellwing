@@ -108,7 +108,7 @@ fun LibraryScreen(model: AppModel, onOpen: (Screen) -> Unit) {
 }
 
 fun newSnippet() = SnippetEdit("", "", "", "", true, "", emptyList())
-fun newNote() = NoteRow("", "", "", true, false, 0u, emptyList(), false)
+fun newNote() = NoteRow("", "", "", true, false, 0u, emptyList(), false, false)
 fun newConfigFile() = ConfigFileRow("", "", "", "~/", "600".toUInt(8), 0u, false, false, "")
 
 fun SnippetRow.edit() = SnippetEdit(id, name, category, command, enter, scope, needs)
