@@ -43,9 +43,14 @@ struct ShellwingApp: App {
             .environment(\.locale, Locale(identifier: app.language))
             #if DEBUG
             // `-open <host>` at launch: the session opens whichever tab shows.
+            // `-landscape YES`: the phone held sideways.
             .task {
                 if let spec = UserDefaults.standard.string(forKey: "open") {
                     _ = app.session(for: spec)
+                }
+                if UserDefaults.standard.bool(forKey: "landscape"),
+                   let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
+                    scene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight))
                 }
             }
             #endif

@@ -16,6 +16,8 @@ struct TerminalScreen: View {
     @State private var reading = false
     /// What the last thing done said: a key installed, a password kept.
     @State private var said: String?
+    /// The window is wider than tall: held sideways.
+    @State private var sideways = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -32,9 +34,16 @@ struct TerminalScreen: View {
             // Below the terminal, not over it: its last lines say why the
             // connection ended or the last try failed.
             banner
-            KeysRow(model: model, typing: $typing) { pickingSnippet = true }
+            KeysRow(model: model, typing: $typing, oneRow: sideways) { pickingSnippet = true }
         }
         .background(Dusk.chrome)
+        // The whole window, the keyboard's part too: the keyboard coming up
+        // does not make an iPad held upright look sideways.
+        .background {
+            Color.clear
+                .ignoresSafeArea()
+                .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { sideways = $0 }
+        }
         .toolbar(.hidden, for: .navigationBar)
         .toolbar(.hidden, for: .tabBar)
         .sheet(isPresented: $pickingSnippet) {
@@ -432,48 +441,68 @@ struct TerminalScreen: View {
 struct KeysRow: View {
     @ObservedObject var model: SessionModel
     @Binding var typing: Bool
+    /// The screen held sideways (a phone or an iPad): the keys go on one
+    /// row, which leaves the terminal the height it has least of.
+    let oneRow: Bool
     /// The Snippets key: the session's snippets, to run.
     let snippets: () -> Void
 
     var body: some View {
-        VStack(spacing: 5) {
-            HStack(spacing: 5) {
-                key("Esc") { model.press(.escape) }
-                key("Tab") { model.press(.tab) }
-                toggle("Ctrl", on: model.ctrl) { model.ctrl.toggle() }
-                toggle("Alt", on: model.alt) { model.alt.toggle() }
-                icon("chevron.left", tr("Left")) { model.press(.left) }
-                icon("chevron.up", tr("Up")) { model.press(.up) }
-                icon("chevron.down", tr("Down")) { model.press(.down) }
-                icon("chevron.right", tr("Right")) { model.press(.right) }
-            }
-            HStack(spacing: 5) {
-                Button(action: snippets) {
-                    Image(systemName: "chevron.left.forwardslash.chevron.right")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Dusk.accent)
-                        .frame(maxWidth: .infinity, minHeight: 40)
+        Group {
+            if oneRow {
+                HStack(spacing: 5) {
+                    moving
+                    typed
                 }
-                .background(Dusk.button, in: RoundedRectangle(cornerRadius: 9))
-                .accessibilityLabel(tr("Snippets"))
-                ForEach(["|", "~", "/", "-", "_", ":"], id: \.self) { s in
-                    key(s, mono: true) { model.type(s) }
+            } else {
+                VStack(spacing: 5) {
+                    HStack(spacing: 5) { moving }
+                    HStack(spacing: 5) { typed }
                 }
-                Button {
-                    typing.toggle()
-                } label: {
-                    Image(systemName: typing ? "keyboard.chevron.compact.down" : "keyboard")
-                        .frame(maxWidth: .infinity, minHeight: 40)
-                }
-                .background(Dusk.accent, in: RoundedRectangle(cornerRadius: 9))
-                .foregroundStyle(Dusk.onAccent)
-                .accessibilityLabel(typing ? tr("Hide the keyboard") : tr("Show the keyboard"))
             }
         }
         .padding(.horizontal, 6)
-        .padding(.vertical, 8)
+        .padding(.vertical, oneRow ? 5 : 8)
         .background(Dusk.chrome)
         .overlay(alignment: .top) { Dusk.line.frame(height: 1) }
+    }
+
+    /// Esc, Tab, the modifiers held for the next key, and the arrows.
+    @ViewBuilder
+    private var moving: some View {
+        key("Esc") { model.press(.escape) }
+        key("Tab") { model.press(.tab) }
+        toggle("Ctrl", on: model.ctrl) { model.ctrl.toggle() }
+        toggle("Alt", on: model.alt) { model.alt.toggle() }
+        icon("chevron.left", tr("Left")) { model.press(.left) }
+        icon("chevron.up", tr("Up")) { model.press(.up) }
+        icon("chevron.down", tr("Down")) { model.press(.down) }
+        icon("chevron.right", tr("Right")) { model.press(.right) }
+    }
+
+    /// The symbols shells use most, Snippets, and the keyboard's own key.
+    @ViewBuilder
+    private var typed: some View {
+        ForEach(["|", "~", "/", "-", "_", ":"], id: \.self) { s in
+            key(s, mono: true) { model.type(s) }
+        }
+        Button(action: snippets) {
+            Image(systemName: "chevron.left.forwardslash.chevron.right")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Dusk.accent)
+                .frame(maxWidth: .infinity, minHeight: 40)
+        }
+        .background(Dusk.button, in: RoundedRectangle(cornerRadius: 9))
+        .accessibilityLabel(tr("Snippets"))
+        Button {
+            typing.toggle()
+        } label: {
+            Image(systemName: typing ? "keyboard.chevron.compact.down" : "keyboard")
+                .frame(maxWidth: .infinity, minHeight: 40)
+        }
+        .background(Dusk.accent, in: RoundedRectangle(cornerRadius: 9))
+        .foregroundStyle(Dusk.onAccent)
+        .accessibilityLabel(typing ? tr("Hide the keyboard") : tr("Show the keyboard"))
     }
 
     private func key(_ label: String, mono: Bool = false, _ action: @escaping () -> Void) -> some View {
