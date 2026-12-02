@@ -7044,9 +7044,8 @@ impl Workspace {
         }
         self.refresh_overview(cx);
         let mut sections = self.sidebar_sections(cx);
-        let picks = ai::picks_of(&sections);
-        self.refresh_runs(&picks, cx);
-        self.refresh_ai(&picks);
+        self.refresh_runs(&ai::picks_of(&sections, false), cx);
+        self.refresh_ai(&ai::picks_of(&sections, true));
         let given = self.ai_given();
         for r in sections.iter_mut().flat_map(|s| s.rows.iter_mut()) {
             r.ai = given.contains(&r.spec);

@@ -426,6 +426,22 @@ impl Workspace {
             .flat_map(|p| &p.hosts)
             .filter(|h| given.contains(h.spec.as_str()))
             .map(|h| {
+                // This computer: its shell runs what an agent runs.
+                if h.spec == ai::local::SPEC {
+                    let shell =
+                        crate::local::shell(self.live.settings().terminal.local_shell.as_deref());
+                    return (
+                        h.spec.clone(),
+                        ai::Host {
+                            name: ai::local::NAME.into(),
+                            // As an agent reads it, in list_hosts.
+                            detail: format!("this computer, its shell {}", h.detail),
+                            group: None,
+                            target: Err("this computer".into()),
+                            shell: Some(shell),
+                        },
+                    );
+                }
                 (
                     h.spec.clone(),
                     ai::Host {
@@ -437,6 +453,7 @@ impl Workspace {
                             .find(&h.name)
                             .and_then(|x| x.group.clone()),
                         target: self.resolve_for_run(&h.spec),
+                        shell: None,
                     },
                 )
             })
@@ -772,9 +789,9 @@ impl Workspace {
     }
 }
 
-/// The host list's sections as runs and AI access choose from them: hosts
-/// only, not this computer's terminal.
-pub(super) fn picks_of(sections: &[Section]) -> Vec<Pick> {
+/// The host list's sections as runs and AI access choose from them: hosts,
+/// and this computer's terminal `with_local` (AI access gives it as a host).
+pub(super) fn picks_of(sections: &[Section], with_local: bool) -> Vec<Pick> {
     sections
         .iter()
         .map(|s| Pick {
@@ -782,7 +799,7 @@ pub(super) fn picks_of(sections: &[Section]) -> Vec<Pick> {
             hosts: s
                 .rows
                 .iter()
-                .filter(|r| !matches!(r.edit, EditTarget::Local))
+                .filter(|r| with_local || !matches!(r.edit, EditTarget::Local))
                 .map(|r| Candidate {
                     name: r.name.to_string(),
                     spec: r.spec.clone(),

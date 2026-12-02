@@ -1245,6 +1245,39 @@ pause or take back by itself later. A host the client holds already is marked
 Hosts picked in the host list (Ctrl+click, Cmd+click on macOS) go to the form
 ticked, with *Give to AI…* beside *Run on hosts*.
 
+**This computer.** *Local terminal*, under *This computer*, is given as a
+host is, with the same choices. An agent sees it as `local`. Its commands run
+in your shell here (the one *Settings › Terminal* sets, else yours), with no
+SSH, in your home folder:
+
+- In the background, `shell -c "command"` (`-Command` for PowerShell, `/C`
+  for cmd), with no terminal; one that needs environments or sudo's password
+  runs in `/bin/sh`. Stopping it sends its whole process group TERM, then
+  KILL (on Windows, ends its process tree).
+- Through a tab, typed into a local terminal, as a host's are into its tab:
+  in sh, bash, zsh, dash or ksh. With fish, PowerShell or cmd, give it in the
+  background.
+- Files go by commands for now (`cat`, `ls`, `cp`): list_dir, read_file,
+  write_file, upload and download are refused there.
+
+It runs as you, so it reaches what you reach from here, not one host:
+
+| | A host, over SSH | This computer |
+| --- | --- | --- |
+| The agent acts as | the user on that host | you, on this computer |
+| What a mistake reaches | that host, and what it reaches | this computer, and everything it holds credentials for |
+| Your keys and passwords | stay here; shellwing signs in for it | readable (`~/.ssh`), and so every host they open |
+| Other credentials | what is on that host | `~/.aws`, `~/.kube/config`, `gh`'s token… |
+| shellwing's own folder | out of its reach | its grants (`state/ai.json`) and AI activity are there |
+| The client's own sandbox | not in play | passed by: what Claude Code or Codex would ask about runs here |
+
+Two things are done for it, with nothing to set: its commands do not get
+ssh-agent's socket (`SSH_AUTH_SOCK`), so it does not reach hosts by your
+agent; and where risky ones wait, a command writing in shellwing's folder
+waits, as a line of the risky list would make it (`> ~/.config/shellwing/`).
+What happens to its commands is the grant's choice, as for a host: for this
+computer, *Ask every time* is the safe one.
+
 What it may do, each on its own:
 
 - **Run commands** (on unless turned off).
