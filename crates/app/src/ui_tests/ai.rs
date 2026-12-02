@@ -1834,3 +1834,74 @@ scenario!(
         assert!(scrolled(ui) > at_top + gpui::px(100.), "{:?} from {at_top:?}", scrolled(ui));
     }
 );
+
+scenario!(
+    /// This computer's terminal is given as a host is, from the same table:
+    /// an agent sees it as `local`, and its commands run in the person's
+    /// shell there, without SSH. Its files go by commands, for now.
+    an_ai_runs_a_command_on_this_computer,
+    |ui| {
+        let token = given_here(ui, "background");
+        let (mut c, _) = Client::open(ui, &token);
+        let (listed, _) = c.tool("list_hosts", json!({}));
+        assert!(listed.starts_with("local\tthis computer, its shell "), "{listed}");
+        assert!(!listed.contains("reading files"), "{listed}");
+        let (said, error) = c.tool(
+            "run",
+            json!({"host": "local", "command": "echo \"here: $PWD\"; exit 3", "wait_seconds": 10}),
+        );
+        assert!(!error, "{said}");
+        assert!(said.starts_with("exit 3"), "{said}");
+        let home = std::env::var("HOME").expect("a home");
+        assert!(said.contains(&format!("here: {home}")), "in the home folder: {said}");
+        let (said, error) = c.tool("read_file", json!({"host": "local", "path": "/etc/hostname"}));
+        assert!(error && said.contains("this computer"), "{said}");
+    }
+);
+
+/// This computer's terminal given to a new Codex CLI client, freely, `how`
+/// it is reached: the client's token.
+fn given_here(ui: &mut Ui, how: &str) -> String {
+    ui.open();
+    ui.ws(|ws, window, cx| ws.open_settings(Page::Ai, window, cx));
+    ui.click("ai-add-client");
+    ui.click("ai-kind:codex");
+    ui.click("ai-copy-config");
+    let config = ui.clipboard().expect("the config");
+    let token = config
+        .split("SHELLWING_TOKEN = \"")
+        .nth(1)
+        .and_then(|t| t.split('"').next())
+        .expect("a token")
+        .to_string();
+    ui.click("ai-give");
+    ui.click("ai-pick:Local terminal");
+    ui.click("ai-give-to:Codex CLI");
+    ui.click("ai-give-mode:Free");
+    ui.click(&format!("ai-give-how:{how}"));
+    ui.click("ai-give-ok");
+    ui.click("settings-close");
+    token
+}
+
+scenario!(
+    /// Given through a tab, this computer's commands are typed into a
+    /// local terminal, as a host's into its tab: one opens, the command
+    /// shows there, and the agent gets what it printed.
+    an_ai_types_a_command_into_a_local_terminal,
+    |ui| {
+        let token = given_here(ui, "tab");
+        let (mut c, _) = Client::open(ui, &token);
+        assert_eq!(ui.tabs(), 0);
+        let (said, error) = c.tool_in(
+            ui,
+            "run",
+            json!({"host": "local", "command": "echo \"typed: $((6 * 7))\"", "wait_seconds": 15}),
+        );
+        assert!(!error, "{said}");
+        assert!(said.starts_with("exit 0"), "{said}\ntabs: {}\n{}", ui.tabs(), ui.screen());
+        assert!(said.contains("typed: 42"), "{said}");
+        assert_eq!(ui.tabs(), 1, "a local terminal opened for it");
+        ui.wait_for("typed: 42");
+    }
+);

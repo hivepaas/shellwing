@@ -271,6 +271,7 @@ mod tests {
                             detail: String::new(),
                             group: None,
                             target: Err("not here".into()),
+                            shell: None,
                         },
                     )
                 })

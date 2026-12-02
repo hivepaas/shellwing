@@ -585,6 +585,7 @@ impl Session {
             self.state.clone(),
             self.wake_tx.clone(),
         );
+        let tap = self.tap.clone();
         let task = self.rt.spawn(async move {
             let (tx, rx) = tokio::sync::mpsc::unbounded_channel();
             let out = term.clone();
@@ -595,7 +596,17 @@ impl Session {
                     rows.clamp(1, u16::MAX as u32) as u16,
                 ),
                 rx,
-                Box::new(move |bytes| out.feed(bytes.to_vec())),
+                Box::new(move |bytes| {
+                    // Copied to who reads it, as a host's is: an AI's
+                    // command typed here, for what comes between its marks.
+                    if let Some(t) = tap.lock().ok().and_then(|t| t.clone())
+                        && t.try_send(bytes.to_vec()).is_err()
+                        && let Ok(mut t) = tap.lock()
+                    {
+                        *t = None;
+                    }
+                    out.feed(bytes.to_vec())
+                }),
             );
             match started {
                 Ok(done) => {

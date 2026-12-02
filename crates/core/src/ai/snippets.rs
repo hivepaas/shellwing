@@ -236,10 +236,17 @@ impl Hub {
                 if missing.len() == 1 { "it" } else { "them" }
             ));
         }
-        let (_, target) = self.grant_for(client, host)?;
+        // This computer: its user, and itself.
+        let (user, address) = match self.shell_here(client, host)? {
+            Some(_) => (super::local::user(), "localhost".to_string()),
+            None => {
+                let (_, t) = self.grant_for(client, host)?;
+                (t.target.user.clone(), t.target.host.clone())
+            }
+        };
         filled.insert("host".into(), name.clone());
-        filled.insert("user".into(), target.target.user.clone());
-        filled.insert("address".into(), target.target.host.clone());
+        filled.insert("user".into(), user);
+        filled.insert("address".into(), address);
         let command = fill(&s.command, &filled);
         if command.len() > shellwing_vault::limits::COMMAND {
             return Err(format!(
@@ -534,6 +541,7 @@ mod tests {
                             detail: String::new(),
                             group: group.map(str::to_string),
                             target: target.clone(),
+                            shell: None,
                         },
                     )
                 })

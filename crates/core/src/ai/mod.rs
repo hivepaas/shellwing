@@ -8,6 +8,7 @@
 
 pub mod files;
 pub mod history;
+pub mod local;
 pub mod log;
 pub mod mcp;
 pub mod notes;
@@ -81,6 +82,9 @@ pub struct Host {
     /// Its group in hosts.toml, which snippets are offered for.
     pub group: Option<String>,
     pub target: Result<Resolved, String>,
+    /// This computer's shell, for the host that is this computer (see
+    /// [`local`]): its commands run there, not over SSH.
+    pub shell: Option<Vec<String>>,
 }
 
 /// Why a job waits for the person when its host, or a jump on the way,
@@ -659,6 +663,12 @@ impl Hub {
     /// [`Hub::given`] says it), and where the host is.
     fn grant_for(&self, client: &AiClient, host: &str) -> Result<(Given, Resolved), String> {
         let g = self.given_for(client, host)?;
+        if g.spec == local::SPEC {
+            return Err(format!(
+                "{} is this computer: only commands run there for now (cat, ls, cp…), not this",
+                g.name
+            ));
+        }
         let target = {
             let inner = self.inner.lock().map_err(|_| "busy".to_string())?;
             inner
@@ -668,6 +678,26 @@ impl Hub {
                 .ok_or_else(|| format!("{host} is no longer in the host list"))?
         }?;
         Ok((g, target))
+    }
+
+    /// The grant `client` holds for the host it calls `host`, and this
+    /// computer's shell, when that host is this computer. None: a host.
+    fn shell_here(
+        &self,
+        client: &AiClient,
+        host: &str,
+    ) -> Result<Option<(Given, Vec<String>)>, String> {
+        let g = self.given_for(client, host)?;
+        if g.spec != local::SPEC {
+            return Ok(None);
+        }
+        let shell = self
+            .inner
+            .lock()
+            .ok()
+            .and_then(|i| i.hosts.get(&g.spec).and_then(|h| h.shell.clone()))
+            .unwrap_or_default();
+        Ok(Some((g, shell)))
     }
 
     /// The grant `client` holds for `host`, in force: [`Hub::grant_for`]
@@ -901,7 +931,21 @@ impl Hub {
             envs,
             sudo,
         } = with;
-        let (g, target) = self.grant_for(client, host)?;
+        // This computer runs it in its shell; a host, over SSH.
+        let (g, target, shell) = match self.shell_here(client, host)? {
+            Some((g, shell)) => (g, None, shell),
+            None => {
+                let (g, t) = self.grant_for(client, host)?;
+                (g, Some(t), Vec::new())
+            }
+        };
+        if target.is_none() && g.grant.how == AiHow::Tab && !local::types_into(&shell) {
+            return Err(format!(
+                "{} is given through a tab, and its shell ({}) is not one shellwing types commands into: the user can give it in the background instead",
+                g.name,
+                shell.join(" ")
+            ));
+        }
         if !g.grant.run {
             return Err(format!(
                 "{} is given to {} to read files, not to run commands",
@@ -914,11 +958,15 @@ impl Hub {
             AiMode::Free => None,
             AiMode::Ask => Some(String::new()),
             AiMode::Risky => {
-                let words = self
+                let mut words = self
                     .inner
                     .lock()
                     .map(|i| i.state.risky())
                     .unwrap_or_default();
+                // Here, shellwing's own folder is risky too: its grants.
+                if target.is_none() && !words.is_empty() {
+                    words.extend(local::protected());
+                }
                 risky(command, &words)
             }
         };
@@ -928,7 +976,7 @@ impl Hub {
             job.set_snippet(name);
             let _ = self.events.try_send(HubEvent::Changed(job.activity()));
         }
-        let options = self.options(target, &job);
+        let options = target.map(|t| self.options(t, &job));
         let (hub, running, command) = (self.clone(), job.clone(), command.to_string());
         let client_id = client.id.clone();
         let task = self.rt.spawn(async move {
@@ -975,6 +1023,30 @@ impl Hub {
                 }
                 (None, None) => (command.clone(), Default::default()),
             };
+            // This computer: its shell runs it, written for sh where it
+            // has values or a password on its input.
+            if options.is_none() {
+                let argv = local::argv(&shell, &run, envs.is_some() || with_sudo);
+                let printing = running.clone();
+                hub.follow_output(&running);
+                let (stop, asked) = tokio::sync::oneshot::channel();
+                if let Ok(mut s) = running.stopper.lock() {
+                    *s = Some(stop);
+                }
+                let status = local::stream(&argv, &input, |data| printing.print(data), asked).await;
+                if with_sudo && sudo::refused(&running.activity().output) {
+                    hub.sudo_refused(&running.client, &running.host);
+                }
+                let end = match status {
+                    Ok(_) if running.stopping() => End::Stopped,
+                    Ok(Exit::Ended(s)) => End::Exited(s),
+                    Ok(Exit::Unheard) => End::Left,
+                    Err(e) => End::Failed(e),
+                };
+                hub.finish(&running, end);
+                return;
+            }
+            let options = options.expect("a host's");
             let end = match Hub::connection(&slot, options).await {
                 Err(why) => End::Failed(why),
                 Ok(c) => {

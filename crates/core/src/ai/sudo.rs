@@ -252,6 +252,7 @@ mod tests {
                     detail: String::new(),
                     group: None,
                     target,
+                    shell: None,
                 },
             )]
             .into_iter()

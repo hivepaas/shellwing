@@ -6,7 +6,7 @@ use super::*;
 impl Workspace {
     /// The host list's sections as a Run tab chooses from them.
     pub(super) fn run_picks(&self, cx: &Context<Self>) -> Vec<Pick> {
-        super::ai::picks_of(&self.sidebar_sections(cx))
+        super::ai::picks_of(&self.sidebar_sections(cx), false)
     }
 
     /// Opens a Run on hosts tab with `chosen` (specs) chosen.
