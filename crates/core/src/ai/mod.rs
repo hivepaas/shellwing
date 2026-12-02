@@ -963,11 +963,14 @@ impl Hub {
                     .lock()
                     .map(|i| i.state.risky())
                     .unwrap_or_default();
-                // Here, shellwing's own folder is risky too: its grants.
+                // Here, shellwing's own folder is risky too: its grants;
+                // and cmd's and PowerShell's paths read as theirs.
                 if target.is_none() && !words.is_empty() {
                     words.extend(local::protected());
+                    risky(&local::matched(&shell, command), &words)
+                } else {
+                    risky(command, &words)
                 }
-                risky(command, &words)
             }
         };
         let (job, slot, answer) =
