@@ -213,19 +213,44 @@ fn signal(pid: Option<u32>, _kill: bool) {
         .status();
 }
 
-/// The risky list's line for writing in shellwing's own folder, its grants
-/// (`state/ai.json`) and its AI activity among what is there: an agent on
-/// this computer does not give itself more there unseen, where risky
-/// commands wait. Under the home folder it is written from `~/`, so it fits
-/// however the command spells the home.
-pub fn protected() -> Option<String> {
-    let dir = shellwing_config::Store::default_dir()?;
-    let home = dirs::home_dir();
-    let path = match home.as_deref().and_then(|h| dir.strip_prefix(h).ok()) {
-        Some(rest) => format!("~/{}", rest.to_string_lossy().replace('\\', "/")),
-        None => dir.to_string_lossy().replace('\\', "/"),
+/// The risky list's lines for writing in shellwing's own folder, its
+/// grants (`state/ai.json`) and its AI activity among what is there: an
+/// agent on this computer does not give itself more there unseen, where
+/// risky commands wait. Under the home folder it is written from `~/`, so
+/// it fits however the command spells the home; under `%APPDATA%` (Windows)
+/// as cmd and PowerShell spell that too. Paths with `/`: see [`matched`].
+pub fn protected() -> Vec<String> {
+    let Some(dir) = shellwing_config::Store::default_dir() else {
+        return vec![];
     };
-    Some(format!("> {}/", path.trim_end_matches('/')))
+    let slashed = |p: &std::path::Path| p.to_string_lossy().replace('\\', "/");
+    let mut lines = vec![];
+    match dirs::home_dir().and_then(|h| dir.strip_prefix(&h).ok().map(slashed)) {
+        Some(rest) => lines.push(format!("~/{rest}")),
+        None => lines.push(slashed(&dir)),
+    }
+    if let Some(rest) = std::env::var_os("APPDATA").and_then(|a| {
+        dir.strip_prefix(std::path::PathBuf::from(a))
+            .ok()
+            .map(slashed)
+    }) {
+        lines.push(format!("%appdata%/{rest}"));
+        lines.push(format!("$env:appdata/{rest}"));
+    }
+    lines
+        .into_iter()
+        .map(|p| format!("> {}/", p.trim_end_matches('/')))
+        .collect()
+}
+
+/// `command` as the risky list reads it, run here in `shell`: cmd and
+/// PowerShell take `\` as a path's, not an escape, so it reads as `/`.
+pub fn matched(shell: &[String], command: &str) -> String {
+    if types_into(shell) {
+        command.to_string()
+    } else {
+        command.replace('\\', "/")
+    }
 }
 
 #[cfg(test)]
@@ -245,6 +270,14 @@ mod tests {
         assert!(!types_into(&words(&["/usr/bin/fish"])));
         assert!(!types_into(&words(&["pwsh.exe", "-NoLogo"])));
         assert!(!types_into(&words(&["cmd.exe"])));
+    }
+
+    #[test]
+    fn cmd_and_powershell_paths_read_as_theirs() {
+        let path = "type C:\\Users\\me\\x";
+        assert_eq!(matched(&words(&["cmd.exe"]), path), "type C:/Users/me/x");
+        assert_eq!(matched(&words(&["pwsh"]), path), "type C:/Users/me/x");
+        assert_eq!(matched(&words(&["/bin/bash"]), "\\rm -rf x"), "\\rm -rf x");
     }
 
     #[test]
@@ -360,7 +393,6 @@ mod tests {
     }
 
     /// A hub giving this computer to one client, in `mode`.
-    #[cfg(unix)]
     fn hub(mode: shellwing_config::AiMode) -> std::sync::Arc<crate::ai::Hub> {
         use shellwing_config::{AiGrant, AiHow, AiState};
         struct Nothing;
@@ -408,7 +440,11 @@ mod tests {
                     detail: String::new(),
                     group: None,
                     target: Err("this computer".into()),
-                    shell: Some(words(&["/bin/sh"])),
+                    shell: Some(if cfg!(windows) {
+                        words(&["cmd.exe"])
+                    } else {
+                        words(&["/bin/sh"])
+                    }),
                 },
             )]
             .into_iter()
@@ -417,7 +453,6 @@ mod tests {
         hub
     }
 
-    #[cfg(unix)]
     fn client() -> shellwing_config::AiClient {
         shellwing_config::AiClient {
             id: "c1".into(),
@@ -488,7 +523,7 @@ mod tests {
     #[tokio::test]
     async fn writing_in_shellwings_folder_waits_here() {
         let hub = hub(shellwing_config::AiMode::Risky);
-        let line = protected().expect("a folder");
+        let line = protected().into_iter().next().expect("a folder");
         let dir = line.trim_start_matches("> ");
         let job = hub
             .run(&client(), NAME, &format!("echo {{}} > {dir}state/ai.json"))
@@ -513,5 +548,130 @@ mod tests {
             "a write elsewhere runs"
         );
         let _ = std::fs::remove_file("/tmp/x-shellwing-test");
+    }
+
+    /// cmd runs a command as `cmd /D /S /C`, and says its exit status.
+    #[cfg(windows)]
+    #[tokio::test]
+    async fn cmd_runs_it_here() {
+        let (_keep, stop) = oneshot::channel();
+        let mut out = Vec::new();
+        let end = stream(
+            &argv(
+                &words(&["cmd.exe"]),
+                "echo from cmd& echo oops 1>&2& exit /b 3",
+                false,
+            ),
+            b"",
+            |b| out.extend_from_slice(b),
+            stop,
+        )
+        .await;
+        assert_eq!(end, Ok(Exit::Ended(Some(3))));
+        let out = String::from_utf8_lossy(&out);
+        assert!(out.contains("from cmd") && out.contains("oops"), "{out}");
+    }
+
+    /// PowerShell runs it as `-Command`, in the home folder, without
+    /// ssh-agent's socket.
+    #[cfg(windows)]
+    #[tokio::test]
+    async fn powershell_runs_it_here() {
+        let (_keep, stop) = oneshot::channel();
+        let mut out = Vec::new();
+        let end = stream(
+            &argv(
+                &words(&["powershell.exe", "-NoLogo"]),
+                "Write-Output \"at $PWD\"; Write-Output \"[$env:SSH_AUTH_SOCK]\"; exit 4",
+                false,
+            ),
+            b"",
+            |b| out.extend_from_slice(b),
+            stop,
+        )
+        .await;
+        assert_eq!(end, Ok(Exit::Ended(Some(4))));
+        let out = String::from_utf8_lossy(&out);
+        let home = dirs::home_dir().expect("a home");
+        assert!(out.contains(&format!("at {}", home.display())), "{out}");
+        assert!(out.contains("[]"), "{out}");
+    }
+
+    /// Stopped, what it runs ends, and what that started: the tree.
+    #[cfg(windows)]
+    #[tokio::test]
+    async fn stopping_it_ends_its_tree_here() {
+        let (asked, stop) = oneshot::channel();
+        let started = std::time::Instant::now();
+        let run = tokio::spawn(async move {
+            stream(
+                &argv(
+                    &words(&["cmd.exe"]),
+                    "ping -n 60 127.0.0.1 >nul & echo late",
+                    false,
+                ),
+                b"",
+                |_| {},
+                stop,
+            )
+            .await
+        });
+        tokio::time::sleep(Duration::from_millis(1500)).await;
+        asked.send(()).expect("running");
+        let end = run.await.expect("ended");
+        assert!(matches!(end, Ok(Exit::Ended(_))), "{end:?}");
+        assert!(
+            started.elapsed() < Duration::from_secs(10),
+            "{:?}",
+            started.elapsed()
+        );
+        // No ping left from it.
+        let left = std::process::Command::new("tasklist")
+            .args(["/FI", "IMAGENAME eq PING.EXE", "/NH"])
+            .output()
+            .expect("tasklist");
+        let left = String::from_utf8_lossy(&left.stdout).to_lowercase();
+        assert!(!left.contains("ping.exe"), "{left}");
+    }
+
+    /// A hub here, on Windows: cmd runs what an agent runs, in the home
+    /// folder; writing in shellwing's folder waits, spelled as cmd does.
+    #[cfg(windows)]
+    #[tokio::test]
+    async fn an_agent_runs_a_command_here_on_windows() {
+        let hub = hub(shellwing_config::AiMode::Risky);
+        let job = hub.run(&client(), NAME, "cd& exit /b 4").expect("ran");
+        let said = job.wait(Duration::from_secs(20), true).await;
+        assert_eq!(
+            said.end,
+            Some(crate::ai::End::Exited(Some(4))),
+            "{}",
+            said.new
+        );
+        let home = dirs::home_dir().expect("a home");
+        assert_eq!(said.new.trim(), home.display().to_string());
+
+        let job = hub
+            .run(
+                &client(),
+                NAME,
+                "echo x > %APPDATA%\\shellwing\\no-such-folder\\x",
+            )
+            .expect("asked");
+        let said = job.wait(Duration::from_millis(300), true).await;
+        assert!(said.waiting, "{:?}", job.activity());
+        hub.stop_job(&job);
+        let job = hub
+            .run(
+                &client(),
+                NAME,
+                "echo x > C:\\Users\\Public\\no-such-folder\\x",
+            )
+            .expect("ran");
+        let said = job.wait(Duration::from_secs(20), true).await;
+        assert!(
+            !said.waiting && said.end.is_some(),
+            "a write elsewhere runs"
+        );
     }
 }
