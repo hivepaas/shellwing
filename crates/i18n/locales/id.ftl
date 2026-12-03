@@ -3379,11 +3379,11 @@ tebee50c5 = ditutup
 # One command, many hosts
 t05dcb762 = Satu perintah, banyak host
 
-# ACTIONS
-t62d7de84 = TINDAKAN
-
 # What AI clients run
 t81fb801a = Apa yang dijalankan klien AI
+
+# ACTIONS
+t62d7de84 = TINDAKAN
 
 # Cmd+click to add or take away
 t36133970 = Cmd+click untuk menambah atau mengurangi

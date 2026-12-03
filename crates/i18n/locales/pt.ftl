@@ -3406,11 +3406,11 @@ tebee50c5 = fechado
 # One command, many hosts
 t05dcb762 = Um comando, vários servidores
 
-# ACTIONS
-t62d7de84 = AÇÕES
-
 # What AI clients run
 t81fb801a = O que os clientes de AI executam
+
+# ACTIONS
+t62d7de84 = AÇÕES
 
 # Cmd+click to add or take away
 t36133970 = Cmd+click para adicionar ou tirar

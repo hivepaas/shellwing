@@ -3379,11 +3379,11 @@ tebee50c5 = 已關閉
 # One command, many hosts
 t05dcb762 = 一個指令，多台主機
 
-# ACTIONS
-t62d7de84 = 動作
-
 # What AI clients run
 t81fb801a = AI 用戶端執行的內容
+
+# ACTIONS
+t62d7de84 = 動作
 
 # Cmd+click to add or take away
 t36133970 = Cmd+click 可加入或移除

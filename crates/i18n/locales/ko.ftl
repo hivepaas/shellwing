@@ -3349,11 +3349,11 @@ tebee50c5 = 닫힘
 # One command, many hosts
 t05dcb762 = 명령 하나, 여러 호스트
 
-# ACTIONS
-t62d7de84 = 작업
-
 # What AI clients run
 t81fb801a = AI 클라이언트가 실행하는 명령
+
+# ACTIONS
+t62d7de84 = 작업
 
 # Cmd+click to add or take away
 t36133970 = Cmd+click으로 추가 또는 제외

@@ -3349,11 +3349,11 @@ tebee50c5 = 終了
 # One command, many hosts
 t05dcb762 = 1 つのコマンドを多数のホストで
 
-# ACTIONS
-t62d7de84 = アクション
-
 # What AI clients run
 t81fb801a = AI クライアントが実行するコマンド
+
+# ACTIONS
+t62d7de84 = アクション
 
 # Cmd+click to add or take away
 t36133970 = Cmd+click で追加・解除

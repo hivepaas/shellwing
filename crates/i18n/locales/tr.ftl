@@ -3406,11 +3406,11 @@ tebee50c5 = kapandı
 # One command, many hosts
 t05dcb762 = Tek komut, çok sayıda ana makine
 
-# ACTIONS
-t62d7de84 = EYLEMLER
-
 # What AI clients run
 t81fb801a = AI istemcilerinin çalıştırdıkları
+
+# ACTIONS
+t62d7de84 = EYLEMLER
 
 # Cmd+click to add or take away
 t36133970 = Eklemek veya çıkarmak için Cmd+click

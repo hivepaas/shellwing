@@ -3460,11 +3460,11 @@ tebee50c5 = закрито
 # One command, many hosts
 t05dcb762 = Одна команда — багато хостів
 
-# ACTIONS
-t62d7de84 = ДІЇ
-
 # What AI clients run
 t81fb801a = Що виконують AI-клієнти
+
+# ACTIONS
+t62d7de84 = ДІЇ
 
 # Cmd+click to add or take away
 t36133970 = Cmd+click — додати або прибрати
