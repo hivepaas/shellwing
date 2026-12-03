@@ -34,7 +34,9 @@ import kotlinx.coroutines.launch
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -82,6 +84,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -113,6 +116,13 @@ fun TerminalScreen(
     val scope = rememberCoroutineScope()
     val prefs = model.prefs
     val say: (String?) -> Unit = { it?.let { said -> session.notice = said } }
+    // The window wider than tall: held sideways, a phone or a tablet. The
+    // header then takes one line, and the keys one row: the height it has
+    // least of. The configuration's size is the window's, the keyboard's
+    // part too, so the keyboard coming up does not make a tablet held
+    // upright look sideways.
+    val config = LocalConfiguration.current
+    val sideways = config.screenWidthDp > config.screenHeightDp
 
     // The terminal gone (closed from its tab, or left): its keyboard with it,
     // through the window's root, still attached when the terminal is not.
@@ -145,19 +155,35 @@ fun TerminalScreen(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Dusk.chrome),
                 // Embedded, the session tabs above it are under the status bar already.
                 windowInsets = if (embedded) WindowInsets(0) else TopAppBarDefaults.windowInsets,
+                expandedHeight = if (sideways) 40.dp else TopAppBarDefaults.TopAppBarExpandedHeight,
                 navigationIcon = {
                     // Beside the host list on a tablet: nothing to go back to.
                     if (!embedded) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Hosts")) }
                 },
                 title = {
-                    Column {
+                    // Under the host's name: the title its shell set, or how it stands.
+                    val sub = if (session.status == SessionStatus.CONNECTED) session.title else statusWord(session.status)
+                    if (sideways) {
+                        // The name, then the rest in brackets, on one line.
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Dot(statusColor(session.status))
                             Spacer(Modifier.width(8.dp))
-                            Text(session.spec, fontSize = 18.sp)
+                            Text(session.spec, fontSize = 16.sp, maxLines = 1)
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                "($sub)", fontSize = 13.sp, color = Dusk.muted, maxLines = 1,
+                                overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
+                            )
                         }
-                        val sub = if (session.status == SessionStatus.CONNECTED) session.title else statusWord(session.status)
-                        Text(sub, fontSize = 13.sp, color = Dusk.muted, maxLines = 1)
+                    } else {
+                        Column {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Dot(statusColor(session.status))
+                                Spacer(Modifier.width(8.dp))
+                                Text(session.spec, fontSize = 18.sp)
+                            }
+                            Text(sub, fontSize = 13.sp, color = Dusk.muted, maxLines = 1)
+                        }
                     }
                 },
                 actions = {
@@ -203,7 +229,10 @@ fun TerminalScreen(
             )
         },
     ) { pad ->
-        Column(Modifier.fillMaxSize().padding(pad).imePadding().background(Dusk.page)) {
+        // The bar's padding counted as given: the keyboard's (which takes in
+        // the navigation bar) and the keys row's own then add only the rest,
+        // not the navigation bar's height again above the keyboard.
+        Column(Modifier.fillMaxSize().padding(pad).consumeWindowInsets(pad).imePadding().background(Dusk.page)) {
             if (session.placed.isNotEmpty() || session.envs.isNotEmpty()) {
                 Badges(session, onPlaced = { keep, path ->
                     val core = model.core
@@ -288,10 +317,9 @@ fun TerminalScreen(
             // A keyboard attached has the keys the row stands in for, unless
             // the on-screen one is up anyway. Asked again when the
             // configuration changes, as it does when a keyboard comes or goes.
-            val config = LocalConfiguration.current
             val keyboard = remember(config) { keyboardAttached() }
             if (!keyboard || WindowInsets.isImeVisible) {
-                KeysRow(session, typing = typing, onSnippets = { sheet = Sheet.Snippets }, onKeyboard = {
+                KeysRow(session, typing = typing, oneRow = sideways, onSnippets = { sheet = Sheet.Snippets }, onKeyboard = {
                     val v = view ?: return@KeysRow
                     if (typing) v.hideKeyboard() else v.showKeyboard()
                 })
@@ -434,43 +462,62 @@ private fun keyboardAttached(): Boolean = InputDevice.getDeviceIds().any { id ->
 
 /**
  * The keys a phone's keyboard lacks: Esc, Tab, Ctrl and Alt (held for the
- * next key), the arrows (held: Home and End, Page Up and Page Down), the
- * session's snippets, a few symbols.
+ * next key), the arrows (held: Home and End, Page Up and Page Down), a few
+ * symbols, the session's snippets. On two rows, or on one when [oneRow]
+ * (held sideways), which leaves the terminal the height it has least of.
  */
 @Composable
-private fun KeysRow(session: SessionModel, typing: Boolean, onSnippets: () -> Unit, onKeyboard: () -> Unit) {
+private fun KeysRow(
+    session: SessionModel,
+    typing: Boolean,
+    oneRow: Boolean,
+    onSnippets: () -> Unit,
+    onKeyboard: () -> Unit,
+) {
+    // Esc, Tab, the modifiers held for the next key, and the arrows.
+    val moving: @Composable RowScope.() -> Unit = {
+        KeyButton("Esc") { session.press(Key.Escape) }
+        KeyButton("Tab") { session.press(Key.Tab) }
+        KeyButton("Ctrl", on = session.ctrl) { session.ctrl = !session.ctrl }
+        KeyButton("Alt", on = session.alt) { session.alt = !session.alt }
+        KeyButton(icon = Icons.Filled.KeyboardArrowLeft, label = tr("Left"), onLongClick = { session.press(Key.Home) }) {
+            session.press(Key.Left)
+        }
+        KeyButton(icon = Icons.Filled.KeyboardArrowUp, label = tr("Up"), onLongClick = { session.press(Key.PageUp) }) {
+            session.press(Key.Up)
+        }
+        KeyButton(icon = Icons.Filled.KeyboardArrowDown, label = tr("Down"), onLongClick = { session.press(Key.PageDown) }) {
+            session.press(Key.Down)
+        }
+        KeyButton(icon = Icons.Filled.KeyboardArrowRight, label = tr("Right"), onLongClick = { session.press(Key.End) }) {
+            session.press(Key.Right)
+        }
+    }
+    // The symbols shells use most, Snippets, and the keyboard's own key.
+    val typed: @Composable RowScope.() -> Unit = {
+        for (c in listOf("|", "~", "/", "-", "_", ":")) KeyButton(c, mono = true) { session.type(c) }
+        KeyButton(icon = Icons.Filled.Code, label = tr("Snippets"), tint = Dusk.accent, onClick = onSnippets)
+        KeyButton(
+            icon = if (typing) Icons.Outlined.KeyboardHide else Icons.Outlined.Keyboard,
+            label = if (typing) tr("Hide the keyboard") else tr("Show the keyboard"),
+            accent = true,
+            onClick = onKeyboard,
+        )
+    }
     Column(
-        Modifier.fillMaxWidth().background(Dusk.chrome).padding(horizontal = 6.dp, vertical = 8.dp)
+        Modifier.fillMaxWidth().background(Dusk.chrome)
+            .padding(horizontal = 6.dp, vertical = if (oneRow) 5.dp else 8.dp)
             .navigationBarsPadding(),
         verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            KeyButton("Esc") { session.press(Key.Escape) }
-            KeyButton("Tab") { session.press(Key.Tab) }
-            KeyButton("Ctrl", on = session.ctrl) { session.ctrl = !session.ctrl }
-            KeyButton("Alt", on = session.alt) { session.alt = !session.alt }
-            KeyButton(icon = Icons.Filled.KeyboardArrowLeft, label = tr("Left"), onLongClick = { session.press(Key.Home) }) {
-                session.press(Key.Left)
+        if (oneRow) {
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                moving()
+                typed()
             }
-            KeyButton(icon = Icons.Filled.KeyboardArrowUp, label = tr("Up"), onLongClick = { session.press(Key.PageUp) }) {
-                session.press(Key.Up)
-            }
-            KeyButton(icon = Icons.Filled.KeyboardArrowDown, label = tr("Down"), onLongClick = { session.press(Key.PageDown) }) {
-                session.press(Key.Down)
-            }
-            KeyButton(icon = Icons.Filled.KeyboardArrowRight, label = tr("Right"), onLongClick = { session.press(Key.End) }) {
-                session.press(Key.Right)
-            }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            KeyButton(icon = Icons.Filled.Code, label = tr("Snippets"), tint = Dusk.accent, onClick = onSnippets)
-            for (c in listOf("|", "~", "/", "-", "_", ":")) KeyButton(c, mono = true) { session.type(c) }
-            KeyButton(
-                icon = if (typing) Icons.Outlined.KeyboardHide else Icons.Outlined.Keyboard,
-                label = if (typing) tr("Hide the keyboard") else tr("Show the keyboard"),
-                accent = true,
-                onClick = onKeyboard,
-            )
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) { moving() }
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) { typed() }
         }
     }
 }
@@ -478,7 +525,7 @@ private fun KeysRow(session: SessionModel, typing: Boolean, onSnippets: () -> Un
 /** A key of the row; held, [onLongClick] if it has one, with a tick. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun androidx.compose.foundation.layout.RowScope.KeyButton(
+private fun RowScope.KeyButton(
     text: String? = null,
     icon: ImageVector? = null,
     label: String? = null,
