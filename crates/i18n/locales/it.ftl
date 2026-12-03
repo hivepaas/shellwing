@@ -353,6 +353,9 @@ tf9b0b9a0 =
 # Clear
 t04a57fc2 = Azzera
 
+# Keep the time left: {n} min
+t3825b051 = Mantieni il tempo rimasto: { $n } min
+
 # Until I take it back
 taacfb8db = Finché non lo revoco
 
@@ -364,6 +367,9 @@ t0c43fb4a = 1 ora
 
 # 8 hours
 t63affd14 = 8 ore
+
+# Save
+t4d2d5d68 = Salva
 
 # Give access
 te96c4c6e = Concedi l'accesso
@@ -441,8 +447,8 @@ t7b7c08af = elencare gli snippet offerti per l'host ed eseguirne uno, dove può 
 # Commands
 t971550f3 = Comandi
 
-# Given to {client} already: {hosts}. Giving them again replaces what they had.
-tebca595f = Già concessi a { $client }: { $hosts }. Concederli di nuovo sostituisce ciò che avevano.
+# Given to {client} already: {hosts}. Giving them again replaces what they had; to change one alone, click it under Hosts given.
+tbe5d1d91 = Già concessi a { $client }: { $hosts }. Concederli di nuovo sostituisce ciò che avevano; per cambiarne uno solo, fai clic su di esso in Host concessi.
 
 # It never sees a key, a password or a passphrase: a host that would ask for one is refused, and one whose key is not known yet waits for you to trust it. A host's output can carry words meant to steer an agent: give hosts to one you trust with them.
 t37801a34 = Non vede mai una chiave, una password o una passphrase: un host che ne chiederebbe una viene rifiutato, e uno la cui chiave non è ancora nota aspetta che tu ti fidi. L'output di un host può contenere parole pensate per guidare un agente: concedi gli host solo a uno a cui li affideresti.
@@ -842,9 +848,6 @@ t7eb2e426 =
         [one] Eliminare { $title }? Il suo host resta.
        *[other] Eliminare { $title }? I suoi { $n } host restano.
     }
-
-# Save
-t4d2d5d68 = Salva
 
 # Automatic
 t616a6784 = Automatico

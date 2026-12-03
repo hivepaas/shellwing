@@ -129,10 +129,12 @@ tf9b0b9a0 =
        *[other] { $n } hosts chosen
     }
 t04a57fc2 = Clear
+t3825b051 = Keep the time left: { $n } min
 taacfb8db = Until I take it back
 tdb1d179f = While shellwing stays open
 t0c43fb4a = 1 hour
 t63affd14 = 8 hours
+t4d2d5d68 = Save
 te96c4c6e = Give access
 t58ec7fe6 =
     { $n ->
@@ -161,7 +163,7 @@ tb972781e = a new note about the host, or more at the end of one; never changes 
 t7dbb24e6 = Use snippets
 t7b7c08af = list the snippets offered for the host, and run one where it may run commands
 t971550f3 = Commands
-tebca595f = Given to { $client } already: { $hosts }. Giving them again replaces what they had.
+tbe5d1d91 = Given to { $client } already: { $hosts }. Giving them again replaces what they had; to change one alone, click it under Hosts given.
 t37801a34 = It never sees a key, a password or a passphrase: a host that would ask for one is refused, and one whose key is not known yet waits for you to trust it. A host's output can carry words meant to steer an agent: give hosts to one you trust with them.
 tc94fc353 = When AI runs a command
 t608375b2 = For hosts given from now on; each can be set apart in the table above. Every command is kept in AI activity, whichever this is.
@@ -303,7 +305,6 @@ t7eb2e426 =
         [one] Delete { $title }? Its { $n } host stay.
        *[other] Delete { $title }? Its { $n } hosts stay.
     }
-t4d2d5d68 = Save
 t616a6784 = Automatic
 t6ed7c612 = Key file
 t2cc30838 = Password

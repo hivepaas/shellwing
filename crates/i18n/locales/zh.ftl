@@ -346,6 +346,9 @@ tf9b0b9a0 =
 # Clear
 t04a57fc2 = 清除
 
+# Keep the time left: {n} min
+t3825b051 = 保留剩余时间：{ $n } 分钟
+
 # Until I take it back
 taacfb8db = 直到我收回
 
@@ -357,6 +360,9 @@ t0c43fb4a = 1 小时
 
 # 8 hours
 t63affd14 = 8 小时
+
+# Save
+t4d2d5d68 = 保存
 
 # Give access
 te96c4c6e = 授予访问权限
@@ -433,8 +439,8 @@ t7b7c08af = 列出为此主机提供的代码片段，并在可运行命令时�
 # Commands
 t971550f3 = 命令
 
-# Given to {client} already: {hosts}. Giving them again replaces what they had.
-tebca595f = 已授权给 { $client }：{ $hosts }。再次授权将替换原有设置。
+# Given to {client} already: {hosts}. Giving them again replaces what they had; to change one alone, click it under Hosts given.
+tbe5d1d91 = 已授权给 { $client }：{ $hosts }。再次授权将替换原有设置；如只想修改其中一台，请在“已授权的主机”中点击它。
 
 # It never sees a key, a password or a passphrase: a host that would ask for one is refused, and one whose key is not known yet waits for you to trust it. A host's output can carry words meant to steer an agent: give hosts to one you trust with them.
 t37801a34 = 它永远看不到密钥、密码或密码短语：需要其中任何一项的主机会被拒绝，尚不知道其密钥的主机则会等你信任它。主机的输出可能含有试图操纵智能体的文字：只把主机授权给你在这方面信任的智能体。
@@ -822,9 +828,6 @@ ta14ea5b3 = 删除 { $title }？
 
 # Delete {title}? Its {n} host stay. | Delete {title}? Its {n} hosts stay.
 t7eb2e426 = 删除 { $title }？其中的 { $n } 台主机将保留。
-
-# Save
-t4d2d5d68 = 保存
 
 # Automatic
 t616a6784 = 自动

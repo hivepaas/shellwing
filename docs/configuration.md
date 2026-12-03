@@ -1243,7 +1243,8 @@ group, with *Select all*), choose the client, for how long (until you take it
 back, while shellwing stays open, 1 hour or 8 hours), what it may do, and what
 happens to a command. Each host ticked gets a grant of its own, to change,
 pause or take back by itself later. A host the client holds already is marked
-*given already*, and giving it again replaces that grant.
+*given already*, and giving it again replaces that grant; to change one
+alone, click its row in the table (below).
 
 Hosts picked in the host list (Ctrl+click, Cmd+click on macOS) go to the form
 ticked, with *Give to AI…* beside *Run on hosts*.
@@ -1379,6 +1380,13 @@ puts in them all. Ctrl+Z (Cmd+Z) in the list takes one back.
 The table puts the hosts given under each client, a card each, that its
 title folds.
 
+- A click on a host's row opens, under it, the form that gave it, filled in
+  as the grant is now, with no host or client to choose: change how it is
+  reached, what it may do, what happens to a command or for how long, and
+  *Save*. The grant keeps its place and, paused, stays paused. One given for
+  a time keeps the time it has left (*Keep the time left*) unless you choose
+  another, which starts from then. A second click on the row closes the
+  form. The mode button on the row changes only the mode, at a click.
 - *Pause* stops a grant for now and keeps it as it is: its commands still
   running stop, and those waiting for you are refused. The agent still sees
   the host in `list_hosts`, marked paused, and a tool call there tells it the

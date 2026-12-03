@@ -349,6 +349,9 @@ tf9b0b9a0 =
 # Clear
 t04a57fc2 = 清除
 
+# Keep the time left: {n} min
+t3825b051 = 保留剩餘時間：{ $n } 分鐘
+
 # Until I take it back
 taacfb8db = 直到我撤銷
 
@@ -360,6 +363,9 @@ t0c43fb4a = 1 小時
 
 # 8 hours
 t63affd14 = 8 小時
+
+# Save
+t4d2d5d68 = 儲存
 
 # Give access
 te96c4c6e = 授予存取權
@@ -436,8 +442,8 @@ t7b7c08af = 列出為此主機提供的程式碼片段，並在可執行命令�
 # Commands
 t971550f3 = 指令
 
-# Given to {client} already: {hosts}. Giving them again replaces what they had.
-tebca595f = 已授權給 { $client }：{ $hosts }。再次授權會取代原有設定。
+# Given to {client} already: {hosts}. Giving them again replaces what they had; to change one alone, click it under Hosts given.
+tbe5d1d91 = 已授權給 { $client }：{ $hosts }。再次授權會取代原有設定；如只想修改其中一台，請在「已授權的主機」中點選它。
 
 # It never sees a key, a password or a passphrase: a host that would ask for one is refused, and one whose key is not known yet waits for you to trust it. A host's output can carry words meant to steer an agent: give hosts to one you trust with them.
 t37801a34 = 它絕不會看到金鑰、密碼或密碼片語：會要求這些的主機會被拒絕，主機金鑰仍未知的主機則會等你信任它。主機的輸出可能含有意圖操控代理程式的文字：只把主機授權給你放心託付的用戶端。
@@ -834,9 +840,6 @@ t7eb2e426 =
     { $n ->
        *[other] 要刪除 { $title } 嗎？其中的 { $n } 台主機將保留。
     }
-
-# Save
-t4d2d5d68 = 儲存
 
 # Automatic
 t616a6784 = 自動

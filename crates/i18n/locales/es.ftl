@@ -353,6 +353,9 @@ tf9b0b9a0 =
 # Clear
 t04a57fc2 = Deseleccionar
 
+# Keep the time left: {n} min
+t3825b051 = Mantener el tiempo restante: { $n } min
+
 # Until I take it back
 taacfb8db = Hasta que lo retire
 
@@ -364,6 +367,9 @@ t0c43fb4a = 1 hora
 
 # 8 hours
 t63affd14 = 8 horas
+
+# Save
+t4d2d5d68 = Guardar
 
 # Give access
 te96c4c6e = Dar acceso
@@ -441,8 +447,8 @@ t7b7c08af = listar los fragmentos del host y ejecutar uno, donde puede ejecutar 
 # Commands
 t971550f3 = Comandos
 
-# Given to {client} already: {hosts}. Giving them again replaces what they had.
-tebca595f = Ya concedidos a { $client }: { $hosts }. Concederlos de nuevo reemplaza lo que tenían.
+# Given to {client} already: {hosts}. Giving them again replaces what they had; to change one alone, click it under Hosts given.
+tbe5d1d91 = Ya concedidos a { $client }: { $hosts }. Concederlos de nuevo reemplaza lo que tenían; para cambiar solo uno, haz clic en él en Servidores concedidos.
 
 # It never sees a key, a password or a passphrase: a host that would ask for one is refused, and one whose key is not known yet waits for you to trust it. A host's output can carry words meant to steer an agent: give hosts to one you trust with them.
 t37801a34 = Nunca ve una clave, una contraseña ni una frase de contraseña: se rechaza un servidor que la pediría, y uno cuya clave aún no se conoce espera a que confíes en ella. La salida de un servidor puede llevar palabras pensadas para dirigir a un agente: da servidores solo a uno en el que confíes para ello.
@@ -842,9 +848,6 @@ t7eb2e426 =
         [one] ¿Eliminar { $title }? Su { $n } servidor se conserva.
        *[other] ¿Eliminar { $title }? Sus { $n } servidores se conservan.
     }
-
-# Save
-t4d2d5d68 = Guardar
 
 # Automatic
 t616a6784 = Automático

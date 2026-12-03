@@ -353,6 +353,9 @@ tf9b0b9a0 =
 # Clear
 t04a57fc2 = Désélectionner
 
+# Keep the time left: {n} min
+t3825b051 = Garder le temps restant : { $n } min
+
 # Until I take it back
 taacfb8db = Jusqu'à ce que je le retire
 
@@ -364,6 +367,9 @@ t0c43fb4a = 1 heure
 
 # 8 hours
 t63affd14 = 8 heures
+
+# Save
+t4d2d5d68 = Enregistrer
 
 # Give access
 te96c4c6e = Accorder l'accès
@@ -441,8 +447,8 @@ t7b7c08af = lister les extraits proposés pour l'hôte, et en exécuter un là o
 # Commands
 t971550f3 = Commandes
 
-# Given to {client} already: {hosts}. Giving them again replaces what they had.
-tebca595f = Déjà accordés à { $client } : { $hosts }. Les accorder à nouveau remplace ce qu'ils avaient.
+# Given to {client} already: {hosts}. Giving them again replaces what they had; to change one alone, click it under Hosts given.
+tbe5d1d91 = Déjà accordés à { $client } : { $hosts }. Les accorder à nouveau remplace ce qu'ils avaient ; pour en changer un seul, cliquez dessus dans Serveurs accordés.
 
 # It never sees a key, a password or a passphrase: a host that would ask for one is refused, and one whose key is not known yet waits for you to trust it. A host's output can carry words meant to steer an agent: give hosts to one you trust with them.
 t37801a34 = Il ne voit jamais de clé, de mot de passe ni de phrase secrète : un serveur qui en demanderait est refusé, et un serveur dont la clé n'est pas encore connue attend que vous lui fassiez confiance. La sortie d'un serveur peut contenir des mots destinés à piloter un agent : n'accordez des serveurs qu'à un client à qui vous les confiez.
@@ -842,9 +848,6 @@ t7eb2e426 =
         [one] Supprimer { $title } ? Son serveur ({ $n }) est conservé.
        *[other] Supprimer { $title } ? Ses { $n } serveurs sont conservés.
     }
-
-# Save
-t4d2d5d68 = Enregistrer
 
 # Automatic
 t616a6784 = Automatique

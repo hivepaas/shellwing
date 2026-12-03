@@ -353,6 +353,9 @@ tf9b0b9a0 =
 # Clear
 t04a57fc2 = Temizle
 
+# Keep the time left: {n} min
+t3825b051 = Kalan süreyi koru: { $n } dk
+
 # Until I take it back
 taacfb8db = Ben geri alana kadar
 
@@ -364,6 +367,9 @@ t0c43fb4a = 1 saat
 
 # 8 hours
 t63affd14 = 8 saat
+
+# Save
+t4d2d5d68 = Kaydet
 
 # Give access
 te96c4c6e = Erişim ver
@@ -441,8 +447,8 @@ t7b7c08af = sunucu için sunulan kod parçacıklarını listeleme ve komut çal�
 # Commands
 t971550f3 = Komutlar
 
-# Given to {client} already: {hosts}. Giving them again replaces what they had.
-tebca595f = { $client } için zaten verildi: { $hosts }. Yeniden vermek öncekilerin yerini alır.
+# Given to {client} already: {hosts}. Giving them again replaces what they had; to change one alone, click it under Hosts given.
+tbe5d1d91 = { $client } için zaten verildi: { $hosts }. Yeniden vermek öncekilerin yerini alır; yalnızca birini değiştirmek için Verilen ana makineler altında ona tıklayın.
 
 # It never sees a key, a password or a passphrase: a host that would ask for one is refused, and one whose key is not known yet waits for you to trust it. A host's output can carry words meant to steer an agent: give hosts to one you trust with them.
 t37801a34 = Hiçbir zaman bir anahtar, parola veya parola ifadesi görmez: bunlardan birini isteyecek bir ana makine reddedilir, anahtarı henüz bilinmeyen bir ana makine ise siz güvenene kadar bekler. Bir ana makinenin çıktısı, bir ajanı yönlendirmeye yönelik sözler içerebilir: ana makineleri yalnızca bu konuda güvendiğiniz bir istemciye verin.
@@ -842,9 +848,6 @@ t7eb2e426 =
         [one] { $title } silinsin mi? İçindeki { $n } ana makine kalır.
        *[other] { $title } silinsin mi? İçindeki { $n } ana makine kalır.
     }
-
-# Save
-t4d2d5d68 = Kaydet
 
 # Automatic
 t616a6784 = Otomatik
