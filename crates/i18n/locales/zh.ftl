@@ -3349,11 +3349,11 @@ tebee50c5 = 已关闭
 # One command, many hosts
 t05dcb762 = 一条命令，多台主机
 
-# ACTIONS
-t62d7de84 = 操作
-
 # What AI clients run
 t81fb801a = AI 客户端运行的命令
+
+# ACTIONS
+t62d7de84 = 操作
 
 # Cmd+click to add or take away
 t36133970 = Cmd+click 添加或移除

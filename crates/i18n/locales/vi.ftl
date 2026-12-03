@@ -3349,11 +3349,11 @@ tebee50c5 = đã đóng
 # One command, many hosts
 t05dcb762 = Một lệnh, nhiều máy chủ
 
-# ACTIONS
-t62d7de84 = THAO TÁC
-
 # What AI clients run
 t81fb801a = Những gì client AI chạy
+
+# ACTIONS
+t62d7de84 = THAO TÁC
 
 # Cmd+click to add or take away
 t36133970 = Cmd+click để thêm hoặc bỏ
