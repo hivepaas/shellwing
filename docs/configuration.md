@@ -1233,7 +1233,10 @@ config to paste into that client, with a token of its own.
   change, and the hosts given it, each as it was. Whatever it asks, it is told
   it is paused, and what it was running stops. *Resume* lets it in again.
 - The config starts `shellwing mcp` by its full path, with the token in
-  `SHELLWING_TOKEN`. It never puts the token on a command line.
+  `SHELLWING_TOKEN`. It never puts the token on a command line. An app on a
+  config directory of its own (`SHELLWING_CONFIG_DIR`) puts that directory
+  in the config too, so `shellwing mcp` reaches it and not the app on the
+  usual directory.
 
 **Giving hosts.** *Hosts given › Give hosts…*: tick the hosts (or a whole
 group, with *Select all*), choose the client, for how long (until you take it

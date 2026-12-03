@@ -44,9 +44,15 @@ fn kind_name(kind: &str) -> String {
 
 /// Where a client of `kind` takes its config, and the config: shellwing at
 /// `exe` (the full path: an app started from a dock has no PATH), its
-/// token in the environment, never on a command line.
-pub fn config_for(kind: &str, exe: &str, token: &str) -> (String, String) {
-    let entry = json!({"command": exe, "args": ["mcp"], "env": {"SHELLWING_TOKEN": token}});
+/// token in the environment, never on a command line. `dir`: the app's
+/// config directory when it is not the platform's
+/// (`$SHELLWING_CONFIG_DIR`), so `shellwing mcp` reaches this app.
+pub fn config_for(kind: &str, exe: &str, token: &str, dir: Option<&str>) -> (String, String) {
+    let mut env = json!({"SHELLWING_TOKEN": token});
+    if let Some(d) = dir {
+        env["SHELLWING_CONFIG_DIR"] = json!(d);
+    }
+    let entry = json!({"command": exe, "args": ["mcp"], "env": env});
     let wrapped = |key: &str, entry: serde_json::Value| {
         serde_json::to_string_pretty(&json!({ key: {"shellwing": entry} })).unwrap_or_default()
     };
@@ -63,7 +69,9 @@ pub fn config_for(kind: &str, exe: &str, token: &str) -> (String, String) {
         "claude-code" => (
             tr!("Run this once in a terminal:"),
             format!(
-                "claude mcp add --scope user shellwing --env SHELLWING_TOKEN={token} -- {} mcp",
+                "claude mcp add --scope user shellwing --env SHELLWING_TOKEN={token}{} -- {} mcp",
+                dir.map(|d| format!(" --env SHELLWING_CONFIG_DIR={}", quote(d)))
+                    .unwrap_or_default(),
                 quote(exe)
             ),
         ),
@@ -102,8 +110,13 @@ pub fn config_for(kind: &str, exe: &str, token: &str) -> (String, String) {
         "codex" => (
             tr!("Add this to {file}:", file = "~/.codex/config.toml"),
             format!(
-                "[mcp_servers.shellwing]\ncommand = {}\nargs = [\"mcp\"]\n\n[mcp_servers.shellwing.env]\nSHELLWING_TOKEN = \"{token}\"",
-                toml::Value::String(exe.to_string())
+                "[mcp_servers.shellwing]\ncommand = {}\nargs = [\"mcp\"]\n\n[mcp_servers.shellwing.env]\nSHELLWING_TOKEN = \"{token}\"{}",
+                toml::Value::String(exe.to_string()),
+                dir.map(|d| format!(
+                    "\nSHELLWING_CONFIG_DIR = {}",
+                    toml::Value::String(d.to_string())
+                ))
+                .unwrap_or_default()
             ),
         ),
         "gemini" => (
@@ -116,7 +129,11 @@ pub fn config_for(kind: &str, exe: &str, token: &str) -> (String, String) {
         ),
         _ => (
             tr!("A client that starts its MCP server itself, over stdio:"),
-            format!("command  {exe} mcp\nenv      SHELLWING_TOKEN={token}"),
+            format!(
+                "command  {exe} mcp\nenv      SHELLWING_TOKEN={token}{}",
+                dir.map(|d| format!("\nenv      SHELLWING_CONFIG_DIR={d}"))
+                    .unwrap_or_default()
+            ),
         ),
     }
 }
@@ -678,7 +695,8 @@ impl AiView {
         let shown_token = token
             .clone()
             .unwrap_or_else(|| tr!("(the token shown when it was added)"));
-        let (where_, text) = config_for(&c.kind, exe, &shown_token);
+        let dir = shellwing_config::Store::chosen_dir().map(|d| d.to_string_lossy().into_owned());
+        let (where_, text) = config_for(&c.kind, exe, &shown_token, dir.as_deref());
         let copy = text.clone();
         div()
             .debug_selector(|| "ai-config".into())
@@ -1961,7 +1979,8 @@ mod tests {
     fn every_config_is_well_formed() {
         let exe = r"C:\Program Files\shellwing\shellwing.exe";
         for (kind, _) in KINDS {
-            let (_, text) = config_for(kind, exe, "shw_abc");
+            let (_, text) = config_for(kind, exe, "shw_abc", None);
+            assert!(!text.contains("SHELLWING_CONFIG_DIR"), "{kind}");
             assert!(text.contains("shw_abc"), "{kind}");
             match kind {
                 "claude-code" => assert!(text.contains("\"C:\\Program Files")),
@@ -1984,6 +2003,45 @@ mod tests {
                     assert_eq!(v[key]["shellwing"]["command"], exe, "{kind}");
                     assert_eq!(v[key]["shellwing"]["args"][0], "mcp");
                     assert_eq!(v[key]["shellwing"]["env"]["SHELLWING_TOKEN"], "shw_abc");
+                }
+            }
+        }
+    }
+
+    /// An app on a config directory of its own tells the client which, so
+    /// `shellwing mcp` reaches it and not the app on the platform's.
+    #[test]
+    fn a_config_directory_of_its_own_goes_with_the_token() {
+        let (exe, dir) = ("/opt/shellwing/shellwing", "/home/me/shellwing test");
+        for (kind, _) in KINDS {
+            let (_, text) = config_for(kind, exe, "shw_abc", Some(dir));
+            match kind {
+                "claude-code" => assert!(
+                    text.contains("--env SHELLWING_CONFIG_DIR=\"/home/me/shellwing test\" --"),
+                    "{text}"
+                ),
+                "codex" => {
+                    let v: toml::Value = toml::from_str(&text).expect("toml");
+                    assert_eq!(
+                        v["mcp_servers"]["shellwing"]["env"]["SHELLWING_CONFIG_DIR"].as_str(),
+                        Some(dir)
+                    );
+                }
+                "stdio" => assert!(
+                    text.contains(&format!("SHELLWING_CONFIG_DIR={dir}")),
+                    "{text}"
+                ),
+                _ => {
+                    let v: serde_json::Value = serde_json::from_str(&text).expect("json");
+                    let key = match kind {
+                        "vscode" => "servers",
+                        "zed" => "context_servers",
+                        _ => "mcpServers",
+                    };
+                    assert_eq!(
+                        v[key]["shellwing"]["env"]["SHELLWING_CONFIG_DIR"], dir,
+                        "{kind}"
+                    );
                 }
             }
         }
