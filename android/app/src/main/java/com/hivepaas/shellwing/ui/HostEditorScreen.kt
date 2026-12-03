@@ -73,7 +73,7 @@ private fun blank() = HostEdit(
     id = null, name = "", alias = null, address = "", port = null, user = null, group = null,
     tags = emptyList(), jump = emptyList(), forward = emptyList(), auth = AuthWay.AUTO, key = null, theme = null,
     color = null, favorite = false, localOnly = false, forwardAgent = false, keepalive = null, hostKey = null,
-    run = null,
+    run = null, icon = null,
 )
 
 /**
