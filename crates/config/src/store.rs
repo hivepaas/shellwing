@@ -183,6 +183,15 @@ impl Store {
         Self::platform_dir()
     }
 
+    /// The directory `$SHELLWING_CONFIG_DIR` chose, when it is not the
+    /// platform's: what a program started for this app (`shellwing mcp`)
+    /// must be told, or it reaches the app on the platform's directory.
+    pub fn chosen_dir() -> Option<PathBuf> {
+        let dir = std::env::var_os("SHELLWING_CONFIG_DIR").filter(|d| !d.is_empty())?;
+        let dir = PathBuf::from(dir);
+        (Self::platform_dir().as_ref() != Some(&dir)).then_some(dir)
+    }
+
     /// The keychain service that holds this directory's vault key: `shellwing`
     /// for the platform's directory, and one naming the directory for any
     /// other, so a second app (`$SHELLWING_CONFIG_DIR`) never replaces the
