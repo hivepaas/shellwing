@@ -346,6 +346,9 @@ tf9b0b9a0 =
 # Clear
 t04a57fc2 = 선택 해제
 
+# Keep the time left: {n} min
+t3825b051 = 남은 시간 유지: { $n }분
+
 # Until I take it back
 taacfb8db = 직접 회수할 때까지
 
@@ -357,6 +360,9 @@ t0c43fb4a = 1시간
 
 # 8 hours
 t63affd14 = 8시간
+
+# Save
+t4d2d5d68 = 저장
 
 # Give access
 te96c4c6e = 접근 허용
@@ -433,8 +439,8 @@ t7b7c08af = 호스트에 제공되는 스니펫 목록을 보고, 명령을 실�
 # Commands
 t971550f3 = 명령
 
-# Given to {client} already: {hosts}. Giving them again replaces what they had.
-tebca595f = { $client }에 이미 허용됨: { $hosts }. 다시 허용하면 기존 설정이 바뀝니다.
+# Given to {client} already: {hosts}. Giving them again replaces what they had; to change one alone, click it under Hosts given.
+tbe5d1d91 = { $client }에 이미 허용됨: { $hosts }. 다시 허용하면 기존 설정이 바뀝니다. 하나만 바꾸려면 허용된 호스트에서 해당 호스트를 클릭하세요.
 
 # It never sees a key, a password or a passphrase: a host that would ask for one is refused, and one whose key is not known yet waits for you to trust it. A host's output can carry words meant to steer an agent: give hosts to one you trust with them.
 t37801a34 = 클라이언트는 키, 비밀번호, 암호 문구를 볼 수 없습니다. 이 중 하나를 요구하는 호스트는 거부되며, 키를 아직 알 수 없는 호스트는 사용자가 신뢰할 때까지 기다립니다. 호스트의 출력에는 에이전트를 조종하려는 문구가 담길 수 있으니, 이를 맡길 만큼 신뢰하는 에이전트에게만 호스트를 허용하세요.
@@ -822,9 +828,6 @@ ta14ea5b3 = { $title }을(를) 삭제하시겠습니까?
 
 # Delete {title}? Its {n} host stay. | Delete {title}? Its {n} hosts stay.
 t7eb2e426 = { $title }을(를) 삭제하시겠습니까? 소속 호스트 { $n }개는 유지됩니다.
-
-# Save
-t4d2d5d68 = 저장
 
 # Automatic
 t616a6784 = 자동

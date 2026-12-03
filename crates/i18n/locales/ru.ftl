@@ -361,6 +361,9 @@ tf9b0b9a0 =
 # Clear
 t04a57fc2 = Сбросить
 
+# Keep the time left: {n} min
+t3825b051 = Сохранить оставшееся время: { $n } мин
+
 # Until I take it back
 taacfb8db = Пока я не отзову
 
@@ -372,6 +375,9 @@ t0c43fb4a = 1 час
 
 # 8 hours
 t63affd14 = 8 часов
+
+# Save
+t4d2d5d68 = Сохранить
 
 # Give access
 te96c4c6e = Предоставить доступ
@@ -451,8 +457,8 @@ t7b7c08af = просматривать сниппеты для этого хос
 # Commands
 t971550f3 = Команды
 
-# Given to {client} already: {hosts}. Giving them again replaces what they had.
-tebca595f = Уже предоставлены { $client }: { $hosts }. Повторное предоставление заменит прежние настройки.
+# Given to {client} already: {hosts}. Giving them again replaces what they had; to change one alone, click it under Hosts given.
+tbe5d1d91 = Уже предоставлены { $client }: { $hosts }. Повторное предоставление заменит прежние настройки; чтобы изменить только один, нажмите на него в разделе «Предоставленные хосты».
 
 # It never sees a key, a password or a passphrase: a host that would ask for one is refused, and one whose key is not known yet waits for you to trust it. A host's output can carry words meant to steer an agent: give hosts to one you trust with them.
 t37801a34 = Он никогда не видит ни ключа, ни пароля, ни парольной фразы: хост, который запросил бы их, отклоняется, а хост, ключ которого ещё неизвестен, ждёт, пока вы ему не доверитесь. Вывод хоста может содержать слова, рассчитанные на то, чтобы управлять агентом: предоставляйте хосты только клиенту, которому доверяете их.
@@ -858,9 +864,6 @@ t7eb2e426 =
         [many] Удалить { $title }? Её { $n } хостов останутся.
        *[other] Удалить { $title }? Её { $n } хоста останутся.
     }
-
-# Save
-t4d2d5d68 = Сохранить
 
 # Automatic
 t616a6784 = Автоматически

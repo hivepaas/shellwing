@@ -349,6 +349,9 @@ tf9b0b9a0 =
 # Clear
 t04a57fc2 = Bersihkan
 
+# Keep the time left: {n} min
+t3825b051 = Pertahankan sisa waktu: { $n } mnt
+
 # Until I take it back
 taacfb8db = Sampai saya cabut
 
@@ -360,6 +363,9 @@ t0c43fb4a = 1 jam
 
 # 8 hours
 t63affd14 = 8 jam
+
+# Save
+t4d2d5d68 = Simpan
 
 # Give access
 te96c4c6e = Berikan akses
@@ -436,8 +442,8 @@ t7b7c08af = lihat snippet untuk host, dan jalankan satu jika boleh menjalankan p
 # Commands
 t971550f3 = Perintah
 
-# Given to {client} already: {hosts}. Giving them again replaces what they had.
-tebca595f = Sudah diberikan ke { $client }: { $hosts }. Memberikannya lagi menggantikan yang sebelumnya.
+# Given to {client} already: {hosts}. Giving them again replaces what they had; to change one alone, click it under Hosts given.
+tbe5d1d91 = Sudah diberikan ke { $client }: { $hosts }. Memberikannya lagi menggantikan yang sebelumnya; untuk mengubah satu saja, klik di Host yang diberikan.
 
 # It never sees a key, a password or a passphrase: a host that would ask for one is refused, and one whose key is not known yet waits for you to trust it. A host's output can carry words meant to steer an agent: give hosts to one you trust with them.
 t37801a34 = Klien tidak pernah melihat kunci, kata sandi, atau frasa sandi: host yang akan memintanya ditolak, dan host yang kuncinya belum dikenal menunggu sampai Anda memercayainya. Keluaran host dapat memuat kata-kata yang dimaksudkan untuk mengarahkan agen: berikan host hanya ke klien yang Anda percayai untuk host tersebut.
@@ -834,9 +840,6 @@ t7eb2e426 =
     { $n ->
        *[other] Hapus { $title }? { $n } host di dalamnya tetap ada.
     }
-
-# Save
-t4d2d5d68 = Simpan
 
 # Automatic
 t616a6784 = Otomatis

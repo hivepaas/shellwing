@@ -361,6 +361,9 @@ tf9b0b9a0 =
 # Clear
 t04a57fc2 = Очистити
 
+# Keep the time left: {n} min
+t3825b051 = Зберегти час, що лишився: { $n } хв
+
 # Until I take it back
 taacfb8db = Доки я не відкличу
 
@@ -372,6 +375,9 @@ t0c43fb4a = 1 година
 
 # 8 hours
 t63affd14 = 8 годин
+
+# Save
+t4d2d5d68 = Зберегти
 
 # Give access
 te96c4c6e = Надати доступ
@@ -451,8 +457,8 @@ t7b7c08af = переглядати сніпети для цього хоста �
 # Commands
 t971550f3 = Команди
 
-# Given to {client} already: {hosts}. Giving them again replaces what they had.
-tebca595f = Уже надано { $client }: { $hosts }. Повторне надання замінить попередні налаштування.
+# Given to {client} already: {hosts}. Giving them again replaces what they had; to change one alone, click it under Hosts given.
+tbe5d1d91 = Уже надано { $client }: { $hosts }. Повторне надання замінить попередні налаштування; щоб змінити лише один, натисніть на нього в розділі «Надані хости».
 
 # It never sees a key, a password or a passphrase: a host that would ask for one is refused, and one whose key is not known yet waits for you to trust it. A host's output can carry words meant to steer an agent: give hosts to one you trust with them.
 t37801a34 = Він ніколи не бачить ні ключа, ні пароля, ні парольної фрази: хост, який запитав би їх, відхиляється, а хост, ключ якого ще невідомий, чекає, доки ви йому не довіритеся. Вивід хоста може містити слова, що мають керувати агентом: надавайте хости лише клієнту, якому їх довіряєте.
@@ -858,9 +864,6 @@ t7eb2e426 =
         [many] Видалити { $title }? Її { $n } хостів залишаться.
        *[other] Видалити { $title }? Її { $n } хоста залишаться.
     }
-
-# Save
-t4d2d5d68 = Зберегти
 
 # Automatic
 t616a6784 = Автоматично

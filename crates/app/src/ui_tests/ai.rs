@@ -9,6 +9,7 @@ use std::time::Duration;
 
 use russh::keys::{Algorithm, PrivateKey};
 use serde_json::{Value, json};
+use shellwing_config::{AiHow, AiMode};
 use shellwing_core::ai::socket::Endpoint;
 
 use super::{Policy, USER, Ui, scenario};
@@ -1410,6 +1411,63 @@ scenario!(
         assert!(f32::from(how.size.height) > 30., "wrapped: {how:?}");
         assert!(f32::from(row.size.height) > 45., "grown: {row:?}");
         assert!(how.top() >= row.top() && how.bottom() <= row.bottom(), "{how:?} in {row:?}");
+    }
+);
+
+scenario!(
+    /// A click on a host given opens, under its row, a form that changes
+    /// that grant alone: filled in as it is, with no host or client to
+    /// choose. Saved, it keeps its place, its pause and the time it had
+    /// left; the other host is as it was. Its time can be chosen anew, and
+    /// a second click closes the form.
+    a_host_given_is_changed_from_its_row,
+    |ui| {
+        let _token = three_hosts(ui);
+        ui.click("ai-give");
+        ui.click("ai-pick:web");
+        ui.click("ai-pick:db");
+        ui.click("ai-until:1h");
+        ui.click("ai-give-ok");
+        let db = grant_of(ui, "db");
+        ui.click(&format!("ai-pause:{db}"));
+        let grant = |ui: &mut Ui, host: &str| {
+            let i = grant_of(ui, host);
+            ui.ws(|ws, _, cx| ws.ai_snapshot(cx).state.grants[i].clone())
+        };
+        let (web_was, db_was) = (grant(ui, "web"), grant(ui, "db"));
+
+        ui.click("ai-grant-open:db");
+        let form = ui.find("ai-give-form").expect("the form");
+        let row = ui.find("ai-grant:db").expect("its row");
+        assert!(form.top() >= row.bottom(), "under its row: {form:?} {row:?}");
+        assert!(ui.find("ai-hosts").is_none(), "no host to choose");
+        assert!(ui.find("ai-give-to:Codex CLI").is_none(), "no client to choose");
+        assert!(ui.find("ai-until:kept").is_some(), "its time left may be kept");
+        ui.click("ai-may:write");
+        ui.click("ai-give-mode:Ask");
+        ui.click("ai-give-how:tab");
+        ui.click("ai-give-ok");
+        assert!(ui.find("ai-give-form").is_none(), "saved, it closes");
+
+        assert_eq!(grant_of(ui, "db"), db, "in its place");
+        let now = grant(ui, "db");
+        assert!(now.write && now.run && now.read, "{now:?}");
+        assert_eq!((now.mode, now.how), (AiMode::Ask, AiHow::Tab));
+        assert!(now.paused, "still paused");
+        assert_eq!(now.until, db_was.until, "its time goes on");
+        assert!(now.until.is_some());
+        assert_eq!(grant(ui, "web"), web_was, "the other is as it was");
+        let grants = ui.ws(|ws, _, cx| ws.ai_snapshot(cx).state.grants.len());
+        assert_eq!(grants, 2);
+
+        ui.click("ai-grant-open:db");
+        ui.click("ai-until:back");
+        ui.click("ai-give-ok");
+        assert_eq!(grant(ui, "db").until, None, "until taken back now");
+        ui.click("ai-grant-open:db");
+        assert!(ui.find("ai-until:kept").is_none(), "no time left to keep");
+        ui.click("ai-grant-open:db");
+        assert!(ui.find("ai-give-form").is_none(), "a second click closes it");
     }
 );
 

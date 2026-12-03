@@ -346,6 +346,9 @@ tf9b0b9a0 =
 # Clear
 t04a57fc2 = Bỏ chọn
 
+# Keep the time left: {n} min
+t3825b051 = Giữ thời gian còn lại: { $n } phút
+
 # Until I take it back
 taacfb8db = Tới khi tôi thu hồi
 
@@ -357,6 +360,9 @@ t0c43fb4a = 1 giờ
 
 # 8 hours
 t63affd14 = 8 giờ
+
+# Save
+t4d2d5d68 = Lưu
 
 # Give access
 te96c4c6e = Cấp quyền
@@ -433,8 +439,8 @@ t7b7c08af = liệt kê các đoạn lệnh dành cho host, và chạy một đo�
 # Commands
 t971550f3 = Lệnh
 
-# Given to {client} already: {hosts}. Giving them again replaces what they had.
-tebca595f = Đã cấp cho { $client }: { $hosts }. Cấp lại sẽ thay thế quyền cũ của chúng.
+# Given to {client} already: {hosts}. Giving them again replaces what they had; to change one alone, click it under Hosts given.
+tbe5d1d91 = Đã cấp cho { $client }: { $hosts }. Cấp lại sẽ thay thế quyền cũ của chúng; muốn sửa riêng một máy, hãy bấm vào nó trong Máy chủ đã cấp.
 
 # It never sees a key, a password or a passphrase: a host that would ask for one is refused, and one whose key is not known yet waits for you to trust it. A host's output can carry words meant to steer an agent: give hosts to one you trust with them.
 t37801a34 = Nó không bao giờ thấy khoá, mật khẩu hay cụm mật khẩu: máy chủ đòi một trong số đó sẽ bị từ chối, còn máy chủ có khoá chưa biết sẽ chờ bạn tin cậy. Đầu ra của máy chủ có thể chứa những lời nhằm điều khiển agent: chỉ cấp máy chủ cho client mà bạn tin tưởng giao chúng.
@@ -822,9 +828,6 @@ ta14ea5b3 = Xoá { $title }?
 
 # Delete {title}? Its {n} host stay. | Delete {title}? Its {n} hosts stay.
 t7eb2e426 = Xoá { $title }? { $n } máy chủ của nhóm vẫn được giữ.
-
-# Save
-t4d2d5d68 = Lưu
 
 # Automatic
 t616a6784 = Tự động

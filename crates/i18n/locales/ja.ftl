@@ -346,6 +346,9 @@ tf9b0b9a0 =
 # Clear
 t04a57fc2 = クリア
 
+# Keep the time left: {n} min
+t3825b051 = 残り時間をそのまま: { $n } 分
+
 # Until I take it back
 taacfb8db = 自分で取り消すまで
 
@@ -357,6 +360,9 @@ t0c43fb4a = 1 時間
 
 # 8 hours
 t63affd14 = 8 時間
+
+# Save
+t4d2d5d68 = 保存
 
 # Give access
 te96c4c6e = アクセスを許可
@@ -433,8 +439,8 @@ t7b7c08af = ホスト向けのスニペットの一覧と、コマンドを実�
 # Commands
 t971550f3 = コマンド
 
-# Given to {client} already: {hosts}. Giving them again replaces what they had.
-tebca595f = { $client } に許可済み: { $hosts }。もう一度許可すると、以前の設定が置き換わります。
+# Given to {client} already: {hosts}. Giving them again replaces what they had; to change one alone, click it under Hosts given.
+tbe5d1d91 = { $client } に許可済み: { $hosts }。もう一度許可すると、以前の設定が置き換わります。1 台だけ変更するには、「許可したホスト」でそのホストをクリックしてください。
 
 # It never sees a key, a password or a passphrase: a host that would ask for one is refused, and one whose key is not known yet waits for you to trust it. A host's output can carry words meant to steer an agent: give hosts to one you trust with them.
 t37801a34 = クライアントが鍵、パスワード、パスフレーズを目にすることはありません。いずれかを求めるホストは拒否され、鍵がまだ不明なホストはあなたが信頼するまで待ちます。ホストの出力には、エージェントを操ろうとする言葉が含まれることがあります。ホストを許可するのは、それを任せられると信頼できるエージェントだけにしてください。
@@ -822,9 +828,6 @@ ta14ea5b3 = { $title } を削除しますか？
 
 # Delete {title}? Its {n} host stay. | Delete {title}? Its {n} hosts stay.
 t7eb2e426 = { $title } を削除しますか？所属する { $n } 件のホストは残ります。
-
-# Save
-t4d2d5d68 = 保存
 
 # Automatic
 t616a6784 = 自動

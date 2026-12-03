@@ -154,13 +154,32 @@ enum Until {
     Session,
     Hour,
     EightHours,
+    /// A grant changed keeps the time it had left.
+    Kept,
 }
 
-/// The form that gives hosts.
+impl Until {
+    /// When a grant given now ends, and whether it ends with the session;
+    /// None: as it was.
+    fn ends(self) -> Option<(Option<u64>, bool)> {
+        match self {
+            Until::TakenBack => Some((None, false)),
+            Until::Session => Some((None, true)),
+            Until::Hour => Some((Some(ai::now() + 3600), false)),
+            Until::EightHours => Some((Some(ai::now() + 8 * 3600), false)),
+            Until::Kept => None,
+        }
+    }
+}
+
+/// The form that gives hosts, or changes what one host given may do.
 struct Giving {
     /// The hosts ticked, by spec, in the order they were.
     hosts: Vec<String>,
     client: Option<String>,
+    /// It changes the one grant of `client` to `hosts[0]`, under its row:
+    /// no host or client to choose.
+    editing: bool,
     until: Until,
     mode: AiMode,
     how: AiHow,
@@ -460,6 +479,7 @@ impl AiView {
         self.giving = Some(Giving {
             hosts,
             client,
+            editing: false,
             until: Until::TakenBack,
             mode: state.default_mode,
             how: AiHow::Background,
@@ -481,12 +501,10 @@ impl AiView {
         if hosts.is_empty() {
             return;
         }
-        let (until, session) = match g.until {
-            Until::TakenBack => (None, false),
-            Until::Session => (None, true),
-            Until::Hour => (Some(ai::now() + 3600), false),
-            Until::EightHours => (Some(ai::now() + 8 * 3600), false),
-        };
+        if g.editing {
+            return self.save(cx);
+        }
+        let (until, session) = g.until.ends().unwrap_or((None, false));
         let grants: Vec<AiGrant> = hosts
             .iter()
             .map(|host| AiGrant {
@@ -511,6 +529,89 @@ impl AiView {
             s.grants.extend(grants);
         });
         self.giving = None;
+    }
+
+    /// Opens, under its row, the form that changes what `client` may do on
+    /// `host`, filled in as it is now; open already, it closes.
+    fn start_editing(&mut self, client: String, host: String, cx: &mut Context<Self>) {
+        if self.editing_of() == Some((client.as_str(), host.as_str())) {
+            self.giving = None;
+            return cx.notify();
+        }
+        let state = self
+            .workspace
+            .upgrade()
+            .map(|w| w.read(cx).ai_snapshot(cx).state)
+            .unwrap_or_default();
+        let Some(g) = state
+            .grants
+            .iter()
+            .find(|g| g.client == client && g.host == host)
+        else {
+            return;
+        };
+        let until = match (g.until, g.session) {
+            (_, true) => Until::Session,
+            (None, _) => Until::TakenBack,
+            (Some(t), _) if t > ai::now() => Until::Kept,
+            // Ended: giving it again starts a time of its own.
+            (Some(_), _) => Until::Hour,
+        };
+        self.giving = Some(Giving {
+            hosts: vec![host],
+            client: Some(client),
+            editing: true,
+            until,
+            mode: g.mode,
+            how: g.how,
+            may: [
+                g.run,
+                g.read,
+                g.write,
+                g.notes_read,
+                g.notes_add,
+                g.snippets,
+            ],
+        });
+        cx.notify();
+    }
+
+    /// The grant the form changes: its client and host.
+    fn editing_of(&self) -> Option<(&str, &str)> {
+        let g = self.giving.as_ref().filter(|g| g.editing)?;
+        Some((g.client.as_deref()?, g.hosts.first()?.as_str()))
+    }
+
+    /// Changes the grant the form is open for, in its place: paused it
+    /// stays paused, and its time goes on unless another is chosen.
+    fn save(&mut self, cx: &mut Context<Self>) {
+        let Some(g) = self.giving.take() else {
+            return;
+        };
+        let (Some(client), Some(host)) = (g.client, g.hosts.into_iter().next()) else {
+            return;
+        };
+        let ends = g.until.ends();
+        self.change(cx, move |s| {
+            for x in s.grants.iter_mut() {
+                if x.client == client && x.host == host {
+                    x.how = g.how;
+                    x.mode = g.mode;
+                    if let Some((until, session)) = ends {
+                        x.until = until;
+                        x.session = session;
+                    }
+                    [
+                        x.run,
+                        x.read,
+                        x.write,
+                        x.notes_read,
+                        x.notes_add,
+                        x.snippets,
+                    ] = g.may;
+                }
+            }
+        });
     }
 
     fn clients_part(&self, snap: &AiSnap, cx: &mut Context<Self>) -> gpui::Div {
@@ -794,7 +895,8 @@ impl AiView {
                     )
                 }),
         );
-        if self.giving.is_some() {
+        // A grant changed has the form under its row.
+        if self.giving.as_ref().is_some_and(|g| !g.editing) {
             part = part.child(self.give_part(snap, window, cx));
         }
         if snap.state.grants.is_empty() {
@@ -918,6 +1020,16 @@ impl AiView {
             if open {
                 for (i, g) in rows {
                     card = card.child(self.grant_row(i, g, &name_of(&g.host), c.paused, cx));
+                    if self.editing_of() == Some((g.client.as_str(), g.host.as_str())) {
+                        card = card.child(
+                            div()
+                                .border_t_1()
+                                .border_color(rgb(colors().line))
+                                .p(px(10.))
+                                .bg(rgb(colors().page))
+                                .child(self.give_part(snap, window, cx)),
+                        );
+                    }
                 }
             }
             part = part.child(card);
@@ -974,23 +1086,44 @@ impl AiView {
         let (client, spec, mode, paused) = (g.client.clone(), g.host.clone(), g.mode, g.paused);
         let (client2, spec2) = (client.clone(), spec.clone());
         let (client3, spec3) = (client.clone(), spec.clone());
-        div()
+        let (client4, spec4) = (client.clone(), spec.clone());
+        let open = self.editing_of() == Some((g.client.as_str(), g.host.as_str()));
+        // The host and what it may do: a click opens the form that changes
+        // it, under the row.
+        let what = div()
+            .id(SharedString::from(format!("ai-grant-open:{i}")))
             .debug_selector({
                 let h = host.to_string();
-                move || format!("ai-grant:{h}")
+                move || format!("ai-grant-open:{h}")
             })
+            .flex_1()
+            .min_w_0()
+            .min_h(px(36.))
+            .px(px(8.))
             .flex()
             .items_center()
             .gap(px(12.))
-            .min_h(px(44.))
-            .px(px(14.))
-            .py(px(6.))
-            .border_t_1()
-            .border_color(rgb(colors().line))
-            .when(dim, |d| d.bg(rgb(colors().page)))
+            .rounded(px(6.))
+            .cursor_pointer()
+            .hover(|s| s.bg(rgb(colors().hover)))
+            .when(open, |d| d.bg(rgb(colors().selected)))
+            .on_click(
+                cx.listener(move |v, _, _, cx| v.start_editing(client4.clone(), spec4.clone(), cx)),
+            )
+            .child(
+                gpui::svg()
+                    .path(if open {
+                        "icons/chevron-down.svg"
+                    } else {
+                        "icons/chevron-right.svg"
+                    })
+                    .size(px(14.))
+                    .flex_shrink_0()
+                    .text_color(rgb(colors().muted)),
+            )
             .child(
                 div()
-                    .w(px(190.))
+                    .w(px(176.))
                     .flex_shrink_0()
                     .flex()
                     .items_center()
@@ -1019,7 +1152,23 @@ impl AiView {
                     .min_w_0()
                     .text_color(rgb(colors().muted))
                     .child(how),
-            )
+            );
+        div()
+            .debug_selector({
+                let h = host.to_string();
+                move || format!("ai-grant:{h}")
+            })
+            .flex()
+            .items_center()
+            .gap(px(12.))
+            .min_h(px(44.))
+            .pl(px(6.))
+            .pr(px(14.))
+            .py(px(4.))
+            .border_t_1()
+            .border_color(rgb(colors().line))
+            .when(dim, |d| d.bg(rgb(colors().page)))
+            .child(what)
             .child(
                 outline_button(&format!("ai-mode:{i}"), &mode_text(g.mode).0)
                     .h(px(26.))
@@ -1029,6 +1178,12 @@ impl AiView {
                         let next =
                             MODES[(MODES.iter().position(|m| *m == mode).unwrap_or(0) + 1) % 3];
                         let (client, spec) = (client.clone(), spec.clone());
+                        // The form open for it shows the mode it has now.
+                        if v.editing_of() == Some((client.as_str(), spec.as_str()))
+                            && let Some(f) = &mut v.giving
+                        {
+                            f.mode = next;
+                        }
                         v.change(cx, move |s| {
                             for g in s.grants.iter_mut() {
                                 if g.client == client && g.host == spec {
@@ -1064,6 +1219,9 @@ impl AiView {
                     .text_size(ui(12.))
                     .on_click(cx.listener(move |v, _, _, cx| {
                         let (client, spec) = (client3.clone(), spec3.clone());
+                        if v.editing_of() == Some((client.as_str(), spec.as_str())) {
+                            v.giving = None;
+                        }
                         v.change(cx, |s| {
                             s.grants.retain(|g| !(g.client == client && g.host == spec))
                         })
@@ -1278,21 +1436,46 @@ impl AiView {
                     })),
             );
         }
+        // A grant changed with time left may keep it, as it is now.
+        let left = g
+            .editing
+            .then(|| {
+                snap.state.grants.iter().find(|x| {
+                    Some(&x.client) == g.client.as_ref() && g.hosts.first() == Some(&x.host)
+                })
+            })
+            .flatten()
+            .filter(|x| !x.session)
+            .and_then(|x| x.until)
+            .filter(|t| *t > ai::now());
         let mut untils = div().flex().flex_wrap().gap(px(6.));
-        for (u, label, sel) in [
-            (
-                Until::TakenBack,
-                tr!("Until I take it back"),
-                "ai-until:back",
-            ),
-            (
-                Until::Session,
-                tr!("While shellwing stays open"),
-                "ai-until:session",
-            ),
-            (Until::Hour, tr!("1 hour"), "ai-until:1h"),
-            (Until::EightHours, tr!("8 hours"), "ai-until:8h"),
-        ] {
+        for (u, label, sel) in left
+            .map(|t| {
+                (
+                    Until::Kept,
+                    tr!(
+                        "Keep the time left: {n} min",
+                        n = (t.saturating_sub(ai::now()) / 60 + 1).to_string()
+                    ),
+                    "ai-until:kept",
+                )
+            })
+            .into_iter()
+            .chain([
+                (
+                    Until::TakenBack,
+                    tr!("Until I take it back"),
+                    "ai-until:back",
+                ),
+                (
+                    Until::Session,
+                    tr!("While shellwing stays open"),
+                    "ai-until:session",
+                ),
+                (Until::Hour, tr!("1 hour"), "ai-until:1h"),
+                (Until::EightHours, tr!("8 hours"), "ai-until:8h"),
+            ])
+        {
             let on = g.until == u;
             untils = untils.child(
                 outline_button(sel, &label)
@@ -1308,7 +1491,9 @@ impl AiView {
             );
         }
         let ready = n > 0 && g.client.is_some() && g.may.iter().any(|m| *m);
-        let give_label = if n == 0 {
+        let give_label = if g.editing {
+            tr!("Save")
+        } else if n == 0 {
             tr!("Give access")
         } else {
             tr_n!(
@@ -1319,8 +1504,10 @@ impl AiView {
             )
         };
         let focused = self.filter.focus_handle(cx).is_focused(window);
+        let editing = g.editing;
         card()
             .debug_selector(|| "ai-give-form".into())
+            .when(!editing, |d| d
             .child(label_text(&tr!("Hosts")))
             .child(
                 div()
@@ -1352,7 +1539,7 @@ impl AiView {
             )
             .child(chosen)
             .child(label_text(&tr!("To")))
-            .child(clients)
+            .child(clients))
             .child(label_text(&tr!("For")))
             .child(untils)
             .child(label_text(&tr!("How")))
@@ -1472,7 +1659,7 @@ impl AiView {
                 }
                 modes
             })
-            .when(!replaced.is_empty(), |d| {
+            .when(!editing && !replaced.is_empty(), |d| {
                 d.child(
                     div()
                         .debug_selector(|| "ai-give-replaces".into())
@@ -1482,7 +1669,7 @@ impl AiView {
                         .bg(rgb(colors().chip))
                         .text_size(ui(12.))
                         .child(tr!(
-                            "Given to {client} already: {hosts}. Giving them again replaces what they had.",
+                            "Given to {client} already: {hosts}. Giving them again replaces what they had; to change one alone, click it under Hosts given.",
                             client = client_name.clone(),
                             hosts = replaced.join(", ")
                         )),
