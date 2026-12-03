@@ -1270,48 +1270,6 @@ tfc330336 = 複製
 # Save and connect
 t83731197 = 保存して接続
 
-# Server
-t6d7302f2 = サーバー
-
-# Database
-tf09430d8 = データベース
-
-# Web
-t72645431 = Web
-
-# Container
-tb23d4718 = コンテナ
-
-# Firewall
-tce907b11 = ファイアウォール
-
-# Router
-t922ed124 = ルーター
-
-# Storage
-t34eddf06 = ストレージ
-
-# Home network
-t674f73a8 = ホームネットワーク
-
-# Git
-tb6b5540b = Git
-
-# Compute
-t5bc0161a = コンピュート
-
-# Mail
-t53707c4e = メール
-
-# Desktop
-t64215c53 = デスクトップ
-
-# Bastion
-tad4e4b8f = 踏み台
-
-# Test
-t2ffcbe05 = テスト
-
 # Command palette
 td54729b1 = コマンドパレット
 
@@ -5148,6 +5106,48 @@ t0993a534 = 変数がありません。
 
 # With the ones loaded, that comes to {size} KB; a shell takes {max} KB at most: unload one first.
 t3883bd87 = 読み込み済みのものと合わせて { $size } KB になります。シェルは最大 { $max } KB です。先にどれかの読み込みを解除してください。
+
+# Server
+t6d7302f2 = サーバー
+
+# Database
+tf09430d8 = データベース
+
+# Web
+t72645431 = Web
+
+# Container
+tb23d4718 = コンテナ
+
+# Firewall
+tce907b11 = ファイアウォール
+
+# Router
+t922ed124 = ルーター
+
+# Storage
+t34eddf06 = ストレージ
+
+# Home network
+t674f73a8 = ホームネットワーク
+
+# Git
+tb6b5540b = Git
+
+# Compute
+t5bc0161a = コンピュート
+
+# Mail
+t53707c4e = メール
+
+# Desktop
+t64215c53 = デスクトップ
+
+# Bastion
+tad4e4b8f = 踏み台
+
+# Test
+t2ffcbe05 = テスト
 
 # this device syncs with no shellwing server: connect one in Settings › Sync
 t10561845 = このデバイスは shellwing サーバーと同期していません。設定 › 同期 で接続してください

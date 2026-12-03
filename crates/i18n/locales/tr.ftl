@@ -1290,48 +1290,6 @@ tfc330336 = Çoğalt
 # Save and connect
 t83731197 = Kaydet ve bağlan
 
-# Server
-t6d7302f2 = Sunucu
-
-# Database
-tf09430d8 = Veritabanı
-
-# Web
-t72645431 = Web
-
-# Container
-tb23d4718 = Konteyner
-
-# Firewall
-tce907b11 = Güvenlik duvarı
-
-# Router
-t922ed124 = Yönlendirici
-
-# Storage
-t34eddf06 = Depolama
-
-# Home network
-t674f73a8 = Ev ağı
-
-# Git
-tb6b5540b = Git
-
-# Compute
-t5bc0161a = Hesaplama
-
-# Mail
-t53707c4e = E-posta
-
-# Desktop
-t64215c53 = Masaüstü
-
-# Bastion
-tad4e4b8f = Bastion
-
-# Test
-t2ffcbe05 = Test
-
 # Command palette
 td54729b1 = Komut paleti
 
@@ -5295,6 +5253,48 @@ t0993a534 = Hiç değişkeni yok.
 
 # With the ones loaded, that comes to {size} KB; a shell takes {max} KB at most: unload one first.
 t3883bd87 = Yüklü olanlarla birlikte toplam { $size } KB; bir kabuk en fazla { $max } KB alır: önce birini boşaltın.
+
+# Server
+t6d7302f2 = Sunucu
+
+# Database
+tf09430d8 = Veritabanı
+
+# Web
+t72645431 = Web
+
+# Container
+tb23d4718 = Konteyner
+
+# Firewall
+tce907b11 = Güvenlik duvarı
+
+# Router
+t922ed124 = Yönlendirici
+
+# Storage
+t34eddf06 = Depolama
+
+# Home network
+t674f73a8 = Ev ağı
+
+# Git
+tb6b5540b = Git
+
+# Compute
+t5bc0161a = Hesaplama
+
+# Mail
+t53707c4e = E-posta
+
+# Desktop
+t64215c53 = Masaüstü
+
+# Bastion
+tad4e4b8f = Bastion
+
+# Test
+t2ffcbe05 = Test
 
 # this device syncs with no shellwing server: connect one in Settings › Sync
 t10561845 = bu cihaz hiçbir shellwing sunucusuyla eşitlenmiyor: Ayarlar › Eşitleme bölümünden birini bağlayın

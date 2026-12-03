@@ -13,6 +13,7 @@ mod android;
 mod config_files;
 mod files;
 mod i18n;
+mod icons;
 mod library;
 mod markdown;
 mod md_edit;
@@ -90,6 +91,9 @@ pub struct HostRow {
     pub spec: String,
     pub tags: Vec<String>,
     pub favorite: bool,
+    /// Its tile's icon (`host_icons`): the one it names, else the system
+    /// it was seen running; None: its initials.
+    pub icon: Option<String>,
 }
 
 /// A group of hosts, in the file's order; `name` None: the hosts in no group.
@@ -233,6 +237,9 @@ pub struct HostEdit {
     pub host_key: Option<HostKeyWay>,
     /// Typed into the shell once it is ready, after every connect.
     pub run: Option<String>,
+    /// Its tile's icon, by id (`host_icons`); None: the system it is seen
+    /// running.
+    pub icon: Option<String>,
 }
 
 /// How a host is signed in to.
@@ -318,13 +325,17 @@ impl Shellwing {
     /// The hosts by group, as the desktop's list shows them: each group in
     /// the file's order, then the hosts in none.
     pub fn sections(&self) -> Result<Vec<HostSection>, MobileError> {
-        Ok(sections(&self.hosts()?))
+        Ok(sections(&self.hosts()?, &self.store.systems()))
     }
 
     /// The organizations' collections the vault holds, after hosts.toml's
     /// sections: each with its hosts once its key is here.
     pub fn collections(&self) -> Vec<CollectionSection> {
-        collection_sections(&self.collections_held(), &self.store.orgs())
+        collection_sections(
+            &self.collections_held(),
+            &self.store.orgs(),
+            &self.store.systems(),
+        )
     }
 
     /// Asks the server for the organizations' names, for the collections'
@@ -595,6 +606,7 @@ fn edit_of(h: &Host) -> HostEdit {
         keepalive: h.keepalive,
         host_key: h.host_key.map(Into::into),
         run: h.run.clone(),
+        icon: h.icon.clone(),
     }
 }
 
@@ -975,6 +987,7 @@ pub fn permission_words(permission: String) -> PermissionWords {
 fn collection_sections(
     collections: &[shellwing_core::collections::CollectionHosts],
     orgs: &std::collections::BTreeMap<String, String>,
+    systems: &Systems,
 ) -> Vec<CollectionSection> {
     collections
         .iter()
@@ -997,6 +1010,7 @@ fn collection_sections(
                 .map(|h| {
                     let id = h.id.clone().unwrap_or_else(|| h.name.clone());
                     HostRow {
+                        icon: icon_of(h, &id, systems),
                         spec: id.clone(),
                         id,
                         name: h.name.clone(),
@@ -1109,6 +1123,7 @@ fn checked(edit: HostEdit, hosts: &Hosts) -> Result<Host, String> {
     host.keepalive = edit.keepalive;
     host.host_key = edit.host_key.map(Into::into);
     host.run = clean(edit.run);
+    host.icon = clean(edit.icon);
     Ok(host)
 }
 
@@ -1143,15 +1158,30 @@ fn new_host(address: &str) -> Host {
     }
 }
 
-fn sections(hosts: &Hosts) -> Vec<HostSection> {
+/// What each host was last seen running, by what opens it.
+type Systems = std::collections::BTreeMap<String, shellwing_config::SystemSeen>;
+
+/// A host's tile icon, as the desktop's host list has it: the one it
+/// names, else the system it was seen running, opened by `spec`.
+fn icon_of(h: &Host, spec: &str, systems: &Systems) -> Option<String> {
+    let id = match &h.icon {
+        Some(id) => Some(id.as_str()),
+        None => systems.get(spec).and_then(|s| s.system.as_deref()),
+    }?;
+    shellwing_core::host_icons::find(id).map(|i| i.id.to_string())
+}
+
+fn sections(hosts: &Hosts, systems: &Systems) -> Vec<HostSection> {
     let row = |h: &Host| {
         let group_color = hosts.group_of(h).and_then(|g| g.color_rgb());
+        let spec = h.alias.clone().unwrap_or_else(|| h.name.clone());
         HostRow {
             id: h.id.clone().unwrap_or_default(),
             name: h.name.clone(),
             detail: host_detail(h),
             color: h.color_rgb().or(group_color),
-            spec: h.alias.clone().unwrap_or_else(|| h.name.clone()),
+            icon: icon_of(h, &spec, systems),
+            spec,
             tags: h.tags.clone(),
             favorite: h.favorite,
         }
@@ -1252,7 +1282,7 @@ mod tests {
             },
         ];
         let orgs = [("org1".to_string(), "Acme".to_string())].into();
-        let sections = collection_sections(&collections, &orgs);
+        let sections = collection_sections(&collections, &orgs, &Systems::new());
         assert_eq!(sections[0].org.as_deref(), Some("Acme"));
         assert_eq!(sections[0].permission_name, "Connect");
         assert!(
@@ -1609,6 +1639,7 @@ mod tests {
             keepalive: None,
             host_key: None,
             run: None,
+            icon: None,
         };
         let refused = |e: HostEdit| app.save_host(e).expect_err("saved").to_string();
         assert!(
@@ -1655,6 +1686,44 @@ mod tests {
             (Some("nord"), Some(HostKeyWay::Strict))
         );
         assert_eq!(app.groups(), ["Staging"]);
+
+        // Its tile: the system it was seen running, until an icon is chosen.
+        let tile = |app: &Shellwing| {
+            app.sections()
+                .expect("sections")
+                .into_iter()
+                .flat_map(|s| s.hosts)
+                .find(|h| h.name == "new.example")
+                .and_then(|h| h.icon)
+        };
+        assert_eq!(tile(&app), None);
+        assert_eq!(app.system_seen("new.example".into()), None);
+        let mut seen = std::collections::BTreeMap::new();
+        seen.insert(
+            "new.example".to_string(),
+            shellwing_config::SystemSeen {
+                system: Some("ubuntu".into()),
+                checked_at: 1,
+            },
+        );
+        app.store.save_systems(&seen).expect("seen");
+        assert_eq!(tile(&app).as_deref(), Some("ubuntu"));
+        assert_eq!(
+            app.system_seen("new.example".into())
+                .and_then(|s| s.system)
+                .as_deref(),
+            Some("ubuntu")
+        );
+        let mut edit = app.host(new.clone()).expect("new host");
+        assert_eq!(edit.icon, None);
+        edit.icon = Some("database".into());
+        app.save_host(edit).expect("saved");
+        assert_eq!(
+            app.host(new.clone()).and_then(|h| h.icon).as_deref(),
+            Some("database")
+        );
+        assert_eq!(tile(&app).as_deref(), Some("database"));
+
         app.delete_host(new.clone()).expect("deleted");
         assert!(app.host(new).is_none(), "still there");
         let _ = std::fs::remove_dir_all(&dir);

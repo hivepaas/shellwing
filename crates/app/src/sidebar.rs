@@ -322,37 +322,7 @@ fn run_tile(ground: u32) -> Div {
     page_tile(&host_icons::RUN, None, TILE, ground)
 }
 
-/// A host's tile on the rail: two letters from its name. `api-1` is A1,
-/// `db-primary` DP, `web-01` W1, `worker` WO.
-pub fn initials(name: &str) -> String {
-    let parts: Vec<&str> = name
-        .split(|c: char| !c.is_alphanumeric())
-        .filter(|p| !p.is_empty())
-        .collect();
-    let first = |p: &str| p.chars().next().map(|c| c.to_ascii_uppercase());
-    let mut out = String::new();
-    match parts.as_slice() {
-        [] => return "?".into(),
-        [only] => {
-            let chars: Vec<char> = only.chars().collect();
-            out.extend(first(only));
-            // A name ending in a number keeps its last digit: web01 is W1.
-            match chars.iter().rev().take_while(|c| c.is_ascii_digit()).last() {
-                Some(_) if chars.len() > 1 => out.extend(chars.last()),
-                _ => out.extend(chars.get(1).map(|c| c.to_ascii_uppercase())),
-            }
-        }
-        [head, .., last] => {
-            out.extend(first(head));
-            if last.chars().all(|c| c.is_ascii_digit()) {
-                out.extend(last.chars().last());
-            } else {
-                out.extend(first(parts[1]));
-            }
-        }
-    }
-    out
-}
+pub use shellwing_core::host_icons::initials;
 
 /// A tooltip: a title, and a line under it when there is one. Shared by the
 /// host rail and the Files panel's buttons.
@@ -1869,27 +1839,5 @@ impl Render for Sidebar {
             .when(!self.picked.is_empty(), |d| d.child(self.picked_bar(cx)))
             .child(footer)
             .when_some(menu, |d, m| d.child(m))
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::initials;
-
-    #[test]
-    fn tiles_get_two_letters() {
-        for (name, want) in [
-            ("api-1", "A1"),
-            ("db-primary", "DP"),
-            ("web-01", "W1"),
-            ("worker", "WO"),
-            ("stage-web", "SW"),
-            ("nas.home", "NH"),
-            ("web01", "W1"),
-            ("x", "X"),
-            ("--", "?"),
-        ] {
-            assert_eq!(initials(name), want, "{name}");
-        }
     }
 }

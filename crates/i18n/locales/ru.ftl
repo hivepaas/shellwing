@@ -1306,48 +1306,6 @@ tfc330336 = Дублировать
 # Save and connect
 t83731197 = Сохранить и подключиться
 
-# Server
-t6d7302f2 = Сервер
-
-# Database
-tf09430d8 = База данных
-
-# Web
-t72645431 = Веб
-
-# Container
-tb23d4718 = Контейнер
-
-# Firewall
-tce907b11 = Файрвол
-
-# Router
-t922ed124 = Маршрутизатор
-
-# Storage
-t34eddf06 = Хранилище
-
-# Home network
-t674f73a8 = Домашняя сеть
-
-# Git
-tb6b5540b = Git
-
-# Compute
-t5bc0161a = Вычисления
-
-# Mail
-t53707c4e = Почта
-
-# Desktop
-t64215c53 = Рабочий стол
-
-# Bastion
-tad4e4b8f = Бастион
-
-# Test
-t2ffcbe05 = Тест
-
 # Command palette
 td54729b1 = Палитра команд
 
@@ -5415,6 +5373,48 @@ t0993a534 = В нём нет переменных.
 
 # With the ones loaded, that comes to {size} KB; a shell takes {max} KB at most: unload one first.
 t3883bd87 = Вместе с загруженными это { $size } КБ; оболочка принимает не больше { $max } КБ: сначала выгрузите одно.
+
+# Server
+t6d7302f2 = Сервер
+
+# Database
+tf09430d8 = База данных
+
+# Web
+t72645431 = Веб
+
+# Container
+tb23d4718 = Контейнер
+
+# Firewall
+tce907b11 = Файрвол
+
+# Router
+t922ed124 = Маршрутизатор
+
+# Storage
+t34eddf06 = Хранилище
+
+# Home network
+t674f73a8 = Домашняя сеть
+
+# Git
+tb6b5540b = Git
+
+# Compute
+t5bc0161a = Вычисления
+
+# Mail
+t53707c4e = Почта
+
+# Desktop
+t64215c53 = Рабочий стол
+
+# Bastion
+tad4e4b8f = Бастион
+
+# Test
+t2ffcbe05 = Тест
 
 # this device syncs with no shellwing server: connect one in Settings › Sync
 t10561845 = это устройство не синхронизируется ни с одним сервером shellwing: подключите его в Настройки › Синхронизация

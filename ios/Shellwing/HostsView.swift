@@ -410,12 +410,8 @@ struct HostRowView: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            let tint = host.color.map { Color(hex: $0) } ?? Dusk.soft
             ZStack(alignment: .bottomTrailing) {
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(tint.opacity(0.18))
-                    .frame(width: 36, height: 36)
-                    .overlay(Image(systemName: "server.rack").font(.system(size: 15)).foregroundStyle(tint))
+                HostTile(name: host.name, icon: host.icon, color: host.color)
                 if let status {
                     Circle()
                         .fill(status.color)

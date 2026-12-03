@@ -1282,48 +1282,6 @@ tfc330336 = 建立副本
 # Save and connect
 t83731197 = 儲存並連線
 
-# Server
-t6d7302f2 = 伺服器
-
-# Database
-tf09430d8 = 資料庫
-
-# Web
-t72645431 = 網頁
-
-# Container
-tb23d4718 = 容器
-
-# Firewall
-tce907b11 = 防火牆
-
-# Router
-t922ed124 = 路由器
-
-# Storage
-t34eddf06 = 儲存空間
-
-# Home network
-t674f73a8 = 家用網路
-
-# Git
-tb6b5540b = Git
-
-# Compute
-t5bc0161a = 運算
-
-# Mail
-t53707c4e = 郵件
-
-# Desktop
-t64215c53 = 桌面電腦
-
-# Bastion
-tad4e4b8f = 跳板機
-
-# Test
-t2ffcbe05 = 測試
-
 # Command palette
 td54729b1 = 命令面板
 
@@ -5235,6 +5193,48 @@ t0993a534 = 它沒有變數。
 
 # With the ones loaded, that comes to {size} KB; a shell takes {max} KB at most: unload one first.
 t3883bd87 = 加上已載入的，共 { $size } KB；一個 shell 最多 { $max } KB：請先卸載一個。
+
+# Server
+t6d7302f2 = 伺服器
+
+# Database
+tf09430d8 = 資料庫
+
+# Web
+t72645431 = 網頁
+
+# Container
+tb23d4718 = 容器
+
+# Firewall
+tce907b11 = 防火牆
+
+# Router
+t922ed124 = 路由器
+
+# Storage
+t34eddf06 = 儲存空間
+
+# Home network
+t674f73a8 = 家用網路
+
+# Git
+tb6b5540b = Git
+
+# Compute
+t5bc0161a = 運算
+
+# Mail
+t53707c4e = 郵件
+
+# Desktop
+t64215c53 = 桌面電腦
+
+# Bastion
+tad4e4b8f = 跳板機
+
+# Test
+t2ffcbe05 = 測試
 
 # this device syncs with no shellwing server: connect one in Settings › Sync
 t10561845 = 此裝置未與任何 shellwing 伺服器同步：請在「設定 › 同步」中連線一個
