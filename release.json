@@ -1,6 +1,6 @@
 {
   "channels": {
-    "stable": "v0.4.0"
+    "stable": "v0.5.0"
   },
   "releases": {
     "v0.2.0": {
@@ -179,6 +179,49 @@
         "rpm_aarch64": {
           "file": "shellwing_0.4.0_aarch64.rpm",
           "sha256": "f764c603a4d0465d938e685f3689211ce7178574259c0c3a0e9b1186007157f9"
+        }
+      }
+    },
+    "v0.5.0": {
+      "releaseDate": "2026-12-03",
+      "archives": {
+        "linux_x86_64": {
+          "file": "shellwing_0.5.0_linux_x86_64.AppImage",
+          "sha256": "ce017325b4bc697a81e49a862146658f10830faf15d52c61076168665b0d7466"
+        },
+        "linux_aarch64": {
+          "file": "shellwing_0.5.0_linux_aarch64.AppImage",
+          "sha256": "bf63cd096c285f6b5b96a1d9cca3248be92841ed01ae5aff9319a2d85b8bdc9e"
+        },
+        "macos_aarch64": {
+          "file": "shellwing_0.5.0_macos_aarch64.app.tar.gz",
+          "sha256": "30dac7f115a7af4ea8c741bd58d70b897f1c12fc72fb23e0300fdb99f964648e"
+        },
+        "macos_x86_64": {
+          "file": "shellwing_0.5.0_macos_x86_64.app.tar.gz",
+          "sha256": "395d634c5305918dfef05b1b1343576fc414ba0b1844567c1319563a89fb47cb"
+        },
+        "windows_x86_64": {
+          "file": "shellwing_0.5.0_windows_x86_64-setup.exe",
+          "sha256": "02e05e19034cbdeff8c3a68565bd6d75d9a5607c523f5a68ed54415da553c4d4"
+        }
+      },
+      "packages": {
+        "deb_x86_64": {
+          "file": "shellwing_0.5.0_amd64.deb",
+          "sha256": "921e196d8c7b37f993bc8da8d596b63f301117462331a92fe3129e15cf9a5ad9"
+        },
+        "deb_aarch64": {
+          "file": "shellwing_0.5.0_arm64.deb",
+          "sha256": "eb93bed65b98713a7beae4d0ff875dd2e22b7f685ce52c01f3fe29cf3026eea5"
+        },
+        "rpm_x86_64": {
+          "file": "shellwing_0.5.0_x86_64.rpm",
+          "sha256": "f14572881f364917a773b14fbb7dad31a326cd9a1dd2138e676c6682cb98efdb"
+        },
+        "rpm_aarch64": {
+          "file": "shellwing_0.5.0_aarch64.rpm",
+          "sha256": "bd34536b32d664dd6ea3f81f000dff555b33b6a4e1a20856e11c2a0914dc5392"
         }
       }
     }
