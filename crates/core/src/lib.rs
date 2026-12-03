@@ -10,6 +10,7 @@ pub mod collections;
 pub mod command;
 pub mod environment;
 pub mod envs;
+pub mod host_icons;
 pub mod images;
 pub mod library;
 pub mod local;

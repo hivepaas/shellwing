@@ -1285,48 +1285,6 @@ tfc330336 = Duplikatkan
 # Save and connect
 t83731197 = Simpan dan hubungkan
 
-# Server
-t6d7302f2 = Server
-
-# Database
-tf09430d8 = Basis data
-
-# Web
-t72645431 = Web
-
-# Container
-tb23d4718 = Kontainer
-
-# Firewall
-tce907b11 = Firewall
-
-# Router
-t922ed124 = Router
-
-# Storage
-t34eddf06 = Penyimpanan
-
-# Home network
-t674f73a8 = Jaringan rumah
-
-# Git
-tb6b5540b = Git
-
-# Compute
-t5bc0161a = Komputasi
-
-# Mail
-t53707c4e = Surel
-
-# Desktop
-t64215c53 = Desktop
-
-# Bastion
-tad4e4b8f = Bastion
-
-# Test
-t2ffcbe05 = Uji
-
 # Command palette
 td54729b1 = Palet perintah
 
@@ -5238,6 +5196,48 @@ t0993a534 = Tidak memiliki variabel.
 
 # With the ones loaded, that comes to {size} KB; a shell takes {max} KB at most: unload one first.
 t3883bd87 = Bersama yang sudah dimuat, totalnya { $size } KB; shell menerima maksimal { $max } KB: lepaskan salah satu terlebih dahulu.
+
+# Server
+t6d7302f2 = Server
+
+# Database
+tf09430d8 = Basis data
+
+# Web
+t72645431 = Web
+
+# Container
+tb23d4718 = Kontainer
+
+# Firewall
+tce907b11 = Firewall
+
+# Router
+t922ed124 = Router
+
+# Storage
+t34eddf06 = Penyimpanan
+
+# Home network
+t674f73a8 = Jaringan rumah
+
+# Git
+tb6b5540b = Git
+
+# Compute
+t5bc0161a = Komputasi
+
+# Mail
+t53707c4e = Surel
+
+# Desktop
+t64215c53 = Desktop
+
+# Bastion
+tad4e4b8f = Bastion
+
+# Test
+t2ffcbe05 = Uji
 
 # this device syncs with no shellwing server: connect one in Settings › Sync
 t10561845 = perangkat ini tidak disinkronkan dengan server shellwing mana pun: hubungkan satu di Pengaturan › Sinkronisasi

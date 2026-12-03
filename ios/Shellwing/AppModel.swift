@@ -248,6 +248,7 @@ final class AppModel: ObservableObject {
                     if let said = await core.tidyPlaced(session: session) { model?.notice = said }
                 }
             }
+            model.systemSeen = { [weak self] in self?.reload() }
             sessions.append(model)
             return model
         } catch {
@@ -448,6 +449,9 @@ final class SessionModel: ObservableObject, SessionListener, Identifiable, @unch
     @MainActor @Published private(set) var placed: [PlacedRow] = []
     /// Called on the main thread each time the session connects.
     @MainActor var connected: (() -> Void)?
+    /// Called on the main thread once the host told what system it runs:
+    /// its tile in the host list changes.
+    @MainActor var systemSeen: (() -> Void)?
     /// Ctrl or Alt, pressed on the row above the keyboard: held for the next key.
     @MainActor @Published var ctrl = false
     @MainActor @Published var alt = false
@@ -502,6 +506,7 @@ final class SessionModel: ObservableObject, SessionListener, Identifiable, @unch
         let held = session.heldBack()
         if held != heldBack { heldBack = held }
         if let n = session.notice() { notice = n }
+        if session.takeSystemSeen() { systemSeen?() }
         // A selection copied: its text, on the pasteboard.
         if let copied = session.copied() { UIPasteboard.general.string = copied }
         let loaded = session.loadedEnvs()

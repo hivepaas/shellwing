@@ -1273,48 +1273,6 @@ tfc330336 = 복제
 # Save and connect
 t83731197 = 저장 후 연결
 
-# Server
-t6d7302f2 = 서버
-
-# Database
-tf09430d8 = 데이터베이스
-
-# Web
-t72645431 = 웹
-
-# Container
-tb23d4718 = 컨테이너
-
-# Firewall
-tce907b11 = 방화벽
-
-# Router
-t922ed124 = 라우터
-
-# Storage
-t34eddf06 = 스토리지
-
-# Home network
-t674f73a8 = 홈 네트워크
-
-# Git
-tb6b5540b = Git
-
-# Compute
-t5bc0161a = 컴퓨팅
-
-# Mail
-t53707c4e = 메일
-
-# Desktop
-t64215c53 = 데스크톱
-
-# Bastion
-tad4e4b8f = 배스천
-
-# Test
-t2ffcbe05 = 테스트
-
 # Command palette
 td54729b1 = 명령 팔레트
 
@@ -5151,6 +5109,48 @@ t0993a534 = 변수가 없습니다.
 
 # With the ones loaded, that comes to {size} KB; a shell takes {max} KB at most: unload one first.
 t3883bd87 = 불러온 것과 합치면 { $size }KB입니다. 셸은 최대 { $max }KB까지 받습니다. 먼저 하나를 해제하세요.
+
+# Server
+t6d7302f2 = 서버
+
+# Database
+tf09430d8 = 데이터베이스
+
+# Web
+t72645431 = 웹
+
+# Container
+tb23d4718 = 컨테이너
+
+# Firewall
+tce907b11 = 방화벽
+
+# Router
+t922ed124 = 라우터
+
+# Storage
+t34eddf06 = 스토리지
+
+# Home network
+t674f73a8 = 홈 네트워크
+
+# Git
+tb6b5540b = Git
+
+# Compute
+t5bc0161a = 컴퓨팅
+
+# Mail
+t53707c4e = 메일
+
+# Desktop
+t64215c53 = 데스크톱
+
+# Bastion
+tad4e4b8f = 배스천
+
+# Test
+t2ffcbe05 = 테스트
 
 # this device syncs with no shellwing server: connect one in Settings › Sync
 t10561845 = 이 기기는 shellwing 서버와 동기화하지 않음: 설정 › 동기화에서 연결하세요

@@ -1273,48 +1273,6 @@ tfc330336 = Nhân bản
 # Save and connect
 t83731197 = Lưu và kết nối
 
-# Server
-t6d7302f2 = Máy chủ
-
-# Database
-tf09430d8 = Cơ sở dữ liệu
-
-# Web
-t72645431 = Web
-
-# Container
-tb23d4718 = Container
-
-# Firewall
-tce907b11 = Tường lửa
-
-# Router
-t922ed124 = Router
-
-# Storage
-t34eddf06 = Lưu trữ
-
-# Home network
-t674f73a8 = Mạng gia đình
-
-# Git
-tb6b5540b = Git
-
-# Compute
-t5bc0161a = Tính toán
-
-# Mail
-t53707c4e = Thư
-
-# Desktop
-t64215c53 = Máy bàn
-
-# Bastion
-tad4e4b8f = Bastion
-
-# Test
-t2ffcbe05 = Thử nghiệm
-
 # Command palette
 td54729b1 = Bảng lệnh
 
@@ -5151,6 +5109,48 @@ t0993a534 = Nó không có biến nào.
 
 # With the ones loaded, that comes to {size} KB; a shell takes {max} KB at most: unload one first.
 t3883bd87 = Cộng với các bộ đang nạp là { $size } KB; một shell nhận tối đa { $max } KB: hãy gỡ bớt một bộ trước.
+
+# Server
+t6d7302f2 = Máy chủ
+
+# Database
+tf09430d8 = Cơ sở dữ liệu
+
+# Web
+t72645431 = Web
+
+# Container
+tb23d4718 = Container
+
+# Firewall
+tce907b11 = Tường lửa
+
+# Router
+t922ed124 = Router
+
+# Storage
+t34eddf06 = Lưu trữ
+
+# Home network
+t674f73a8 = Mạng gia đình
+
+# Git
+tb6b5540b = Git
+
+# Compute
+t5bc0161a = Tính toán
+
+# Mail
+t53707c4e = Thư
+
+# Desktop
+t64215c53 = Máy bàn
+
+# Bastion
+tad4e4b8f = Bastion
+
+# Test
+t2ffcbe05 = Thử nghiệm
 
 # this device syncs with no shellwing server: connect one in Settings › Sync
 t10561845 = thiết bị này không đồng bộ với máy chủ shellwing nào: hãy kết nối một máy chủ trong Cài đặt › Đồng bộ

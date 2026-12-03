@@ -1309,48 +1309,6 @@ tfc330336 = Дублювати
 # Save and connect
 t83731197 = Зберегти та підключитися
 
-# Server
-t6d7302f2 = Сервер
-
-# Database
-tf09430d8 = База даних
-
-# Web
-t72645431 = Веб
-
-# Container
-tb23d4718 = Контейнер
-
-# Firewall
-tce907b11 = Брандмауер
-
-# Router
-t922ed124 = Маршрутизатор
-
-# Storage
-t34eddf06 = Сховище
-
-# Home network
-t674f73a8 = Домашня мережа
-
-# Git
-tb6b5540b = Git
-
-# Compute
-t5bc0161a = Обчислення
-
-# Mail
-t53707c4e = Пошта
-
-# Desktop
-t64215c53 = Робочий стіл
-
-# Bastion
-tad4e4b8f = Бастіон
-
-# Test
-t2ffcbe05 = Тест
-
 # Command palette
 td54729b1 = Палітра команд
 
@@ -5418,6 +5376,48 @@ t0993a534 = У ньому немає змінних.
 
 # With the ones loaded, that comes to {size} KB; a shell takes {max} KB at most: unload one first.
 t3883bd87 = Разом із завантаженими це { $size } КБ; оболонка приймає щонайбільше { $max } КБ: спочатку вивантажте одне.
+
+# Server
+t6d7302f2 = Сервер
+
+# Database
+tf09430d8 = База даних
+
+# Web
+t72645431 = Веб
+
+# Container
+tb23d4718 = Контейнер
+
+# Firewall
+tce907b11 = Брандмауер
+
+# Router
+t922ed124 = Маршрутизатор
+
+# Storage
+t34eddf06 = Сховище
+
+# Home network
+t674f73a8 = Домашня мережа
+
+# Git
+tb6b5540b = Git
+
+# Compute
+t5bc0161a = Обчислення
+
+# Mail
+t53707c4e = Пошта
+
+# Desktop
+t64215c53 = Робочий стіл
+
+# Bastion
+tad4e4b8f = Бастіон
+
+# Test
+t2ffcbe05 = Тест
 
 # this device syncs with no shellwing server: connect one in Settings › Sync
 t10561845 = цей пристрій не синхронізується з жодним сервером shellwing: підключіть його в Налаштування › Синхронізація

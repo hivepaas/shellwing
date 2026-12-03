@@ -5,9 +5,10 @@ use shellwing_i18n::tr;
 use std::sync::{Arc, Mutex, Weak};
 use std::time::{Duration, Instant};
 
-use shellwing_config::{OnDisconnect, Store};
+use shellwing_config::{OnDisconnect, Store, SystemSeen};
 use shellwing_core::envs::{self, Envs, LoadedEnv};
 use shellwing_core::session::{RETRY_BACKOFF_SECS, Session, Status};
+use shellwing_core::systems;
 use shellwing_ssh::Learned;
 use shellwing_ssh::keys::{self, Installed};
 use shellwing_term::{Event, Frame, Mods, MouseAction, MouseButton, MouseInput, NamedKey, Rgb};
@@ -153,6 +154,8 @@ pub struct MobileSession {
     /// What the organization's collections' hosts on the way asked, which
     /// it connected without: until allowed, or put aside.
     held: Mutex<Vec<shellwing_core::collections::Unallowed>>,
+    /// The host told what system it runs, not said yet: its tile changes.
+    system_seen: std::sync::atomic::AtomicBool,
 }
 
 /// A collection's host that connected without what it asks, and what that
@@ -220,6 +223,7 @@ impl MobileSession {
             sftp: tokio::sync::Mutex::new(None),
             placed: Mutex::default(),
             held: Mutex::default(),
+            system_seen: Default::default(),
             rt: rt.clone(),
             store,
             retry: Mutex::default(),
@@ -495,6 +499,13 @@ impl MobileSession {
     }
 
     /// Something to say once (an environment loaded, a load given up); taken.
+    /// True once after the host told what system it runs: the host list's
+    /// tiles are read again.
+    pub fn take_system_seen(&self) -> bool {
+        self.system_seen
+            .swap(false, std::sync::atomic::Ordering::Relaxed)
+    }
+
     pub fn notice(&self) -> Option<String> {
         lock(&self.notice).take()
     }
@@ -571,6 +582,11 @@ impl MobileSession {
     }
 }
 
+/// The hosts being asked what system they run, by what opens them: one
+/// session asks at a time. Held too while what was seen is written.
+static ASKING_SYSTEM: Mutex<std::collections::BTreeSet<String>> =
+    Mutex::new(std::collections::BTreeSet::new());
+
 /// A lost connection about to be tried again: in `seconds`, try `attempt`
 /// of `attempts`.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
@@ -612,7 +628,10 @@ impl MobileSession {
     /// the desktop does.
     fn status_moved(self: &Arc<Self>, status: Status) {
         match status {
-            Status::Connected => self.start_retrying_over(),
+            Status::Connected => {
+                self.start_retrying_over();
+                self.look_for_system();
+            }
             Status::Lost
                 if self.on_disconnect() == OnDisconnect::Reconnect
                     && lock(&self.session).ever_connected()
@@ -622,6 +641,79 @@ impl MobileSession {
             }
             _ => {}
         }
+    }
+
+    /// Asks the host what system it runs, for its tile, as the desktop
+    /// does: unless its icon is chosen, it was asked less than a day ago, or
+    /// another session is asking now. What it answers, or that it would not,
+    /// is kept with the time (`state/systems.json`, this device's only); a
+    /// connection that ended first is asked the next time.
+    fn look_for_system(self: &Arc<Self>) {
+        let (spec, entry, remote) = {
+            let s = lock(&self.session);
+            if s.is_local() {
+                return;
+            }
+            (s.spec.clone(), s.entry.clone(), s.remote())
+        };
+        let chosen = entry.as_deref().is_some_and(|name| {
+            self.store
+                .hosts()
+                .is_ok_and(|h| h.find(name).is_some_and(|h| h.icon.is_some()))
+        });
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or_default();
+        if chosen || !systems::due(self.store.systems().get(&spec), now) {
+            return;
+        }
+        if !lock(&ASKING_SYSTEM).insert(spec.clone()) {
+            return;
+        }
+        let Some(answer) = remote.exec(systems::COMMAND, vec![]) else {
+            lock(&ASKING_SYSTEM).remove(&spec);
+            return;
+        };
+        let (store, me) = (self.store.clone(), Arc::downgrade(self));
+        self.rt.spawn(async move {
+            // None: the connection ended before it answered.
+            let mut system = match answer.await {
+                Ok(Ok(out)) => Some(systems::parse(&String::from_utf8_lossy(&out.stdout))),
+                // The host would not run it: as good as an answer.
+                Ok(Err(_)) => Some(None),
+                Err(_) => None,
+            };
+            // Nothing a POSIX shell would say: maybe Windows.
+            if system == Some(None)
+                && let Some(answer) = remote.exec(systems::WINDOWS_COMMAND, vec![])
+                && let Ok(Ok(out)) = answer.await
+            {
+                system = Some(systems::parse_windows(&String::from_utf8_lossy(
+                    &out.stdout,
+                )));
+            }
+            let mut asking = lock(&ASKING_SYSTEM);
+            asking.remove(&spec);
+            let Some(system) = system else { return };
+            // Read again and written while held: two sessions answering at
+            // once both keep theirs.
+            let mut seen = store.systems();
+            seen.insert(
+                spec,
+                SystemSeen {
+                    system: system.map(str::to_string),
+                    checked_at: now,
+                },
+            );
+            let saved = store.save_systems(&seen).is_ok();
+            drop(asking);
+            if saved && let Some(me) = me.upgrade() {
+                me.system_seen
+                    .store(true, std::sync::atomic::Ordering::Relaxed);
+                me.listener.changed();
+            }
+        });
     }
 
     /// Tries made start from none, one planned is called off, and a stop

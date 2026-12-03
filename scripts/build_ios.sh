@@ -59,4 +59,6 @@ xcodebuild -create-xcframework \
 	-library "target/aarch64-apple-ios-sim/$PROFILE/$LIB" -headers "$OUT/headers" \
 	-output "$OUT/ShellwingCore.xcframework" >/dev/null
 rm -rf "$OUT/headers"
+# The host tiles' icons, from the desktop's SVGs.
+"$ROOT/scripts/host_icons_xcassets.sh" "$OUT"
 echo "built $OUT/ShellwingCore.xcframework and $OUT/shellwing_mobile.swift"

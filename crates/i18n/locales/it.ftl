@@ -1293,48 +1293,6 @@ tfc330336 = Duplica
 # Save and connect
 t83731197 = Salva e connetti
 
-# Server
-t6d7302f2 = Server
-
-# Database
-tf09430d8 = Database
-
-# Web
-t72645431 = Web
-
-# Container
-tb23d4718 = Container
-
-# Firewall
-tce907b11 = Firewall
-
-# Router
-t922ed124 = Router
-
-# Storage
-t34eddf06 = Archiviazione
-
-# Home network
-t674f73a8 = Rete domestica
-
-# Git
-tb6b5540b = Git
-
-# Compute
-t5bc0161a = Calcolo
-
-# Mail
-t53707c4e = Posta
-
-# Desktop
-t64215c53 = Desktop
-
-# Bastion
-tad4e4b8f = Bastion
-
-# Test
-t2ffcbe05 = Test
-
 # Command palette
 td54729b1 = Palette dei comandi
 
@@ -5298,6 +5256,48 @@ t0993a534 = Non ha variabili.
 
 # With the ones loaded, that comes to {size} KB; a shell takes {max} KB at most: unload one first.
 t3883bd87 = Con quelli caricati si arriva a { $size } KB; una shell accetta al massimo { $max } KB: prima rimuovine uno.
+
+# Server
+t6d7302f2 = Server
+
+# Database
+tf09430d8 = Database
+
+# Web
+t72645431 = Web
+
+# Container
+tb23d4718 = Container
+
+# Firewall
+tce907b11 = Firewall
+
+# Router
+t922ed124 = Router
+
+# Storage
+t34eddf06 = Archiviazione
+
+# Home network
+t674f73a8 = Rete domestica
+
+# Git
+tb6b5540b = Git
+
+# Compute
+t5bc0161a = Calcolo
+
+# Mail
+t53707c4e = Posta
+
+# Desktop
+t64215c53 = Desktop
+
+# Bastion
+tad4e4b8f = Bastion
+
+# Test
+t2ffcbe05 = Test
 
 # this device syncs with no shellwing server: connect one in Settings › Sync
 t10561845 = questo dispositivo non si sincronizza con nessun server shellwing: connettine uno in Impostazioni › Sincronizzazione

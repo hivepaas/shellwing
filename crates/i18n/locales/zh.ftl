@@ -1273,48 +1273,6 @@ tfc330336 = 创建副本
 # Save and connect
 t83731197 = 保存并连接
 
-# Server
-t6d7302f2 = 服务器
-
-# Database
-tf09430d8 = 数据库
-
-# Web
-t72645431 = 网页
-
-# Container
-tb23d4718 = 容器
-
-# Firewall
-tce907b11 = 防火墙
-
-# Router
-t922ed124 = 路由器
-
-# Storage
-t34eddf06 = 存储
-
-# Home network
-t674f73a8 = 家庭网络
-
-# Git
-tb6b5540b = Git
-
-# Compute
-t5bc0161a = 计算
-
-# Mail
-t53707c4e = 邮件
-
-# Desktop
-t64215c53 = 台式机
-
-# Bastion
-tad4e4b8f = 跳板机
-
-# Test
-t2ffcbe05 = 测试
-
 # Command palette
 td54729b1 = 命令面板
 
@@ -5151,6 +5109,48 @@ t0993a534 = 它没有变量。
 
 # With the ones loaded, that comes to {size} KB; a shell takes {max} KB at most: unload one first.
 t3883bd87 = 加上已加载的，共 { $size } KB；一个 shell 最多 { $max } KB：请先卸载一个。
+
+# Server
+t6d7302f2 = 服务器
+
+# Database
+tf09430d8 = 数据库
+
+# Web
+t72645431 = 网页
+
+# Container
+tb23d4718 = 容器
+
+# Firewall
+tce907b11 = 防火墙
+
+# Router
+t922ed124 = 路由器
+
+# Storage
+t34eddf06 = 存储
+
+# Home network
+t674f73a8 = 家庭网络
+
+# Git
+tb6b5540b = Git
+
+# Compute
+t5bc0161a = 计算
+
+# Mail
+t53707c4e = 邮件
+
+# Desktop
+t64215c53 = 台式机
+
+# Bastion
+tad4e4b8f = 跳板机
+
+# Test
+t2ffcbe05 = 测试
 
 # this device syncs with no shellwing server: connect one in Settings › Sync
 t10561845 = 此设备未与任何 shellwing 服务器同步：请在“设置 › 同步”中连接一个

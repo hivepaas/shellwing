@@ -44,7 +44,8 @@ struct HostEditorView: View {
         HostEdit(
             id: nil, name: "", alias: nil, address: "", port: nil, user: nil, group: nil,
             tags: [], jump: [], forward: [], auth: .auto, key: nil, theme: nil, color: nil,
-            favorite: false, localOnly: false, forwardAgent: false, keepalive: nil, hostKey: nil, run: nil
+            favorite: false, localOnly: false, forwardAgent: false, keepalive: nil, hostKey: nil, run: nil,
+            icon: nil
         )
     }
 
@@ -307,6 +308,12 @@ struct HostEditorView: View {
             LabeledContent(tr("Tags")) {
                 TextField("web, docker", text: $tags).multilineTextAlignment(.trailing)
             }
+            HostIconField(
+                icon: $edit.icon,
+                name: edit.name.isEmpty ? edit.address : edit.name,
+                spec: seenSpec,
+                color: colorRgb
+            )
             HStack(spacing: 10) {
                 Text(tr("Color"))
                 Spacer()
@@ -339,6 +346,22 @@ struct HostEditorView: View {
             .foregroundStyle(Dusk.muted)
         }
         .listRowBackground(Dusk.surface)
+    }
+
+    /// What opens it, by which what it was seen running is kept: a
+    /// collection's host by its id, else its alias or name.
+    private var seenSpec: String {
+        if collection != nil { return edit.id ?? "" }
+        if let a = edit.alias, !a.isEmpty { return a }
+        return edit.name
+    }
+
+    /// The host's own color, as its tile shows it: a name of the app's
+    /// colors or `#rrggbb`.
+    private var colorRgb: UInt32? {
+        guard let c = edit.color else { return nil }
+        if let named = hostColors().first(where: { $0.name == c }) { return named.rgb }
+        return c.hasPrefix("#") ? UInt32(c.dropFirst(), radix: 16) : nil
     }
 
     private func swatch(_ name: String?, color: Color) -> some View {
