@@ -1257,8 +1257,11 @@ SSH, in your home folder:
 - Through a tab, typed into a local terminal, as a host's are into its tab:
   in sh, bash, zsh, dash or ksh. With fish, PowerShell or cmd, give it in the
   background.
-- Files go by commands for now (`cat`, `ls`, `cp`): list_dir, read_file,
-  write_file, upload and download are refused there.
+- Its files go as a host's do, without SFTP: list_dir, read_file and
+  write_file work on this computer's files, a relative path or `~` from
+  your home folder, and say back what they say for a host. Where risky ones
+  wait, every write waits. upload and download are refused there: it is
+  this computer either way, so `cp` does it.
 
 It runs as you, so it reaches what you reach from here, not one host:
 

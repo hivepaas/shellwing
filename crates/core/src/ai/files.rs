@@ -1,7 +1,7 @@
 //! What an AI does to a host's files, over SFTP: list a folder, read a file
 //! (text as it is, anything else in base64, a large one a part at a time),
 //! write one. What each says back is what the agent reads, and what AI
-//! activity keeps.
+//! activity keeps. This computer's files ([`serve_local`]) say it the same.
 
 use base64::Engine as _;
 use shellwing_ssh::sftp::{self, Entry, Kind};
@@ -153,6 +153,131 @@ pub async fn serve(sftp: &Sftp, op: FileOp) -> Result<String, String> {
             }
             Ok(written(&path, &bytes, how, &made))
         }
+    }
+}
+
+/// Does `op` on this computer's files, the host *Local terminal* is, as
+/// [`serve`] does on a host's: a path from the person's home folder, and
+/// what it says back said the same.
+pub fn serve_local(op: FileOp) -> Result<String, String> {
+    use std::io::{Read, Seek, SeekFrom, Write};
+    let shown = |p: &std::path::Path| p.display().to_string();
+    match op {
+        FileOp::List {
+            path,
+            pattern,
+            offset,
+            limit,
+        } => {
+            let path = resolve_here(&path)?;
+            let all: Vec<Entry> = std::fs::read_dir(&path)
+                .map_err(|e| format!("{}: {e}", shown(&path)))?
+                .filter_map(Result::ok)
+                .map(|d| entry_here(&d.path(), d.file_name().to_string_lossy().into_owned()))
+                .collect();
+            let page = Page::of(all, pattern.as_deref(), offset, limit.clamp(1, MOST_LIST));
+            Ok(listing(&shown(&path), &page))
+        }
+        FileOp::Read {
+            path,
+            offset,
+            length,
+        } => {
+            let path = resolve_here(&path)?;
+            if path.is_dir() {
+                return Err(format!("{} is a folder, not a file", shown(&path)));
+            }
+            let mut f = std::fs::File::open(&path).map_err(|e| format!("{}: {e}", shown(&path)))?;
+            let total = f.metadata().map_err(|e| e.to_string())?.len();
+            f.seek(SeekFrom::Start(offset.min(total)))
+                .map_err(|e| e.to_string())?;
+            let mut bytes = Vec::new();
+            f.take(length.clamp(1, MOST_READ) as u64)
+                .read_to_end(&mut bytes)
+                .map_err(|e| format!("{}: {e}", shown(&path)))?;
+            Ok(read(&shown(&path), offset.min(total), &bytes, total))
+        }
+        FileOp::Write { path, bytes, how } => {
+            let path = resolve_here(&path)?;
+            // The folders it goes in, made first where they are not, as
+            // `mkdir -p` would.
+            let mut missing = vec![];
+            let mut dir = path.parent().map(std::path::Path::to_path_buf);
+            while let Some(d) = dir {
+                if d.is_dir() {
+                    break;
+                }
+                if d.exists() {
+                    return Err(format!("{} is not a folder", shown(&d)));
+                }
+                dir = d.parent().map(std::path::Path::to_path_buf);
+                missing.push(d);
+            }
+            missing.reverse();
+            for d in &missing {
+                std::fs::create_dir(d)
+                    .map_err(|e| format!("the folder {} was not made: {e}", shown(d)))?;
+            }
+            if path.is_dir() {
+                return Err(format!("{} is a folder, not a file", shown(&path)));
+            }
+            let mut open = std::fs::OpenOptions::new();
+            match how {
+                WriteHow::Create => open.write(true).create_new(true),
+                WriteHow::Overwrite => open.write(true).create(true).truncate(true),
+                WriteHow::Append => open.append(true).create(true),
+            };
+            let written_to = open.open(&path).and_then(|mut f| f.write_all(&bytes));
+            if let Err(e) = written_to {
+                return Err(if e.kind() == std::io::ErrorKind::AlreadyExists {
+                    format!(
+                        "{} is there already: mode create makes a new file only; overwrite or append write to one that is there",
+                        shown(&path)
+                    )
+                } else {
+                    format!("{} was not written: {e}", shown(&path))
+                });
+            }
+            let made: Vec<String> = missing.iter().map(|d| shown(d)).collect();
+            Ok(written(&shown(&path), &bytes, how, &made))
+        }
+    }
+}
+
+/// `path` on this computer: `~` the home folder, a relative one from it.
+fn resolve_here(path: &str) -> Result<std::path::PathBuf, String> {
+    let home = dirs::home_dir().ok_or("this computer has no home folder to start from")?;
+    let path = path.trim();
+    let rest = path
+        .strip_prefix("~/")
+        .or_else(|| path.strip_prefix("~\\"))
+        .or_else(|| (path == "~").then_some(""));
+    Ok(match rest {
+        Some(r) => home.join(r),
+        None if path.is_empty() || path == "." => home,
+        None => {
+            let p = std::path::PathBuf::from(path);
+            if p.is_absolute() { p } else { home.join(p) }
+        }
+    })
+}
+
+/// A folder's entry on this computer, as SFTP gives one.
+fn entry_here(path: &std::path::Path, name: String) -> Entry {
+    let own = std::fs::symlink_metadata(path).ok();
+    let kind = match &own {
+        Some(m) if m.file_type().is_symlink() => Kind::Link,
+        Some(m) if m.is_dir() => Kind::Dir,
+        Some(m) if m.is_file() => Kind::File,
+        _ => Kind::Other,
+    };
+    let to = std::fs::metadata(path).ok();
+    Entry {
+        name,
+        kind,
+        dir_link: kind == Kind::Link && to.as_ref().is_some_and(|m| m.is_dir()),
+        size: to.as_ref().or(own.as_ref()).map_or(0, |m| m.len()),
+        modified: own.and_then(|m| m.modified().ok()),
     }
 }
 
@@ -392,6 +517,96 @@ pub fn decode(content: &str, encoding: Option<&str>) -> Result<Vec<u8>, String> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// This computer's files say what a host's do: made with their folders,
+    /// overwritten, added to, refused where create meets one there, read a
+    /// part at a time, listed folders first and by a pattern.
+    #[test]
+    fn this_computers_files_go_as_a_hosts() {
+        let dir = std::env::temp_dir().join(format!("shellwing-files-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let file = dir.join("a").join("b").join("x.txt");
+        let at = file.display().to_string();
+        let write = |bytes: &[u8], how| {
+            serve_local(FileOp::Write {
+                path: at.clone(),
+                bytes: bytes.to_vec(),
+                how,
+            })
+        };
+        let said = write(b"one", WriteHow::Create).expect("made");
+        assert!(
+            said.starts_with(&format!("Made 3 B at {at}. It made the folders ")),
+            "{said}"
+        );
+        let refused = write(b"two", WriteHow::Create).expect_err("there already");
+        assert!(refused.contains("is there already"), "{refused}");
+        write(b"two", WriteHow::Overwrite).expect("overwritten");
+        let said = write(b"+three", WriteHow::Append).expect("added");
+        assert!(said.starts_with("Added 6 B at "), "{said}");
+        assert_eq!(std::fs::read(&file).expect("there"), b"two+three");
+
+        let part = serve_local(FileOp::Read {
+            path: at.clone(),
+            offset: 3,
+            length: 2,
+        })
+        .expect("read");
+        assert!(
+            part.starts_with(&format!(
+                "{at}: bytes 3 to 5 of 9 (text); the rest from offset 5"
+            )),
+            "{part}"
+        );
+        assert!(part.ends_with("+t"), "{part}");
+        let folder = serve_local(FileOp::Read {
+            path: dir.display().to_string(),
+            offset: 0,
+            length: 10,
+        })
+        .expect_err("a folder");
+        assert!(folder.contains("is a folder"), "{folder}");
+
+        std::fs::write(dir.join("a").join("y.log"), b"log").expect("y");
+        let listed = serve_local(FileOp::List {
+            path: dir.join("a").display().to_string(),
+            pattern: None,
+            offset: 0,
+            limit: 10,
+        })
+        .expect("listed");
+        let lines: Vec<&str> = listed.lines().collect();
+        assert!(
+            lines[0].ends_with(": 2 entries (1 folder, 1 file)"),
+            "{listed}"
+        );
+        assert!(lines[1].starts_with("d  b/"), "folders first: {listed}");
+        assert!(lines[2].starts_with("-  y.log  3 B"), "{listed}");
+        let only = serve_local(FileOp::List {
+            path: dir.join("a").display().to_string(),
+            pattern: Some("*.log".into()),
+            offset: 0,
+            limit: 10,
+        })
+        .expect("listed");
+        assert!(only.contains("1 entry like *.log"), "{only}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// `~` and a relative path start from the home folder.
+    #[test]
+    fn a_path_here_starts_from_the_home_folder() {
+        let home = dirs::home_dir().expect("a home");
+        assert_eq!(resolve_here("~").expect("home"), home);
+        assert_eq!(resolve_here("").expect("home"), home);
+        assert_eq!(resolve_here("~/x/y").expect("x"), home.join("x/y"));
+        assert_eq!(
+            resolve_here("notes.txt").expect("x"),
+            home.join("notes.txt")
+        );
+        let abs = std::env::temp_dir();
+        assert_eq!(resolve_here(&abs.display().to_string()).expect("abs"), abs);
+    }
     use std::time::{Duration, UNIX_EPOCH};
 
     /// More than a write takes says where to go instead: append, upload
