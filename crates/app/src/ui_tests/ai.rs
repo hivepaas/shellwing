@@ -1838,14 +1838,14 @@ scenario!(
 scenario!(
     /// This computer's terminal is given as a host is, from the same table:
     /// an agent sees it as `local`, and its commands run in the person's
-    /// shell there, without SSH. Its files go by commands, for now.
+    /// shell there, without SSH. Its files read as a host's do.
     an_ai_runs_a_command_on_this_computer,
     |ui| {
         let token = given_here(ui, "background");
         let (mut c, _) = Client::open(ui, &token);
         let (listed, _) = c.tool("list_hosts", json!({}));
         assert!(listed.starts_with("local\tthis computer, its shell "), "{listed}");
-        assert!(!listed.contains("reading files"), "{listed}");
+        assert!(listed.contains("reading files (list_dir, read_file)"), "{listed}");
         let (said, error) = c.tool(
             "run",
             json!({"host": "local", "command": "echo \"here: $PWD\"; exit 3", "wait_seconds": 10}),
@@ -1854,8 +1854,17 @@ scenario!(
         assert!(said.starts_with("exit 3"), "{said}");
         let home = std::env::var("HOME").expect("a home");
         assert!(said.contains(&format!("here: {home}")), "in the home folder: {said}");
-        let (said, error) = c.tool("read_file", json!({"host": "local", "path": "/etc/hostname"}));
-        assert!(error && said.contains("this computer"), "{said}");
+        let (said, _) = c.tool(
+            "run",
+            json!({"host": "local", "command": "printf 'from a command' > note.txt", "wait_seconds": 10}),
+        );
+        assert!(said.starts_with("exit 0"), "{said}");
+        let (said, error) = c.tool("read_file", json!({"host": "local", "path": "note.txt"}));
+        assert!(!error, "{said}");
+        assert!(said.starts_with(&format!("{home}/note.txt: bytes 0 to 14 of 14 (text)")), "{said}");
+        assert!(said.ends_with("from a command"), "{said}");
+        let (listed, _) = c.tool("list_dir", json!({"host": "local", "path": "~"}));
+        assert!(listed.contains("-  note.txt  14 B"), "{listed}");
     }
 );
 

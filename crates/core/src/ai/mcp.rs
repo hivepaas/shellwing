@@ -564,12 +564,10 @@ async fn call(
                             }
                         });
                     }
-                    // This computer's files go by commands, for now.
-                    let here = g.spec == super::local::SPEC;
-                    if g.grant.read && !here {
+                    if g.grant.read {
                         may.push("reading files (list_dir, read_file)");
                     }
-                    if g.grant.write && !here {
+                    if g.grant.write {
                         may.push("writing files (write_file)");
                     }
                     if g.grant.notes_read {

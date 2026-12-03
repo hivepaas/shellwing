@@ -499,15 +499,50 @@ mod tests {
         let said = job.wait(Duration::from_secs(10), true).await;
         assert_eq!(said.end, Some(crate::ai::End::Stopped));
 
-        // Files go by commands here, for now.
-        let refused = hub.file(
+        // Files as a host's: written, read back, listed.
+        let dir = std::env::temp_dir().join(format!("shellwing-here-{}", std::process::id()));
+        let file = dir.join("in").join("note.txt");
+        let job = hub
+            .file(
+                &client(),
+                NAME,
+                crate::ai::FileOp::Write {
+                    path: file.display().to_string(),
+                    bytes: b"hello here".to_vec(),
+                    how: shellwing_ssh::WriteHow::Create,
+                },
+            )
+            .expect("written");
+        let said = job.wait(Duration::from_secs(10), true).await;
+        assert_eq!(
+            said.end,
+            Some(crate::ai::End::Exited(Some(0))),
+            "{}",
+            said.new
+        );
+        assert!(said.new.starts_with("Made 10 B at "), "{}", said.new);
+        let job = hub
+            .file(
+                &client(),
+                NAME,
+                crate::ai::FileOp::Read {
+                    path: file.display().to_string(),
+                    offset: 0,
+                    length: 100,
+                },
+            )
+            .expect("read");
+        let said = job.wait(Duration::from_secs(10), true).await;
+        assert!(said.new.ends_with("hello here"), "{}", said.new);
+        // Copies stay refused: it is this computer either way.
+        let refused = hub.copy(
             &client(),
             NAME,
-            crate::ai::FileOp::List {
-                path: "/".into(),
-                pattern: None,
-                offset: 0,
-                limit: 10,
+            crate::ai::transfers::Copy {
+                way: crate::ai::transfers::Way::Up,
+                local: "x".into(),
+                remote: "y".into(),
+                how: shellwing_ssh::WriteHow::Create,
             },
         );
         assert!(
@@ -515,6 +550,7 @@ mod tests {
             "{:?}",
             refused.map(|j| j.id.clone())
         );
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     /// Where risky ones wait, writing in shellwing's own folder is risky

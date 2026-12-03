@@ -665,7 +665,7 @@ impl Hub {
         let g = self.given_for(client, host)?;
         if g.spec == local::SPEC {
             return Err(format!(
-                "{} is this computer: only commands run there for now (cat, ls, cp…), not this",
+                "{} is this computer: there is no copying between it and itself; use cp there",
                 g.name
             ));
         }
@@ -1096,7 +1096,14 @@ impl Hub {
         host: &str,
         op: FileOp,
     ) -> Result<Arc<Job>, String> {
-        let (g, target) = self.grant_for(client, host)?;
+        // This computer's files, as the person's own; a host's, over SFTP.
+        let (g, target) = match self.shell_here(client, host)? {
+            Some((g, _)) => (g, None),
+            None => {
+                let (g, t) = self.grant_for(client, host)?;
+                (g, Some(t))
+            }
+        };
         let writes = matches!(op, FileOp::Write { .. });
         if writes && !g.grant.write {
             return Err(format!(
@@ -1120,7 +1127,7 @@ impl Hub {
             AiMode::Risky => None,
         };
         let (job, slot, answer) = self.begin(client, &g, &label, false, asks)?;
-        let options = self.options(target, &job);
+        let options = target.map(|t| self.options(t, &job));
         let (hub, running) = (self.clone(), job.clone());
         let client_id = client.id.clone();
         let task = self.rt.spawn(async move {
@@ -1128,6 +1135,11 @@ impl Hub {
                 return;
             }
             let done = async {
+                let Some(options) = options else {
+                    return tokio::task::spawn_blocking(move || files::serve_local(op))
+                        .await
+                        .map_err(|e| e.to_string())?;
+                };
                 let c = Hub::connection(&slot, options).await?;
                 let sftp = c.sftp().await.map_err(|e| e.to_string())?;
                 files::serve(&sftp, op).await
