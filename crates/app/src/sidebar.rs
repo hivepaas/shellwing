@@ -611,30 +611,77 @@ impl Sidebar {
                     ),
             )
             .child(
+                // The actions, as the list's ACTIONS has them: Run on hosts,
+                // and AI activity while AI access is on, with what waits.
                 div()
-                    .id("rail-run")
-                    .debug_selector(|| "rail-run".into())
+                    .flex()
+                    .flex_col()
+                    .items_center()
+                    .gap(px(8.))
                     .flex_shrink_0()
                     .pb(px(8.))
                     .mb(px(4.))
                     .border_b_1()
                     .border_color(rgb(colors().line))
-                    .cursor_pointer()
-                    .hover(|s| s.opacity(0.85))
-                    .tooltip(|_, cx| {
-                        cx.new(|_| Tip {
-                            title: tr!("Run on hosts").into(),
-                            detail: tr!("One command, many hosts").into(),
-                        })
-                        .into()
-                    })
-                    .on_click({
+                    .child(
+                        div()
+                            .id("rail-run")
+                            .debug_selector(|| "rail-run".into())
+                            .cursor_pointer()
+                            .hover(|s| s.opacity(0.85))
+                            .tooltip(|_, cx| {
+                                cx.new(|_| Tip {
+                                    title: tr!("Run on hosts").into(),
+                                    detail: tr!("One command, many hosts").into(),
+                                })
+                                .into()
+                            })
+                            .on_click({
+                                let ws = self.workspace.clone();
+                                move |_, window, cx| {
+                                    let _ = ws.update(cx, |ws, cx| ws.open_run(vec![], window, cx));
+                                }
+                            })
+                            .child(run_tile(colors().panel)),
+                    )
+                    .when_some(self.ai, |d, waiting| {
                         let ws = self.workspace.clone();
-                        move |_, window, cx| {
-                            let _ = ws.update(cx, |ws, cx| ws.open_run(vec![], window, cx));
-                        }
-                    })
-                    .child(run_tile(colors().panel)),
+                        d.child(
+                            div()
+                                .id("rail-ai")
+                                .debug_selector(|| "rail-ai".into())
+                                .relative()
+                                .cursor_pointer()
+                                .hover(|s| s.opacity(0.85))
+                                .tooltip(|_, cx| {
+                                    cx.new(|_| Tip {
+                                        title: tr!("AI activity").into(),
+                                        detail: tr!("What AI clients run").into(),
+                                    })
+                                    .into()
+                                })
+                                .on_click(move |_, window, cx| {
+                                    let _ = ws.update(cx, |ws, cx| ws.open_activity(window, cx));
+                                })
+                                .child(page_tile(&host_icons::AI, None, TILE, colors().panel))
+                                .when(waiting > 0, |d| {
+                                    d.child(
+                                        div()
+                                            .debug_selector(|| "rail-ai-waiting".into())
+                                            .absolute()
+                                            .top(px(-4.))
+                                            .right(px(-6.))
+                                            .px(px(5.))
+                                            .rounded_full()
+                                            .bg(rgb(colors().amber))
+                                            .text_color(rgb(colors().on_amber))
+                                            .text_xs()
+                                            .font_weight(FontWeight::BOLD)
+                                            .child(waiting.to_string()),
+                                    )
+                                }),
+                        )
+                    }),
             )
             .child(tiles)
             .child(

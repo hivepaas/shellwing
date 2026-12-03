@@ -317,6 +317,35 @@ scenario!(
 );
 
 scenario!(
+    /// With the host list folded to its rail, AI activity is there too, as
+    /// Run on hosts is: a tile that counts what waits and opens the activity.
+    the_rail_opens_ai_activity,
+    |ui| {
+        let token = given_web(ui, "Ask");
+        let (mut c, _) = Client::open(ui, &token);
+        ui.click("collapse-hosts");
+        assert!(ui.find("rail-ai").is_some(), "the tile");
+        assert!(ui.find("rail-ai-waiting").is_none(), "nothing waits yet");
+
+        let (said, _) = c.tool(
+            "run",
+            json!({"host": "web", "command": "echo waiting", "wait_seconds": 1}),
+        );
+        assert!(said.contains("waits for the user"), "{said}");
+        let job = said.split_whitespace().next().expect("job").to_string();
+        ui.wait_until("the rail to count it", |ui| {
+            ui.find("rail-ai-waiting").is_some()
+        });
+        ui.click("rail-ai");
+        assert!(ui.find("ai-activity").is_some(), "it opens AI activity");
+        ui.click("ai-allow");
+        assert!(follow(&mut c, &job).contains("exit 0"));
+        ui.wait_until("the count to go", |ui| ui.find("rail-ai-waiting").is_none());
+        assert!(ui.find("rail-ai").is_some(), "the tile stays");
+    }
+);
+
+scenario!(
     /// The title bar says when a command waits, wherever the person is: no
     /// fold to open, no tab to be on. It opens AI activity, and goes when
     /// the command is answered.
