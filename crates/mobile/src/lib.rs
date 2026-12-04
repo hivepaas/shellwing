@@ -2128,9 +2128,10 @@ mod tests {
     /// signed in, connecting starts the vault there, and it syncs.
     #[test]
     fn a_phone_syncs_through_its_icloud() {
-        let (dir, app) = store_with("[[host]]\nname = \"web-1\"\naddress = \"10.0.1.11\"\n");
+        // Before the core, as the app does: its worker opens the place at once.
         let cloud = Arc::new(MemCloud::default());
-        app.set_icloud_store(cloud.clone());
+        sync::set_icloud_store(cloud.clone());
+        let (dir, app) = store_with("[[host]]\nname = \"web-1\"\naddress = \"10.0.1.11\"\n");
         let account_id = app.icloud_account().expect("account");
         assert_eq!(account_id, "_me");
         let place = Place::ICloud { account_id };

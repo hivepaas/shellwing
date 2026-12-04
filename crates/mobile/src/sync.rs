@@ -256,6 +256,13 @@ impl icloud::CloudStore for PlatformCloud {
     }
 }
 
+/// Where the core reaches iCloud: the phone's CloudKit. Set before the core
+/// is made ([`Shellwing::new`]): its sync worker opens the place at once.
+#[uniffi::export]
+pub fn set_icloud_store(store: Arc<dyn ICloudStore>) {
+    icloud::set_platform_store(Some(Arc::new(PlatformCloud(store))));
+}
+
 /// Where the vault syncs.
 #[derive(Clone, Debug, PartialEq, uniffi::Enum)]
 pub enum Place {
@@ -702,11 +709,6 @@ impl Shellwing {
             tokens,
             store: self.store.clone(),
         })));
-    }
-
-    /// Where the core reaches iCloud: the phone's CloudKit.
-    pub fn set_icloud_store(&self, store: Arc<dyn ICloudStore>) {
-        icloud::set_platform_store(Some(Arc::new(PlatformCloud(store))));
     }
 
     /// The iCloud account signed in here, as the place names it
