@@ -11,7 +11,7 @@ app is told of it.
 | Linux x86_64, aarch64 | `shellwing_<v>_linux_<arch>.AppImage`, `.tar.gz`, `shellwing_<v>_<amd64\|arm64>.deb`, `shellwing_<v>_<x86_64\|aarch64>.rpm` | `scripts/package_linux.sh` |
 | macOS aarch64, x86_64 | `shellwing_<v>_macos_<arch>.dmg`, `.app.tar.gz` | `scripts/package_macos.sh` |
 | Windows x86_64 | `shellwing_<v>_windows_x86_64-setup.exe`, `.zip` | `scripts/package_windows.sh` |
-| Android (arm64-v8a, x86_64), rehearsals only for now | `shellwing_<v>_android.apk` | `scripts/build_android.sh`, then `./gradlew assembleRelease` in `android/` |
+| Android (arm64-v8a, x86_64) | `shellwing_<v>_android.apk` | `scripts/build_android.sh`, then `./gradlew assembleRelease` in `android/` |
 
 and `SHA256SUMS`. The updater installs the AppImage, the `.app.tar.gz` and the
 installer; the others are for people.
@@ -108,10 +108,11 @@ uninstall shellwing (and its vault) to install the next one.
    | `ANDROID_KEY_ALIAS` | `shellwing` |
    | `ANDROID_KEY_PASSWORD` | the key's password |
 
-**Tags do not build the APK yet.** The release key has not been made, so the
-Android job runs in rehearsals only, unsigned. Once these secrets are set, take
-the job's `if` out of `release.yml` and put `android` back in the draft release's
-`needs`; the job then refuses a tag without them. To sign one by hand, `scripts/build_android.sh`, then in `android/`:
+The key exists (made on 2026-12-04) and the secrets are set: a tag builds the
+APK, signed, into the draft release, and refuses to go on without them. Its
+SHA-1 is in the Google Cloud project's Android OAuth client for Google Drive
+(docs/design/sync.md): a new key needs a new client there. To sign one by hand,
+`scripts/build_android.sh`, then in `android/`:
 
 ```sh
 SHELLWING_KEYSTORE=/path/to/shellwing-release.jks SHELLWING_KEYSTORE_PASSWORD=… \
