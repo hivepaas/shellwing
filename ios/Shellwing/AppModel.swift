@@ -49,6 +49,8 @@ final class AppModel: ObservableObject {
         language = languageInUse()
         syncHears.app = self
         core?.setSyncListener(listener: syncHears)
+        // iCloud: the app's zone in the person's CloudKit private database.
+        core?.setIcloudStore(store: CloudKitStore())
         paths.pathUpdateHandler = { [weak self] path in
             let now = path.status == .satisfied
                 ? path.availableInterfaces.map(\.name).joined(separator: ",")

@@ -2041,6 +2041,121 @@ mod tests {
         let _ = std::fs::remove_dir_all(&base);
     }
 
+    /// CloudKit's private database as the phone's ICloudStore gives it: a
+    /// record per name with a change tag, conditional saves, a feed.
+    #[derive(Default)]
+    struct MemCloud(std::sync::Mutex<MemCloudState>);
+
+    #[derive(Default)]
+    struct MemCloudState {
+        records: std::collections::HashMap<String, (u64, Vec<u8>)>,
+        log: Vec<(u64, String)>,
+        sequence: u64,
+    }
+
+    fn cloud_version(tag: u64) -> sync::CloudVersion {
+        sync::CloudVersion {
+            tag: tag.to_string(),
+            fields: tag.to_be_bytes().to_vec(),
+        }
+    }
+
+    impl sync::ICloudStore for MemCloud {
+        fn account(&self) -> Result<String, MobileError> {
+            Ok("_me".into())
+        }
+        fn changes(
+            &self,
+            token: Option<Vec<u8>>,
+        ) -> Result<Option<sync::CloudChanges>, MobileError> {
+            let s = self.0.lock().map_err(MobileError::of)?;
+            let since = token.map_or(0, |t| u64::from_be_bytes(t.try_into().expect("token")));
+            let mut changed = vec![];
+            let mut deleted = vec![];
+            for (_, name) in s.log.iter().filter(|(n, _)| *n > since) {
+                match s.records.get(name) {
+                    Some((tag, data)) => changed.push(sync::CloudFile {
+                        name: name.clone(),
+                        version: cloud_version(*tag),
+                        data: data.clone(),
+                    }),
+                    None => deleted.push(name.clone()),
+                }
+            }
+            Ok(Some(sync::CloudChanges {
+                changed,
+                deleted,
+                token: s.sequence.to_be_bytes().to_vec(),
+                more: false,
+            }))
+        }
+        fn save(
+            &self,
+            name: String,
+            data: Vec<u8>,
+            expect: sync::CloudExpect,
+        ) -> Result<sync::CloudSaved, MobileError> {
+            let mut s = self.0.lock().map_err(MobileError::of)?;
+            let now = s.records.get(&name).map(|(t, _)| *t);
+            let ok = match expect {
+                sync::CloudExpect::Any => true,
+                sync::CloudExpect::Absent => now.is_none(),
+                sync::CloudExpect::Version { version } => now.map(cloud_version) == Some(version),
+            };
+            if !ok {
+                return Ok(sync::CloudSaved::Changed);
+            }
+            s.sequence += 1;
+            let tag = s.sequence;
+            s.records.insert(name.clone(), (tag, data));
+            s.log.push((tag, name));
+            Ok(sync::CloudSaved::Done {
+                version: cloud_version(tag),
+            })
+        }
+        fn delete(&self, name: String) -> Result<(), MobileError> {
+            let mut s = self.0.lock().map_err(MobileError::of)?;
+            if s.records.remove(&name).is_some() {
+                s.sequence += 1;
+                let n = s.sequence;
+                s.log.push((n, name));
+            }
+            Ok(())
+        }
+    }
+
+    /// The phone's CloudKit given to the core: the place is the account
+    /// signed in, connecting starts the vault there, and it syncs.
+    #[test]
+    fn a_phone_syncs_through_its_icloud() {
+        let (dir, app) = store_with("[[host]]\nname = \"web-1\"\naddress = \"10.0.1.11\"\n");
+        let cloud = Arc::new(MemCloud::default());
+        app.set_icloud_store(cloud.clone());
+        let account_id = app.icloud_account().expect("account");
+        assert_eq!(account_id, "_me");
+        let place = Place::ICloud { account_id };
+        let Connected::Started { .. } = app.connect_sync(place.clone(), None).expect("connected")
+        else {
+            panic!("the empty zone was not started");
+        };
+        within("the first sync", || app.sync_status().last.is_some());
+        let status = app.sync_status();
+        assert_eq!(status.place, Some(place));
+        assert_eq!(status.said.as_deref(), Some("iCloud"));
+        assert_eq!(status.error, None);
+        let names: Vec<String> = cloud
+            .0
+            .lock()
+            .expect("cloud")
+            .records
+            .keys()
+            .cloned()
+            .collect();
+        assert!(names.iter().any(|n| n == "format.json"), "{names:?}");
+        assert!(names.iter().any(|n| n.starts_with("records/")), "{names:?}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     #[test]
     fn snippets_environments_and_notes_from_the_vault() {
         let (dir, app) = store_with(

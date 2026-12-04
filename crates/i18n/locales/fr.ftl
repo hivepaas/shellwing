@@ -5416,6 +5416,9 @@ t847f4536 = la phrase secrète de { $path }
 # A full-screen program is running: leave it, then try again.
 t1dca493f = Un programme plein écran s'exécute : quittez-le, puis réessayez.
 
+# iCloud is not available here.
+t7f6937e9 = iCloud n'est pas disponible ici.
+
 # The vault is locked: open it in Settings, under Vault.
 t7c6654d9 = Le coffre est verrouillé : ouvrez-le dans Réglages, sous Coffre.
 
@@ -5434,6 +5437,15 @@ t8f2f0709 =
         [one] { $n } session reste connectée en dessous.
        *[other] { $n } sessions restent connectées en dessous.
     }
+
+# iCloud is restricted on this device.
+tbb1215bb = iCloud est restreint sur cet appareil.
+
+# iCloud is not available right now: check that you are signed in, in the Settings app.
+t5bc6f50e = iCloud n'est pas disponible pour le moment : vérifiez dans l'app Réglages que vous êtes connecté.
+
+# This device is not signed in to iCloud: sign in in the Settings app, then try again.
+t5e3a886e = Cet appareil n'est pas connecté à iCloud : connectez-vous dans l'app Réglages, puis réessayez.
 
 # No config files yet: files kept in the vault (a kubeconfig, an .npmrc), placed on a host from a session.
 t773e80be = Aucun fichier de configuration pour l'instant : des fichiers conservés dans le coffre (un kubeconfig, un .npmrc), déposés sur un serveur depuis une session.
@@ -6044,6 +6056,9 @@ t3a355bd2 = Token
 # Choose another folder…
 tcba15eff = Choisir un autre dossier…
 
+# Use iCloud
+tffdd46ac = Utiliser iCloud
+
 # Sync the vault
 tff5adbd9 = Synchroniser le coffre
 
@@ -6070,6 +6085,9 @@ t97bef16c = Rejoindre avec la phrase secrète
 
 # shellwing did not start.
 td364ab30 = shellwing n'a pas démarré.
+
+# shellwing's own storage in your iCloud: your iPhone and iPad signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. The desktop app does not sync through iCloud yet: to sync with it, use Google Drive.
+t2c7e8579 = Un espace propre à shellwing dans votre iCloud : votre iPhone et votre iPad connectés au même identifiant Apple s'y synchronisent. shellwing ne voit rien d'autre dans votre iCloud, et ce qu'il y garde est chiffré. L'app de bureau ne se synchronise pas encore via iCloud : pour vous synchroniser avec elle, utilisez Google Drive.
 
 # A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t6ffb5a15 = Un dossier caché propre à shellwing dans le Drive de votre compte Google : chaque appareil se connecte avec le même compte. shellwing ne voit rien d’autre dans votre Drive, et ce qu’il y garde est chiffré.

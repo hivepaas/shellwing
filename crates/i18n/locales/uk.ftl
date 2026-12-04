@@ -5536,6 +5536,9 @@ t847f4536 = парольну фразу { $path }
 # A full-screen program is running: leave it, then try again.
 t1dca493f = Запущено повноекранну програму: вийдіть із неї й спробуйте ще раз.
 
+# iCloud is not available here.
+t7f6937e9 = iCloud тут недоступний.
+
 # The vault is locked: open it in Settings, under Vault.
 t7c6654d9 = Сховище заблоковано: відкрийте його в Налаштуваннях, у розділі «Сховище».
 
@@ -5556,6 +5559,15 @@ t8f2f0709 =
         [many] { $n } сеансів залишаються підключеними у фоні.
        *[other] { $n } сеансу залишаються підключеними у фоні.
     }
+
+# iCloud is restricted on this device.
+tbb1215bb = iCloud обмежено на цьому пристрої.
+
+# iCloud is not available right now: check that you are signed in, in the Settings app.
+t5bc6f50e = iCloud зараз недоступний: перевірте в застосунку «Параметри», що ви ввійшли.
+
+# This device is not signed in to iCloud: sign in in the Settings app, then try again.
+t5e3a886e = Цей пристрій не ввійшов в iCloud: увійдіть у застосунку «Параметри» і спробуйте знову.
 
 # No config files yet: files kept in the vault (a kubeconfig, an .npmrc), placed on a host from a session.
 t773e80be = Файлів конфігурації поки немає: це файли у сховищі (kubeconfig, .npmrc), які розміщуються на хості із сеансу.
@@ -6178,6 +6190,9 @@ t3a355bd2 = Токен
 # Choose another folder…
 tcba15eff = Вибрати іншу папку…
 
+# Use iCloud
+tffdd46ac = Використовувати iCloud
+
 # Sync the vault
 tff5adbd9 = Синхронізувати сховище
 
@@ -6204,6 +6219,9 @@ t97bef16c = Приєднатися за парольною фразою
 
 # shellwing did not start.
 td364ab30 = shellwing не запустився.
+
+# shellwing's own storage in your iCloud: your iPhone and iPad signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. The desktop app does not sync through iCloud yet: to sync with it, use Google Drive.
+t2c7e8579 = Власне сховище shellwing у вашому iCloud: ваші iPhone та iPad з тим самим Apple ID синхронізуються там. shellwing не бачить нічого іншого у вашому iCloud, а те, що він там зберігає, зашифровано. Настільний застосунок поки не синхронізується через iCloud: щоб синхронізуватися з ним, використовуйте Google Drive.
 
 # A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t6ffb5a15 = Прихована тека лише для shellwing на Диску вашого облікового запису Google: кожен пристрій входить із тим самим обліковим записом. shellwing більше нічого не бачить на вашому Диску, а те, що він там зберігає, зашифровано.

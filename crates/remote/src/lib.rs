@@ -25,6 +25,7 @@ use shellwing_vault::{Backend, Folder};
 
 pub mod gdrive;
 pub mod git;
+pub mod icloud;
 pub mod server;
 pub use git::{Git, GitRepo, Install, NoGit};
 #[cfg(feature = "libgit")]
@@ -82,6 +83,12 @@ pub enum Place {
         account_id: String,
         refresh_token: String,
     },
+    /// The app's zone in the person's iCloud, reached through the platform
+    /// ([`icloud::set_platform_store`]); `account_id` the account it was
+    /// connected with (another is refused).
+    ICloud {
+        account_id: String,
+    },
 }
 
 impl Place {
@@ -105,6 +112,7 @@ impl Place {
             }
             Place::Server { url, .. } => format!("{} (shellwing server)", host_of(url)),
             Place::GoogleDrive { account, .. } => format!("{account} (Google Drive)"),
+            Place::ICloud { .. } => "iCloud".to_string(),
             Place::Git { url, branch, .. } => {
                 let repo = url
                     .trim()
@@ -134,6 +142,7 @@ impl Place {
                 refresh_token,
                 ..
             } => Ok(Arc::new(gdrive::Drive::open(refresh_token, account_id)?)),
+            Place::ICloud { account_id } => Ok(Arc::new(icloud::ICloud::open(account_id)?)),
             Place::WebDav {
                 url,
                 user,

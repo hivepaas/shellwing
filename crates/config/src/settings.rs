@@ -162,6 +162,9 @@ pub struct Sync {
     /// The app's hidden folder in a Google account's Drive instead. What this
     /// device signed in with is in the vault, this device's own.
     pub google_drive: Option<GoogleDriveSync>,
+    /// The app's own storage in the person's iCloud (CloudKit's private
+    /// database) instead: on Apple devices only, signed in by the system.
+    pub icloud: Option<ICloudSync>,
     /// The settings that are not this device's own sync too
     /// ([`crate::settings_sync::SYNCED`]).
     pub settings: bool,
@@ -176,6 +179,7 @@ impl Default for Sync {
             s3: None,
             git: None,
             google_drive: None,
+            icloud: None,
             settings: true,
         }
     }
@@ -205,7 +209,10 @@ impl Sync {
         if let Some(g) = &self.git {
             return Some(SyncPlace::Git(g.clone()));
         }
-        self.google_drive.clone().map(SyncPlace::GoogleDrive)
+        if let Some(g) = &self.google_drive {
+            return Some(SyncPlace::GoogleDrive(g.clone()));
+        }
+        self.icloud.clone().map(SyncPlace::ICloud)
     }
 }
 
@@ -265,6 +272,16 @@ pub struct GoogleDriveSync {
     pub account_id: String,
 }
 
+/// `[sync] icloud`: whose iCloud, as CloudKit names the account to the app
+/// when this device connected.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default)]
+pub struct ICloudSync {
+    /// The account's id in the app's container (its user record's name):
+    /// another Apple ID signed in later is refused, not synced with.
+    pub account_id: String,
+}
+
 /// Where the vault syncs, as `[sync]` says; secrets are not in it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SyncPlace {
@@ -274,6 +291,7 @@ pub enum SyncPlace {
     S3(S3Sync),
     Git(GitSync),
     GoogleDrive(GoogleDriveSync),
+    ICloud(ICloudSync),
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize)]

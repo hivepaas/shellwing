@@ -5269,6 +5269,9 @@ t847f4536 = cụm mật khẩu của { $path }
 # A full-screen program is running: leave it, then try again.
 t1dca493f = Một chương trình toàn màn hình đang chạy: thoát nó rồi thử lại.
 
+# iCloud is not available here.
+t7f6937e9 = iCloud không dùng được ở đây.
+
 # The vault is locked: open it in Settings, under Vault.
 t7c6654d9 = Kho đang khoá: hãy mở ở Cài đặt, mục Kho.
 
@@ -5286,6 +5289,15 @@ t8f2f0709 =
     { $n ->
        *[other] { $n } phiên vẫn kết nối bên dưới.
     }
+
+# iCloud is restricted on this device.
+tbb1215bb = iCloud bị giới hạn trên thiết bị này.
+
+# iCloud is not available right now: check that you are signed in, in the Settings app.
+t5bc6f50e = Hiện không dùng được iCloud: hãy kiểm tra xem bạn đã đăng nhập chưa, trong app Cài đặt.
+
+# This device is not signed in to iCloud: sign in in the Settings app, then try again.
+t5e3a886e = Thiết bị này chưa đăng nhập iCloud: hãy đăng nhập trong app Cài đặt rồi thử lại.
 
 # No config files yet: files kept in the vault (a kubeconfig, an .npmrc), placed on a host from a session.
 t773e80be = Chưa có tệp cấu hình nào: các tệp giữ trong kho (một kubeconfig, một .npmrc), đặt lên máy chủ từ một phiên.
@@ -5890,6 +5902,9 @@ t3a355bd2 = Token
 # Choose another folder…
 tcba15eff = Chọn thư mục khác…
 
+# Use iCloud
+tffdd46ac = Dùng iCloud
+
 # Sync the vault
 tff5adbd9 = Đồng bộ kho
 
@@ -5916,6 +5931,9 @@ t97bef16c = Tham gia bằng cụm mật khẩu
 
 # shellwing did not start.
 td364ab30 = shellwing không khởi động được.
+
+# shellwing's own storage in your iCloud: your iPhone and iPad signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. The desktop app does not sync through iCloud yet: to sync with it, use Google Drive.
+t2c7e8579 = Một vùng lưu trữ riêng của shellwing trong iCloud của bạn: iPhone và iPad đăng nhập cùng một Apple ID sẽ sync ở đó. shellwing không thấy gì khác trong iCloud của bạn, và những gì nó giữ ở đó đều được mã hoá. Bản desktop chưa sync qua iCloud: để sync với nó, hãy dùng Google Drive.
 
 # A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t6ffb5a15 = Một thư mục ẩn riêng của shellwing trong Drive của tài khoản Google của bạn: mọi thiết bị đều đăng nhập bằng cùng một tài khoản. shellwing không thấy gì khác trong Drive của bạn, và những gì nó giữ ở đó đều được mã hoá.

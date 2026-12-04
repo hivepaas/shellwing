@@ -20,6 +20,7 @@ pub enum SyncPlaceText {
     S3(crate::S3Sync),
     Git(crate::GitSync),
     GoogleDrive(crate::GoogleDriveSync),
+    ICloud(crate::ICloudSync),
 }
 
 const SETTINGS: &str = "config.toml";
@@ -384,7 +385,15 @@ impl Store {
                 .or_insert_with(toml_edit::table)
                 .as_table_like_mut()
                 .ok_or("`sync` is not a table")?;
-            for key in ["folder", "server", "webdav", "s3", "git", "google_drive"] {
+            for key in [
+                "folder",
+                "server",
+                "webdav",
+                "s3",
+                "git",
+                "google_drive",
+                "icloud",
+            ] {
                 sync.remove(key);
             }
             let inline = |pairs: &[(&str, &str)]| {
@@ -418,6 +427,9 @@ impl Store {
                         "google_drive",
                         inline(&[("account", &g.account), ("account_id", &g.account_id)]),
                     );
+                }
+                Some(SyncPlaceText::ICloud(c)) => {
+                    sync.insert("icloud", inline(&[("account_id", &c.account_id)]));
                 }
                 Some(SyncPlaceText::S3(s3)) => {
                     sync.insert(
@@ -1033,6 +1045,14 @@ mod tests {
         let sync = s.settings().expect("load").sync;
         assert!(sync.git.is_none(), "git gave way");
         assert_eq!(sync.place(), Some(crate::SyncPlace::GoogleDrive(drive)));
+        let icloud = crate::ICloudSync {
+            account_id: "_0123456789abcdef".into(),
+        };
+        s.set_sync_place(Some(&SyncPlaceText::ICloud(icloud.clone())))
+            .expect("icloud");
+        let sync = s.settings().expect("load").sync;
+        assert!(sync.google_drive.is_none(), "google drive gave way");
+        assert_eq!(sync.place(), Some(crate::SyncPlace::ICloud(icloud)));
         s.set_sync_place(None).expect("remove");
         assert_eq!(s.settings().expect("load").sync.place(), None);
     }

@@ -5269,6 +5269,9 @@ t847f4536 = { $path } 的密码短语
 # A full-screen program is running: leave it, then try again.
 t1dca493f = 正在运行全屏程序：请先退出，然后重试。
 
+# iCloud is not available here.
+t7f6937e9 = 此处无法使用 iCloud。
+
 # The vault is locked: open it in Settings, under Vault.
 t7c6654d9 = 保险库已锁定：请在“设置”的“保险库”中打开。
 
@@ -5286,6 +5289,15 @@ t8f2f0709 =
     { $n ->
        *[other] 仍有 { $n } 个会话在后台保持连接。
     }
+
+# iCloud is restricted on this device.
+tbb1215bb = 此设备上的 iCloud 受到限制。
+
+# iCloud is not available right now: check that you are signed in, in the Settings app.
+t5bc6f50e = 目前无法使用 iCloud：请在“设置”App 中确认你已登录。
+
+# This device is not signed in to iCloud: sign in in the Settings app, then try again.
+t5e3a886e = 此设备未登录 iCloud：请在“设置”App 中登录，然后重试。
 
 # No config files yet: files kept in the vault (a kubeconfig, an .npmrc), placed on a host from a session.
 t773e80be = 还没有配置文件：配置文件是保存在保险库中的文件（例如 kubeconfig、.npmrc），可从会话中放置到主机上。
@@ -5890,6 +5902,9 @@ t3a355bd2 = 令牌
 # Choose another folder…
 tcba15eff = 选择其他文件夹…
 
+# Use iCloud
+tffdd46ac = 使用 iCloud
+
 # Sync the vault
 tff5adbd9 = 同步保险库
 
@@ -5916,6 +5931,9 @@ t97bef16c = 用密码短语加入
 
 # shellwing did not start.
 td364ab30 = shellwing 未能启动。
+
+# shellwing's own storage in your iCloud: your iPhone and iPad signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. The desktop app does not sync through iCloud yet: to sync with it, use Google Drive.
+t2c7e8579 = 你的 iCloud 中专属 shellwing 的存储空间：用同一个 Apple 账户登录的 iPhone 和 iPad 会在这里同步。shellwing 看不到你 iCloud 中的其他内容，存放在这里的内容都经过加密。桌面版 App 还不能通过 iCloud 同步：要与它同步，请使用 Google Drive。
 
 # A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t6ffb5a15 = 位于你 Google 账号云端硬盘中、shellwing 专用的隐藏文件夹:每台设备都使用同一个账号登录。shellwing 看不到你云端硬盘中的其他内容,它在那里保存的内容都经过加密。
