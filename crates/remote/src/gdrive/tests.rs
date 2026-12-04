@@ -867,7 +867,7 @@ fn a_vault_starts_over_in_a_drive_another_synced() {
     let here = drive(&endpoints);
     let v = Vault::open(&dir.join("v.db"), &MemoryKeys::default()).expect("v");
     assert_eq!(v.folder_state(&here).expect("state"), FolderState::Other);
-    v.start_over(&here).expect("start over");
+    v.start_over_at(&here).expect("start over");
     v.sync(&here).expect("sync");
     let names: Vec<String> = fake
         .lock()

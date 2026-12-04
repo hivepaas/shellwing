@@ -483,7 +483,7 @@ impl Vault {
     /// its own in. A record one of them wrote meanwhile is not this vault's
     /// and is left alone ([`SyncReport::unreadable`]). What each device holds
     /// stays on it.
-    pub fn start_over(&self, b: &dyn Backend) -> Result<RecoveryKey> {
+    pub fn start_over_at(&self, b: &dyn Backend) -> Result<RecoveryKey> {
         let rk = self.recovery_key_or_new()?;
         b.write(FORMAT, &self.new_format(&rk)?)?;
         for dir in [RECORDS, ATTACHMENTS, crate::pairing::DIR] {
@@ -1182,7 +1182,7 @@ mod tests {
         assert_eq!(b.folder_state(&folder).expect("state"), FolderState::Other);
 
         b.set_password("deploy@new", "from-b").expect("save");
-        let rk = b.start_over(&folder).expect("start over").to_string();
+        let rk = b.start_over_at(&folder).expect("start over").to_string();
         assert_eq!(b.folder_state(&folder).expect("state"), FolderState::Ours);
         b.sync(&folder).expect("sync b");
 

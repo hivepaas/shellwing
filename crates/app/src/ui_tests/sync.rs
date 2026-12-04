@@ -448,7 +448,7 @@ scenario!(
         std::fs::create_dir_all(&other_dir).expect("dir");
         let other = Vault::open(&other_dir.join("vault.db"), &MemoryKeys::default()).expect("vault");
         let folder = Folder::new(&shared);
-        other.start_over(&folder).expect("started over");
+        other.start_over_at(&folder).expect("started over");
         sync_now(ui);
         ui.wait_for_notice("Another device started over at");
         let config = std::fs::read_to_string(ui.config_dir().join("config.toml"))
