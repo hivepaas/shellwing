@@ -106,6 +106,17 @@ shellwing/
 One file per record means two devices editing different hosts never touch the
 same file.
 
+**Several files at once.** A request to a store over the network takes long
+(about 2 s on OneDrive), so a sync reads and writes up to
+`Backend::parallel()` files together: 8 for S3, WebDAV, Google Drive and a
+shellwing server, 1 for a folder and Git, whose files are local. Each record's
+write is one piece of work (write, take in another device's version if
+refused, write again, remove its other copies), so records go together but a
+record's own steps keep their order. Images are sent before any record, as
+before. The texts a write lost to another device's become notes in a later
+wave, once the wave is written. Once a piece of work fails no other is
+started, and the round ends with that error, as one at a time.
+
 ### Merging
 
 Each field carries a hybrid logical clock (HLC): physical milliseconds, a
@@ -493,12 +504,9 @@ Our own client of Graph over `reqwest`, as for Drive.
 - **Every call is slow.** Measured: 0.9 to 4.3 s a request, most about 2 s
   (Drive's took 0.7 s). Four writes one after another took 10.2 s; twelve,
   eight at a time, took 4.0 s. `$batch` (twenty uploads in one request, the
-  content in base64) works but took 11.9 s, so it is not used. Consequences:
-  - after the listing, the backend fetches every file whose ETag changed,
-    several at once, before the engine reads them one by one;
-  - the engine writes one file at a time, so a first sync with hundreds of
-    records takes minutes. Measure that on a real vault before deciding
-    whether `Backend` needs a way to write several at once.
+  content in base64) works but took 11.9 s, so it is not used. The backend
+  takes eight requests at once (`parallel`, under Engine), as the other
+  stores over the network do. A first sync of a real vault still gets timed.
 - **Reading** a file's content is a 302 to a download address that takes no
   token. Measured: sending the Graph token there is refused (401); without
   it, the content comes with the item's `eTag` as its `ETag`. `reqwest`

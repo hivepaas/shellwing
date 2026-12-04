@@ -1011,9 +1011,16 @@ impl Backend for Shared {
     fn replace(&self, name: &str, data: &[u8]) -> io::Result<bool> {
         self.0.replace(name, data)
     }
+    fn parallel(&self) -> usize {
+        self.0.parallel()
+    }
 }
 
 impl Backend for Server {
+    fn parallel(&self) -> usize {
+        crate::AT_ONCE
+    }
+
     fn takes_identity(&self) -> bool {
         true
     }

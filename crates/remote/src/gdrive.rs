@@ -1063,6 +1063,10 @@ fn busy(answer: &Response) -> bool {
 }
 
 impl Backend for Drive {
+    fn parallel(&self) -> usize {
+        crate::AT_ONCE
+    }
+
     fn list(&self, dir: &str) -> io::Result<Vec<String>> {
         self.pull(true)?;
         let prefix = format!("{dir}/");
