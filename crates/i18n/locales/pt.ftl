@@ -3204,8 +3204,8 @@ t47252d7a = Chave secreta
 # A hidden folder of shellwing's own in your Google account's Drive: you sign in in the browser, on each device with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t1497df80 = Uma pasta oculta própria do shellwing no Drive da sua conta Google: inicia sessão no navegador, em cada dispositivo com a mesma conta. O shellwing não vê mais nada no seu Drive, e o que guarda lá está encriptado.
 
-# On Android too; not on the iPhone yet.
-t70d6cdf0 = Também no Android; ainda não no iPhone.
+# On the phones too: Android and iPhone.
+t1edf3b7f = Também nos telemóveis: Android e iPhone.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Um servidor shellwing gerido por si ou pela sua empresa: inicia sessão no navegador. Guarda os seus dados encriptados e nunca tem as suas chaves.
@@ -6044,6 +6044,9 @@ t71d27652 = A frase secreta definida no outro dispositivo
 # Join with the passphrase
 t97bef16c = Entrar com a frase secreta
 
+# A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
+t6ffb5a15 = Uma pasta oculta própria do shellwing no Drive da sua conta Google: cada dispositivo inicia sessão com a mesma conta. O shellwing não vê mais nada no seu Drive, e o que guarda lá está encriptado.
+
 # A folder another device syncs in too, such as shellwing's in iCloud Drive.
 t679b365b = Uma pasta que outro dispositivo também sincroniza, como a do shellwing no iCloud Drive.
 
@@ -6215,6 +6218,3 @@ tbc0972ef = Sem restrições: o Android deixa as sessões em paz.
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = Otimizado: o Android pode fechar as sessões em segundo plano. Toque para permitir o uso sem restrições.
-
-# A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
-t6ffb5a15 = Uma pasta oculta própria do shellwing no Drive da sua conta Google: cada dispositivo inicia sessão com a mesma conta. O shellwing não vê mais nada no seu Drive, e o que guarda lá está encriptado.

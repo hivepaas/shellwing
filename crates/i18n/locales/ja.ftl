@@ -3151,8 +3151,8 @@ t47252d7a = シークレットキー
 # A hidden folder of shellwing's own in your Google account's Drive: you sign in in the browser, on each device with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t1497df80 = Google アカウントのドライブにある shellwing 専用の非表示フォルダです。ブラウザでサインインし、どのデバイスでも同じアカウントを使います。shellwing はドライブのほかの内容を見ることはなく、そこに保管するものは暗号化されています。
 
-# On Android too; not on the iPhone yet.
-t70d6cdf0 = Android でも使えます。iPhone ではまだ使えません。
+# On the phones too: Android and iPhone.
+t1edf3b7f = スマートフォンでも使えます(Android と iPhone)。
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = あなたまたは会社が運用する shellwing サーバーです。ブラウザでサインインします。データは暗号化して保管され、サーバーが鍵を持つことはありません。
@@ -5890,6 +5890,9 @@ t71d27652 = もう一方のデバイスで設定したパスフレーズ
 # Join with the passphrase
 t97bef16c = パスフレーズで参加
 
+# A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
+t6ffb5a15 = Google アカウントのドライブにある shellwing 専用の非表示フォルダです。どのデバイスも同じアカウントでサインインします。shellwing はドライブのほかの内容を見ることはなく、そこに保管するものは暗号化されています。
+
 # A folder another device syncs in too, such as shellwing's in iCloud Drive.
 t679b365b = 別のデバイスも同期しているフォルダ（iCloud Drive の shellwing フォルダなど）。
 
@@ -6060,6 +6063,3 @@ tbc0972ef = 制限なし：Android はセッションを閉じません。
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = 最適化：Android がバックグラウンドでセッションを閉じることがあります。タップして制限なしを許可します。
-
-# A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
-t6ffb5a15 = Google アカウントのドライブにある shellwing 専用の非表示フォルダです。どのデバイスも同じアカウントでサインインします。shellwing はドライブのほかの内容を見ることはなく、そこに保管するものは暗号化されています。

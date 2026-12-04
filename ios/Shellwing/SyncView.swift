@@ -1,3 +1,4 @@
+import AuthenticationServices
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -239,12 +240,15 @@ private struct SetUpSyncView: View {
     let onStarted: (String) -> Void
 
     enum Kind: String, CaseIterable, Identifiable {
-        case webdav = "WebDAV", s3 = "S3", git = "Git", folder = "Folder"
+        case googleDrive = "Drive", webdav = "WebDAV", s3 = "S3", git = "Git", folder = "Folder"
         var id: String { rawValue }
     }
 
     // `-syncKind Git` at launch (debug builds) starts on that kind.
-    @State private var kind: Kind = Kind(rawValue: UserDefaults.standard.string(forKey: "syncKind") ?? "") ?? .webdav
+    @State private var kind: Kind = Kind(rawValue: UserDefaults.standard.string(forKey: "syncKind") ?? "") ?? .googleDrive
+    @Environment(\.webAuthenticationSession) private var webAuthenticationSession
+    /// Signed in to another Google account than this vault's before: to confirm.
+    @State private var anotherAccount: GoogleSignedIn?
     @State private var url = ""
     @State private var user = ""
     @State private var password = ""
@@ -292,6 +296,23 @@ private struct SetUpSyncView: View {
         .autocorrectionDisabled()
         .disabled(busy)
         .overlay { if busy { ProgressView() } }
+        .confirmationDialog(
+            tr("This vault synced with another Google account here"),
+            isPresented: Binding(
+                get: { anotherAccount != nil },
+                set: { if !$0 { anotherAccount = nil } }
+            ),
+            titleVisibility: .visible,
+            presenting: anotherAccount
+        ) { signed in
+            Button(tr("Use {account}", ["account": signed.account.email])) { connect(signed) }
+            Button(tr("Cancel"), role: .cancel) {}
+        } message: { signed in
+            Text(tr(
+                "Your devices sync through one Google account's Drive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.",
+                ["account": signed.account.email]
+            ))
+        }
         .fileImporter(isPresented: $picking, allowedContentTypes: [.folder]) { result in
             switch result {
             case .success(let url):
@@ -333,9 +354,15 @@ private struct SetUpSyncView: View {
                 if let folder {
                     Text(folder).font(.system(size: 12, design: .monospaced)).foregroundStyle(Dusk.muted)
                 }
+            case .googleDrive:
+                EmptyView()
             }
-            Button(tr("Connect")) { connect() }
-                .disabled(!ready)
+            if kind == .googleDrive {
+                Button(tr("Sign in with Google")) { signInWithGoogle() }
+            } else {
+                Button(tr("Connect")) { connect() }
+                    .disabled(!ready)
+            }
         } header: {
             SectionHeading(text: tr("Sync the vault"))
         } footer: {
@@ -384,6 +411,8 @@ private struct SetUpSyncView: View {
 
     private var footer: String {
         switch kind {
+        case .googleDrive:
+            return tr("A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.")
         case .folder: return tr("A folder another device syncs in too, such as shellwing's in iCloud Drive.")
         case .git:
             return tr("A private repository on GitHub, GitLab, Gitea or your own server, by its https:// address, with a token that may push there (on GitHub, a fine-grained token with Contents: read and write). Each change is a commit. The token is kept in this phone's vault.")
@@ -393,6 +422,7 @@ private struct SetUpSyncView: View {
 
     private var ready: Bool {
         switch kind {
+        case .googleDrive: return true
         case .webdav: return !url.isEmpty
         case .git: return repository.hasPrefix("https://") && !token.isEmpty
         case .s3: return !endpoint.isEmpty && !bucket.isEmpty && !accessKey.isEmpty && !secretKey.isEmpty
@@ -411,11 +441,60 @@ private struct SetUpSyncView: View {
             return (.git(url: trim(repository), branch: trim(branch), user: trim(tokenUser)), token)
         case .folder:
             return (.folder(path: folder ?? ""), nil)
+        case .googleDrive:
+            // Whose Drive is known once signed in.
+            return (.googleDrive(account: "", accountId: ""), nil)
         }
+    }
+
+    /// Signs in to Google in the browser sheet, then connects to the
+    /// account's Drive (asked first if it is not this vault's of before).
+    private func signInWithGoogle() {
+        problem = nil
+        let signIn: GoogleSignIn
+        do {
+            signIn = try GoogleSignIn()
+        } catch {
+            problem = "\(error)"
+            return
+        }
+        guard let url = URL(string: signIn.url()) else { return }
+        busy = true
+        let core = app.core
+        Task {
+            do {
+                let back = try await webAuthenticationSession.authenticate(
+                    using: url,
+                    callbackURLScheme: signIn.scheme(),
+                    preferredBrowserSession: .shared
+                )
+                let signed = try await Task.detached { try signIn.finish(callback: back.absoluteString) }.value
+                let before = core?.googleAccountBefore()
+                busy = false
+                if let before, before != signed.account.id {
+                    anotherAccount = signed
+                } else {
+                    connect(signed)
+                }
+            } catch let e as ASWebAuthenticationSessionError where e.code == .canceledLogin {
+                busy = false
+            } catch {
+                busy = false
+                problem = "\(error)"
+            }
+        }
+    }
+
+    private func connect(_ signed: GoogleSignedIn) {
+        connect(.googleDrive(account: signed.account.email, accountId: signed.account.id), secret: signed.refreshToken)
     }
 
     private func connect() {
         let (p, secret) = place
+        connect(p, secret: secret)
+    }
+
+    private func connect(_ p: Place, secret: String?) {
         busy = true
         problem = nil
         let core = app.core

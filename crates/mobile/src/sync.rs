@@ -34,6 +34,52 @@ pub trait GoogleTokens: Send + Sync {
     fn access_token(&self, account: String, again: bool) -> Result<String, MobileError>;
 }
 
+/// Signing in to Google in the app's browser sheet (iOS's
+/// ASWebAuthenticationSession): open `url`, wait for the sheet to come back
+/// to `scheme`, and give that address to `finish`.
+#[derive(uniffi::Object)]
+pub struct GoogleSignIn(shellwing_remote::gdrive::AppSignIn);
+
+/// What signing in gave: the refresh token (the place's secret) and whose
+/// account it is.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct GoogleSignedIn {
+    pub refresh_token: String,
+    pub account: GoogleAccount,
+}
+
+#[uniffi::export]
+impl GoogleSignIn {
+    #[uniffi::constructor]
+    pub fn new() -> Result<Arc<Self>, MobileError> {
+        let sign_in = shellwing_remote::gdrive::AppSignIn::begin().map_err(MobileError::of)?;
+        Ok(Arc::new(GoogleSignIn(sign_in)))
+    }
+
+    /// What to open in the browser sheet.
+    pub fn url(&self) -> String {
+        self.0.browser_url().to_string()
+    }
+
+    /// The scheme the sheet comes back to.
+    pub fn scheme(&self) -> String {
+        self.0.scheme().to_string()
+    }
+
+    /// The address the sheet came back to: its code, exchanged. Blocks on
+    /// the network: off the main thread.
+    pub fn finish(&self, callback: String) -> Result<GoogleSignedIn, MobileError> {
+        let (refresh_token, a) = self.0.finish(&callback).map_err(MobileError::of)?;
+        Ok(GoogleSignedIn {
+            refresh_token,
+            account: GoogleAccount {
+                email: a.email,
+                id: a.id,
+            },
+        })
+    }
+}
+
 /// The Google account a token is of, as Drive names it.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct GoogleAccount {
@@ -497,9 +543,23 @@ impl Shellwing {
     /// Stops syncing here: the place forgotten, its secret too. The vault
     /// stays, and so do the copies elsewhere.
     pub fn stop_sync(&self) -> Result<(), MobileError> {
+        let drive = matches!(self.sync.worker.place(), Some(SyncPlace::GoogleDrive(_)));
         keep_place(&self.store, None).map_err(MobileError::Failed)?;
         self.sync.worker.set_place(None);
         if let Some(v) = self.vault.get() {
+            // Google is told (iOS: the refresh token kept here; Android
+            // keeps none, and takes the access back itself). Off this thread,
+            // which may be the main one; unreachable, syncing stops all the
+            // same.
+            if drive
+                && let Ok(Some(token)) = v.device_secret(worker::PLACE_SECRET)
+                && !token.is_empty()
+            {
+                let token = token.to_string();
+                std::thread::spawn(move || {
+                    let _ = shellwing_remote::gdrive::revoke(&token);
+                });
+            }
             let _ = v.set_device_secret(worker::PLACE_SECRET, None);
         }
         let mut s = lock(&self.sync.state);

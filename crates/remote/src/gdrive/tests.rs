@@ -39,6 +39,8 @@ struct Fake {
     /// Answer 503 to this many requests to the API.
     busy: usize,
     requests: Vec<String>,
+    /// The fields of the last form posted for a token.
+    token_form: HashMap<String, String>,
 }
 
 impl Default for Fake {
@@ -54,6 +56,7 @@ impl Default for Fake {
             account: ACCOUNT.into(),
             busy: 0,
             requests: Vec::new(),
+            token_form: HashMap::new(),
         }
     }
 }
@@ -198,6 +201,7 @@ fn serve(fake: &Mutex<Fake>, stream: &mut TcpStream) {
     f.requests.push(format!("{} {}", r.method, r.path));
     if r.method == "POST" && r.path == "/token" {
         let fields = form(&r.body);
+        f.token_form = fields.clone();
         match fields.get("grant_type").map(String::as_str) {
             Some("authorization_code") => {
                 let n = f.next();
@@ -779,4 +783,57 @@ fn no_refresh_token_and_no_platform_is_signed_out() {
     set_platform_tokens(None);
     let e = Drive::open("", ACCOUNT).err().expect("refused");
     assert_eq!(e.kind(), io::ErrorKind::PermissionDenied);
+}
+
+#[test]
+fn an_app_signs_in_through_its_own_scheme() {
+    let (endpoints, fake) = fake();
+    let ios = OAuthClient {
+        id: "1-abc.apps.googleusercontent.com".into(),
+        secret: String::new(),
+    };
+    let sign_in = AppSignIn::begin_with(endpoints.clone(), ios).expect("begin");
+    assert_eq!(sign_in.scheme(), "com.googleusercontent.apps.1-abc");
+    let url = sign_in.browser_url().to_string();
+    assert!(url.starts_with(&endpoints.auth), "{url}");
+    assert_eq!(
+        value_in(&url, "redirect_uri"),
+        "com.googleusercontent.apps.1-abc:/oauth2redirect"
+    );
+    assert_eq!(value_in(&url, "scope"), SCOPE);
+    assert!(!url.contains(&sign_in.verifier));
+    let state = value_in(&url, "state");
+
+    let back = |query: &str| format!("com.googleusercontent.apps.1-abc:/oauth2redirect?{query}");
+    assert!(
+        sign_in.finish(&back("code=c&state=wrong")).is_err(),
+        "another request's"
+    );
+    assert!(
+        sign_in.finish("evil:/oauth2redirect?code=c").is_err(),
+        "somewhere else"
+    );
+    let refused = sign_in
+        .finish(&back(&format!("error=access_denied&state={state}")))
+        .expect_err("refused");
+    assert_eq!(refused.kind(), io::ErrorKind::PermissionDenied);
+
+    let (token, account) = sign_in
+        .finish(&back(&format!("code=the-code&state={state}")))
+        .expect("signed in");
+    assert_eq!(token, "refresh-1");
+    assert_eq!(account.id, ACCOUNT);
+    let sent = fake.lock().expect("fake").token_form.clone();
+    assert_eq!(
+        sent.get("client_id").map(String::as_str),
+        Some("1-abc.apps.googleusercontent.com")
+    );
+    assert!(
+        !sent.contains_key("client_secret"),
+        "no secret for a client that has none"
+    );
+    assert_eq!(
+        sent.get("redirect_uri").map(String::as_str),
+        Some("com.googleusercontent.apps.1-abc:/oauth2redirect")
+    );
 }
