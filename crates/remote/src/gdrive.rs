@@ -30,7 +30,11 @@ use reqwest::{Client, Method, RequestBuilder, Response, StatusCode};
 use serde::Deserialize;
 use shellwing_vault::Backend;
 
-use crate::server::{Loopback, client, query_encoded, runtime};
+use base64::Engine;
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use sha2::{Digest, Sha256};
+
+use crate::server::{Loopback, client, query_decoded, query_encoded, random_text, runtime};
 use crate::{kept_read, poisoned, short};
 
 /// The only scope asked for: the app's own hidden folder.
@@ -41,6 +45,10 @@ pub const SCOPE: &str = "https://www.googleapis.com/auth/drive.appdata";
 /// another (empty) hidden folder.
 const DESKTOP_CLIENT: &str =
     "336820239733-uul79e50egffia4mhasqurj85ol39uad.apps.googleusercontent.com";
+
+/// The iOS client: Google gives an iOS client no secret. Its reversed id is
+/// the scheme the browser sheet comes back to.
+const IOS_CLIENT: &str = "336820239733-ud0avt5k21kkqo0c9k264jg6ttf6rtgm.apps.googleusercontent.com";
 
 /// The desktop client's secret. Google does not treat an installed app's as
 /// one, but it stays out of the source: from the build's environment.
@@ -124,6 +132,31 @@ struct OAuthClient {
 }
 
 impl OAuthClient {
+    fn ios() -> OAuthClient {
+        OAuthClient {
+            id: IOS_CLIENT.into(),
+            secret: String::new(),
+        }
+    }
+
+    /// This platform's: a refresh token is good with the client it came from.
+    fn here() -> io::Result<OAuthClient> {
+        if cfg!(target_os = "ios") {
+            Ok(OAuthClient::ios())
+        } else {
+            OAuthClient::desktop()
+        }
+    }
+
+    /// The form fields that name it: no secret where it has none.
+    fn fields(&self) -> Vec<(&'static str, String)> {
+        let mut f = vec![("client_id", self.id.clone())];
+        if !self.secret.is_empty() {
+            f.push(("client_secret", self.secret.clone()));
+        }
+        f
+    }
+
     fn desktop() -> io::Result<OAuthClient> {
         match DESKTOP_SECRET {
             Some(secret) if !secret.is_empty() => Ok(OAuthClient {
@@ -240,36 +273,146 @@ impl SignIn {
     /// not for the UI thread.
     pub fn wait(self, cancel: &AtomicBool) -> io::Result<(String, Account)> {
         let code = self.loopback.wait_for_code(cancel)?;
-        let runtime = runtime()?;
-        let http = client(&runtime)?;
-        let request = http.post(&self.endpoints.token).form(&[
-            ("client_id", self.client.id.as_str()),
-            ("client_secret", self.client.secret.as_str()),
-            ("code", code.as_str()),
-            ("code_verifier", self.loopback.verifier.as_str()),
-            ("grant_type", "authorization_code"),
-            ("redirect_uri", self.loopback.redirect.as_str()),
-        ]);
-        let answer = runtime
-            .block_on(async move { request.send().await })
-            .map_err(|e| io::Error::other(short(&e.to_string())))?;
-        if !answer.status().is_success() {
-            return Err(io::Error::other(format!(
-                "Google answered {} to signing in",
-                answer.status().as_u16()
-            )));
+        exchange(
+            &self.endpoints,
+            &self.client,
+            &code,
+            &self.loopback.verifier,
+            &self.loopback.redirect,
+        )
+    }
+}
+
+/// The browser's code for a refresh token, and whose account it is.
+fn exchange(
+    endpoints: &Endpoints,
+    oauth: &OAuthClient,
+    code: &str,
+    verifier: &str,
+    redirect: &str,
+) -> io::Result<(String, Account)> {
+    let runtime = runtime()?;
+    let http = client(&runtime)?;
+    let mut form = oauth.fields();
+    form.extend([
+        ("code", code.to_string()),
+        ("code_verifier", verifier.to_string()),
+        ("grant_type", "authorization_code".to_string()),
+        ("redirect_uri", redirect.to_string()),
+    ]);
+    let request = http.post(&endpoints.token).form(&form);
+    let answer = runtime
+        .block_on(async move { request.send().await })
+        .map_err(|e| io::Error::other(short(&e.to_string())))?;
+    if !answer.status().is_success() {
+        return Err(io::Error::other(format!(
+            "Google answered {} to signing in",
+            answer.status().as_u16()
+        )));
+    }
+    let tokens: Tokens = runtime
+        .block_on(async move { answer.json().await })
+        .map_err(|e| io::Error::other(short(&e.to_string())))?;
+    if !tokens.scope.split_whitespace().any(|s| s == SCOPE) {
+        return Err(not_allowed());
+    }
+    let refresh = tokens
+        .refresh_token
+        .ok_or_else(|| io::Error::other("Google gave no token to keep"))?;
+    let account = whose(&runtime, &http, endpoints, &tokens.access_token)?;
+    Ok((refresh, account))
+}
+
+/// A sign-in in an app's own browser sheet (iOS's
+/// ASWebAuthenticationSession): the browser comes back to the app's scheme,
+/// the client id reversed, with the code.
+pub struct AppSignIn {
+    endpoints: Endpoints,
+    client: OAuthClient,
+    verifier: String,
+    state: String,
+    scheme: String,
+    redirect: String,
+    browser_url: String,
+}
+
+impl AppSignIn {
+    /// iOS's. Nothing has reached Google yet.
+    pub fn begin() -> io::Result<AppSignIn> {
+        AppSignIn::begin_with(Endpoints::google(), OAuthClient::ios())
+    }
+
+    fn begin_with(endpoints: Endpoints, client: OAuthClient) -> io::Result<AppSignIn> {
+        // 32 bytes: 43 characters, the least RFC 7636 takes.
+        let verifier = random_text(32)?;
+        let state = random_text(16)?;
+        let challenge = URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()));
+        let scheme = format!(
+            "com.googleusercontent.apps.{}",
+            client.id.trim_end_matches(".apps.googleusercontent.com")
+        );
+        let redirect = format!("{scheme}:/oauth2redirect");
+        let browser_url = format!(
+            "{}?client_id={}&redirect_uri={}&response_type=code&scope={}&code_challenge={challenge}&code_challenge_method=S256&state={state}&access_type=offline&prompt=consent",
+            endpoints.auth,
+            query_encoded(&client.id),
+            query_encoded(&redirect),
+            query_encoded(SCOPE),
+        );
+        Ok(AppSignIn {
+            endpoints,
+            client,
+            verifier,
+            state,
+            scheme,
+            redirect,
+            browser_url,
+        })
+    }
+
+    /// What to open in the browser sheet.
+    pub fn browser_url(&self) -> &str {
+        &self.browser_url
+    }
+
+    /// The scheme the sheet comes back to.
+    pub fn scheme(&self) -> &str {
+        &self.scheme
+    }
+
+    /// Takes the address the sheet came back to: exchanges its code. Gives
+    /// the refresh token, the place's secret. Blocks: not for the UI thread.
+    pub fn finish(&self, callback: &str) -> io::Result<(String, Account)> {
+        let query = callback
+            .strip_prefix(&self.redirect)
+            .and_then(|rest| rest.strip_prefix('?'))
+            .ok_or_else(|| io::Error::other("signing in came back somewhere else"))?;
+        let value = |name: &str| {
+            query.split('&').find_map(|pair| {
+                let (k, v) = pair.split_once('=')?;
+                (k == name).then(|| query_decoded(v))
+            })
+        };
+        if value("state").as_deref() != Some(self.state.as_str()) {
+            return Err(io::Error::other(
+                "signing in came back from another request",
+            ));
         }
-        let tokens: Tokens = runtime
-            .block_on(async move { answer.json().await })
-            .map_err(|e| io::Error::other(short(&e.to_string())))?;
-        if !tokens.scope.split_whitespace().any(|s| s == SCOPE) {
-            return Err(not_allowed());
+        if let Some(error) = value("error") {
+            return Err(if error == "access_denied" {
+                not_allowed()
+            } else {
+                io::Error::other(format!("Google said {error}"))
+            });
         }
-        let refresh = tokens
-            .refresh_token
-            .ok_or_else(|| io::Error::other("Google gave no token to keep"))?;
-        let account = whose(&runtime, &http, &self.endpoints, &tokens.access_token)?;
-        Ok((refresh, account))
+        let code = value("code").ok_or_else(|| io::Error::other("Google gave no code"))?;
+        exchange(
+            &self.endpoints,
+            &self.client,
+            &code,
+            &self.verifier,
+            &self.redirect,
+        )
     }
 }
 
@@ -509,7 +652,7 @@ impl Drive {
             ("", Some(tokens)) => Auth::Platform(tokens),
             ("", None) => return Err(signed_out()),
             (token, _) => Auth::Refresh {
-                client: OAuthClient::desktop()?,
+                client: OAuthClient::here()?,
                 refresh_token: token.to_string(),
             },
         };
@@ -573,12 +716,12 @@ impl Drive {
                 return Ok(token);
             }
         };
-        let answer = self.send(self.http.post(&self.endpoints.token).form(&[
-            ("client_id", client.id.as_str()),
-            ("client_secret", client.secret.as_str()),
-            ("refresh_token", refresh_token.as_str()),
-            ("grant_type", "refresh_token"),
-        ]))?;
+        let mut form = client.fields();
+        form.extend([
+            ("refresh_token", refresh_token.clone()),
+            ("grant_type", "refresh_token".to_string()),
+        ]);
+        let answer = self.send(self.http.post(&self.endpoints.token).form(&form))?;
         if !answer.status().is_success() {
             let status = answer.status();
             let why: TokenError = self.json(answer).unwrap_or(TokenError {

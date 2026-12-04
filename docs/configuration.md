@@ -1758,8 +1758,8 @@ git = { url = "git@github.com:me/vault.git" }   # or https://…; branch = "…"
   is fine for years.
 
 **Google Drive:** *Settings › Sync › Google Drive* signs in with Google: in
-the browser on the desktop, through Google Play services on Android (the
-iPhone comes later):
+the browser on the desktop, through Google Play services on Android, in the
+browser sheet on the iPhone:
 
 ```toml
 [sync]

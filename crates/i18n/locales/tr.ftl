@@ -3204,8 +3204,8 @@ t47252d7a = Gizli anahtar
 # A hidden folder of shellwing's own in your Google account's Drive: you sign in in the browser, on each device with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t1497df80 = Google hesabınızın Drive'ında yalnızca shellwing'e ait gizli bir klasör: tarayıcıda oturum açarsınız, her cihazda aynı hesapla. shellwing Drive'ınızdaki başka hiçbir şeyi görmez ve orada tuttukları şifrelidir.
 
-# On Android too; not on the iPhone yet.
-t70d6cdf0 = Android'de de var; iPhone'da henüz yok.
+# On the phones too: Android and iPhone.
+t1edf3b7f = Telefonlarda da var: Android ve iPhone.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Sizin veya şirketinizin çalıştırdığı bir shellwing sunucusu: tarayıcıda oturum açarsınız. Verilerinizi şifreli tutar ve anahtarlarınıza asla sahip olmaz.
@@ -6044,6 +6044,9 @@ t71d27652 = Diğer cihazda ayarlanan parola ifadesi
 # Join with the passphrase
 t97bef16c = Parola ifadesiyle katıl
 
+# A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
+t6ffb5a15 = Google hesabınızın Drive'ında yalnızca shellwing'e ait gizli bir klasör: her cihaz aynı hesapla oturum açar. shellwing Drive'ınızdaki başka hiçbir şeyi görmez ve orada tuttukları şifrelidir.
+
 # A folder another device syncs in too, such as shellwing's in iCloud Drive.
 t679b365b = Başka bir cihazın da eşitleme yaptığı bir klasör, örneğin iCloud Drive'daki shellwing klasörü.
 
@@ -6215,6 +6218,3 @@ tbc0972ef = Kısıtlanmamış: Android oturumlara dokunmaz.
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = Optimize edilmiş: Android arka plandaki oturumları kapatabilir. Kısıtlanmamış kullanıma izin vermek için dokunun.
-
-# A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
-t6ffb5a15 = Google hesabınızın Drive'ında yalnızca shellwing'e ait gizli bir klasör: her cihaz aynı hesapla oturum açar. shellwing Drive'ınızdaki başka hiçbir şeyi görmez ve orada tuttukları şifrelidir.

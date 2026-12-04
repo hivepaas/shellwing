@@ -3151,8 +3151,8 @@ t47252d7a = 시크릿 키
 # A hidden folder of shellwing's own in your Google account's Drive: you sign in in the browser, on each device with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t1497df80 = Google 계정 드라이브에 있는 shellwing 전용 숨김 폴더입니다. 브라우저에서 로그인하며, 모든 기기에서 같은 계정을 사용합니다. shellwing은 드라이브의 다른 내용을 보지 않으며, 그곳에 보관하는 것은 암호화되어 있습니다.
 
-# On Android too; not on the iPhone yet.
-t70d6cdf0 = Android에서도 사용할 수 있습니다. iPhone에서는 아직 사용할 수 없습니다.
+# On the phones too: Android and iPhone.
+t1edf3b7f = 휴대폰에서도 사용할 수 있습니다: Android와 iPhone.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = 본인이나 회사가 운영하는 shellwing 서버입니다. 브라우저에서 로그인합니다. 데이터는 암호화되어 보관되며 서버는 키를 갖지 않습니다.
@@ -5890,6 +5890,9 @@ t71d27652 = 다른 기기에서 설정한 암호 문구
 # Join with the passphrase
 t97bef16c = 암호 문구로 참여
 
+# A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
+t6ffb5a15 = Google 계정 드라이브에 있는 shellwing 전용 숨김 폴더입니다. 모든 기기가 같은 계정으로 로그인합니다. shellwing은 드라이브의 다른 내용을 보지 않으며, 그곳에 보관하는 것은 암호화되어 있습니다.
+
 # A folder another device syncs in too, such as shellwing's in iCloud Drive.
 t679b365b = 다른 기기도 동기화하는 폴더, 예: iCloud Drive의 shellwing 폴더.
 
@@ -6060,6 +6063,3 @@ tbc0972ef = 제한 없음: Android가 세션을 닫지 않습니다.
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = 최적화됨: Android가 백그라운드에서 세션을 닫을 수 있습니다. 탭하여 제한 없음을 허용하세요.
-
-# A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
-t6ffb5a15 = Google 계정 드라이브에 있는 shellwing 전용 숨김 폴더입니다. 모든 기기가 같은 계정으로 로그인합니다. shellwing은 드라이브의 다른 내용을 보지 않으며, 그곳에 보관하는 것은 암호화되어 있습니다.

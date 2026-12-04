@@ -3204,8 +3204,8 @@ t47252d7a = Clé secrète
 # A hidden folder of shellwing's own in your Google account's Drive: you sign in in the browser, on each device with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t1497df80 = Un dossier caché propre à shellwing dans le Drive de votre compte Google : vous vous connectez dans le navigateur, sur chaque appareil avec le même compte. shellwing ne voit rien d’autre dans votre Drive, et ce qu’il y garde est chiffré.
 
-# On Android too; not on the iPhone yet.
-t70d6cdf0 = Aussi sur Android ; pas encore sur l’iPhone.
+# On the phones too: Android and iPhone.
+t1edf3b7f = Aussi sur les téléphones : Android et iPhone.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Un serveur shellwing géré par vous ou votre entreprise : vous vous connectez dans le navigateur. Il garde vos données chiffrées et n’a jamais vos clés.
@@ -6044,6 +6044,9 @@ t71d27652 = La phrase secrète définie sur l'autre appareil
 # Join with the passphrase
 t97bef16c = Rejoindre avec la phrase secrète
 
+# A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
+t6ffb5a15 = Un dossier caché propre à shellwing dans le Drive de votre compte Google : chaque appareil se connecte avec le même compte. shellwing ne voit rien d’autre dans votre Drive, et ce qu’il y garde est chiffré.
+
 # A folder another device syncs in too, such as shellwing's in iCloud Drive.
 t679b365b = Un dossier où un autre appareil se synchronise aussi, comme celui de shellwing dans iCloud Drive.
 
@@ -6215,6 +6218,3 @@ tbc0972ef = Non restreinte : Android laisse les sessions tranquilles.
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = Optimisée : Android peut fermer les sessions en arrière-plan. Touchez pour autoriser une utilisation non restreinte.
-
-# A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
-t6ffb5a15 = Un dossier caché propre à shellwing dans le Drive de votre compte Google : chaque appareil se connecte avec le même compte. shellwing ne voit rien d’autre dans votre Drive, et ce qu’il y garde est chiffré.

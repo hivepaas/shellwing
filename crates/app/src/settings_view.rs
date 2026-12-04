@@ -2291,7 +2291,7 @@ impl SettingsView {
                 .flex_col()
                 .gap(px(10.))
                 .child(label(&tr!("A hidden folder of shellwing's own in your Google account's Drive: you sign in in the browser, on each device with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.")))
-                .child(label(&tr!("On Android too; not on the iPhone yet."))),
+                .child(label(&tr!("On the phones too: Android and iPhone."))),
             SyncKind::Server => div()
                 .flex()
                 .flex_col()

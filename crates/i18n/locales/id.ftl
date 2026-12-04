@@ -3178,8 +3178,8 @@ t47252d7a = Kunci rahasia
 # A hidden folder of shellwing's own in your Google account's Drive: you sign in in the browser, on each device with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t1497df80 = Folder tersembunyi milik shellwing sendiri di Drive akun Google Anda: Anda masuk di browser, di setiap perangkat dengan akun yang sama. shellwing tidak melihat apa pun lainnya di Drive Anda, dan yang disimpannya di sana terenkripsi.
 
-# On Android too; not on the iPhone yet.
-t70d6cdf0 = Juga di Android; belum di iPhone.
+# On the phones too: Android and iPhone.
+t1edf3b7f = Juga di ponsel: Android dan iPhone.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Server shellwing yang dijalankan oleh Anda atau perusahaan Anda: Anda masuk di browser. Server menyimpan data Anda terenkripsi dan tidak pernah memiliki kunci Anda.
@@ -5977,6 +5977,9 @@ t71d27652 = Frasa sandi yang diatur di perangkat lain
 # Join with the passphrase
 t97bef16c = Bergabung dengan frasa sandi
 
+# A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
+t6ffb5a15 = Folder tersembunyi milik shellwing sendiri di Drive akun Google Anda: setiap perangkat masuk dengan akun yang sama. shellwing tidak melihat apa pun lainnya di Drive Anda, dan yang disimpannya di sana terenkripsi.
+
 # A folder another device syncs in too, such as shellwing's in iCloud Drive.
 t679b365b = Folder yang juga disinkronkan perangkat lain, misalnya folder shellwing di iCloud Drive.
 
@@ -6147,6 +6150,3 @@ tbc0972ef = Tidak dibatasi: Android membiarkan sesi apa adanya.
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = Dioptimalkan: Android dapat menutup sesi di latar belakang. Ketuk untuk mengizinkan penggunaan tanpa batasan.
-
-# A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
-t6ffb5a15 = Folder tersembunyi milik shellwing sendiri di Drive akun Google Anda: setiap perangkat masuk dengan akun yang sama. shellwing tidak melihat apa pun lainnya di Drive Anda, dan yang disimpannya di sana terenkripsi.

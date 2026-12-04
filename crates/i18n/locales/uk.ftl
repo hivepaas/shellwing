@@ -3256,8 +3256,8 @@ t47252d7a = Секретний ключ
 # A hidden folder of shellwing's own in your Google account's Drive: you sign in in the browser, on each device with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t1497df80 = Прихована тека лише для shellwing на Диску вашого облікового запису Google: вхід виконується в браузері, на кожному пристрої з тим самим обліковим записом. shellwing більше нічого не бачить на вашому Диску, а те, що він там зберігає, зашифровано.
 
-# On Android too; not on the iPhone yet.
-t70d6cdf0 = Також на Android; на iPhone поки немає.
+# On the phones too: Android and iPhone.
+t1edf3b7f = Також на телефонах: Android та iPhone.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Сервер shellwing, який працює у вас або у вашій компанії: вхід виконується в браузері. Дані зберігаються зашифрованими, а ваших ключів у сервера немає.
@@ -6178,6 +6178,9 @@ t71d27652 = Парольна фраза, задана на іншому прис
 # Join with the passphrase
 t97bef16c = Приєднатися за парольною фразою
 
+# A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
+t6ffb5a15 = Прихована тека лише для shellwing на Диску вашого облікового запису Google: кожен пристрій входить із тим самим обліковим записом. shellwing більше нічого не бачить на вашому Диску, а те, що він там зберігає, зашифровано.
+
 # A folder another device syncs in too, such as shellwing's in iCloud Drive.
 t679b365b = Папка, яку синхронізує й інший пристрій, наприклад папка shellwing в iCloud Drive.
 
@@ -6351,6 +6354,3 @@ tbc0972ef = Без обмежень: Android не чіпає сеанси.
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = Оптимізовано: Android може закривати сеанси у фоні. Торкніться, щоб дозволити використання без обмежень.
-
-# A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
-t6ffb5a15 = Прихована тека лише для shellwing на Диску вашого облікового запису Google: кожен пристрій входить із тим самим обліковим записом. shellwing більше нічого не бачить на вашому Диску, а те, що він там зберігає, зашифровано.

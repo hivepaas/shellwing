@@ -3178,8 +3178,8 @@ t47252d7a = 私密存取金鑰
 # A hidden folder of shellwing's own in your Google account's Drive: you sign in in the browser, on each device with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t1497df80 = 位於你 Google 帳戶雲端硬碟中、shellwing 專用的隱藏資料夾:在瀏覽器中登入,每部裝置都使用同一個帳戶。shellwing 看不到你雲端硬碟中的其他內容,它在那裡保存的內容都經過加密。
 
-# On Android too; not on the iPhone yet.
-t70d6cdf0 = Android 上也可使用;iPhone 上尚不支援。
+# On the phones too: Android and iPhone.
+t1edf3b7f = 手機上也可使用:Android 與 iPhone。
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = 由你或公司營運的 shellwing 伺服器:在瀏覽器中登入。它以加密形式保存你的資料,且絕不持有你的金鑰。
@@ -5977,6 +5977,9 @@ t71d27652 = 在另一台裝置上設定的密碼片語
 # Join with the passphrase
 t97bef16c = 用密碼片語加入
 
+# A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
+t6ffb5a15 = 位於你 Google 帳戶雲端硬碟中、shellwing 專用的隱藏資料夾:每部裝置都以同一個帳戶登入。shellwing 看不到你雲端硬碟中的其他內容,它在那裡保存的內容都經過加密。
+
 # A folder another device syncs in too, such as shellwing's in iCloud Drive.
 t679b365b = 其他裝置也在其中同步的資料夾，例如 iCloud Drive 中 shellwing 的資料夾。
 
@@ -6147,6 +6150,3 @@ tbc0972ef = 不受限制：Android 不會干擾工作階段。
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = 已最佳化：Android 可能會在背景關閉工作階段。點一下以允許不受限制的使用。
-
-# A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
-t6ffb5a15 = 位於你 Google 帳戶雲端硬碟中、shellwing 專用的隱藏資料夾:每部裝置都以同一個帳戶登入。shellwing 看不到你雲端硬碟中的其他內容,它在那裡保存的內容都經過加密。

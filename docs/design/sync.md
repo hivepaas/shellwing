@@ -440,7 +440,9 @@ not have, so it is not used.
 2. The backend and desktop sign-in, with the fake Drive (built:
    `crates/remote/src/gdrive.rs`; Settings › Sync › Google Drive, offered by
    builds made with `SHELLWING_GOOGLE_SECRET`).
-3. iOS sign-in.
+3. iOS sign-in (built: `gdrive::AppSignIn`, the iOS client with no secret,
+   `GoogleSignIn` for Swift; `ASWebAuthenticationSession` through SwiftUI's
+   `webAuthenticationSession`, coming back to the reversed client id).
 4. Android sign-in (built: `GoogleDrive.kt`, the core's tokens through the
    foreign trait `GoogleTokens`, `gdrive::set_platform_tokens`). Done before
    iOS, as it could be tried on this machine.
