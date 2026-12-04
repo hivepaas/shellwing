@@ -3168,6 +3168,9 @@ tdfb04144 = Compatível com S3
 # shellwing server
 t5fee1d8d = Servidor shellwing
 
+# Use iCloud
+tffdd46ac = Usar o iCloud
+
 # Sign in with Google
 t5f146018 = Iniciar sessão com o Google
 
@@ -3215,6 +3218,9 @@ t0b6ce2b1 = Uma pasta própria do shellwing no seu OneDrive, Apps › shellwing:
 
 # A personal Microsoft account; work and school accounts are not supported yet. Not on the phones yet.
 td97bced7 = Uma conta Microsoft pessoal; as contas escolares e profissionais ainda não são suportadas. Ainda não está nos telemóveis.
+
+# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
+t0b506582 = Um espaço próprio do shellwing no seu iCloud: seus Macs, iPhones e iPads com o mesmo ID Apple sincronizam lá. O shellwing não vê mais nada no seu iCloud, e o que ele guarda lá é criptografado. No Windows, Linux e Android, use o Google Drive.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Um servidor shellwing gerido por si ou pela sua empresa: inicia sessão no navegador. Guarda os seus dados encriptados e nunca tem as suas chaves.
@@ -6080,9 +6086,6 @@ t3a355bd2 = Token
 # Choose another folder…
 tcba15eff = Escolher outra pasta…
 
-# Use iCloud
-tffdd46ac = Usar o iCloud
-
 # Sync the vault
 tff5adbd9 = Sincronizar o cofre
 
@@ -6109,9 +6112,6 @@ t97bef16c = Entrar com a frase secreta
 
 # shellwing did not start.
 td364ab30 = O shellwing não iniciou.
-
-# shellwing's own storage in your iCloud: your iPhone and iPad signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. The desktop app does not sync through iCloud yet: to sync with it, use Google Drive.
-t2c7e8579 = Um espaço próprio do shellwing no seu iCloud: seu iPhone e iPad com o mesmo ID Apple sincronizam lá. O shellwing não vê mais nada no seu iCloud, e o que ele guarda lá é criptografado. O app de computador ainda não sincroniza pelo iCloud: para sincronizar com ele, use o Google Drive.
 
 # A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t6ffb5a15 = Uma pasta oculta própria do shellwing no Drive da sua conta Google: cada dispositivo inicia sessão com a mesma conta. O shellwing não vê mais nada no seu Drive, e o que guarda lá está encriptado.

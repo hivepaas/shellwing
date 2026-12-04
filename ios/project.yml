@@ -58,6 +58,9 @@ targets:
       properties:
         com.apple.developer.icloud-container-identifiers: [iCloud.com.hivepaas.shellwing]
         com.apple.developer.icloud-services: [CloudKit]
+        # Production in every build, debug too: the Mac app (Developer ID)
+        # can only use Production, and the devices meet there.
+        com.apple.developer.icloud-container-environment: Production
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hivepaas.shellwing

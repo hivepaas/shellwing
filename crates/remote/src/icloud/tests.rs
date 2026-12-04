@@ -250,6 +250,51 @@ fn a_round_with_nothing_new_is_one_call() {
     assert_eq!(two.list("records").expect("list").len(), 21);
 }
 
+/// A sync reads and writes several files at once: they wait for one ask of
+/// the feed, and every save lands.
+#[test]
+fn several_files_at_once_ask_the_feed_once() {
+    let cloud = fake();
+    let one = icloud(&cloud);
+    for i in 0..16 {
+        one.write(&format!("records/{i}.sw"), b"x").expect("write");
+    }
+    let two = Arc::new(icloud(&cloud));
+    assert_eq!(two.parallel(), crate::AT_ONCE);
+    let before = cloud.lock().expect("fake").calls;
+    let readers: Vec<_> = (0..16)
+        .map(|i| {
+            let two = two.clone();
+            std::thread::spawn(move || two.read(&format!("records/{i}.sw")).expect("read"))
+        })
+        .collect();
+    for r in readers {
+        assert_eq!(r.join().expect("reader").as_deref(), Some(&b"x"[..]));
+    }
+    assert_eq!(cloud.lock().expect("fake").calls - before, 1, "one ask");
+    let writers: Vec<_> = (0..16)
+        .map(|i| {
+            let two = two.clone();
+            std::thread::spawn(move || {
+                two.replace(&format!("records/{i}.sw"), b"y")
+                    .expect("replace")
+            })
+        })
+        .collect();
+    for w in writers {
+        assert!(w.join().expect("writer"));
+    }
+    later(&one);
+    for i in 0..16 {
+        assert_eq!(
+            one.read(&format!("records/{i}.sw"))
+                .expect("read")
+                .as_deref(),
+            Some(&b"y"[..])
+        );
+    }
+}
+
 /// The worker's pairing look, folder check and sync, one after the other:
 /// one ask of the feed.
 #[test]

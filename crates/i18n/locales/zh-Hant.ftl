@@ -3142,6 +3142,9 @@ tdfb04144 = S3 相容
 # shellwing server
 t5fee1d8d = shellwing 伺服器
 
+# Use iCloud
+tffdd46ac = 使用 iCloud
+
 # Sign in with Google
 t5f146018 = 使用 Google 登入
 
@@ -3189,6 +3192,9 @@ t0b6ce2b1 = 位於你 OneDrive 中、shellwing 專用的資料夾(Apps › shell
 
 # A personal Microsoft account; work and school accounts are not supported yet. Not on the phones yet.
 td97bced7 = 個人 Microsoft 帳戶;尚不支援公司或學校帳戶。手機上尚無法使用。
+
+# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
+t0b506582 = 你的 iCloud 中專屬 shellwing 的儲存空間：以相同 Apple 帳號登入的 Mac、iPhone 和 iPad 會在此同步。shellwing 看不到你 iCloud 中的其他內容，存放在這裡的內容都經過加密。在 Windows、Linux 和 Android 上，請使用 Google Drive。
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = 由你或公司營運的 shellwing 伺服器:在瀏覽器中登入。它以加密形式保存你的資料,且絕不持有你的金鑰。
@@ -6013,9 +6019,6 @@ t3a355bd2 = 權杖
 # Choose another folder…
 tcba15eff = 選擇其他資料夾…
 
-# Use iCloud
-tffdd46ac = 使用 iCloud
-
 # Sync the vault
 tff5adbd9 = 同步保險庫
 
@@ -6042,9 +6045,6 @@ t97bef16c = 用密碼片語加入
 
 # shellwing did not start.
 td364ab30 = shellwing 未能啟動。
-
-# shellwing's own storage in your iCloud: your iPhone and iPad signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. The desktop app does not sync through iCloud yet: to sync with it, use Google Drive.
-t2c7e8579 = 你的 iCloud 中專屬 shellwing 的儲存空間：以相同 Apple 帳號登入的 iPhone 和 iPad 會在此同步。shellwing 看不到你 iCloud 中的其他內容，存放在這裡的內容都經過加密。桌面版 App 尚無法透過 iCloud 同步：若要與它同步，請使用 Google Drive。
 
 # A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t6ffb5a15 = 位於你 Google 帳戶雲端硬碟中、shellwing 專用的隱藏資料夾:每部裝置都以同一個帳戶登入。shellwing 看不到你雲端硬碟中的其他內容,它在那裡保存的內容都經過加密。

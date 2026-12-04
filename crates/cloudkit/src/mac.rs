@@ -1,0 +1,584 @@
+//! CloudKit through objc2. Each call starts a CloudKit operation and waits
+//! for its blocks on this thread (the sync worker's): never the UI thread.
+//! What the blocks give is turned into plain data there, on CloudKit's
+//! queue, and sent back.
+#![allow(unsafe_code)]
+
+use std::io;
+use std::ptr::NonNull;
+use std::sync::{Arc, Mutex, mpsc};
+use std::time::Duration;
+
+use block2::RcBlock;
+use objc2::rc::Retained;
+use objc2::runtime::{AnyObject, Bool, ProtocolObject};
+use objc2::{AnyThread, ClassType, Message};
+use objc2_cloud_kit::{
+    CKAccountStatus, CKAsset, CKContainer, CKCurrentUserDefaultName, CKDatabase, CKErrorCode,
+    CKErrorRetryAfterKey, CKFetchRecordZoneChangesConfiguration, CKFetchRecordZoneChangesOperation,
+    CKModifyRecordsOperation, CKPartialErrorsByItemIDKey, CKRecord,
+    CKRecordChangedErrorServerRecordKey, CKRecordID, CKRecordSavePolicy, CKRecordType,
+    CKRecordZone, CKRecordZoneID, CKServerChangeToken,
+};
+use objc2_core_foundation::CFString;
+use objc2_foundation::{
+    NSArray, NSCoding, NSData, NSDictionary, NSError, NSKeyedArchiver, NSKeyedUnarchiver, NSNumber,
+    NSString, NSURL,
+};
+use objc2_security::SecTask;
+use shellwing_remote::icloud::{Changes, CloudStore, Expect, File, Saved, Version};
+
+/// The app's container, as on the iPhone.
+pub const CONTAINER: &str = "iCloud.com.hivepaas.shellwing";
+const ZONE: &str = "shellwing";
+const RECORD_TYPE: &str = "File";
+/// A record holds about 1 MB in all: past this, the file is an asset.
+const INLINE_LIMIT: usize = 700_000;
+/// CloudKit answers within this, or the call fails.
+const WAIT: Duration = Duration::from_secs(120);
+
+/// Whether this process carries the iCloud container entitlement: only then
+/// may it ask CloudKit anything.
+pub fn entitled() -> bool {
+    let Some(task) = (unsafe { SecTask::from_self(None) }) else {
+        return false;
+    };
+    let key = CFString::from_static_str("com.apple.developer.icloud-container-identifiers");
+    unsafe { task.value_for_entitlement(&key, std::ptr::null_mut()) }.is_some()
+}
+
+/// The person's CloudKit private database, from this Mac.
+pub struct MacCloudKit;
+
+/// A CloudKit error, as plain data.
+struct CkError {
+    code: isize,
+    message: String,
+    retry_after: Option<f64>,
+    /// `serverRecordChanged`: the server's record now, its system fields.
+    server_fields: Option<Vec<u8>>,
+}
+
+impl CkError {
+    fn is(&self, code: CKErrorCode) -> bool {
+        self.code == code.0
+    }
+
+    fn other(message: impl Into<String>) -> CkError {
+        CkError {
+            code: CKErrorCode::InternalError.0,
+            message: message.into(),
+            retry_after: None,
+            server_fields: None,
+        }
+    }
+
+    /// CloudKit is busy, or the network came and went: ask again later.
+    fn passing(&self) -> bool {
+        [
+            CKErrorCode::NetworkFailure,
+            CKErrorCode::NetworkUnavailable,
+            CKErrorCode::ServiceUnavailable,
+            CKErrorCode::RequestRateLimited,
+            CKErrorCode::ZoneBusy,
+        ]
+        .iter()
+        .any(|c| self.is(*c))
+    }
+
+    fn io(self) -> io::Error {
+        io::Error::other(self.message)
+    }
+}
+
+/// An `NSError` from CloudKit as data. A partial failure (one record of an
+/// operation) is the record's own error.
+fn ck_error(e: &NSError) -> CkError {
+    let info = e.userInfo();
+    let get = |key: &NSString| info.objectForKey(key);
+    if e.code() == CKErrorCode::PartialFailure.0
+        && let Some(partial) = get(unsafe { CKPartialErrorsByItemIDKey })
+        && let Ok(partial) = partial.downcast::<NSDictionary>()
+        && let Some(first) = partial.allValues().firstObject()
+        && let Ok(first) = first.downcast::<NSError>()
+    {
+        return ck_error(&first);
+    }
+    CkError {
+        code: e.code(),
+        message: e.localizedDescription().to_string(),
+        retry_after: get(unsafe { CKErrorRetryAfterKey })
+            .and_then(|n| n.downcast::<NSNumber>().ok())
+            .map(|n| n.doubleValue()),
+        server_fields: get(unsafe { CKRecordChangedErrorServerRecordKey })
+            .and_then(|r| r.downcast::<CKRecord>().ok())
+            .map(|r| system_fields(&r)),
+    }
+}
+
+/// Retains what a block was given, if anything.
+fn held<T: objc2::Message>(p: *mut T) -> Option<Retained<T>> {
+    unsafe { Retained::retain(p) }
+}
+
+/// Starts an operation with `start`, which hands its result to the sender,
+/// and waits for the first.
+fn wait<T: Send + 'static>(
+    start: impl FnOnce(mpsc::SyncSender<Result<T, CkError>>),
+) -> Result<T, CkError> {
+    let (tx, rx) = mpsc::sync_channel(1);
+    start(tx);
+    rx.recv_timeout(WAIT)
+        .map_err(|_| CkError::other("iCloud did not answer"))?
+}
+
+/// Asks again after what CloudKit says to wait, while it is busy or the
+/// network comes and goes: three times at most.
+fn retrying<T>(mut work: impl FnMut() -> Result<T, CkError>) -> Result<T, CkError> {
+    let mut tries = 0;
+    loop {
+        match work() {
+            Err(e) if tries < 3 && e.passing() => {
+                tries += 1;
+                let seconds = e.retry_after.unwrap_or(f64::from(tries));
+                std::thread::sleep(Duration::from_secs_f64(seconds.clamp(0.1, 30.0)));
+            }
+            done => return done,
+        }
+    }
+}
+
+fn container() -> Retained<CKContainer> {
+    unsafe { CKContainer::containerWithIdentifier(&NSString::from_str(CONTAINER)) }
+}
+
+fn database() -> Retained<CKDatabase> {
+    unsafe { container().privateCloudDatabase() }
+}
+
+fn zone_id() -> Retained<CKRecordZoneID> {
+    unsafe {
+        CKRecordZoneID::initWithZoneName_ownerName(
+            CKRecordZoneID::alloc(),
+            &NSString::from_str(ZONE),
+            CKCurrentUserDefaultName,
+        )
+    }
+}
+
+fn record_id(name: &str) -> Retained<CKRecordID> {
+    unsafe {
+        CKRecordID::initWithRecordName_zoneID(
+            CKRecordID::alloc(),
+            &NSString::from_str(name),
+            &zone_id(),
+        )
+    }
+}
+
+/// A record's system fields, archived: what saving over exactly this save
+/// of it needs.
+fn system_fields(record: &CKRecord) -> Vec<u8> {
+    let coder = NSKeyedArchiver::initRequiringSecureCoding(NSKeyedArchiver::alloc(), true);
+    unsafe { record.encodeSystemFieldsWithCoder(&coder) };
+    coder.finishEncoding();
+    coder.encodedData().to_vec()
+}
+
+fn version_of(record: &CKRecord) -> Version {
+    Version {
+        tag: unsafe { record.recordChangeTag() }
+            .map(|t| t.to_string())
+            .unwrap_or_default(),
+        fields: system_fields(record),
+    }
+}
+
+/// The record a version's fields describe, with no values yet.
+fn record_from(fields: &[u8]) -> Result<Retained<CKRecord>, CkError> {
+    let data = NSData::with_bytes(fields);
+    let coder = unsafe {
+        NSKeyedUnarchiver::initForReadingFromData_error(NSKeyedUnarchiver::alloc(), &data)
+    }
+    .map_err(|e| ck_error(&e))?;
+    unsafe { coder.setRequiresSecureCoding(true) };
+    let record = unsafe { CKRecord::initWithCoder(CKRecord::alloc(), &coder) };
+    unsafe { coder.finishDecoding() };
+    record.ok_or_else(|| CkError::other("a sync record's version could not be read"))
+}
+
+fn key(name: &str) -> Retained<NSString> {
+    NSString::from_str(name)
+}
+
+/// The file a record holds: its bytes, or its asset's.
+fn file_of(record: &CKRecord) -> io::Result<File> {
+    let name = unsafe { record.recordID().recordName() }.to_string();
+    let value = |k: &str| unsafe { record.objectForKey(&key(k)) };
+    let as_object =
+        |v: &ProtocolObject<dyn objc2_cloud_kit::CKRecordValue>| -> Retained<AnyObject> {
+            let o: &AnyObject = v.as_ref();
+            o.retain()
+        };
+    let data = if let Some(d) = value("data").and_then(|v| as_object(&v).downcast::<NSData>().ok())
+    {
+        d.to_vec()
+    } else if let Some(path) = value("asset")
+        .and_then(|v| as_object(&v).downcast::<CKAsset>().ok())
+        .and_then(|a| unsafe { a.fileURL() })
+        .and_then(|u| u.path())
+    {
+        std::fs::read(path.to_string())?
+    } else {
+        vec![]
+    };
+    Ok(File {
+        name,
+        version: version_of(record),
+        data,
+    })
+}
+
+/// What a fetch of the zone's changes gathers, block by block.
+#[derive(Default)]
+struct Gathered {
+    changed: Vec<File>,
+    deleted: Vec<String>,
+    token: Option<Vec<u8>>,
+    more: bool,
+    failed: Option<String>,
+    zone_error: Option<CkError>,
+}
+
+impl MacCloudKit {
+    fn fetch_changes(token: Option<&[u8]>) -> Result<Changes, CkError> {
+        let since = match token.filter(|t| !t.is_empty()) {
+            Some(t) => {
+                let data = NSData::with_bytes(t);
+                unsafe {
+                    NSKeyedUnarchiver::unarchivedObjectOfClass_fromData_error(
+                        CKServerChangeToken::class(),
+                        &data,
+                    )
+                }
+                .ok()
+                .and_then(|o| o.downcast::<CKServerChangeToken>().ok())
+            }
+            None => None,
+        };
+        let zone = zone_id();
+        let config = unsafe { CKFetchRecordZoneChangesConfiguration::new() };
+        unsafe { config.setPreviousServerChangeToken(since.as_deref()) };
+        let zones = NSArray::from_retained_slice(std::slice::from_ref(&zone));
+        let by_zone = NSDictionary::from_slices(&[&*zone], &[&*config]);
+        let op = unsafe {
+            CKFetchRecordZoneChangesOperation::initWithRecordZoneIDs_configurationsByRecordZoneID(
+                CKFetchRecordZoneChangesOperation::alloc(),
+                &zones,
+                Some(&by_zone),
+            )
+        };
+        unsafe { op.setFetchAllChanges(false) };
+        let gathered = Arc::new(Mutex::new(Gathered::default()));
+
+        let g = gathered.clone();
+        let changed = RcBlock::new(
+            move |_: NonNull<CKRecordID>, record: *mut CKRecord, _: *mut NSError| {
+                if let Some(r) = held(record)
+                    && let Ok(mut g) = g.lock()
+                {
+                    match file_of(&r) {
+                        Ok(f) => g.changed.push(f),
+                        Err(e) => g.failed = Some(e.to_string()),
+                    }
+                }
+            },
+        );
+        unsafe { op.setRecordWasChangedBlock(Some(&changed)) };
+
+        let g = gathered.clone();
+        let deleted = RcBlock::new(move |id: NonNull<CKRecordID>, _: NonNull<CKRecordType>| {
+            if let Ok(mut g) = g.lock() {
+                g.deleted
+                    .push(unsafe { id.as_ref().recordName() }.to_string());
+            }
+        });
+        unsafe { op.setRecordWithIDWasDeletedBlock(Some(&deleted)) };
+
+        let g = gathered.clone();
+        let zone_done = RcBlock::new(
+            move |_: NonNull<CKRecordZoneID>,
+                  token: *mut CKServerChangeToken,
+                  _: *mut NSData,
+                  more: Bool,
+                  error: *mut NSError| {
+                let Ok(mut g) = g.lock() else { return };
+                g.more = more.as_bool();
+                if let Some(e) = held(error) {
+                    g.zone_error = Some(ck_error(&e));
+                }
+                if let Some(t) = held(token) {
+                    g.token = unsafe {
+                        NSKeyedArchiver::archivedDataWithRootObject_requiringSecureCoding_error(
+                            &t, true,
+                        )
+                    }
+                    .ok()
+                    .map(|d| d.to_vec());
+                }
+            },
+        );
+        unsafe { op.setRecordZoneFetchCompletionBlock(Some(&zone_done)) };
+
+        let g = gathered.clone();
+        wait(move |tx| {
+            let done = RcBlock::new(move |error: *mut NSError| {
+                let result = match (held(error), g.lock()) {
+                    (_, Ok(mut g)) if g.zone_error.is_some() => {
+                        Err(g.zone_error.take().expect("zone error"))
+                    }
+                    (Some(e), _) => Err(ck_error(&e)),
+                    (None, Ok(mut g)) => match g.failed.take() {
+                        Some(f) => Err(CkError::other(f)),
+                        None => Ok(Changes {
+                            changed: std::mem::take(&mut g.changed),
+                            deleted: std::mem::take(&mut g.deleted),
+                            token: g.token.take().unwrap_or_default(),
+                            more: g.more,
+                        }),
+                    },
+                    (None, Err(_)) => Err(CkError::other("a sync thread panicked")),
+                };
+                let _ = tx.try_send(result);
+            });
+            unsafe { op.setFetchRecordZoneChangesCompletionBlock(Some(&done)) };
+            unsafe { database().addOperation(&op) };
+        })
+    }
+
+    /// Saves `record` holding `data` with `policy`: its new version.
+    fn save_record(
+        record: &CKRecord,
+        data: &[u8],
+        policy: CKRecordSavePolicy,
+    ) -> Result<Version, CkError> {
+        let mut asset_file = None;
+        if data.len() > INLINE_LIMIT {
+            let path = std::env::temp_dir().join(format!(
+                "shellwing-cloudkit-{}-{}",
+                std::process::id(),
+                unsafe { record.recordID().recordName() }
+                    .to_string()
+                    .replace('/', "_")
+            ));
+            std::fs::write(&path, data).map_err(|e| CkError::other(e.to_string()))?;
+            let url = NSURL::fileURLWithPath(&NSString::from_str(&path.to_string_lossy()));
+            let asset = unsafe { CKAsset::initWithFileURL(CKAsset::alloc(), &url) };
+            unsafe {
+                record.setObject_forKey(Some(ProtocolObject::from_ref(&*asset)), &key("asset"));
+                record.setObject_forKey(None, &key("data"));
+            }
+            asset_file = Some(path);
+        } else {
+            let bytes = NSData::with_bytes(data);
+            unsafe {
+                record.setObject_forKey(Some(ProtocolObject::from_ref(&*bytes)), &key("data"));
+                record.setObject_forKey(None, &key("asset"));
+            }
+        }
+        let saved = retrying(|| {
+            let op = unsafe {
+                CKModifyRecordsOperation::initWithRecordsToSave_recordIDsToDelete(
+                    CKModifyRecordsOperation::alloc(),
+                    Some(&NSArray::from_slice(&[record])),
+                    None,
+                )
+            };
+            unsafe {
+                op.setSavePolicy(policy);
+                op.setAtomic(false);
+            }
+            wait(|tx| {
+                let per = tx.clone();
+                let one = RcBlock::new(
+                    move |_: NonNull<CKRecordID>, saved: *mut CKRecord, error: *mut NSError| {
+                        let result = match (held(saved), held(error)) {
+                            (_, Some(e)) => Err(ck_error(&e)),
+                            (Some(r), None) => Ok(version_of(&r)),
+                            (None, None) => Err(CkError::other("iCloud saved nothing")),
+                        };
+                        let _ = per.try_send(result);
+                    },
+                );
+                unsafe { op.setPerRecordSaveBlock(Some(&one)) };
+                let all = RcBlock::new(
+                    move |_: *mut NSArray<CKRecord>,
+                          _: *mut NSArray<CKRecordID>,
+                          error: *mut NSError| {
+                        // The record's own result came first; this is the
+                        // operation's failure, if it had none.
+                        if let Some(e) = held(error) {
+                            let _ = tx.try_send(Err(ck_error(&e)));
+                        }
+                    },
+                );
+                unsafe { op.setModifyRecordsCompletionBlock(Some(&all)) };
+                unsafe { database().addOperation(&op) };
+            })
+        });
+        if let Some(path) = asset_file {
+            let _ = std::fs::remove_file(path);
+        }
+        saved
+    }
+
+    fn make_zone() -> Result<(), CkError> {
+        let zone = unsafe { CKRecordZone::initWithZoneID(CKRecordZone::alloc(), &zone_id()) };
+        retrying(|| {
+            wait(|tx| {
+                let done = RcBlock::new(move |_: *mut CKRecordZone, error: *mut NSError| {
+                    let _ = tx.try_send(match held(error) {
+                        Some(e) => Err(ck_error(&e)),
+                        None => Ok(()),
+                    });
+                });
+                unsafe { database().saveRecordZone_completionHandler(&zone, &done) };
+            })
+        })
+    }
+
+    /// Saves, making the zone first if there is none.
+    fn save_in_zone(
+        record: &CKRecord,
+        data: &[u8],
+        policy: CKRecordSavePolicy,
+    ) -> Result<Version, CkError> {
+        match Self::save_record(record, data, policy) {
+            Err(e) if e.is(CKErrorCode::ZoneNotFound) => {
+                Self::make_zone()?;
+                Self::save_record(record, data, policy)
+            }
+            done => done,
+        }
+    }
+}
+
+impl CloudStore for MacCloudKit {
+    fn account(&self) -> io::Result<String> {
+        let status = wait(|tx| {
+            let done = RcBlock::new(move |status: CKAccountStatus, error: *mut NSError| {
+                let _ = tx.try_send(match held(error) {
+                    Some(e) => Err(ck_error(&e)),
+                    None => Ok(status.0),
+                });
+            });
+            unsafe { container().accountStatusWithCompletionHandler(&done) };
+        })
+        .map_err(CkError::io)?;
+        if status != CKAccountStatus::Available.0 {
+            return Err(io::Error::new(
+                io::ErrorKind::PermissionDenied,
+                match CKAccountStatus(status) {
+                    CKAccountStatus::Restricted => "iCloud is restricted on this Mac",
+                    CKAccountStatus::TemporarilyUnavailable => {
+                        "iCloud is not available right now: check that you are signed in, in System Settings"
+                    }
+                    _ => {
+                        "this Mac is not signed in to iCloud: sign in in System Settings, then try again"
+                    }
+                },
+            ));
+        }
+        wait(|tx| {
+            let done = RcBlock::new(move |id: *mut CKRecordID, error: *mut NSError| {
+                let _ = tx.try_send(match (held(id), held(error)) {
+                    (_, Some(e)) => Err(ck_error(&e)),
+                    (Some(id), None) => Ok(unsafe { id.recordName() }.to_string()),
+                    (None, None) => Err(CkError::other("iCloud gave no account")),
+                });
+            });
+            unsafe { container().fetchUserRecordIDWithCompletionHandler(&done) };
+        })
+        .map_err(CkError::io)
+    }
+
+    fn changes(&self, token: Option<&[u8]>) -> io::Result<Option<Changes>> {
+        match retrying(|| Self::fetch_changes(token)) {
+            Ok(c) => Ok(Some(c)),
+            Err(e) if e.is(CKErrorCode::ChangeTokenExpired) => Ok(None),
+            // No zone yet: nothing there. One that went (iCloud's data
+            // reset) is asked about from nothing.
+            Err(e) if e.is(CKErrorCode::ZoneNotFound) => {
+                if token.is_some_and(|t| !t.is_empty()) {
+                    Ok(None)
+                } else {
+                    Ok(Some(Changes::default()))
+                }
+            }
+            Err(e) => Err(e.io()),
+        }
+    }
+
+    fn save(&self, name: &str, data: &[u8], expect: &Expect) -> io::Result<Saved> {
+        let (record, policy) = match expect {
+            Expect::Version(v) => (
+                record_from(&v.fields).map_err(CkError::io)?,
+                CKRecordSavePolicy::IfServerRecordUnchanged,
+            ),
+            Expect::Absent | Expect::Any => {
+                let record = unsafe {
+                    CKRecord::initWithRecordType_recordID(
+                        CKRecord::alloc(),
+                        &NSString::from_str(RECORD_TYPE),
+                        &record_id(name),
+                    )
+                };
+                let policy = if matches!(expect, Expect::Any) {
+                    CKRecordSavePolicy::AllKeys
+                } else {
+                    CKRecordSavePolicy::IfServerRecordUnchanged
+                };
+                (record, policy)
+            }
+        };
+        match Self::save_in_zone(&record, data, policy) {
+            Ok(v) => Ok(Saved::Done(v)),
+            Err(e) if e.is(CKErrorCode::ServerRecordChanged) => {
+                // Written over whatever is there: over theirs, then.
+                match (expect, e.server_fields) {
+                    (Expect::Any, Some(fields)) => {
+                        let theirs = record_from(&fields).map_err(CkError::io)?;
+                        Self::save_in_zone(
+                            &theirs,
+                            data,
+                            CKRecordSavePolicy::IfServerRecordUnchanged,
+                        )
+                        .map(Saved::Done)
+                        .map_err(CkError::io)
+                    }
+                    _ => Ok(Saved::Changed),
+                }
+            }
+            Err(e) => Err(e.io()),
+        }
+    }
+
+    fn delete(&self, name: &str) -> io::Result<()> {
+        let id = record_id(name);
+        let gone = retrying(|| {
+            wait(|tx| {
+                let done = RcBlock::new(move |_: *mut CKRecordID, error: *mut NSError| {
+                    let _ = tx.try_send(match held(error) {
+                        Some(e) => Err(ck_error(&e)),
+                        None => Ok(()),
+                    });
+                });
+                unsafe { database().deleteRecordWithID_completionHandler(&id, &done) };
+            })
+        });
+        match gone {
+            Err(e) if e.is(CKErrorCode::UnknownItem) || e.is(CKErrorCode::ZoneNotFound) => Ok(()),
+            done => done.map_err(CkError::io),
+        }
+    }
+}

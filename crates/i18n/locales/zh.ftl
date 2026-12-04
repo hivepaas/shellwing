@@ -3115,6 +3115,9 @@ tdfb04144 = S3 兼容
 # shellwing server
 t5fee1d8d = shellwing 服务器
 
+# Use iCloud
+tffdd46ac = 使用 iCloud
+
 # Sign in with Google
 t5f146018 = 使用 Google 登录
 
@@ -3162,6 +3165,9 @@ t0b6ce2b1 = 位于你 OneDrive 中、shellwing 专用的文件夹(Apps › shell
 
 # A personal Microsoft account; work and school accounts are not supported yet. Not on the phones yet.
 td97bced7 = 个人 Microsoft 账户;暂不支持工作或学校账户。手机上暂不可用。
+
+# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
+t0b506582 = 你的 iCloud 中专属 shellwing 的存储空间：用同一个 Apple 账户登录的 Mac、iPhone 和 iPad 会在这里同步。shellwing 看不到你 iCloud 中的其他内容，存放在这里的内容都经过加密。在 Windows、Linux 和 Android 上，请使用 Google Drive。
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = 由你或公司运营的 shellwing 服务器:在浏览器中登录。它以加密形式保存你的数据,且绝不持有你的密钥。
@@ -5926,9 +5932,6 @@ t3a355bd2 = 令牌
 # Choose another folder…
 tcba15eff = 选择其他文件夹…
 
-# Use iCloud
-tffdd46ac = 使用 iCloud
-
 # Sync the vault
 tff5adbd9 = 同步保险库
 
@@ -5955,9 +5958,6 @@ t97bef16c = 用密码短语加入
 
 # shellwing did not start.
 td364ab30 = shellwing 未能启动。
-
-# shellwing's own storage in your iCloud: your iPhone and iPad signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. The desktop app does not sync through iCloud yet: to sync with it, use Google Drive.
-t2c7e8579 = 你的 iCloud 中专属 shellwing 的存储空间：用同一个 Apple 账户登录的 iPhone 和 iPad 会在这里同步。shellwing 看不到你 iCloud 中的其他内容，存放在这里的内容都经过加密。桌面版 App 还不能通过 iCloud 同步：要与它同步，请使用 Google Drive。
 
 # A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t6ffb5a15 = 位于你 Google 账号云端硬盘中、shellwing 专用的隐藏文件夹:每台设备都使用同一个账号登录。shellwing 看不到你云端硬盘中的其他内容,它在那里保存的内容都经过加密。

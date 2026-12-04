@@ -145,6 +145,9 @@ pub struct ICloud {
     /// The account this place was connected with; another is refused.
     account_id: String,
     state: Mutex<State>,
+    /// One ask of the feed at a time: a sync reads several files at once
+    /// ([`Backend::parallel`]), and they wait for the one ask.
+    pulling: Mutex<()>,
 }
 
 fn not_here() -> io::Error {
@@ -170,6 +173,7 @@ impl ICloud {
             store,
             account_id: account_id.to_string(),
             state: Mutex::new(State::default()),
+            pulling: Mutex::new(()),
         }
     }
 
@@ -207,6 +211,7 @@ impl ICloud {
     /// already.
     fn pull(&self) -> io::Result<()> {
         self.check_account()?;
+        let _one = self.pulling.lock().map_err(poisoned)?;
         let mut token = {
             let state = self.state()?;
             if state.pulled.is_some_and(|at| at.elapsed() < FRESH) {
@@ -305,6 +310,11 @@ impl Backend for ICloud {
         state.files.remove(name);
         state.seen.remove(name);
         Ok(())
+    }
+
+    /// Saves take half a second each: several at once.
+    fn parallel(&self) -> usize {
+        crate::AT_ONCE
     }
 
     /// A round begins: its first look asks the feed what other devices

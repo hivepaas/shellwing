@@ -1782,8 +1782,8 @@ google_drive = { account = "me@gmail.com", account_id = "01234567890123456789" }
 - Builds that cannot sign in to Google (made without its client secret, such
   as one built from source) do not offer it.
 
-**iCloud** (iPhone and iPad): *Settings › Sync › iCloud* uses the Apple ID
-the device is signed in to; there is nothing to sign in to or type:
+**iCloud** (Mac, iPhone and iPad): *Settings › Sync › iCloud* uses the
+Apple ID the device is signed in to; there is nothing to sign in to or type:
 
 ```toml
 [sync]
@@ -1797,8 +1797,9 @@ icloud = { account_id = "_0123456789abcdef0123456789abcdef" }
   account's iCloud.
 - A record another device saved a moment ago is not written over, as with
   Google Drive.
-- The desktop app does not sync through iCloud yet: to sync a phone with it,
-  use Google Drive or another place. Android does not reach iCloud.
+- On a Mac, only the app as released (signed by its developer) reaches
+  iCloud: one built from source does not offer it. Windows, Linux and Android
+  do not reach iCloud: use Google Drive there.
 
 **OneDrive:** *Settings › Sync › OneDrive* signs in with Microsoft, in the
 browser. It is on the desktop only for now: the phones do not offer it yet.

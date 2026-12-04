@@ -498,7 +498,7 @@ private struct SetUpSyncView: View {
     private var footer: String {
         switch kind {
         case .icloud:
-            return tr("shellwing's own storage in your iCloud: your iPhone and iPad signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. The desktop app does not sync through iCloud yet: to sync with it, use Google Drive.")
+            return tr("shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.")
         case .googleDrive:
             return tr("A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.")
         case .folder: return tr("A folder another device syncs in too, such as shellwing's in iCloud Drive.")

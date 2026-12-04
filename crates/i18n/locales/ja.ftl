@@ -3115,6 +3115,9 @@ tdfb04144 = S3 互換
 # shellwing server
 t5fee1d8d = shellwing サーバー
 
+# Use iCloud
+tffdd46ac = iCloud を使う
+
 # Sign in with Google
 t5f146018 = Google でサインイン
 
@@ -3162,6 +3165,9 @@ t0b6ce2b1 = OneDrive にある shellwing 専用のフォルダ（Apps › shellw
 
 # A personal Microsoft account; work and school accounts are not supported yet. Not on the phones yet.
 td97bced7 = 個人用 Microsoft アカウントです。職場・学校アカウントにはまだ対応していません。スマートフォンではまだ使えません。
+
+# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
+t0b506582 = iCloud 内の shellwing 専用の保存領域です。同じ Apple アカウントでサインインした Mac、iPhone、iPad がここで同期します。shellwing が iCloud のほかの内容を見ることはなく、そこに保管するものは暗号化されています。Windows、Linux、Android では Google Drive を使ってください。
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = あなたまたは会社が運用する shellwing サーバーです。ブラウザでサインインします。データは暗号化して保管され、サーバーが鍵を持つことはありません。
@@ -5926,9 +5932,6 @@ t3a355bd2 = トークン
 # Choose another folder…
 tcba15eff = 別のフォルダを選択…
 
-# Use iCloud
-tffdd46ac = iCloud を使う
-
 # Sync the vault
 tff5adbd9 = 保管庫を同期
 
@@ -5955,9 +5958,6 @@ t97bef16c = パスフレーズで参加
 
 # shellwing did not start.
 td364ab30 = shellwing を起動できませんでした。
-
-# shellwing's own storage in your iCloud: your iPhone and iPad signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. The desktop app does not sync through iCloud yet: to sync with it, use Google Drive.
-t2c7e8579 = iCloud 内の shellwing 専用の保存領域です。同じ Apple アカウントでサインインした iPhone と iPad がここで同期します。shellwing が iCloud のほかの内容を見ることはなく、そこに保管するものは暗号化されています。デスクトップアプリはまだ iCloud で同期できません。デスクトップと同期するには Google Drive を使ってください。
 
 # A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t6ffb5a15 = Google アカウントのドライブにある shellwing 専用の非表示フォルダです。どのデバイスも同じアカウントでサインインします。shellwing はドライブのほかの内容を見ることはなく、そこに保管するものは暗号化されています。
