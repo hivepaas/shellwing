@@ -63,7 +63,10 @@ sync; see [collections.md](collections.md).
   its salt and parameters in `meta`; `wrapped_by = 'passphrase'`).
 - The account key is also wrapped by the recovery key (`wrapped_by =
   'recovery'`), and every vault has one, synced or not: it opens a vault whose
-  keychain lost the key, or whose passphrase is forgotten.
+  keychain lost the key, or whose passphrase is forgotten. A vault that holds
+  nothing yet (no record, attachment, device secret or collection key) and
+  lost its key is made again instead: its old keys are dropped and a new
+  account key made, so it never opens with a key that does not fit.
 
 **A new device gets the AK in one of three ways:**
 
