@@ -644,11 +644,10 @@ cannot be opened.
 - **Whose iCloud.** `[sync] icloud = { account_id = "…" }`: the account's
   user record name in the container, taken when connecting. Another Apple ID
   signed in later is refused, not synced with.
-- **Writes one at a time.** The engine's `Backend` writes a file per call, so
-  a first sync of a big vault takes a while (200 records, about 2 minutes).
-  Taking several at once (`Backend::parallel`, under Engine), or batching
-  writes (`modifyRecords` takes 400), is for later, measured against CloudKit
-  first.
+- **Several at once.** A save takes about half a second, so a sync reads
+  and writes up to eight files together (`Backend::parallel`); the reads
+  wait for one ask of the feed. A first sync of a big vault still makes a
+  save per record: batching them (`modifyRecords` takes 400) is for later.
 
 ### Environments
 
