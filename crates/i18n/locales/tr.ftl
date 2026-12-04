@@ -5422,6 +5422,9 @@ t1dca493f = Tam ekran bir program çalışıyor: ondan çıkın, sonra yeniden d
 # Another device started over at {place}: this phone stopped syncing there. Connect again to join the vault there.
 tcf615a6b = Başka bir cihaz { $place } konumunda baştan başladı: bu telefon oraya eşitlemeyi bıraktı. Oradaki kasaya katılmak için yeniden bağlanın.
 
+# iCloud is not available here.
+t7f6937e9 = iCloud burada kullanılamıyor.
+
 # The vault is locked: open it in Settings, under Vault.
 t7c6654d9 = Kasa kilitli: Ayarlar'da, Kasa bölümünden açın.
 
@@ -5440,6 +5443,15 @@ t8f2f0709 =
         [one] { $n } oturum arka planda bağlı kalıyor.
        *[other] { $n } oturum arka planda bağlı kalıyor.
     }
+
+# iCloud is restricted on this device.
+tbb1215bb = iCloud bu aygıtta kısıtlı.
+
+# iCloud is not available right now: check that you are signed in, in the Settings app.
+t5bc6f50e = iCloud şu anda kullanılamıyor: Ayarlar uygulamasında oturum açık mı, bakın.
+
+# This device is not signed in to iCloud: sign in in the Settings app, then try again.
+t5e3a886e = Bu aygıt iCloud'da oturum açmamış: Ayarlar uygulamasında oturum açın, sonra yeniden deneyin.
 
 # No config files yet: files kept in the vault (a kubeconfig, an .npmrc), placed on a host from a session.
 t773e80be = Henüz yapılandırma dosyası yok: kasada saklanan (kubeconfig, .npmrc gibi) ve bir oturumdan ana makineye yerleştirilen dosyalar.
@@ -6050,6 +6062,9 @@ t3a355bd2 = Token
 # Choose another folder…
 tcba15eff = Başka bir klasör seç…
 
+# Use iCloud
+tffdd46ac = iCloud'u kullan
+
 # Sync the vault
 tff5adbd9 = Kasayı eşitle
 
@@ -6076,6 +6091,9 @@ t97bef16c = Parola ifadesiyle katıl
 
 # shellwing did not start.
 td364ab30 = shellwing başlamadı.
+
+# shellwing's own storage in your iCloud: your iPhone and iPad signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. The desktop app does not sync through iCloud yet: to sync with it, use Google Drive.
+t2c7e8579 = iCloud'unuzda shellwing'e ait bir alan: aynı Apple Kimliği ile oturum açmış iPhone ve iPad'iniz orada eşitlenir. shellwing iCloud'unuzda başka bir şey görmez ve orada tuttukları şifrelidir. Masaüstü uygulaması henüz iCloud üzerinden eşitlenmiyor: onunla eşitlemek için Google Drive kullanın.
 
 # A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t6ffb5a15 = Google hesabınızın Drive'ında yalnızca shellwing'e ait gizli bir klasör: her cihaz aynı hesapla oturum açar. shellwing Drive'ınızdaki başka hiçbir şeyi görmez ve orada tuttukları şifrelidir.

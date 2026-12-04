@@ -9,10 +9,11 @@ use std::sync::{Arc, Mutex};
 use std::time::SystemTime;
 
 use shellwing_config::{
-    GitSync, GoogleDriveSync, S3Sync, ServerSync, SyncPlace, SyncPlaceText, WebDavSync,
+    GitSync, GoogleDriveSync, ICloudSync, S3Sync, ServerSync, SyncPlace, SyncPlaceText, WebDavSync,
 };
 use shellwing_core::sync::{self as worker, SyncEvent, SyncWorker};
 use shellwing_i18n::tr;
+use shellwing_remote::icloud;
 use shellwing_vault::{AskState, FolderState, Request};
 
 use crate::{MobileError, Shellwing};
@@ -109,6 +110,159 @@ impl shellwing_remote::gdrive::AccessTokens for PlatformTokens {
     }
 }
 
+/// The person's CloudKit private database, as the app reaches it (iOS's
+/// CloudKit, the container `iCloud.com.hivepaas.shellwing`, the zone
+/// `shellwing`). The core calls it off the main thread and waits: each call
+/// blocks until CloudKit answers.
+#[uniffi::export(with_foreign)]
+pub trait ICloudStore: Send + Sync {
+    /// The signed-in account's id in the container (its user record's
+    /// name); fails when no account is signed in.
+    fn account(&self) -> Result<String, MobileError>;
+    /// The zone's changes since `token` (None: every record). None: the
+    /// token is too old.
+    fn changes(&self, token: Option<Vec<u8>>) -> Result<Option<CloudChanges>, MobileError>;
+    fn save(
+        &self,
+        name: String,
+        data: Vec<u8>,
+        expect: CloudExpect,
+    ) -> Result<CloudSaved, MobileError>;
+    /// Removes the record; one already gone is fine.
+    fn delete(&self, name: String) -> Result<(), MobileError>;
+}
+
+/// A record of the zone: a file of the engine's.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct CloudFile {
+    pub name: String,
+    pub version: CloudVersion,
+    pub data: Vec<u8>,
+}
+
+/// A save of a record: its change tag, and its archived system fields, to
+/// save over exactly that one.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct CloudVersion {
+    pub tag: String,
+    pub fields: Vec<u8>,
+}
+
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct CloudChanges {
+    pub changed: Vec<CloudFile>,
+    pub deleted: Vec<String>,
+    pub token: Vec<u8>,
+    /// More wait: ask again from `token`.
+    pub more: bool,
+}
+
+/// What a save is conditional on.
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum CloudExpect {
+    /// Nothing (`allKeys`).
+    Any,
+    /// No such record yet: a new one, `ifServerRecordUnchanged`.
+    Absent,
+    /// Still this save of it: from its fields, `ifServerRecordUnchanged`.
+    Version { version: CloudVersion },
+}
+
+#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+pub enum CloudSaved {
+    Done {
+        version: CloudVersion,
+    },
+    /// `serverRecordChanged`: another device saved it first.
+    Changed,
+}
+
+/// [`ICloudStore`] as the core's backend asks it.
+struct PlatformCloud(Arc<dyn ICloudStore>);
+
+fn cloud_err(e: MobileError) -> std::io::Error {
+    std::io::Error::other(e.to_string())
+}
+
+impl From<CloudVersion> for icloud::Version {
+    fn from(v: CloudVersion) -> Self {
+        icloud::Version {
+            tag: v.tag,
+            fields: v.fields,
+        }
+    }
+}
+
+impl From<icloud::Version> for CloudVersion {
+    fn from(v: icloud::Version) -> Self {
+        CloudVersion {
+            tag: v.tag,
+            fields: v.fields,
+        }
+    }
+}
+
+impl icloud::CloudStore for PlatformCloud {
+    fn account(&self) -> std::io::Result<String> {
+        self.0.account().map_err(cloud_err)
+    }
+
+    fn changes(&self, token: Option<&[u8]>) -> std::io::Result<Option<icloud::Changes>> {
+        Ok(self
+            .0
+            .changes(token.map(<[u8]>::to_vec))
+            .map_err(cloud_err)?
+            .map(|c| icloud::Changes {
+                changed: c
+                    .changed
+                    .into_iter()
+                    .map(|f| icloud::File {
+                        name: f.name,
+                        version: f.version.into(),
+                        data: f.data,
+                    })
+                    .collect(),
+                deleted: c.deleted,
+                token: c.token,
+                more: c.more,
+            }))
+    }
+
+    fn save(
+        &self,
+        name: &str,
+        data: &[u8],
+        expect: &icloud::Expect,
+    ) -> std::io::Result<icloud::Saved> {
+        let expect = match expect.clone() {
+            icloud::Expect::Any => CloudExpect::Any,
+            icloud::Expect::Absent => CloudExpect::Absent,
+            icloud::Expect::Version(v) => CloudExpect::Version { version: v.into() },
+        };
+        Ok(
+            match self
+                .0
+                .save(name.to_string(), data.to_vec(), expect)
+                .map_err(cloud_err)?
+            {
+                CloudSaved::Done { version } => icloud::Saved::Done(version.into()),
+                CloudSaved::Changed => icloud::Saved::Changed,
+            },
+        )
+    }
+
+    fn delete(&self, name: &str) -> std::io::Result<()> {
+        self.0.delete(name.to_string()).map_err(cloud_err)
+    }
+}
+
+/// Where the core reaches iCloud: the phone's CloudKit. Set before the core
+/// is made ([`Shellwing::new`]): its sync worker opens the place at once.
+#[uniffi::export]
+pub fn set_icloud_store(store: Arc<dyn ICloudStore>) {
+    icloud::set_platform_store(Some(Arc::new(PlatformCloud(store))));
+}
+
 /// Where the vault syncs.
 #[derive(Clone, Debug, PartialEq, uniffi::Enum)]
 pub enum Place {
@@ -144,6 +298,9 @@ pub enum Place {
     /// The app's hidden folder in a Google account's Drive, signed in to on
     /// the phone ([`GoogleTokens`]): no secret is kept.
     GoogleDrive { account: String, account_id: String },
+    /// The app's zone in the person's iCloud ([`ICloudStore`]), the account
+    /// it was connected with: no secret is kept.
+    ICloud { account_id: String },
 }
 
 impl Place {
@@ -173,6 +330,7 @@ impl Place {
                 account,
                 account_id,
             }),
+            Place::ICloud { account_id } => SyncPlace::ICloud(ICloudSync { account_id }),
         }
     }
 
@@ -202,6 +360,9 @@ impl Place {
             SyncPlace::GoogleDrive(g) => Place::GoogleDrive {
                 account: g.account,
                 account_id: g.account_id,
+            },
+            SyncPlace::ICloud(c) => Place::ICloud {
+                account_id: c.account_id,
             },
         })
     }
@@ -389,6 +550,7 @@ fn keep_place(store: &shellwing_config::Store, place: Option<&SyncPlace>) -> Res
         SyncPlace::S3(s) => SyncPlaceText::S3(s.clone()),
         SyncPlace::Git(g) => SyncPlaceText::Git(g.clone()),
         SyncPlace::GoogleDrive(g) => SyncPlaceText::GoogleDrive(g.clone()),
+        SyncPlace::ICloud(c) => SyncPlaceText::ICloud(c.clone()),
     });
     store
         .set_sync_place(text.as_ref())
@@ -547,6 +709,16 @@ impl Shellwing {
             tokens,
             store: self.store.clone(),
         })));
+    }
+
+    /// The iCloud account signed in here, as the place names it
+    /// ([`Place::ICloud`]); fails when there is none. Blocks on the network:
+    /// off the main thread.
+    pub fn icloud_account(&self) -> Result<String, MobileError> {
+        let store = icloud::platform_store().ok_or_else(|| {
+            MobileError::Failed(shellwing_i18n::tr!("iCloud is not available here."))
+        })?;
+        store.account().map_err(MobileError::of)
     }
 
     /// Whose Google account `access_token` is. Blocks on the network: off

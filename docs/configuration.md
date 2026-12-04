@@ -1782,6 +1782,24 @@ google_drive = { account = "me@gmail.com", account_id = "01234567890123456789" }
 - Builds that cannot sign in to Google (made without its client secret, such
   as one built from source) do not offer it.
 
+**iCloud** (iPhone and iPad): *Settings › Sync › iCloud* uses the Apple ID
+the device is signed in to; there is nothing to sign in to or type:
+
+```toml
+[sync]
+icloud = { account_id = "_0123456789abcdef0123456789abcdef" }
+```
+
+- shellwing keeps the vault's files, encrypted, in **a space of its own in
+  your iCloud** (its CloudKit private database). It sees nothing else there.
+- **Every device signs in with the same Apple ID.** Signed in to another one
+  later, the device stops syncing and says so, rather than syncing with that
+  account's iCloud.
+- A record another device saved a moment ago is not written over, as with
+  Google Drive.
+- The desktop app does not sync through iCloud yet: to sync a phone with it,
+  use Google Drive or another place. Android does not reach iCloud.
+
 - **The first device** creates a **recovery key** (13 groups of 4 characters) and
   shows it: write it down. *Show the recovery key* shows it again.
 - **Another device** choosing the same folder joins the vault one of two ways;

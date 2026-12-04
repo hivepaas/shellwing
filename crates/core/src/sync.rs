@@ -115,6 +115,10 @@ pub fn resolve(place: &SyncPlace, vault: &Vault) -> shellwing_vault::Result<Plac
             account_id: g.account_id.clone(),
             refresh_token: token()?,
         },
+        // No secret: the system signs in.
+        SyncPlace::ICloud(c) => Place::ICloud {
+            account_id: c.account_id.clone(),
+        },
     })
 }
 
@@ -150,6 +154,9 @@ pub fn describe(place: &SyncPlace) -> String {
             account: g.account.clone(),
             account_id: g.account_id.clone(),
             refresh_token: String::new(),
+        },
+        SyncPlace::ICloud(c) => Place::ICloud {
+            account_id: c.account_id.clone(),
         },
     };
     unsealed.describe()

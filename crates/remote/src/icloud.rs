@@ -1,0 +1,338 @@
+//! iCloud: the app's own zone in the person's CloudKit private database
+//! (docs/design/sync.md, iCloud).
+//!
+//! **Who reaches it.** Only the app on an Apple device signed in to iCloud,
+//! through the system: no sign-in of ours, no secret kept. The platform
+//! gives a [`CloudStore`] ([`set_platform_store`]); without one (Windows,
+//! Linux, Android) the place cannot be opened.
+//!
+//! **One record per file.** A record's name is the engine's path
+//! (`records/<id>.sw`); its data is the file. A save is conditional on the
+//! record's change tag, which CloudKit refuses when another device saved
+//! first (`serverRecordChanged`), and a new record on its being absent.
+//!
+//! **Few round trips.** A request takes about half a second, so files are
+//! not read one by one: the zone's changes feed gives whole records, kept
+//! here by name. The feed is asked once a round (the engine's
+//! [`Backend::refresh`] starts one; those within [`ROUND`] of the last ask
+//! are one, as the worker's pairing look, folder check and sync are),
+//! however many folders the round lists: a round with nothing new costs
+//! that one call.
+
+use std::collections::HashMap;
+use std::io;
+use std::sync::{Arc, Mutex, MutexGuard};
+use std::time::{Duration, Instant};
+
+use shellwing_vault::Backend;
+
+use crate::poisoned;
+
+/// A file as the platform's store has it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct File {
+    pub name: String,
+    pub version: Version,
+    pub data: Vec<u8>,
+}
+
+/// Which save of a record a device saw: CloudKit's change tag, to compare,
+/// and what the platform needs to save over exactly that one (CloudKit's
+/// archived system fields), opaque here.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Version {
+    pub tag: String,
+    pub fields: Vec<u8>,
+}
+
+/// What changed in the zone since a token.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Changes {
+    pub changed: Vec<File>,
+    pub deleted: Vec<String>,
+    /// Where the feed goes on from.
+    pub token: Vec<u8>,
+    /// More changes wait: ask again from `token`.
+    pub more: bool,
+}
+
+/// What a save is conditional on.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Expect {
+    /// Nothing: written over whatever is there.
+    Any,
+    /// That there is no such record yet.
+    Absent,
+    /// That the record is still this save of it.
+    Version(Version),
+}
+
+/// What a save did.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Saved {
+    /// Saved: the record's new version.
+    Done(Version),
+    /// Refused: another device saved it (or made it) first.
+    Changed,
+}
+
+/// The person's CloudKit private database, as the platform reaches it
+/// (iOS's CloudKit). Called off the main thread; each call may block on the
+/// network.
+pub trait CloudStore: Send + Sync {
+    /// The signed-in account's id in the app's container; fails when no
+    /// account is signed in.
+    fn account(&self) -> io::Result<String>;
+    /// The zone's changes since `token` (None: every record). `Ok(None)`:
+    /// the token is too old; ask from nothing.
+    fn changes(&self, token: Option<&[u8]>) -> io::Result<Option<Changes>>;
+    fn save(&self, name: &str, data: &[u8], expect: &Expect) -> io::Result<Saved>;
+    /// Removes the record; one already gone is fine.
+    fn delete(&self, name: &str) -> io::Result<()>;
+}
+
+static PLATFORM: Mutex<Option<Arc<dyn CloudStore>>> = Mutex::new(None);
+
+/// Where [`ICloud`] reaches CloudKit: the app sets it at start.
+pub fn set_platform_store(store: Option<Arc<dyn CloudStore>>) {
+    if let Ok(mut s) = PLATFORM.lock() {
+        *s = store;
+    }
+}
+
+/// The platform's store, once the app set it.
+pub fn platform_store() -> Option<Arc<dyn CloudStore>> {
+    PLATFORM.lock().ok()?.clone()
+}
+
+/// Whether this app reaches iCloud: the place is offered only then.
+pub fn offered() -> bool {
+    platform_store().is_some()
+}
+
+/// Within this, outside a round (a listing or a read on its own), the feed
+/// as last asked is trusted.
+const FRESH: Duration = Duration::from_secs(2);
+
+/// Rounds begun within this of the last ask of the feed are one round. What
+/// another device saved meanwhile comes at the next; a save over it is
+/// refused all the same.
+const ROUND: Duration = Duration::from_secs(5);
+
+#[derive(Default)]
+struct State {
+    /// Whose iCloud this is has been asked, once.
+    checked: bool,
+    /// Where the feed goes on from; None: not listed yet.
+    token: Option<Vec<u8>>,
+    /// When the feed was last asked; None: ask it at the next look (a round
+    /// began, or a save was refused).
+    pulled: Option<Instant>,
+    /// Every record in the zone, by name, as the feed last gave it.
+    files: HashMap<String, File>,
+    /// The version of what this device last read or wrote of each file:
+    /// what a replace is conditional on. Not what the feed says since, which
+    /// may be another device's save this one never read.
+    seen: HashMap<String, Version>,
+}
+
+/// The backend of the app's zone in the person's iCloud.
+pub struct ICloud {
+    /// None: the platform's, looked up when first needed. The app may set
+    /// it after the sync worker opened this place (iOS: once the core is
+    /// made).
+    store: Option<Arc<dyn CloudStore>>,
+    /// The account this place was connected with; another is refused.
+    account_id: String,
+    state: Mutex<State>,
+}
+
+fn not_here() -> io::Error {
+    io::Error::new(
+        io::ErrorKind::Unsupported,
+        "iCloud syncs only in shellwing's apps for Apple devices",
+    )
+}
+
+impl ICloud {
+    /// Through the platform's store, looked up when first needed. Making it
+    /// does not reach iCloud yet.
+    pub fn open(account_id: &str) -> io::Result<ICloud> {
+        Ok(ICloud::new(None, account_id))
+    }
+
+    pub fn with(store: Arc<dyn CloudStore>, account_id: &str) -> ICloud {
+        ICloud::new(Some(store), account_id)
+    }
+
+    fn new(store: Option<Arc<dyn CloudStore>>, account_id: &str) -> ICloud {
+        ICloud {
+            store,
+            account_id: account_id.to_string(),
+            state: Mutex::new(State::default()),
+        }
+    }
+
+    /// The store: this one's, else the platform's now.
+    fn store(&self) -> io::Result<Arc<dyn CloudStore>> {
+        match &self.store {
+            Some(s) => Ok(s.clone()),
+            None => platform_store().ok_or_else(not_here),
+        }
+    }
+
+    fn state(&self) -> io::Result<MutexGuard<'_, State>> {
+        self.state.lock().map_err(poisoned)
+    }
+
+    /// Refuses another Apple ID than the one the place was connected with:
+    /// its iCloud holds another vault, or none.
+    fn check_account(&self) -> io::Result<()> {
+        if self.state()?.checked {
+            return Ok(());
+        }
+        let now = self.store()?.account()?;
+        if !self.account_id.is_empty() && now != self.account_id {
+            return Err(io::Error::new(
+                io::ErrorKind::PermissionDenied,
+                "this device is signed in to another Apple ID than the one it synced with: sign in with that one, or set up sync again",
+            ));
+        }
+        self.state()?.checked = true;
+        Ok(())
+    }
+
+    /// Brings the files up to date: every record the first time, what
+    /// changed since afterwards; nothing if the feed was asked in this round
+    /// already.
+    fn pull(&self) -> io::Result<()> {
+        self.check_account()?;
+        let mut token = {
+            let state = self.state()?;
+            if state.pulled.is_some_and(|at| at.elapsed() < FRESH) {
+                return Ok(());
+            }
+            state.token.clone()
+        };
+        loop {
+            let Some(changes) = self.store()?.changes(token.as_deref())? else {
+                // Too old: everything again, from nothing.
+                let mut state = self.state()?;
+                state.token = None;
+                state.files.clear();
+                token = None;
+                continue;
+            };
+            let mut state = self.state()?;
+            if token.is_none() {
+                state.files.clear();
+            }
+            for f in changes.changed {
+                state.files.insert(f.name.clone(), f);
+            }
+            for name in changes.deleted {
+                state.files.remove(&name);
+                state.seen.remove(&name);
+            }
+            state.token = Some(changes.token.clone());
+            token = Some(changes.token);
+            if !changes.more {
+                state.pulled = Some(Instant::now());
+                return Ok(());
+            }
+        }
+    }
+
+    fn save(&self, name: &str, data: &[u8], expect: &Expect) -> io::Result<bool> {
+        match self.store()?.save(name, data, expect)? {
+            Saved::Done(version) => {
+                let mut state = self.state()?;
+                state.seen.insert(name.to_string(), version.clone());
+                state.files.insert(
+                    name.to_string(),
+                    File {
+                        name: name.to_string(),
+                        version,
+                        data: data.to_vec(),
+                    },
+                );
+                Ok(true)
+            }
+            Saved::Changed => {
+                // Another device's save: the feed has it next, read anew.
+                let mut state = self.state()?;
+                state.seen.remove(name);
+                state.pulled = None;
+                Ok(false)
+            }
+        }
+    }
+}
+
+impl Backend for ICloud {
+    fn list(&self, dir: &str) -> io::Result<Vec<String>> {
+        self.pull()?;
+        let prefix = format!("{dir}/");
+        Ok(self
+            .state()?
+            .files
+            .keys()
+            .filter_map(|name| name.strip_prefix(&prefix))
+            .filter(|name| !name.contains('/'))
+            .map(str::to_string)
+            .collect())
+    }
+
+    fn read(&self, name: &str) -> io::Result<Option<Vec<u8>>> {
+        self.pull()?;
+        let mut state = self.state()?;
+        let Some(file) = state.files.get(name).cloned() else {
+            return Ok(None);
+        };
+        state.seen.insert(name.to_string(), file.version);
+        Ok(Some(file.data))
+    }
+
+    fn write(&self, name: &str, data: &[u8]) -> io::Result<()> {
+        self.check_account()?;
+        self.save(name, data, &Expect::Any).map(|_| ())
+    }
+
+    fn remove(&self, name: &str) -> io::Result<()> {
+        self.check_account()?;
+        self.store()?.delete(name)?;
+        let mut state = self.state()?;
+        state.files.remove(name);
+        state.seen.remove(name);
+        Ok(())
+    }
+
+    /// A round begins: its first look asks the feed what other devices
+    /// saved.
+    fn refresh(&self) -> io::Result<()> {
+        let mut state = self.state()?;
+        if state.pulled.is_some_and(|at| at.elapsed() >= ROUND) {
+            state.pulled = None;
+        }
+        Ok(())
+    }
+
+    fn replace(&self, name: &str, data: &[u8]) -> io::Result<bool> {
+        self.pull()?;
+        let expect = {
+            let state = self.state()?;
+            match state
+                .seen
+                .get(name)
+                .or_else(|| state.files.get(name).map(|f| &f.version))
+            {
+                Some(v) => Expect::Version(v.clone()),
+                None => Expect::Absent,
+            }
+        };
+        self.save(name, data, &expect)
+    }
+}
+
+#[cfg(test)]
+mod tests;

@@ -278,6 +278,8 @@ private fun placeName(p: Place): String = when (p) {
     is Place.Git -> p.url
     is Place.Folder -> p.path
     is Place.Server -> p.url
+    // Set up on an iPhone or iPad only: Android does not reach iCloud.
+    is Place.ICloud -> "iCloud"
 }
 
 private enum class Kind(val label: String) { GoogleDrive("Google Drive"), WebDav("WebDAV"), S3("S3"), Git("Git") }

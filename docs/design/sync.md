@@ -109,10 +109,10 @@ same file.
 **Several files at once.** A request to a store over the network takes long
 (about 2 s on OneDrive), so a sync reads and writes up to
 `Backend::parallel()` files together: 8 for S3, WebDAV, Google Drive and a
-shellwing server, 1 for a folder and Git, whose files are local. Each record's
-write is one piece of work (write, take in another device's version if
-refused, write again, remove its other copies), so records go together but a
-record's own steps keep their order. Images are sent before any record, as
+shellwing server; 1 for a folder and Git, whose files are local, and for
+iCloud for now (below). Each record's write is one piece of work (write, take
+in another device's version if refused, write again, remove its other copies),
+so records go together but a record's own steps keep their order. Images are sent before any record, as
 before. The texts a write lost to another device's become notes in a later
 wave, once the wave is written. Once a piece of work fails no other is
 started, and the round ends with that error, as one at a time.
@@ -159,6 +159,7 @@ counter and the device id.
 | Git (GitHub, GitLab, Gitea, any host) | Developers | Private repo URL; git signs in (token optional) | Rejected push | Medium (the system's `git`) |
 | S3-compatible (AWS, R2, B2, MinIO, Wasabi) | Self-hosters | Endpoint, bucket, keys | `If-Match` | Low ([OpenDAL](https://opendal.apache.org)) |
 | WebDAV (Nextcloud, Synology, Koofr) | Self-hosters | URL, user, password | ETag | Low (OpenDAL) |
+| iCloud (CloudKit private database) | Apple devices | None: the system's Apple ID | Change tag (`ifServerRecordUnchanged`) | Low: designed below; iOS built, macOS next |
 | Google Drive | Everyone | Sign in with Google | `If-Match` (Drive API v2); a new name is not guarded | Medium: OAuth app registered (Testing), backend designed below |
 | OneDrive | Everyone | Sign in with Microsoft | `If-Match` on the file's id; a new name is guarded too (`conflictBehavior=fail`) | Medium: app registered (Entra, any account), backend designed below |
 | Dropbox | Everyone | OAuth sign-in | Not measured | Medium: shellwing must register an app |
@@ -594,6 +595,78 @@ Not measured: the spike had a personal account only. Before offering them:
    real vault, timed.
 3. Android sign-in, which can be tried on this machine; then iOS.
 4. An account of an organization: measure, then publisher verification.
+
+## iCloud
+
+A person on an iPhone or iPad picks *iCloud* and the vault syncs: no sign-in
+(the system's Apple ID), no folder, nothing typed.
+
+### Where the files go
+
+- **The app's zone in the person's CloudKit private database**, in the
+  container `iCloud.com.hivepaas.shellwing`, the zone `shellwing`. The
+  person's iCloud storage holds it; nobody else, Apple's servers included
+  for what is encrypted, reads it.
+- **A record per file**, of type `File`, named by the engine's path
+  (`format.json`, `records/<id>.sw`): names with `/` are kept as they are.
+  The bytes go in `data`; past 700 KB, in `asset` (a record holds about
+  1 MB in all, measured).
+
+### The backend
+
+Rust holds the logic (`crates/remote/src/icloud.rs`); the platform only
+reaches CloudKit, through the trait `CloudStore` (iOS: `CloudKitStore.swift`
+behind the foreign trait `ICloudStore`, set with
+`icloud::set_platform_store`). Without it (Windows, Linux, Android) the place
+cannot be opened.
+
+- **Few round trips.** A CloudKit request takes 0.4 to 0.6 s (measured), so
+  files are not read one by one: the zone's changes feed
+  (`recordZoneChanges` with a change token) gives whole records, kept by
+  name, and a round with nothing new costs that one call (measured on the
+  Simulator). Every round begins with the engine's `refresh`; the worker's
+  pairing look, folder check and sync, back to back, would ask three times,
+  so rounds begun within 5 s of the last ask are one. Another device's save
+  in those seconds comes at the next round, and a save over it is refused
+  all the same. A token CloudKit forgot (`changeTokenExpired`) lists
+  everything again.
+- **Conditional saves.** A record's version is its change tag, and its
+  archived system fields, which the platform needs to save over exactly that
+  save of it; Rust keeps them opaque. A replace is conditional on the version
+  this device last read or wrote (`ifServerRecordUnchanged`), a new record on
+  there being none; CloudKit refuses either with `serverRecordChanged` when
+  another device saved first (measured), and the feed brings theirs.
+- **Whose iCloud.** `[sync] icloud = { account_id = "…" }`: the account's
+  user record name in the container, taken when connecting. Another Apple ID
+  signed in later is refused, not synced with.
+- **Writes one at a time.** The engine's `Backend` writes a file per call, so
+  a first sync of a big vault takes a while (200 records, about 2 minutes).
+  Taking several at once (`Backend::parallel`, under Engine), or batching
+  writes (`modifyRecords` takes 400), is for later, measured against CloudKit
+  first.
+
+### Environments
+
+CloudKit has a Development and a Production environment, each with its own
+data. Debug builds on iOS use Development; App Store builds, and any
+Developer ID-signed Mac app (its profile allows Production only), use
+Production. The schema (`File`: `data` bytes, `asset` asset) is made by the
+first saves in Development and must be deployed to Production in the
+CloudKit Console before a release.
+
+### Building it
+
+1. A spike against the real CloudKit (done, 2026-12-04, on the iOS
+   Simulator): measured as above.
+2. The backend with a fake store, and iOS (built).
+3. The desktop on macOS, through `objc2-cloud-kit`, in Production: next.
+4. Changes pushed at once (`CKDatabaseSubscription` and silent pushes):
+   later; until then, as other backends, a sync on focus and every few
+   minutes.
+5. Android, Windows, Linux: not planned. CloudKit Web Services would need
+   the person to sign in to their Apple ID in a browser again at least every
+   two weeks, its token changing at every request; they sync through Google
+   Drive instead.
 
 [`file_id`]: ../../crates/vault/src/sync.rs
 [`SignIn`]: ../../crates/remote/src/server.rs

@@ -1968,6 +1968,7 @@ t33a923dd = the password for { $target }
 t847f4536 = the passphrase of { $path }
 t1dca493f = A full-screen program is running: leave it, then try again.
 tcf615a6b = Another device started over at { $place }: this phone stopped syncing there. Connect again to join the vault there.
+t7f6937e9 = iCloud is not available here.
 t7c6654d9 = The vault is locked: open it in Settings, under Vault.
 t25d6e4bc = Unlock shellwing
 t22b7de26 = { $biometry } or your passcode unlocks it.
@@ -1977,6 +1978,9 @@ t8f2f0709 =
         [one] { $n } session stays connected underneath.
        *[other] { $n } sessions stay connected underneath.
     }
+tbb1215bb = iCloud is restricted on this device.
+t5bc6f50e = iCloud is not available right now: check that you are signed in, in the Settings app.
+t5e3a886e = This device is not signed in to iCloud: sign in in the Settings app, then try again.
 t773e80be = No config files yet: files kept in the vault (a kubeconfig, an .npmrc), placed on a host from a session.
 t6210bca9 = stays
 t326d488a = Placed to stay
@@ -2196,6 +2200,7 @@ t6689bdf6 = Region (empty: auto)
 t7c04f452 = Folder in the bucket (optional)
 t3a355bd2 = Token
 tcba15eff = Choose another folder…
+tffdd46ac = Use iCloud
 tff5adbd9 = Sync the vault
 tfd5abd9b = Another device's vault is there. Join it to get its hosts, keys, passwords and snippets on this phone.
 tb3c83579 = Pair with a device that syncs there
@@ -2205,6 +2210,7 @@ t20a260d4 = Join with the recovery key
 t71d27652 = The passphrase set on the other device
 t97bef16c = Join with the passphrase
 td364ab30 = shellwing did not start.
+t2c7e8579 = shellwing's own storage in your iCloud: your iPhone and iPad signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. The desktop app does not sync through iCloud yet: to sync with it, use Google Drive.
 t6ffb5a15 = A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t679b365b = A folder another device syncs in too, such as shellwing's in iCloud Drive.
 t9526bd07 = A private repository on GitHub, GitLab, Gitea or your own server, by its https:// address, with a token that may push there (on GitHub, a fine-grained token with Contents: read and write). Each change is a commit. The token is kept in this phone's vault.

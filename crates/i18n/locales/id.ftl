@@ -5362,6 +5362,9 @@ t1dca493f = Program layar penuh sedang berjalan: keluar darinya, lalu coba lagi.
 # Another device started over at {place}: this phone stopped syncing there. Connect again to join the vault there.
 tcf615a6b = Perangkat lain memulai ulang di { $place }: ponsel ini berhenti menyinkronkan ke sana. Hubungkan lagi untuk bergabung dengan brankas di sana.
 
+# iCloud is not available here.
+t7f6937e9 = iCloud tidak tersedia di sini.
+
 # The vault is locked: open it in Settings, under Vault.
 t7c6654d9 = Brankas terkunci: buka di Pengaturan, pada Brankas.
 
@@ -5379,6 +5382,15 @@ t8f2f0709 =
     { $n ->
        *[other] { $n } sesi tetap terhubung di baliknya.
     }
+
+# iCloud is restricted on this device.
+tbb1215bb = iCloud dibatasi di perangkat ini.
+
+# iCloud is not available right now: check that you are signed in, in the Settings app.
+t5bc6f50e = iCloud sedang tidak tersedia: periksa apakah Anda sudah masuk, di app Pengaturan.
+
+# This device is not signed in to iCloud: sign in in the Settings app, then try again.
+t5e3a886e = Perangkat ini belum masuk ke iCloud: masuk di app Pengaturan, lalu coba lagi.
 
 # No config files yet: files kept in the vault (a kubeconfig, an .npmrc), placed on a host from a session.
 t773e80be = Belum ada berkas konfigurasi: berkas yang disimpan di brankas (kubeconfig, .npmrc), ditempatkan di host dari sesi.
@@ -5983,6 +5995,9 @@ t3a355bd2 = Token
 # Choose another folder…
 tcba15eff = Pilih folder lain…
 
+# Use iCloud
+tffdd46ac = Gunakan iCloud
+
 # Sync the vault
 tff5adbd9 = Sinkronkan brankas
 
@@ -6009,6 +6024,9 @@ t97bef16c = Bergabung dengan frasa sandi
 
 # shellwing did not start.
 td364ab30 = shellwing tidak dapat dimulai.
+
+# shellwing's own storage in your iCloud: your iPhone and iPad signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. The desktop app does not sync through iCloud yet: to sync with it, use Google Drive.
+t2c7e8579 = Penyimpanan milik shellwing sendiri di iCloud Anda: iPhone dan iPad Anda yang masuk dengan Apple ID yang sama disinkronkan di sana. shellwing tidak melihat apa pun lainnya di iCloud Anda, dan apa yang disimpannya di sana dienkripsi. App desktop belum disinkronkan lewat iCloud: untuk sinkron dengannya, gunakan Google Drive.
 
 # A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t6ffb5a15 = Folder tersembunyi milik shellwing sendiri di Drive akun Google Anda: setiap perangkat masuk dengan akun yang sama. shellwing tidak melihat apa pun lainnya di Drive Anda, dan yang disimpannya di sana terenkripsi.

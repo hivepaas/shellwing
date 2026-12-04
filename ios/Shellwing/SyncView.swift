@@ -245,12 +245,12 @@ private struct SetUpSyncView: View {
     let onStarted: (String) -> Void
 
     enum Kind: String, CaseIterable, Identifiable {
-        case googleDrive = "Drive", webdav = "WebDAV", s3 = "S3", git = "Git", folder = "Folder"
+        case icloud = "iCloud", googleDrive = "Drive", webdav = "WebDAV", s3 = "S3", git = "Git", folder = "Folder"
         var id: String { rawValue }
     }
 
     // `-syncKind Git` at launch (debug builds) starts on that kind.
-    @State private var kind: Kind = Kind(rawValue: UserDefaults.standard.string(forKey: "syncKind") ?? "") ?? .googleDrive
+    @State private var kind: Kind = Kind(rawValue: UserDefaults.standard.string(forKey: "syncKind") ?? "") ?? .icloud
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
     /// Signed in to another Google account than this vault's before: to confirm.
     @State private var anotherAccount: GoogleSignedIn?
@@ -375,10 +375,12 @@ private struct SetUpSyncView: View {
                 if let folder {
                     Text(folder).font(.system(size: 12, design: .monospaced)).foregroundStyle(Dusk.muted)
                 }
-            case .googleDrive:
+            case .googleDrive, .icloud:
                 EmptyView()
             }
-            if kind == .googleDrive {
+            if kind == .icloud {
+                Button(tr("Use iCloud")) { useICloud() }
+            } else if kind == .googleDrive {
                 Button(tr("Sign in with Google")) { signInWithGoogle() }
             } else {
                 Button(tr("Connect")) { connect() }
@@ -429,9 +431,10 @@ private struct SetUpSyncView: View {
             .listRowBackground(Dusk.surface)
         }
         // Not wanted: what is there removed, for every device. Drive's
-        // folder is hidden, so the app does it; elsewhere it is said how.
+        // folder and iCloud's zone are hidden, so the app does it; elsewhere
+        // it is said how.
         Section {
-            if case .googleDrive = place {
+            if Self.hidden(place) {
                 Text(tr("Delete the vault there, for every device, and sync this one instead."))
                     .foregroundStyle(Dusk.label)
                 Button(tr("Start over here"), role: .destructive) { startingOver = place }
@@ -445,9 +448,19 @@ private struct SetUpSyncView: View {
         .listRowBackground(Dusk.surface)
     }
 
+    /// A place the person cannot open themselves: the app removes what is
+    /// there.
+    private static func hidden(_ place: Place) -> Bool {
+        switch place {
+        case .googleDrive, .iCloud: return true
+        default: return false
+        }
+    }
+
     /// How a place is named in a question: the Google account, or its address.
     private static func placeName(_ place: Place) -> String {
         switch place {
+        case .iCloud: return "iCloud"
         case .googleDrive(let account, _): return "\(account) (Google Drive)"
         case .webDav(let url, _): return url
         case .s3(_, _, let bucket, _, _): return bucket
@@ -484,6 +497,8 @@ private struct SetUpSyncView: View {
 
     private var footer: String {
         switch kind {
+        case .icloud:
+            return tr("shellwing's own storage in your iCloud: your iPhone and iPad signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. The desktop app does not sync through iCloud yet: to sync with it, use Google Drive.")
         case .googleDrive:
             return tr("A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.")
         case .folder: return tr("A folder another device syncs in too, such as shellwing's in iCloud Drive.")
@@ -495,7 +510,7 @@ private struct SetUpSyncView: View {
 
     private var ready: Bool {
         switch kind {
-        case .googleDrive: return true
+        case .googleDrive, .icloud: return true
         case .webdav: return !url.isEmpty
         case .git: return repository.hasPrefix("https://") && !token.isEmpty
         case .s3: return !endpoint.isEmpty && !bucket.isEmpty && !accessKey.isEmpty && !secretKey.isEmpty
@@ -517,6 +532,28 @@ private struct SetUpSyncView: View {
         case .googleDrive:
             // Whose Drive is known once signed in.
             return (.googleDrive(account: "", accountId: ""), nil)
+        case .icloud:
+            // Whose iCloud is asked when connecting.
+            return (.iCloud(accountId: ""), nil)
+        }
+    }
+
+    /// Connects to the app's zone in the iCloud this device is signed in
+    /// to: whose it is, asked first, is the place.
+    private func useICloud() {
+        problem = nil
+        busy = true
+        let core = app.core
+        Task {
+            do {
+                guard let core else { throw MobileError.Failed(tr("shellwing did not start.")) }
+                let account = try await Task.detached { try core.icloudAccount() }.value
+                busy = false
+                connect(.iCloud(accountId: account), secret: nil)
+            } catch {
+                busy = false
+                problem = "\(error)"
+            }
         }
     }
 

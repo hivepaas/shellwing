@@ -39,6 +39,9 @@ final class AppModel: ObservableObject {
         // A sync folder the user gave (iCloud Drive): open to the app again
         // before the sync worker looks at it.
         SyncFolder.resume()
+        // iCloud: the app's zone in the person's CloudKit private database.
+        // Before the core: its sync worker opens the place at once.
+        setIcloudStore(store: CloudKitStore())
         do {
             core = try Shellwing(configDir: dir.path, keys: KeychainKeys())
             problem = nil

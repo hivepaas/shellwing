@@ -51,6 +51,13 @@ targets:
         UIUserInterfaceStyle: Dark
         NSFaceIDUsageDescription: shellwing asks that it is you before it shows itself, when you set it to lock, and before it shows a secret, such as an environment's values.
         NSLocalNetworkUsageDescription: shellwing connects to servers on your network over SSH.
+    # CloudKit: sync through the user's own private database
+    # (docs/design/sync.md).
+    entitlements:
+      path: Shellwing/Shellwing.entitlements
+      properties:
+        com.apple.developer.icloud-container-identifiers: [iCloud.com.hivepaas.shellwing]
+        com.apple.developer.icloud-services: [CloudKit]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hivepaas.shellwing
