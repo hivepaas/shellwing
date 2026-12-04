@@ -3204,8 +3204,8 @@ t47252d7a = Chiave segreta
 # A hidden folder of shellwing's own in your Google account's Drive: you sign in in the browser, on each device with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t1497df80 = Una cartella nascosta solo di shellwing nel Drive del tuo account Google: accedi nel browser, su ogni dispositivo con lo stesso account. shellwing non vede nient’altro nel tuo Drive, e ciò che vi conserva è cifrato.
 
-# Not on the phones yet.
-tdda7d94b = Non ancora sui telefoni.
+# On Android too; not on the iPhone yet.
+t70d6cdf0 = Anche su Android; non ancora su iPhone.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Un server shellwing gestito da te o dalla tua azienda: accedi nel browser. Conserva i tuoi dati cifrati e non ha mai le tue chiavi.
@@ -6179,6 +6179,15 @@ t45dffa07 = Mostra la chiave di recupero della cassaforte
 # Not confirmed: the key stays hidden.
 t899a4de3 = Non confermato: la chiave resta nascosta.
 
+# shellwing was not allowed its folder in Google Drive: sign in again and leave its box ticked
+t795937df = shellwing non ha avuto il permesso di usare la sua cartella in Google Drive: accedi di nuovo e lascia selezionata la sua casella
+
+# Google did not give a token: {e}
+t3897e44e = Google non ha dato un token: { $e }
+
+# Google wants you to sign in again: Settings › Sync
+tdc03152b = Google chiede di accedere di nuovo: Impostazioni › Sincronizzazione
+
 # {n} session open | {n} sessions open
 t113905d0 =
     { $n ->
@@ -6206,3 +6215,6 @@ tbc0972ef = Senza restrizioni: Android lascia stare le sessioni.
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = Ottimizzato: Android può chiudere le sessioni in background. Tocca per consentire l'uso senza restrizioni.
+
+# A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
+t6ffb5a15 = Una cartella nascosta solo di shellwing nel Drive del tuo account Google: ogni dispositivo accede con lo stesso account. shellwing non vede nient’altro nel tuo Drive, e ciò che vi conserva è cifrato.

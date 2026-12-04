@@ -380,8 +380,15 @@ fn test_client() -> OAuthClient {
     }
 }
 
+fn refresh_auth() -> Auth {
+    Auth::Refresh {
+        client: test_client(),
+        refresh_token: "refresh-1".into(),
+    }
+}
+
 fn drive(endpoints: &Endpoints) -> Drive {
-    Drive::open_with(endpoints.clone(), test_client(), "refresh-1", ACCOUNT).expect("open")
+    Drive::open_with(endpoints.clone(), refresh_auth(), ACCOUNT).expect("open")
 }
 
 #[test]
@@ -543,7 +550,7 @@ fn what_did_not_change_is_not_fetched_again() {
 #[test]
 fn another_account_is_refused() {
     let (endpoints, _) = fake();
-    let d = Drive::open_with(endpoints, test_client(), "refresh-1", "someone-else").expect("open");
+    let d = Drive::open_with(endpoints, refresh_auth(), "someone-else").expect("open");
     let e = d.list("records").expect_err("refused");
     assert_eq!(e.kind(), io::ErrorKind::PermissionDenied);
     assert!(e.to_string().contains("another Google account"), "{e}");
@@ -724,4 +731,52 @@ fn against_the_real_drive() {
     }
     here.remove("format.json").expect("clean");
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// The platform's tokens (Android's Google Play services), as a fake: the
+/// one Google takes, and a new one when asked again.
+struct PlatformTokens {
+    fake: Arc<Mutex<Fake>>,
+    asked: Mutex<Vec<bool>>,
+}
+
+impl AccessTokens for PlatformTokens {
+    fn access_token(&self, again: bool) -> io::Result<String> {
+        self.asked.lock().expect("asked").push(again);
+        let mut f = self.fake.lock().expect("fake");
+        if again || f.valid_access.is_empty() {
+            let n = f.next();
+            f.valid_access = format!("platform-{n}");
+        }
+        Ok(f.valid_access.clone())
+    }
+}
+
+#[test]
+fn the_platforms_tokens_are_used_and_asked_again_when_refused() {
+    let (endpoints, fake) = fake();
+    let tokens = Arc::new(PlatformTokens {
+        fake: fake.clone(),
+        asked: Mutex::new(Vec::new()),
+    });
+    let d = Drive::open_with(endpoints, Auth::Platform(tokens.clone()), ACCOUNT).expect("open");
+    d.write("records/a.sw", b"one").expect("write");
+    assert_eq!(d.list("records").expect("list"), ["a.sw"]);
+    assert_eq!(
+        *tokens.asked.lock().expect("asked"),
+        [false],
+        "one token, kept"
+    );
+
+    // Google stops taking it: the platform is asked for another, not that one.
+    fake.lock().expect("fake").valid_access = "changed elsewhere".into();
+    assert_eq!(d.list("records").expect("list"), ["a.sw"]);
+    assert_eq!(*tokens.asked.lock().expect("asked"), [false, true]);
+}
+
+#[test]
+fn no_refresh_token_and_no_platform_is_signed_out() {
+    set_platform_tokens(None);
+    let e = Drive::open("", ACCOUNT).err().expect("refused");
+    assert_eq!(e.kind(), io::ErrorKind::PermissionDenied);
 }

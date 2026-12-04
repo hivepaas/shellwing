@@ -3256,8 +3256,8 @@ t47252d7a = Секретный ключ
 # A hidden folder of shellwing's own in your Google account's Drive: you sign in in the browser, on each device with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t1497df80 = Скрытая папка только для shellwing на Диске вашего аккаунта Google: вход выполняется в браузере, на каждом устройстве с одним и тем же аккаунтом. shellwing больше ничего не видит на вашем Диске, а то, что он там хранит, зашифровано.
 
-# Not on the phones yet.
-tdda7d94b = На телефонах пока нет.
+# On Android too; not on the iPhone yet.
+t70d6cdf0 = Также на Android; на iPhone пока нет.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Сервер shellwing, который работает у вас или в вашей компании: вход выполняется в браузере. Данные хранятся зашифрованными, а ваших ключей у сервера нет.
@@ -6313,6 +6313,15 @@ t45dffa07 = Показать ключ восстановления хранил�
 # Not confirmed: the key stays hidden.
 t899a4de3 = Не подтверждено: ключ остаётся скрытым.
 
+# shellwing was not allowed its folder in Google Drive: sign in again and leave its box ticked
+t795937df = shellwing не получил разрешения на свою папку в Google Диске: войдите снова и оставьте её флажок отмеченным
+
+# Google did not give a token: {e}
+t3897e44e = Google не выдал токен: { $e }
+
+# Google wants you to sign in again: Settings › Sync
+tdc03152b = Google просит войти снова: Настройки › Синхронизация
+
 # {n} session open | {n} sessions open
 t113905d0 =
     { $n ->
@@ -6342,3 +6351,6 @@ tbc0972ef = Без ограничений: Android не трогает сеан�
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = Оптимизировано: Android может закрывать сеансы в фоне. Нажмите, чтобы разрешить работу без ограничений.
+
+# A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
+t6ffb5a15 = Скрытая папка только для shellwing на Диске вашего аккаунта Google: каждое устройство входит с одним и тем же аккаунтом. shellwing больше ничего не видит на вашем Диске, а то, что он там хранит, зашифровано.

@@ -3151,8 +3151,8 @@ t47252d7a = シークレットキー
 # A hidden folder of shellwing's own in your Google account's Drive: you sign in in the browser, on each device with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t1497df80 = Google アカウントのドライブにある shellwing 専用の非表示フォルダです。ブラウザでサインインし、どのデバイスでも同じアカウントを使います。shellwing はドライブのほかの内容を見ることはなく、そこに保管するものは暗号化されています。
 
-# Not on the phones yet.
-tdda7d94b = スマートフォンではまだ使えません。
+# On Android too; not on the iPhone yet.
+t70d6cdf0 = Android でも使えます。iPhone ではまだ使えません。
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = あなたまたは会社が運用する shellwing サーバーです。ブラウザでサインインします。データは暗号化して保管され、サーバーが鍵を持つことはありません。
@@ -6025,6 +6025,15 @@ t45dffa07 = 保管庫の復旧キーを表示
 # Not confirmed: the key stays hidden.
 t899a4de3 = 確認されませんでした。復旧キーは非表示のままです。
 
+# shellwing was not allowed its folder in Google Drive: sign in again and leave its box ticked
+t795937df = shellwing は Google ドライブの専用フォルダの使用を許可されませんでした。もう一度サインインし、そのチェックボックスをオンのままにしてください
+
+# Google did not give a token: {e}
+t3897e44e = Google からトークンを受け取れませんでした: { $e }
+
+# Google wants you to sign in again: Settings › Sync
+tdc03152b = Google から再度のサインインを求められています: 設定 › 同期
+
 # {n} session open | {n} sessions open
 t113905d0 =
     { $n ->
@@ -6051,3 +6060,6 @@ tbc0972ef = 制限なし：Android はセッションを閉じません。
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = 最適化：Android がバックグラウンドでセッションを閉じることがあります。タップして制限なしを許可します。
+
+# A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
+t6ffb5a15 = Google アカウントのドライブにある shellwing 専用の非表示フォルダです。どのデバイスも同じアカウントでサインインします。shellwing はドライブのほかの内容を見ることはなく、そこに保管するものは暗号化されています。

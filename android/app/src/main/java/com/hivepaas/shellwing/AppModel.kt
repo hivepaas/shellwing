@@ -81,6 +81,9 @@ class AppModel(private val app: ShellwingApp) {
                 main.post(::refreshSync)
             }
         })
+        // Google Drive's tokens come from Google Play services, asked for
+        // whenever the core needs one.
+        core?.setGoogleTokens(GoogleDrive.Tokens(app))
         refreshSync()
         watchNetwork()
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {

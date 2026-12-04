@@ -3256,8 +3256,8 @@ t47252d7a = Секретний ключ
 # A hidden folder of shellwing's own in your Google account's Drive: you sign in in the browser, on each device with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t1497df80 = Прихована тека лише для shellwing на Диску вашого облікового запису Google: вхід виконується в браузері, на кожному пристрої з тим самим обліковим записом. shellwing більше нічого не бачить на вашому Диску, а те, що він там зберігає, зашифровано.
 
-# Not on the phones yet.
-tdda7d94b = На телефонах поки немає.
+# On Android too; not on the iPhone yet.
+t70d6cdf0 = Також на Android; на iPhone поки немає.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Сервер shellwing, який працює у вас або у вашій компанії: вхід виконується в браузері. Дані зберігаються зашифрованими, а ваших ключів у сервера немає.
@@ -6313,6 +6313,15 @@ t45dffa07 = Показати ключ відновлення сховища
 # Not confirmed: the key stays hidden.
 t899a4de3 = Не підтверджено: ключ залишається прихованим.
 
+# shellwing was not allowed its folder in Google Drive: sign in again and leave its box ticked
+t795937df = shellwing не отримав дозволу на свою теку в Google Диску: увійдіть знову й залиште її прапорець позначеним
+
+# Google did not give a token: {e}
+t3897e44e = Google не видав токен: { $e }
+
+# Google wants you to sign in again: Settings › Sync
+tdc03152b = Google просить увійти знову: Налаштування › Синхронізація
+
 # {n} session open | {n} sessions open
 t113905d0 =
     { $n ->
@@ -6342,3 +6351,6 @@ tbc0972ef = Без обмежень: Android не чіпає сеанси.
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = Оптимізовано: Android може закривати сеанси у фоні. Торкніться, щоб дозволити використання без обмежень.
+
+# A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
+t6ffb5a15 = Прихована тека лише для shellwing на Диску вашого облікового запису Google: кожен пристрій входить із тим самим обліковим записом. shellwing більше нічого не бачить на вашому Диску, а те, що він там зберігає, зашифровано.

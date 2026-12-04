@@ -441,7 +441,9 @@ not have, so it is not used.
    `crates/remote/src/gdrive.rs`; Settings › Sync › Google Drive, offered by
    builds made with `SHELLWING_GOOGLE_SECRET`).
 3. iOS sign-in.
-4. Android sign-in.
+4. Android sign-in (built: `GoogleDrive.kt`, the core's tokens through the
+   foreign trait `GoogleTokens`, `gdrive::set_platform_tokens`). Done before
+   iOS, as it could be tried on this machine.
 5. Production: the release client, the privacy page, publishing.
 
 [`file_id`]: ../../crates/vault/src/sync.rs

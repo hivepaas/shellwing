@@ -3151,8 +3151,8 @@ t47252d7a = 시크릿 키
 # A hidden folder of shellwing's own in your Google account's Drive: you sign in in the browser, on each device with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t1497df80 = Google 계정 드라이브에 있는 shellwing 전용 숨김 폴더입니다. 브라우저에서 로그인하며, 모든 기기에서 같은 계정을 사용합니다. shellwing은 드라이브의 다른 내용을 보지 않으며, 그곳에 보관하는 것은 암호화되어 있습니다.
 
-# Not on the phones yet.
-tdda7d94b = 휴대폰에서는 아직 사용할 수 없습니다.
+# On Android too; not on the iPhone yet.
+t70d6cdf0 = Android에서도 사용할 수 있습니다. iPhone에서는 아직 사용할 수 없습니다.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = 본인이나 회사가 운영하는 shellwing 서버입니다. 브라우저에서 로그인합니다. 데이터는 암호화되어 보관되며 서버는 키를 갖지 않습니다.
@@ -6025,6 +6025,15 @@ t45dffa07 = 보관함 복구 키 보기
 # Not confirmed: the key stays hidden.
 t899a4de3 = 확인되지 않음: 키가 숨겨진 상태로 유지됩니다.
 
+# shellwing was not allowed its folder in Google Drive: sign in again and leave its box ticked
+t795937df = shellwing이 Google 드라이브의 전용 폴더를 사용하도록 허용되지 않았습니다. 다시 로그인하고 해당 상자를 선택된 상태로 두세요
+
+# Google did not give a token: {e}
+t3897e44e = Google이 토큰을 주지 않았습니다: { $e }
+
+# Google wants you to sign in again: Settings › Sync
+tdc03152b = Google에서 다시 로그인하라고 합니다: 설정 › 동기화
+
 # {n} session open | {n} sessions open
 t113905d0 =
     { $n ->
@@ -6051,3 +6060,6 @@ tbc0972ef = 제한 없음: Android가 세션을 닫지 않습니다.
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = 최적화됨: Android가 백그라운드에서 세션을 닫을 수 있습니다. 탭하여 제한 없음을 허용하세요.
+
+# A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
+t6ffb5a15 = Google 계정 드라이브에 있는 shellwing 전용 숨김 폴더입니다. 모든 기기가 같은 계정으로 로그인합니다. shellwing은 드라이브의 다른 내용을 보지 않으며, 그곳에 보관하는 것은 암호화되어 있습니다.

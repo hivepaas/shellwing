@@ -1757,8 +1757,9 @@ git = { url = "git@github.com:me/vault.git" }   # or https://…; branch = "…"
 - Each change is a small commit. The history grows by a few KB a change, which
   is fine for years.
 
-**Google Drive:** *Settings › Sync › Google Drive* signs in with Google in
-the browser (desktop only for now; the phones come later):
+**Google Drive:** *Settings › Sync › Google Drive* signs in with Google: in
+the browser on the desktop, through Google Play services on Android (the
+iPhone comes later):
 
 ```toml
 [sync]
