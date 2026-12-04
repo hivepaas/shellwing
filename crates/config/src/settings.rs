@@ -165,6 +165,9 @@ pub struct Sync {
     /// The app's own storage in the person's iCloud (CloudKit's private
     /// database) instead: on Apple devices only, signed in by the system.
     pub icloud: Option<ICloudSync>,
+    /// The app folder in a Microsoft account's OneDrive instead. What this
+    /// device signed in with is in the vault, this device's own.
+    pub onedrive: Option<OneDriveSync>,
     /// The settings that are not this device's own sync too
     /// ([`crate::settings_sync::SYNCED`]).
     pub settings: bool,
@@ -180,6 +183,7 @@ impl Default for Sync {
             git: None,
             google_drive: None,
             icloud: None,
+            onedrive: None,
             settings: true,
         }
     }
@@ -211,6 +215,9 @@ impl Sync {
         }
         if let Some(g) = &self.google_drive {
             return Some(SyncPlace::GoogleDrive(g.clone()));
+        }
+        if let Some(o) = &self.onedrive {
+            return Some(SyncPlace::OneDrive(o.clone()));
         }
         self.icloud.clone().map(SyncPlace::ICloud)
     }
@@ -282,6 +289,18 @@ pub struct ICloudSync {
     pub account_id: String,
 }
 
+/// `[sync] onedrive`: whose OneDrive, as Microsoft named the account when
+/// this device signed in.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default)]
+pub struct OneDriveSync {
+    /// The account's address, to show.
+    pub account: String,
+    /// The account's id, which an address change leaves as it is: signing
+    /// in again must come back to it.
+    pub account_id: String,
+}
+
 /// Where the vault syncs, as `[sync]` says; secrets are not in it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SyncPlace {
@@ -292,6 +311,7 @@ pub enum SyncPlace {
     Git(GitSync),
     GoogleDrive(GoogleDriveSync),
     ICloud(ICloudSync),
+    OneDrive(OneDriveSync),
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize)]

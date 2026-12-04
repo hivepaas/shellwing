@@ -3118,6 +3118,9 @@ t5fee1d8d = shellwing サーバー
 # Sign in with Google
 t5f146018 = Google でサインイン
 
+# Sign in with Microsoft
+t6f1ccc7d = Microsoft でサインイン
+
 # iCloud Drive, Syncthing, a Dropbox or OneDrive folder, a network share.
 tc7eed334 = iCloud Drive、Syncthing、Dropbox や OneDrive のフォルダ、ネットワーク共有。
 
@@ -3153,6 +3156,12 @@ t1497df80 = Google アカウントのドライブにある shellwing 専用の�
 
 # On the phones too: Android and iPhone.
 t1edf3b7f = スマートフォンでも使えます(Android と iPhone)。
+
+# A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.
+t0b6ce2b1 = OneDrive にある shellwing 専用のフォルダ（Apps › shellwing）です。ブラウザでサインインし、どのデバイスでも同じ Microsoft アカウントを使います。shellwing は OneDrive のほかの内容を見ることはなく、そこに保管するものは暗号化されています。
+
+# A personal Microsoft account; work and school accounts are not supported yet. Not on the phones yet.
+td97bced7 = 個人用 Microsoft アカウントです。職場・学校アカウントにはまだ対応していません。スマートフォンではまだ使えません。
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = あなたまたは会社が運用する shellwing サーバーです。ブラウザでサインインします。データは暗号化して保管され、サーバーが鍵を持つことはありません。
@@ -4714,14 +4723,23 @@ tad5847da = 同期できません。保管庫：{ $why }。
 # Cannot keep the password: {e}
 tcf7fa2ce = パスワードを保存できません：{ $e }
 
+# This vault synced with another Microsoft account here
+t2a5f6a77 = この保管庫はここで別の Microsoft アカウントと同期していました
+
+# Your devices sync through one Microsoft account's OneDrive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
+t09c91085 = デバイスは 1 つの Microsoft アカウントの OneDrive を通じて同期します。以前使ったアカウントのつもりなら、そちらでサインインしてください。{ $account } は別のアカウントで、ほかのデバイスはそこにありません。
+
+# This vault synced with another Google account here
+t034ab2ca = この保管庫はここで別の Google アカウントと同期していました
+
 # Your devices sync through one Google account's Drive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
 t081948c0 = デバイスは 1 つの Google アカウントのドライブを通じて同期します。以前使ったアカウントのつもりなら、そちらでサインインしてください。{ $account } は別のアカウントで、ほかのデバイスはそこにありません。
 
 # Use {account}
 t6031bd93 = { $account } を使う
 
-# This vault synced with another Google account here
-t034ab2ca = この保管庫はここで別の Google アカウントと同期していました
+# Not connected: another Microsoft account.
+teaa1105d = 接続されていません。別の Microsoft アカウントです。
 
 # Not connected: another Google account.
 t49ca10e8 = 接続されていません。別の Google アカウントです。

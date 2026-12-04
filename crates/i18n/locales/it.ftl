@@ -3171,6 +3171,9 @@ t5fee1d8d = Server shellwing
 # Sign in with Google
 t5f146018 = Accedi con Google
 
+# Sign in with Microsoft
+t6f1ccc7d = Accedi con Microsoft
+
 # iCloud Drive, Syncthing, a Dropbox or OneDrive folder, a network share.
 tc7eed334 = iCloud Drive, Syncthing, una cartella Dropbox o OneDrive, una condivisione di rete.
 
@@ -3206,6 +3209,12 @@ t1497df80 = Una cartella nascosta solo di shellwing nel Drive del tuo account Go
 
 # On the phones too: Android and iPhone.
 t1edf3b7f = Anche sui telefoni: Android e iPhone.
+
+# A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.
+t0b6ce2b1 = Una cartella solo di shellwing nel tuo OneDrive, Apps › shellwing: accedi nel browser, su ogni dispositivo con lo stesso account Microsoft. shellwing non vede nient’altro nel tuo OneDrive, e ciò che vi conserva è cifrato.
+
+# A personal Microsoft account; work and school accounts are not supported yet. Not on the phones yet.
+td97bced7 = Un account Microsoft personale; gli account aziendali e dell’istituto di istruzione non sono ancora supportati. Non ancora sui telefoni.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Un server shellwing gestito da te o dalla tua azienda: accedi nel browser. Conserva i tuoi dati cifrati e non ha mai le tue chiavi.
@@ -4845,14 +4854,23 @@ tad5847da = Impossibile sincronizzare: la cassaforte: { $why }.
 # Cannot keep the password: {e}
 tcf7fa2ce = Impossibile conservare la password: { $e }
 
+# This vault synced with another Microsoft account here
+t2a5f6a77 = Questa cassaforte si sincronizzava qui con un altro account Microsoft
+
+# Your devices sync through one Microsoft account's OneDrive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
+t09c91085 = I tuoi dispositivi si sincronizzano tramite il OneDrive di un solo account Microsoft. Se intendevi quello usato prima, accedi con quello; { $account } è un altro, dove gli altri tuoi dispositivi non ci sono.
+
+# This vault synced with another Google account here
+t034ab2ca = Questa cassaforte si sincronizzava qui con un altro account Google
+
 # Your devices sync through one Google account's Drive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
 t081948c0 = I tuoi dispositivi si sincronizzano tramite il Drive di un solo account Google. Se intendevi quello usato prima, accedi con quello; { $account } è un altro, dove gli altri tuoi dispositivi non ci sono.
 
 # Use {account}
 t6031bd93 = Usa { $account }
 
-# This vault synced with another Google account here
-t034ab2ca = Questa cassaforte si sincronizzava qui con un altro account Google
+# Not connected: another Microsoft account.
+teaa1105d = Non connesso: un altro account Microsoft.
 
 # Not connected: another Google account.
 t49ca10e8 = Non connesso: un altro account Google.

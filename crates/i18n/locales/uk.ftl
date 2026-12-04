@@ -3223,6 +3223,9 @@ t5fee1d8d = Сервер shellwing
 # Sign in with Google
 t5f146018 = Увійти через Google
 
+# Sign in with Microsoft
+t6f1ccc7d = Увійти через Microsoft
+
 # iCloud Drive, Syncthing, a Dropbox or OneDrive folder, a network share.
 tc7eed334 = iCloud Drive, Syncthing, папка Dropbox або OneDrive, мережева папка.
 
@@ -3258,6 +3261,12 @@ t1497df80 = Прихована тека лише для shellwing на Диск�
 
 # On the phones too: Android and iPhone.
 t1edf3b7f = Також на телефонах: Android та iPhone.
+
+# A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.
+t0b6ce2b1 = Тека лише для shellwing у вашому OneDrive, Apps › shellwing: вхід виконується в браузері, на кожному пристрої з тим самим обліковим записом Microsoft. shellwing більше нічого не бачить у вашому OneDrive, а те, що він там зберігає, зашифровано.
+
+# A personal Microsoft account; work and school accounts are not supported yet. Not on the phones yet.
+td97bced7 = Особистий обліковий запис Microsoft; робочі та навчальні облікові записи поки не підтримуються. На телефонах поки немає.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Сервер shellwing, який працює у вас або у вашій компанії: вхід виконується в браузері. Дані зберігаються зашифрованими, а ваших ключів у сервера немає.
@@ -4957,14 +4966,23 @@ tad5847da = Не вдалося синхронізувати: сховище: { 
 # Cannot keep the password: {e}
 tcf7fa2ce = Не вдалося зберегти пароль: { $e }
 
+# This vault synced with another Microsoft account here
+t2a5f6a77 = Це сховище синхронізувалося тут з іншим обліковим записом Microsoft
+
+# Your devices sync through one Microsoft account's OneDrive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
+t09c91085 = Ваші пристрої синхронізуються через OneDrive одного облікового запису Microsoft. Якщо ви мали на увазі попередній, увійдіть із ним; { $account } — інший обліковий запис, і ваших інших пристроїв там немає.
+
+# This vault synced with another Google account here
+t034ab2ca = Це сховище синхронізувалося тут з іншим обліковим записом Google
+
 # Your devices sync through one Google account's Drive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
 t081948c0 = Ваші пристрої синхронізуються через Диск одного облікового запису Google. Якщо ви мали на увазі попередній, увійдіть із ним; { $account } — інший обліковий запис, і ваших інших пристроїв там немає.
 
 # Use {account}
 t6031bd93 = Використати { $account }
 
-# This vault synced with another Google account here
-t034ab2ca = Це сховище синхронізувалося тут з іншим обліковим записом Google
+# Not connected: another Microsoft account.
+teaa1105d = Не підключено: інший обліковий запис Microsoft.
 
 # Not connected: another Google account.
 t49ca10e8 = Не підключено: інший обліковий запис Google.

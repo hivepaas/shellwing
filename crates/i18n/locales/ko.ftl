@@ -3118,6 +3118,9 @@ t5fee1d8d = shellwing 서버
 # Sign in with Google
 t5f146018 = Google로 로그인
 
+# Sign in with Microsoft
+t6f1ccc7d = Microsoft로 로그인
+
 # iCloud Drive, Syncthing, a Dropbox or OneDrive folder, a network share.
 tc7eed334 = iCloud Drive, Syncthing, Dropbox 또는 OneDrive 폴더, 네트워크 공유.
 
@@ -3153,6 +3156,12 @@ t1497df80 = Google 계정 드라이브에 있는 shellwing 전용 숨김 폴더�
 
 # On the phones too: Android and iPhone.
 t1edf3b7f = 휴대폰에서도 사용할 수 있습니다: Android와 iPhone.
+
+# A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.
+t0b6ce2b1 = OneDrive에 있는 shellwing 전용 폴더(Apps › shellwing)입니다. 브라우저에서 로그인하며, 모든 기기에서 같은 Microsoft 계정을 사용합니다. shellwing은 OneDrive의 다른 내용을 보지 않으며, 그곳에 보관하는 것은 암호화되어 있습니다.
+
+# A personal Microsoft account; work and school accounts are not supported yet. Not on the phones yet.
+td97bced7 = 개인 Microsoft 계정입니다. 회사 및 학교 계정은 아직 지원되지 않습니다. 휴대폰에서는 아직 사용할 수 없습니다.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = 본인이나 회사가 운영하는 shellwing 서버입니다. 브라우저에서 로그인합니다. 데이터는 암호화되어 보관되며 서버는 키를 갖지 않습니다.
@@ -4714,14 +4723,23 @@ tad5847da = 동기화할 수 없습니다. 보관함: { $why }.
 # Cannot keep the password: {e}
 tcf7fa2ce = 비밀번호를 보관할 수 없습니다: { $e }
 
+# This vault synced with another Microsoft account here
+t2a5f6a77 = 이 보관함은 여기서 다른 Microsoft 계정과 동기화되었습니다
+
+# Your devices sync through one Microsoft account's OneDrive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
+t09c91085 = 기기들은 하나의 Microsoft 계정 OneDrive를 통해 동기화됩니다. 이전에 사용한 계정을 의도했다면 그 계정으로 로그인하세요. { $account }은(는) 다른 계정이며, 다른 기기들은 그곳에 없습니다.
+
+# This vault synced with another Google account here
+t034ab2ca = 이 보관함은 여기서 다른 Google 계정과 동기화되었습니다
+
 # Your devices sync through one Google account's Drive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
 t081948c0 = 기기들은 하나의 Google 계정 드라이브를 통해 동기화됩니다. 이전에 사용한 계정을 의도했다면 그 계정으로 로그인하세요. { $account }은(는) 다른 계정이며, 다른 기기들은 그곳에 없습니다.
 
 # Use {account}
 t6031bd93 = { $account } 사용
 
-# This vault synced with another Google account here
-t034ab2ca = 이 보관함은 여기서 다른 Google 계정과 동기화되었습니다
+# Not connected: another Microsoft account.
+teaa1105d = 연결되지 않음: 다른 Microsoft 계정입니다.
 
 # Not connected: another Google account.
 t49ca10e8 = 연결되지 않음: 다른 Google 계정입니다.

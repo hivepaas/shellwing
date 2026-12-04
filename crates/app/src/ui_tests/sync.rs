@@ -95,7 +95,7 @@ scenario!(
         ui.palette("Settings");
         ui.wait_until("Settings", |ui| ui.settings_page().is_some());
         ui.click("settings-page:Sync");
-        ui.click("sync-kind:4");
+        ui.click("sync-kind:5");
         ui.click("sync-field:Repository");
         // A file URL as git takes it everywhere: file:///C:/… on Windows
         // (file://C:\… names a host "C:", which git looks for on the network).
@@ -182,7 +182,7 @@ scenario!(
         ui.open();
         ui.wait_until("the vault to open", |ui| ui.vault().is_some());
         sync_page(ui);
-        ui.click("sync-kind:4");
+        ui.click("sync-kind:5");
         ui.click("sync-field:Repository");
         ui.type_text(&url);
         ui.click("sync-connect");
@@ -226,6 +226,72 @@ scenario!(
         let config = std::fs::read_to_string(ui.config_dir().join("config.toml"))
             .unwrap_or_default();
         assert!(!config.contains("[sync]"), "{config}");
+    }
+);
+
+scenario!(
+    /// OneDrive on the Sync page: a sign-in in the browser, at Microsoft's,
+    /// coming back to this machine; nothing to type. Cancel stops waiting.
+    onedrive_signs_in_in_the_browser,
+    |ui: &mut Ui| {
+        ui.open();
+        ui.wait_until("the vault to open", |ui| ui.vault().is_some());
+        sync_page(ui);
+        // After Google Drive, which UI tests see.
+        ui.click("sync-kind:1");
+        assert!(ui.find("sync-field:Address").is_none(), "nothing to type");
+        ui.click("sync-connect");
+        let url = ui.opened_url().expect("the browser opened");
+        assert!(
+            url.starts_with("https://login.microsoftonline.com/common/oauth2/v2.0/authorize?"),
+            "{url}"
+        );
+        assert!(url.contains("redirect_uri=http%3A%2F%2Flocalhost%3A"), "{url}");
+        assert!(url.contains("Files.ReadWrite.AppFolder"), "{url}");
+        ui.click("sync-cancel-sign-in");
+        ui.wait_until("the button back", |ui| ui.find("sync-cancel-sign-in").is_none());
+        let config = std::fs::read_to_string(ui.config_dir().join("config.toml"))
+            .unwrap_or_default();
+        assert!(!config.contains("[sync]"), "{config}");
+    }
+);
+
+scenario!(
+    /// Signed in to another Microsoft account than the one this vault
+    /// synced with here through OneDrive: asked first, as for Google; Cancel
+    /// connects nothing and forgets the token.
+    another_microsoft_account_is_asked_about,
+    |ui: &mut Ui| {
+        use shellwing_config::{OneDriveSync, SyncPlace};
+        ui.open();
+        ui.wait_until("the vault to open", |ui| ui.vault().is_some());
+        let vault = ui.vault().expect("vault");
+        vault
+            .set_device_secret(crate::syncing::MICROSOFT_ACCOUNT, Some("acct-before"))
+            .expect("noted");
+        let connect = |ui: &mut Ui| {
+            ui.ws(|ws, window, cx| {
+                let place = SyncPlace::OneDrive(OneDriveSync {
+                    account: "other@example.com".into(),
+                    account_id: "acct-other".into(),
+                });
+                ws.connect_sync(place, Some("refresh".into()), window, cx)
+            })
+        };
+        sync_page(ui);
+        connect(ui);
+        ui.answer_prompt("Cancel");
+        ui.wait_until("the reason beside the button", |ui| {
+            ui.sync_problem()
+                .is_some_and(|p| p.contains("another Microsoft account"))
+        });
+        let secret = |name: &str| vault.device_secret(name).expect("read").map(|s| s.to_string());
+        assert_eq!(secret(crate::syncing::PLACE_SECRET), None, "its token forgotten");
+        assert_eq!(secret(crate::syncing::MICROSOFT_ACCOUNT).as_deref(), Some("acct-before"));
+        // Google's is another matter.
+        assert_eq!(secret(crate::syncing::GOOGLE_ACCOUNT), None);
+        // (Use it would reach Microsoft with a token it never gave: not
+        // from a test.)
     }
 );
 
@@ -404,6 +470,25 @@ scenario!(
         ui.answer_prompt("Cancel");
         // Back to connecting, which this test cannot reach: tried, and said.
         ui.wait_for_notice_in("Cannot sync", crate::notice::Tone::Bad);
+    }
+);
+
+scenario!(
+    /// OneDrive's folder is the app's own: the join step offers to start
+    /// over there too.
+    onedrive_offers_to_start_over,
+    |ui| {
+        use shellwing_config::{OneDriveSync, SyncPlace};
+        ui.open();
+        ui.wait_until("the vault to open", |ui| ui.vault().is_some());
+        let place = SyncPlace::OneDrive(OneDriveSync {
+            account: "me@example.com".into(),
+            account_id: "acct".into(),
+        });
+        ui.ws(|ws, window, cx| ws.show_join_how(place, window, cx));
+        let (listed, _) = ui.palette_list().expect("the join step");
+        let titles: Vec<&str> = listed.iter().map(|(_, t)| t.as_str()).collect();
+        assert!(titles.contains(&"Start over here"), "{titles:?}");
     }
 );
 
@@ -990,7 +1075,7 @@ scenario!(
         ui.palette("Settings");
         ui.wait_until("Settings", |ui| ui.settings_page().is_some());
         ui.click("settings-page:Sync");
-        ui.click("sync-kind:5");
+        ui.click("sync-kind:6");
 
         ui.click("sync-connect");
         ui.wait_until("what is missing", |ui| {
