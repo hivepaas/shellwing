@@ -8,7 +8,9 @@
 use std::sync::{Arc, Mutex};
 use std::time::SystemTime;
 
-use shellwing_config::{GitSync, S3Sync, ServerSync, SyncPlace, SyncPlaceText, WebDavSync};
+use shellwing_config::{
+    GitSync, GoogleDriveSync, S3Sync, ServerSync, SyncPlace, SyncPlaceText, WebDavSync,
+};
 use shellwing_core::sync::{self as worker, SyncEvent, SyncWorker};
 use shellwing_vault::{AskState, FolderState, Request};
 
@@ -19,6 +21,45 @@ use crate::{MobileError, Shellwing};
 #[uniffi::export(with_foreign)]
 pub trait SyncListener: Send + Sync {
     fn changed(&self);
+}
+
+/// Access tokens for Google Drive from the phone's own sign-in (Android:
+/// Google Play services' AuthorizationClient). The core asks whenever it
+/// needs one, off the main thread.
+#[uniffi::export(with_foreign)]
+pub trait GoogleTokens: Send + Sync {
+    /// A token for `drive.appdata` of `account` (its address). `again`:
+    /// Drive refused the last one. Fails when the person has to sign in
+    /// again, on screen.
+    fn access_token(&self, account: String, again: bool) -> Result<String, MobileError>;
+}
+
+/// The Google account a token is of, as Drive names it.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct GoogleAccount {
+    /// Its address, to show and to sign in with again.
+    pub email: String,
+    /// Its id in Drive (`permissionId`).
+    pub id: String,
+}
+
+/// [`GoogleTokens`] as the core asks for them: for the account of the place
+/// now.
+struct PlatformTokens {
+    tokens: Arc<dyn GoogleTokens>,
+    store: shellwing_config::Store,
+}
+
+impl shellwing_remote::gdrive::AccessTokens for PlatformTokens {
+    fn access_token(&self, again: bool) -> std::io::Result<String> {
+        let account = match self.store.settings().ok().and_then(|s| s.sync.google_drive) {
+            Some(g) => g.account,
+            None => String::new(),
+        };
+        self.tokens
+            .access_token(account, again)
+            .map_err(|e| std::io::Error::new(std::io::ErrorKind::PermissionDenied, e.to_string()))
+    }
 }
 
 /// Where the vault syncs.
@@ -53,6 +94,9 @@ pub enum Place {
         /// Who the token signs in as, where the host needs it; empty: any.
         user: String,
     },
+    /// The app's hidden folder in a Google account's Drive, signed in to on
+    /// the phone ([`GoogleTokens`]): no secret is kept.
+    GoogleDrive { account: String, account_id: String },
 }
 
 impl Place {
@@ -75,12 +119,17 @@ impl Place {
             Place::Server { url } => SyncPlace::Server(ServerSync { url }),
             Place::Folder { path } => SyncPlace::Folder(path.into()),
             Place::Git { url, branch, user } => SyncPlace::Git(GitSync { url, branch, user }),
+            Place::GoogleDrive {
+                account,
+                account_id,
+            } => SyncPlace::GoogleDrive(GoogleDriveSync {
+                account,
+                account_id,
+            }),
         }
     }
 
-    /// The place, as the phones can set it: Google Drive cannot be yet
-    /// (docs/design/sync.md, Google Drive: signing in there comes later), so
-    /// it is only said, in `SyncStatus::said`.
+    /// The place, as the phones set it.
     fn of(place: &SyncPlace) -> Option<Place> {
         Some(match place.clone() {
             SyncPlace::WebDav(w) => Place::WebDav {
@@ -103,7 +152,10 @@ impl Place {
                 branch: g.branch,
                 user: g.user,
             },
-            SyncPlace::GoogleDrive(_) => return None,
+            SyncPlace::GoogleDrive(g) => Place::GoogleDrive {
+                account: g.account,
+                account_id: g.account_id,
+            },
         })
     }
 }
@@ -327,6 +379,11 @@ impl Shellwing {
         vault
             .set_device_secret(worker::PLACE_SECRET, secret.as_deref())
             .map_err(MobileError::of)?;
+        if let Place::GoogleDrive { account_id, .. } = &place {
+            vault
+                .set_device_secret(worker::GOOGLE_ACCOUNT, Some(account_id))
+                .map_err(MobileError::of)?;
+        }
         let config = place.config();
         let backend = worker::open(&config, &vault).map_err(MobileError::of)?;
         let found =
@@ -405,6 +462,36 @@ impl Shellwing {
 
     pub fn sync_now(&self) {
         self.sync.worker.now();
+    }
+
+    /// Where the core gets Google Drive's tokens: the phone's sign-in.
+    pub fn set_google_tokens(&self, tokens: Arc<dyn GoogleTokens>) {
+        shellwing_remote::gdrive::set_platform_tokens(Some(Arc::new(PlatformTokens {
+            tokens,
+            store: self.store.clone(),
+        })));
+    }
+
+    /// Whose Google account `access_token` is. Blocks on the network: off
+    /// the main thread.
+    pub fn google_account(&self, access_token: String) -> Result<GoogleAccount, MobileError> {
+        let a = shellwing_remote::gdrive::account(&access_token).map_err(MobileError::of)?;
+        Ok(GoogleAccount {
+            email: a.email,
+            id: a.id,
+        })
+    }
+
+    /// The id of the Google account this vault last synced with here, if
+    /// any: another one is asked about first, as the devices meet in one
+    /// account's Drive.
+    pub fn google_account_before(&self) -> Option<String> {
+        let vault = self.vault.get()?;
+        vault
+            .device_secret(worker::GOOGLE_ACCOUNT)
+            .ok()
+            .flatten()
+            .map(|s| s.to_string())
     }
 
     /// Stops syncing here: the place forgotten, its secret too. The vault

@@ -1138,7 +1138,7 @@ t4c3f6707 = Folder in the bucket
 t837b43b8 = Access key
 t47252d7a = Secret key
 t1497df80 = A hidden folder of shellwing's own in your Google account's Drive: you sign in in the browser, on each device with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
-tdda7d94b = Not on the phones yet.
+t70d6cdf0 = On Android too; not on the iPhone yet.
 t16c496e4 = A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t33e11efe = A private repository on GitHub, GitLab, Gitea or your own server, through this system's git: it signs in as it does for you (its credential manager, your SSH keys and agent). Each change is a commit.
 t7d448954 = Git keeps every version: images in notes stay in the repository's history, encrypted, even after they are removed, so it only grows.
@@ -2239,6 +2239,9 @@ t736fd9ad = It is asked for again next time.
 t91c53986 = Write it down and keep it apart from this phone. It opens the vault where nothing else can.
 t45dffa07 = Show the vault's recovery key
 t899a4de3 = Not confirmed: the key stays hidden.
+t795937df = shellwing was not allowed its folder in Google Drive: sign in again and leave its box ticked
+t3897e44e = Google did not give a token: { $e }
+tdc03152b = Google wants you to sign in again: Settings › Sync
 t113905d0 =
     { $n ->
         [one] { $n } session open
@@ -2251,3 +2254,4 @@ t1bfce276 = While a session is open, a notification shows it and Android keeps i
 taa2fc90d = Battery use
 tbc0972ef = Unrestricted: Android leaves the sessions alone.
 tfabc103e = Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
+t6ffb5a15 = A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.

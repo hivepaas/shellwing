@@ -3151,8 +3151,8 @@ t47252d7a = Khoá bí mật
 # A hidden folder of shellwing's own in your Google account's Drive: you sign in in the browser, on each device with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t1497df80 = Một thư mục ẩn riêng của shellwing trong Drive của tài khoản Google của bạn: bạn đăng nhập trong trình duyệt, trên mỗi thiết bị bằng cùng một tài khoản. shellwing không thấy gì khác trong Drive của bạn, và những gì nó giữ ở đó đều được mã hoá.
 
-# Not on the phones yet.
-tdda7d94b = Chưa có trên điện thoại.
+# On Android too; not on the iPhone yet.
+t70d6cdf0 = Có cả trên Android; chưa có trên iPhone.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Máy chủ shellwing do bạn hoặc công ty bạn vận hành: bạn đăng nhập trong trình duyệt. Máy chủ giữ dữ liệu của bạn ở dạng mã hóa và không bao giờ có khóa của bạn.
@@ -6025,6 +6025,15 @@ t45dffa07 = Hiện khoá khôi phục của kho
 # Not confirmed: the key stays hidden.
 t899a4de3 = Chưa xác nhận: khoá vẫn được ẩn.
 
+# shellwing was not allowed its folder in Google Drive: sign in again and leave its box ticked
+t795937df = shellwing không được phép dùng thư mục của nó trong Google Drive: hãy đăng nhập lại và để nguyên ô đó được đánh dấu
+
+# Google did not give a token: {e}
+t3897e44e = Google không cấp token: { $e }
+
+# Google wants you to sign in again: Settings › Sync
+tdc03152b = Google muốn bạn đăng nhập lại: Cài đặt › Đồng bộ
+
 # {n} session open | {n} sessions open
 t113905d0 =
     { $n ->
@@ -6051,3 +6060,6 @@ tbc0972ef = Không hạn chế: Android không đóng các phiên.
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = Tối ưu hoá: Android có thể đóng các phiên khi chạy nền. Chạm để cho phép không hạn chế.
+
+# A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
+t6ffb5a15 = Một thư mục ẩn riêng của shellwing trong Drive của tài khoản Google của bạn: mọi thiết bị đều đăng nhập bằng cùng một tài khoản. shellwing không thấy gì khác trong Drive của bạn, và những gì nó giữ ở đó đều được mã hoá.

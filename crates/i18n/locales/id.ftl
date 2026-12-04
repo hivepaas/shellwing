@@ -3178,8 +3178,8 @@ t47252d7a = Kunci rahasia
 # A hidden folder of shellwing's own in your Google account's Drive: you sign in in the browser, on each device with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t1497df80 = Folder tersembunyi milik shellwing sendiri di Drive akun Google Anda: Anda masuk di browser, di setiap perangkat dengan akun yang sama. shellwing tidak melihat apa pun lainnya di Drive Anda, dan yang disimpannya di sana terenkripsi.
 
-# Not on the phones yet.
-tdda7d94b = Belum tersedia di ponsel.
+# On Android too; not on the iPhone yet.
+t70d6cdf0 = Juga di Android; belum di iPhone.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Server shellwing yang dijalankan oleh Anda atau perusahaan Anda: Anda masuk di browser. Server menyimpan data Anda terenkripsi dan tidak pernah memiliki kunci Anda.
@@ -6112,6 +6112,15 @@ t45dffa07 = Tampilkan kunci pemulihan brankas
 # Not confirmed: the key stays hidden.
 t899a4de3 = Tidak dikonfirmasi: kunci tetap tersembunyi.
 
+# shellwing was not allowed its folder in Google Drive: sign in again and leave its box ticked
+t795937df = shellwing tidak diizinkan memakai foldernya di Google Drive: masuk lagi dan biarkan kotaknya tercentang
+
+# Google did not give a token: {e}
+t3897e44e = Google tidak memberikan token: { $e }
+
+# Google wants you to sign in again: Settings › Sync
+tdc03152b = Google meminta Anda masuk lagi: Pengaturan › Sinkronisasi
+
 # {n} session open | {n} sessions open
 t113905d0 =
     { $n ->
@@ -6138,3 +6147,6 @@ tbc0972ef = Tidak dibatasi: Android membiarkan sesi apa adanya.
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = Dioptimalkan: Android dapat menutup sesi di latar belakang. Ketuk untuk mengizinkan penggunaan tanpa batasan.
+
+# A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
+t6ffb5a15 = Folder tersembunyi milik shellwing sendiri di Drive akun Google Anda: setiap perangkat masuk dengan akun yang sama. shellwing tidak melihat apa pun lainnya di Drive Anda, dan yang disimpannya di sana terenkripsi.

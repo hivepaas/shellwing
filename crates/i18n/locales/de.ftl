@@ -3204,8 +3204,8 @@ t47252d7a = Secret Key
 # A hidden folder of shellwing's own in your Google account's Drive: you sign in in the browser, on each device with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t1497df80 = Ein versteckter Ordner nur für shellwing im Drive deines Google-Kontos: Du meldest dich im Browser an, auf jedem Gerät mit demselben Konto. shellwing sieht sonst nichts in deinem Drive, und was es dort speichert, ist verschlüsselt.
 
-# Not on the phones yet.
-tdda7d94b = Auf den Smartphones noch nicht.
+# On Android too; not on the iPhone yet.
+t70d6cdf0 = Auch auf Android; auf dem iPhone noch nicht.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Ein shellwing-Server, den du oder deine Firma betreibt: Du meldest dich im Browser an. Er speichert deine Daten verschlüsselt und hat nie deine Schlüssel.
@@ -6179,6 +6179,15 @@ t45dffa07 = Wiederherstellungsschlüssel des Tresors anzeigen
 # Not confirmed: the key stays hidden.
 t899a4de3 = Nicht bestätigt: Der Schlüssel bleibt verborgen.
 
+# shellwing was not allowed its folder in Google Drive: sign in again and leave its box ticked
+t795937df = shellwing durfte seinen Ordner in Google Drive nicht verwenden: Melde dich erneut an und lass das Kästchen dafür angehakt
+
+# Google did not give a token: {e}
+t3897e44e = Google hat kein Token gegeben: { $e }
+
+# Google wants you to sign in again: Settings › Sync
+tdc03152b = Google möchte, dass du dich erneut anmeldest: Einstellungen › Sync
+
 # {n} session open | {n} sessions open
 t113905d0 =
     { $n ->
@@ -6206,3 +6215,6 @@ tbc0972ef = Uneingeschränkt: Android lässt die Sitzungen in Ruhe.
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = Optimiert: Android kann die Sitzungen im Hintergrund schließen. Tippen, um uneingeschränkte Nutzung zu erlauben.
+
+# A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
+t6ffb5a15 = Ein versteckter Ordner nur für shellwing im Drive deines Google-Kontos: Jedes Gerät meldet sich mit demselben Konto an. shellwing sieht sonst nichts in deinem Drive, und was es dort speichert, ist verschlüsselt.

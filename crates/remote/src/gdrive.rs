@@ -23,7 +23,7 @@
 use std::collections::{BTreeMap, HashMap};
 use std::io;
 use std::sync::atomic::AtomicBool;
-use std::sync::{Mutex, MutexGuard};
+use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
 use reqwest::{Client, Method, RequestBuilder, Response, StatusCode};
@@ -48,6 +48,9 @@ const DESKTOP_SECRET: Option<&str> = option_env!("SHELLWING_GOOGLE_SECRET");
 
 /// How long before an access token runs out a new one is asked for.
 const ACCESS_MARGIN: Duration = Duration::from_secs(60);
+/// How long a token the platform gave is used before asking it again: it
+/// gives the one it holds while that is good, and a new one after.
+const PLATFORM_ACCESS_LIFE: Duration = Duration::from_secs(10 * 60);
 /// The most files asked for at a time, in a listing or the changes feed.
 const PAGE: u32 = 1000;
 /// Waits before asking again when Drive is busy (429, 5xx, a rate limit);
@@ -67,6 +70,29 @@ const FILE_FIELDS: &str = "id,title,etag,createdDate,modifiedDate,labels(trashed
 /// client's secret.
 pub fn offered() -> bool {
     DESKTOP_SECRET.is_some_and(|s| !s.is_empty())
+}
+
+/// Access tokens the platform gives, where the app signs in through it and
+/// keeps no refresh token of its own: Android, through Google Play services
+/// (docs/design/sync.md, Google Drive).
+pub trait AccessTokens: Send + Sync {
+    /// A token for `drive.appdata`. `again`: Drive refused the last one, so
+    /// not that one. Blocks: called off the UI thread.
+    fn access_token(&self, again: bool) -> io::Result<String>;
+}
+
+/// The platform's tokens, once it said it has them.
+static PLATFORM: Mutex<Option<Arc<dyn AccessTokens>>> = Mutex::new(None);
+
+/// Where a place with no refresh token gets its tokens.
+pub fn set_platform_tokens(tokens: Option<Arc<dyn AccessTokens>>) {
+    if let Ok(mut platform) = PLATFORM.lock() {
+        *platform = tokens;
+    }
+}
+
+fn platform_tokens() -> Option<Arc<dyn AccessTokens>> {
+    PLATFORM.lock().ok().and_then(|p| p.clone())
 }
 
 /// Where Google answers: its own addresses, or a fake one in the tests.
@@ -242,30 +268,50 @@ impl SignIn {
         let refresh = tokens
             .refresh_token
             .ok_or_else(|| io::Error::other("Google gave no token to keep"))?;
-        let request = http
-            .get(format!("{}/drive/v3/about", self.endpoints.api))
-            .query(&[("fields", "user(emailAddress,permissionId)")])
-            .bearer_auth(&tokens.access_token);
-        let answer = runtime
-            .block_on(async move { request.send().await })
-            .map_err(|e| io::Error::other(short(&e.to_string())))?;
-        if !answer.status().is_success() {
+        let account = whose(&runtime, &http, &self.endpoints, &tokens.access_token)?;
+        Ok((refresh, account))
+    }
+}
+
+/// Whose account an access token is, as Drive names it.
+fn whose(
+    runtime: &tokio::runtime::Runtime,
+    http: &Client,
+    endpoints: &Endpoints,
+    access_token: &str,
+) -> io::Result<Account> {
+    let request = http
+        .get(format!("{}/drive/v3/about", endpoints.api))
+        .query(&[("fields", "user(emailAddress,permissionId)")])
+        .bearer_auth(access_token);
+    let answer = runtime
+        .block_on(async move { request.send().await })
+        .map_err(|e| io::Error::other(short(&e.to_string())))?;
+    match answer.status() {
+        s if s.is_success() => {}
+        StatusCode::FORBIDDEN => return Err(not_allowed()),
+        s => {
             return Err(io::Error::other(format!(
                 "Google Drive answered {} when asked whose account it is",
-                answer.status().as_u16()
+                s.as_u16()
             )));
         }
-        let about: About = runtime
-            .block_on(async move { answer.json().await })
-            .map_err(|e| io::Error::other(short(&e.to_string())))?;
-        Ok((
-            refresh,
-            Account {
-                email: about.user.email_address,
-                id: about.user.permission_id,
-            },
-        ))
     }
+    let about: About = runtime
+        .block_on(async move { answer.json().await })
+        .map_err(|e| io::Error::other(short(&e.to_string())))?;
+    Ok(Account {
+        email: about.user.email_address,
+        id: about.user.permission_id,
+    })
+}
+
+/// Whose account `access_token` (the platform's, once signed in) is.
+/// Blocks: not for the UI thread.
+pub fn account(access_token: &str) -> io::Result<Account> {
+    let runtime = runtime()?;
+    let http = client(&runtime)?;
+    whose(&runtime, &http, &Endpoints::google(), access_token)
 }
 
 /// Takes back what this device was allowed: its refresh token stops working.
@@ -430,10 +476,20 @@ struct State {
 }
 
 /// The backend of the app's hidden folder in a Google account's Drive.
+/// How a [`Drive`] gets its access tokens.
+enum Auth {
+    /// From its own refresh token (desktop, iOS).
+    Refresh {
+        client: OAuthClient,
+        refresh_token: String,
+    },
+    /// From the platform (Android).
+    Platform(Arc<dyn AccessTokens>),
+}
+
 pub struct Drive {
     endpoints: Endpoints,
-    client: OAuthClient,
-    refresh_token: String,
+    auth: Auth,
     /// The account this place was signed in to; another is refused.
     account_id: String,
     runtime: tokio::runtime::Runtime,
@@ -447,27 +503,25 @@ const FRESH: Duration = Duration::from_secs(2);
 
 impl Drive {
     /// The desktop's. Making it does not reach Google yet.
+    /// With no refresh token, the platform's tokens ([`set_platform_tokens`]).
     pub fn open(refresh_token: &str, account_id: &str) -> io::Result<Drive> {
-        Drive::open_with(
-            Endpoints::google(),
-            OAuthClient::desktop()?,
-            refresh_token,
-            account_id,
-        )
+        let auth = match (refresh_token, platform_tokens()) {
+            ("", Some(tokens)) => Auth::Platform(tokens),
+            ("", None) => return Err(signed_out()),
+            (token, _) => Auth::Refresh {
+                client: OAuthClient::desktop()?,
+                refresh_token: token.to_string(),
+            },
+        };
+        Drive::open_with(Endpoints::google(), auth, account_id)
     }
 
-    fn open_with(
-        endpoints: Endpoints,
-        client_: OAuthClient,
-        refresh_token: &str,
-        account_id: &str,
-    ) -> io::Result<Drive> {
+    fn open_with(endpoints: Endpoints, auth: Auth, account_id: &str) -> io::Result<Drive> {
         let runtime = runtime()?;
         let http = client(&runtime)?;
         Ok(Drive {
             endpoints,
-            client: client_,
-            refresh_token: refresh_token.to_string(),
+            auth,
             account_id: account_id.to_string(),
             runtime,
             http,
@@ -499,16 +553,30 @@ impl Drive {
     }
 
     /// An access token, a new one once it is about to run out.
-    fn access(&self) -> io::Result<String> {
-        if let Some((token, until)) = &self.state()?.access
+    /// `again`: Drive refused the one kept.
+    fn access(&self, again: bool) -> io::Result<String> {
+        if !again
+            && let Some((token, until)) = &self.state()?.access
             && Instant::now() < *until
         {
             return Ok(token.clone());
         }
+        let (client, refresh_token) = match &self.auth {
+            Auth::Refresh {
+                client,
+                refresh_token,
+            } => (client, refresh_token),
+            Auth::Platform(tokens) => {
+                let token = tokens.access_token(again)?;
+                // Google's last an hour; the platform renews them itself.
+                self.state()?.access = Some((token.clone(), Instant::now() + PLATFORM_ACCESS_LIFE));
+                return Ok(token);
+            }
+        };
         let answer = self.send(self.http.post(&self.endpoints.token).form(&[
-            ("client_id", self.client.id.as_str()),
-            ("client_secret", self.client.secret.as_str()),
-            ("refresh_token", self.refresh_token.as_str()),
+            ("client_id", client.id.as_str()),
+            ("client_secret", client.secret.as_str()),
+            ("refresh_token", refresh_token.as_str()),
             ("grant_type", "refresh_token"),
         ]))?;
         if !answer.status().is_success() {
@@ -547,10 +615,10 @@ impl Drive {
         };
         let mut waits = BUSY_WAITS.iter();
         loop {
-            let mut answer = attempt(self.access()?)?;
+            let mut answer = attempt(self.access(false)?)?;
             if answer.status() == StatusCode::UNAUTHORIZED {
                 self.state()?.access = None;
-                answer = attempt(self.access()?)?;
+                answer = attempt(self.access(true)?)?;
             }
             if !busy(&answer) {
                 return Ok(answer);

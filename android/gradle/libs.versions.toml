@@ -12,6 +12,8 @@ coroutines = "1.11.0"
 jna = "5.19.1"
 # Must be the version of rustls-platform-verifier-android in Cargo.lock.
 rustlsPlatformVerifier = "0.2.0"
+# Google Drive: signing in through Google Play services (AuthorizationClient).
+playServicesAuth = "22.0.0"
 
 [libraries]
 compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
@@ -28,6 +30,7 @@ fragment = { group = "androidx.fragment", name = "fragment", version.ref = "frag
 coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 jna = { group = "net.java.dev.jna", name = "jna", version.ref = "jna" }
 rustls-platform-verifier = { group = "org.rustls", name = "rustls-platform-verifier", version.ref = "rustlsPlatformVerifier" }
+play-services-auth = { group = "com.google.android.gms", name = "play-services-auth", version.ref = "playServicesAuth" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

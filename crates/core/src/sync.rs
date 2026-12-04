@@ -105,10 +105,11 @@ pub fn resolve(place: &SyncPlace, vault: &Vault) -> shellwing_vault::Result<Plac
             // In every commit: the random id, not the computer's name.
             device: vault.device_id().to_string(),
         },
+        // None on Android: Google Play services gives the tokens there.
         SyncPlace::GoogleDrive(g) => Place::GoogleDrive {
             account: g.account.clone(),
             account_id: g.account_id.clone(),
-            refresh_token: secret()?,
+            refresh_token: token()?,
         },
     })
 }

@@ -63,8 +63,14 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.app.Activity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import com.hivepaas.shellwing.AppModel
+import com.hivepaas.shellwing.GoogleDrive
 import com.hivepaas.shellwing.core.Connected
+import com.hivepaas.shellwing.core.GoogleAccount
 import com.hivepaas.shellwing.core.Pairing
 import com.hivepaas.shellwing.core.Place
 import com.hivepaas.shellwing.core.Shellwing
@@ -155,6 +161,7 @@ private fun Started(key: String, onDone: () -> Unit) {
 /** Where it syncs, how it went, and the devices asking to join. */
 @Composable
 private fun Syncing(model: AppModel, status: SyncStatus) {
+    val context = LocalContext.current
     var stopping by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Labeled(tr("Place"), status.said ?: "")
@@ -202,6 +209,7 @@ private fun Syncing(model: AppModel, status: SyncStatus) {
             confirmButton = {
                 TextButton(onClick = {
                     stopping = false
+                    (status.place as? Place.GoogleDrive)?.let { GoogleDrive.revoke(context, it.account) }
                     try {
                         model.core?.stopSync()
                     } catch (e: Exception) {
@@ -262,13 +270,14 @@ private fun Pairing(model: AppModel, pairing: Pairing) {
     }
 }
 
-private enum class Kind(val label: String) { WebDav("WebDAV"), S3("S3"), Git("Git") }
+private enum class Kind(val label: String) { GoogleDrive("Google Drive"), WebDav("WebDAV"), S3("S3"), Git("Git") }
 
 /** Choosing a place, connecting, and joining what is there; while this phone asks to join, how that goes. */
 @Composable
 private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Unit) {
     val scope = rememberCoroutineScope()
-    var kind by rememberSaveable { mutableStateOf(Kind.WebDav) }
+    val context = LocalContext.current
+    var kind by rememberSaveable { mutableStateOf(Kind.GoogleDrive) }
     var url by rememberSaveable { mutableStateOf("") }
     var user by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -288,6 +297,8 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
     var other by remember { mutableStateOf<Pair<Place, Boolean>?>(null) }
     var joinKey by remember { mutableStateOf("") }
     var joinPassphrase by remember { mutableStateOf("") }
+    /** Signed in to another Google account than this vault's before: to confirm. */
+    var anotherAccount by remember { mutableStateOf<GoogleAccount?>(null) }
     if (pairing != null) {
         Pairing(model, pairing)
         return
@@ -309,12 +320,108 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
         }
     }
 
+    /** Connects to `p`: started there (the recovery key to show), or another device's vault to join. */
+    fun connectTo(p: Place, secret: String?) {
+        val core = model.core ?: return
+        busy = true
+        problem = null
+        scope.launch {
+            try {
+                when (val found = withContext(Dispatchers.IO) { core.connectSync(p, secret) }) {
+                    is Connected.Started -> onStarted(found.recoveryKey)
+                    is Connected.Other -> other = p to found.passphrase
+                }
+            } catch (e: Exception) {
+                problem = e.said()
+            }
+            busy = false
+            model.refreshSync()
+        }
+    }
+
+    /** Signed in: whose account, then connected (asked first if it is not this vault's of before). */
+    fun signedIn(token: String) {
+        val core = model.core ?: return
+        busy = true
+        problem = null
+        scope.launch {
+            try {
+                val account = withContext(Dispatchers.IO) { core.googleAccount(token) }
+                val before = core.googleAccountBefore()
+                busy = false
+                if (before != null && before != account.id) {
+                    anotherAccount = account
+                } else {
+                    connectTo(Place.GoogleDrive(account.email, account.id), null)
+                }
+            } catch (e: Exception) {
+                problem = e.said()
+                busy = false
+            }
+        }
+    }
+
+    val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { r ->
+        if (r.resultCode != Activity.RESULT_OK) {
+            busy = false
+            return@rememberLauncherForActivityResult
+        }
+        try {
+            signedIn(GoogleDrive.fromIntent(context, r.data))
+        } catch (e: Exception) {
+            problem = e.said()
+            busy = false
+        }
+    }
+
+    fun signInWithGoogle() {
+        busy = true
+        problem = null
+        GoogleDrive.signIn(
+            context,
+            onAnswer = { a ->
+                when (a) {
+                    is GoogleDrive.Answer.Token -> signedIn(a.token)
+                    is GoogleDrive.Answer.Ask -> consent.launch(IntentSenderRequest.Builder(a.intent.intentSender).build())
+                }
+            },
+            onFailed = { e ->
+                problem = e.said()
+                busy = false
+            },
+        )
+    }
+
+    anotherAccount?.let { account ->
+        AlertDialog(
+            onDismissRequest = { anotherAccount = null },
+            title = { Text(tr("This vault synced with another Google account here")) },
+            text = {
+                Text(
+                    tr(
+                        "Your devices sync through one Google account's Drive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.",
+                        "account" to account.email,
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    anotherAccount = null
+                    connectTo(Place.GoogleDrive(account.email, account.id), null)
+                }) { Text(tr("Use {account}", "account" to account.email)) }
+            },
+            dismissButton = { TextButton(onClick = { anotherAccount = null }) { Text(tr("Cancel")) } },
+        )
+    }
+
     val place: Pair<Place, String?> = when (kind) {
+        Kind.GoogleDrive -> Place.GoogleDrive("", "") to null
         Kind.WebDav -> Place.WebDav(url.trim(), user) to password.ifEmpty { null }
         Kind.S3 -> Place.S3(endpoint.trim(), region.trim(), bucket.trim(), prefix.trim(), accessKey.trim()) to secretKey
         Kind.Git -> Place.Git(repository.trim(), branch.trim(), tokenUser.trim()) to token
     }
     val ready = when (kind) {
+        Kind.GoogleDrive -> false
         Kind.WebDav -> url.isNotBlank()
         Kind.S3 -> endpoint.isNotBlank() && bucket.isNotBlank() && accessKey.isNotBlank() && secretKey.isNotBlank()
         Kind.Git -> repository.trim().startsWith("https://") && token.isNotEmpty()
@@ -357,6 +464,9 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
                     }
                 }
                 when (kind) {
+                    Kind.GoogleDrive -> {
+                        Hint(tr("A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted."))
+                    }
                     Kind.WebDav -> {
                         PlainField(tr("Where"), url, type = KeyboardType.Uri, placeholder = "https://cloud.example.com/remote.php/dav/files/me/shellwing") { url = it }
                         PlainField(tr("User"), user) { user = it }
@@ -377,25 +487,15 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
                         PlainField(tr("The token's user"), tokenUser) { tokenUser = it }
                     }
                 }
-                Button(onClick = {
-                    val (p, secret) = place
-                    val core = model.core ?: return@Button
-                    busy = true
-                    problem = null
-                    scope.launch {
-                        try {
-                            when (val found = withContext(Dispatchers.IO) { core.connectSync(p, secret) }) {
-                                is Connected.Started -> onStarted(found.recoveryKey)
-                                is Connected.Other -> other = p to found.passphrase
-                            }
-                        } catch (e: Exception) {
-                            problem = e.said()
-                        }
-                        busy = false
-                        model.refreshSync()
-                    }
-                }, enabled = ready && !busy) { Text(tr("Connect")) }
-                Hint(
+                if (kind == Kind.GoogleDrive) {
+                    Button(onClick = ::signInWithGoogle, enabled = !busy) { Text(tr("Sign in with Google")) }
+                } else {
+                    Button(onClick = {
+                        val (p, secret) = place
+                        connectTo(p, secret)
+                    }, enabled = ready && !busy) { Text(tr("Connect")) }
+                }
+                if (kind != Kind.GoogleDrive) Hint(
                     if (kind == Kind.Git) {
                         tr("A private repository on GitHub, GitLab, Gitea or your own server, by its https:// address, with a token that may push there (on GitHub, a fine-grained token with Contents: read and write). Each change is a commit. The token is kept in this phone's vault.")
                     } else {
