@@ -409,7 +409,7 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
             onDismissRequest = { startingOver = null },
             title = { Text(tr("Delete the vault at {place}?", "place" to placeName(p))) },
             text = {
-                Text(tr("It is deleted for every device. Stop syncing on the devices that sync there first: otherwise they put theirs back at their next sync. What each device holds stays on it."))
+                Text(tr("It is deleted for every device. The devices that sync there stop syncing, and join the vault from here again. What each device holds stays on it."))
             },
             confirmButton = {
                 TextButton(onClick = {

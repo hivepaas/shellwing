@@ -4573,6 +4573,9 @@ t6b22b8e8 = Seseorang kehilangan akses ke { $name }: kuncinya sudah diganti. Gan
 # Somebody lost access to {name}: its key is replaced.
 t189f91dc = Seseorang kehilangan akses ke { $name }: kuncinya sudah diganti.
 
+# Another device started over at {place}: this device stopped syncing there. Connect again in Settings › Sync to join the vault there.
+tc6181798 = Perangkat lain memulai ulang di { $place }: perangkat ini berhenti menyinkronkan ke sana. Hubungkan lagi di Pengaturan › Sinkronisasi untuk bergabung dengan brankas di sana.
+
 # Sync: {e}
 t8cb8c8c3 = Sinkronisasi: { $e }
 
@@ -4750,8 +4753,8 @@ t5164c9f1 = Hentikan sinkronisasi di perangkat yang menyinkronkan ke sana, hapus
 # {folder} holds a vault from another device: join it
 t3ef84906 = { $folder } berisi brankas dari perangkat lain: bergabunglah
 
-# It is deleted for every device. Stop syncing on the devices that sync there first: otherwise they put theirs back at their next sync. What each device holds stays on it.
-tebb3387c = Brankas dihapus untuk setiap perangkat. Hentikan dulu sinkronisasi di perangkat yang menyinkronkan ke sana: jika tidak, perangkat itu akan mengunggah brankasnya lagi pada sinkronisasi berikutnya. Yang ada di setiap perangkat tetap tersimpan di perangkat itu.
+# It is deleted for every device. The devices that sync there stop syncing, and join the vault from here again. What each device holds stays on it.
+t4724ef65 = Brankas dihapus untuk setiap perangkat. Perangkat yang menyinkronkan ke sana berhenti, lalu bergabung lagi dengan brankas dari sini. Yang ada di setiap perangkat tetap tersimpan di perangkat itu.
 
 # Delete and start over
 t09c44b27 = Hapus dan mulai ulang
@@ -5355,6 +5358,9 @@ t847f4536 = frasa sandi { $path }
 
 # A full-screen program is running: leave it, then try again.
 t1dca493f = Program layar penuh sedang berjalan: keluar darinya, lalu coba lagi.
+
+# Another device started over at {place}: this phone stopped syncing there. Connect again to join the vault there.
+tcf615a6b = Perangkat lain memulai ulang di { $place }: ponsel ini berhenti menyinkronkan ke sana. Hubungkan lagi untuk bergabung dengan brankas di sana.
 
 # The vault is locked: open it in Settings, under Vault.
 t7c6654d9 = Brankas terkunci: buka di Pengaturan, pada Brankas.

@@ -4573,6 +4573,9 @@ t6b22b8e8 = 有人已失去 { $name } 的存取權：其金鑰已更換。請變
 # Somebody lost access to {name}: its key is replaced.
 t189f91dc = 有人已失去 { $name } 的存取權：其金鑰已更換。
 
+# Another device started over at {place}: this device stopped syncing there. Connect again in Settings › Sync to join the vault there.
+tc6181798 = 另一部裝置已在 { $place } 重新開始:此裝置已停止同步到那裡。請在「設定 › 同步」中重新連線,以加入那裡的保險庫。
+
 # Sync: {e}
 t8cb8c8c3 = 同步：{ $e }
 
@@ -4750,8 +4753,8 @@ t5164c9f1 = 請在同步到那裡的裝置上停止同步,刪除那裡的 shellw
 # {folder} holds a vault from another device: join it
 t3ef84906 = { $folder } 中有另一台裝置的保險庫：加入它
 
-# It is deleted for every device. Stop syncing on the devices that sync there first: otherwise they put theirs back at their next sync. What each device holds stays on it.
-tebb3387c = 它會對所有裝置刪除。請先在同步到那裡的裝置上停止同步:否則它們會在下次同步時把自己的放回去。每部裝置上的內容仍會保留在該裝置上。
+# It is deleted for every device. The devices that sync there stop syncing, and join the vault from here again. What each device holds stays on it.
+t4724ef65 = 它會對所有裝置刪除。同步到那裡的裝置會停止同步,並從這裡重新加入保險庫。每部裝置上的內容仍會保留在該裝置上。
 
 # Delete and start over
 t09c44b27 = 刪除並重新開始
@@ -5355,6 +5358,9 @@ t847f4536 = { $path } 的密碼片語
 
 # A full-screen program is running: leave it, then try again.
 t1dca493f = 正在執行全螢幕程式：請先離開它，然後再試一次。
+
+# Another device started over at {place}: this phone stopped syncing there. Connect again to join the vault there.
+tcf615a6b = 另一部裝置已在 { $place } 重新開始:此手機已停止同步到那裡。請重新連線,以加入那裡的保險庫。
 
 # The vault is locked: open it in Settings, under Vault.
 t7c6654d9 = 保險庫已鎖定：請在「設定」的「保險庫」中開啟。

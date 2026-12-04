@@ -196,6 +196,8 @@ struct Sides {
     /// The store's files sealed with an older key than the space's current
     /// one (a collection's key replaced), to seal again.
     stale: BTreeSet<String>,
+    /// The personal space's files its key does not open.
+    unreadable: usize,
 }
 
 /// A record's state on one side of a merge.
@@ -394,6 +396,10 @@ pub struct SyncReport {
     pub copies: Vec<String>,
     /// How each collection served there went (a shellwing server).
     pub collections: Vec<crate::CollectionOutcome>,
+    /// Records there this vault's key does not open, left alone: one a
+    /// device of the vault that was there before wrote as this one started
+    /// over (docs/design/sync.md), or one damaged.
+    pub unreadable: usize,
 }
 
 /// Whether a store already holds a vault, and whose.
@@ -445,6 +451,12 @@ impl Vault {
             FolderState::Ours => return Ok(rk),
             FolderState::Empty => {}
         }
+        b.write(FORMAT, &self.new_format(&rk)?)?;
+        Ok(rk)
+    }
+
+    /// `format.json` of this vault, starting at a place.
+    fn new_format(&self, rk: &RecoveryKey) -> Result<Vec<u8>> {
         let format = Format {
             format: 1,
             space: SPACE.into(),
@@ -457,30 +469,29 @@ impl Vault {
             )?),
             passphrase: None,
         };
-        b.write(FORMAT, &serde_json::to_vec_pretty(&format)?)?;
-        Ok(rk)
+        Ok(serde_json::to_vec_pretty(&format)?)
     }
 
-    /// Starts again at a place another vault syncs in: what that vault keeps
-    /// there (its records, images, pairing and `format.json`) is removed,
-    /// then this vault starts syncing there, with its recovery key. Devices
-    /// still syncing there put theirs back at their next sync unless they
-    /// stopped first; what each device holds of its own stays on it.
+    /// Starts again at a place another vault syncs in: this vault's
+    /// `format.json` is written over that one's, then what that vault keeps
+    /// there (its records, images, pairing) is removed. Gives this vault's
+    /// recovery key.
+    ///
+    /// The new `format.json` first: from their next round on, devices still
+    /// syncing the old vault there find another one and stop (they have to
+    /// join this one), and the place is never empty for one of them to start
+    /// its own in. A record one of them wrote meanwhile is not this vault's
+    /// and is left alone ([`SyncReport::unreadable`]). What each device holds
+    /// stays on it.
     pub fn start_over(&self, b: &dyn Backend) -> Result<RecoveryKey> {
+        let rk = self.recovery_key_or_new()?;
+        b.write(FORMAT, &self.new_format(&rk)?)?;
         for dir in [RECORDS, ATTACHMENTS, crate::pairing::DIR] {
             for name in b.list(dir)? {
                 b.remove(&format!("{dir}/{name}"))?;
             }
         }
-        // A place that kept several (Drive's leftovers) shows the next one
-        // once one is gone.
-        for _ in 0..8 {
-            if b.read(FORMAT)?.is_none() {
-                break;
-            }
-            b.remove(FORMAT)?;
-        }
-        self.start_sync(b)
+        Ok(rk)
     }
 
     /// Takes the space key of the vault in `b`, opened with its recovery key,
@@ -646,8 +657,12 @@ impl Vault {
             remote,
             local,
             stale,
+            unreadable,
         } = self.sides(b, &personal)?;
-        let mut report = SyncReport::default();
+        let mut report = SyncReport {
+            unreadable,
+            ..SyncReport::default()
+        };
         // Images first: those the notes here refer to that the store lacks,
         // so no device finds a note before its images
         // (docs/design/note-images.md). This also puts back one that went
@@ -689,6 +704,7 @@ impl Vault {
                 remote,
                 local,
                 stale,
+                unreadable,
             },
             true,
             &mut report,
@@ -746,6 +762,7 @@ impl Vault {
         // Remote versions of each record, with the files they came from.
         let mut remote: BTreeMap<String, Vec<(String, Version)>> = BTreeMap::new();
         let mut stale = BTreeSet::new();
+        let mut unreadable = 0;
         let current = self.space_version(space)?;
         for name in b.list(RECORDS)? {
             let Some(id) = file_id(&name).map(str::to_string) else {
@@ -754,8 +771,15 @@ impl Vault {
             let Some(bytes) = b.read(&format!("{RECORDS}/{name}"))? else {
                 continue;
             };
-            let Some((kind, version)) = self.version_in(space, &id, &bytes)? else {
-                continue;
+            let (kind, version) = match self.version_in(space, &id, &bytes) {
+                Ok(Some(found)) => found,
+                Ok(None) => continue,
+                // Not this vault's: left there, and the rest synced.
+                Err(Error::Decrypt) if matches!(space, Space::Personal) => {
+                    unreadable += 1;
+                    continue;
+                }
+                Err(e) => return Err(e),
             };
             if serde_json::from_slice::<Envelope>(&bytes)
                 .is_ok_and(|e| e.data.is_some() && e.key < current)
@@ -784,6 +808,7 @@ impl Vault {
             remote,
             local,
             stale,
+            unreadable,
         })
     }
 
@@ -803,6 +828,7 @@ impl Vault {
             mut remote,
             mut local,
             stale,
+            ..
         } = sides;
         // The images the notes refer to once merged, to fetch the missing.
         let mut used: BTreeSet<String> = BTreeSet::new();
@@ -1167,9 +1193,44 @@ mod tests {
         let password = |v: &Vault, t: &str| v.password(t).expect("read").map(|p| p.to_string());
         assert_eq!(password(&c, "deploy@new").as_deref(), Some("from-b"));
         assert_eq!(password(&c, "deploy@old"), None, "A's records went");
-        // A's own copy stays; at the place, it is another vault now.
+        // A's own copy stays; at the place, it is another vault now, and A
+        // syncing there is refused: it writes nothing more.
         assert_eq!(password(&a, "deploy@old").as_deref(), Some("from-a"));
         assert_eq!(a.folder_state(&folder).expect("state"), FolderState::Other);
+        a.set_password("deploy@later", "late").expect("save");
+        assert!(matches!(a.sync(&folder), Err(Error::OtherVault)));
+
+        // A record A sealed as B started over (its round was under way):
+        // left alone, and the rest syncs.
+        let stray = a_record_of(&a);
+        std::fs::write(
+            dir.join("shared/shellwing/records").join(&stray.0),
+            &stray.1,
+        )
+        .expect("stray");
+        let report = b.sync(&folder).expect("sync b with a stray");
+        assert_eq!(report.unreadable, 1);
+        assert_eq!(password(&b, "deploy@later"), None);
+    }
+
+    /// A record file of `v`, as it would write one: its name and bytes,
+    /// sealed with `v`'s key.
+    fn a_record_of(v: &Vault) -> (String, Vec<u8>) {
+        let elsewhere = temp("a-record-of");
+        let folder = Folder::new(&elsewhere);
+        v.start_sync(&folder).expect("start");
+        v.sync(&folder).expect("sync");
+        let name = folder
+            .list(RECORDS)
+            .expect("list")
+            .into_iter()
+            .next()
+            .expect("a record");
+        let bytes = folder
+            .read(&format!("{RECORDS}/{name}"))
+            .expect("read")
+            .expect("there");
+        (name, bytes)
     }
 
     #[test]

@@ -2805,7 +2805,7 @@ impl Workspace {
                 self.last_synced = Some(std::time::SystemTime::now());
                 self.reload_collections(cx);
             }
-            SyncEvent::Failed(_) => self.syncing = false,
+            SyncEvent::Failed(_) | SyncEvent::Replaced(_) => self.syncing = false,
             _ => {}
         }
         self.on_sync_event(ev, cx);
@@ -2879,6 +2879,19 @@ impl Workspace {
                     };
                     self.say(Notice::warn(text), KEPT_NOTICE, cx);
                 }
+            }
+            // Started over from another device: the worker stopped there,
+            // and so does config.toml; joining again is a Connect away.
+            SyncEvent::Replaced(place) => {
+                self.keep_sync_place(None, cx);
+                self.say(
+                    Notice::warn(tr!(
+                        "Another device started over at {place}: this device stopped syncing there. Connect again in Settings › Sync to join the vault there.",
+                        place = crate::syncing::describe(&place)
+                    )),
+                    KEPT_NOTICE,
+                    cx,
+                );
             }
             SyncEvent::Failed(e) => {
                 if self.sync_error.as_ref() != Some(&e) {
@@ -3458,6 +3471,12 @@ impl Workspace {
         self.show_palette(palette, false, window, cx);
     }
 
+    /// When the last sync went well (UI tests).
+    #[cfg(all(test, feature = "ui-tests"))]
+    pub fn last_synced_for_tests(&self) -> Option<std::time::SystemTime> {
+        self.last_synced
+    }
+
     /// The join step for `place`, as connecting to it shows it (UI tests:
     /// a Google Drive place cannot be reached there).
     #[cfg(all(test, feature = "ui-tests"))]
@@ -3485,7 +3504,7 @@ impl Workspace {
         self.prompting = true;
         let at = crate::syncing::describe(&place);
         let detail = tr!(
-            "It is deleted for every device. Stop syncing on the devices that sync there first: otherwise they put theirs back at their next sync. What each device holds stays on it."
+            "It is deleted for every device. The devices that sync there stop syncing, and join the vault from here again. What each device holds stays on it."
         );
         let (cancel, delete) = (tr!("Cancel"), tr!("Delete and start over"));
         let answer = window.prompt(
