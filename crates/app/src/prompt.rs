@@ -106,7 +106,15 @@ impl Render for AppPrompt {
         };
         // Cancel first, at the left of the row; the main answer last. The
         // one Enter presses is drawn as the main one.
-        let mut buttons = div().flex().justify_end().gap(px(8.)).pt(px(4.));
+        // A long label (an address in it) goes to a row of its own rather
+        // than past the card.
+        let mut buttons = div()
+            .debug_selector(|| "prompt-buttons".into())
+            .flex()
+            .flex_wrap()
+            .justify_end()
+            .gap(px(8.))
+            .pt(px(4.));
         for ix in self.order() {
             let label = self.actions[ix].label().to_string();
             let id = format!("prompt-{ix}");
@@ -140,7 +148,12 @@ impl Render for AppPrompt {
                 )
             })
             .child(
+                // Wrapped within the card: a flex child takes the width of
+                // its text unless allowed to shrink.
                 div()
+                    .debug_selector(|| "prompt-title".into())
+                    .flex_1()
+                    .min_w_0()
                     .text_size(ui(16.))
                     .font_weight(FontWeight::SEMIBOLD)
                     .child(self.message.clone()),
