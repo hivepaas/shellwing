@@ -90,6 +90,36 @@ scenario!(
 );
 
 scenario!(
+    /// A long question and a long answer stay inside the card: the title
+    /// wraps, and the buttons go to a row of their own.
+    a_long_question_stays_in_its_card,
+    |ui| {
+        ui.cx.update(|cx| cx.set_prompt_builder(crate::prompt::render));
+        ui.open();
+        ui.ws(|_, window, cx| {
+            let answer = window.prompt(
+                gpui::PromptLevel::Warning,
+                "This vault synced with another Google account here",
+                Some("Your devices sync through one Google account's Drive."),
+                &["Cancel", "Use someone.with.a.rather.long.address@example.com"],
+                cx,
+            );
+            // Kept: dropped, the question would go.
+            std::mem::forget(answer);
+        });
+        ui.wait_until("the question", |ui| ui.find("prompt-card").is_some());
+        let card = ui.bounds("prompt-card");
+        for part in ["prompt-title", "prompt-buttons"] {
+            let b = ui.bounds(part);
+            assert!(
+                b.right() <= card.right() && b.bottom() <= card.bottom(),
+                "{part} {b:?} goes past the card {card:?}"
+            );
+        }
+    }
+);
+
+scenario!(
     /// While the app's own question is up, nothing under it takes a click or
     /// a key: clicked, the terminal does not get what is typed after, and the
     /// question keeps Escape.
