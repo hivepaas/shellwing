@@ -332,7 +332,10 @@ struct Opened {
     db: Connection,
     device: String,
     newest: Option<String>,
-    has_records: bool,
+    /// Anything the account key keeps that its loss would lose: a record,
+    /// an attachment, a device's secret (sync's place) or a collection's
+    /// key. A vault that holds none is as good as new.
+    holds: bool,
 }
 
 /// What a record holds, without the secret itself.
@@ -627,7 +630,7 @@ impl Vault {
         let lock = |o: &Opened, err: Error| -> Error {
             match Self::wrapped_account(&o.db, "passphrase") {
                 Ok(Some(_)) => Error::Locked(Lock::Passphrase),
-                _ if !o.has_records => Error::Locked(Lock::New),
+                _ if !o.holds => Error::Locked(Lock::New),
                 _ => match Self::wrapped_account(&o.db, "recovery") {
                     Ok(Some(_)) => Error::Locked(Lock::Recovery),
                     _ => err,
@@ -641,10 +644,13 @@ impl Vault {
                 a
             }
             Ok(Some(_)) => return Err(Error::Keychain("the stored key has the wrong size".into())),
-            Ok(None) if o.has_records || Self::wrapped_account(&o.db, "passphrase")?.is_some() => {
+            Ok(None) if o.holds || Self::wrapped_account(&o.db, "passphrase")?.is_some() => {
                 return Err(lock(&o, Error::KeyMissing));
             }
+            // A first run, or a vault that holds nothing whose key the
+            // keychain lost (a phone restored): a new one.
             Ok(None) => {
+                Self::start_over(&o)?;
                 let a = Zeroizing::new(random::<KEY_LEN>()?);
                 if let Err(e) = keys.save(&a[..]) {
                     return Err(lock(&o, Error::Keychain(e)));
@@ -669,9 +675,10 @@ impl Vault {
             }
             Unlock::Passphrase(_) | Unlock::Presence(_) => Self::account_by(&o.db, &how)?,
             Unlock::NewPassphrase(p) => {
-                if o.has_records || Self::wrapped_account(&o.db, "passphrase")?.is_some() {
+                if o.holds || Self::wrapped_account(&o.db, "passphrase")?.is_some() {
                     return Err(Error::Locked(Lock::Passphrase));
                 }
+                Self::start_over(&o)?;
                 let a = Zeroizing::new(random::<KEY_LEN>()?);
                 Self::wrap_with_passphrase(&o.db, &a, p)?;
                 a
@@ -950,14 +957,26 @@ impl Vault {
         };
         let newest: Option<String> =
             db.query_row("SELECT MAX(hlc) FROM records", [], |r| r.get(0))?;
-        let has_records: bool =
-            db.query_row("SELECT EXISTS(SELECT 1 FROM records)", [], |r| r.get(0))?;
+        let holds: bool = db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM records) OR EXISTS(SELECT 1 FROM attachments)
+                OR EXISTS(SELECT 1 FROM keys WHERE id LIKE 'device:%' OR id LIKE 'col:%')",
+            [],
+            |r| r.get(0),
+        )?;
         Ok(Opened {
             db,
             device,
             newest,
-            has_records,
+            holds,
         })
+    }
+
+    /// Forgets the keys of a vault that holds nothing (see [`Opened::holds`]),
+    /// before a new account key: those it had wrapped open with it no more.
+    fn start_over(o: &Opened) -> Result<()> {
+        debug_assert!(!o.holds);
+        o.db.execute("DELETE FROM keys", [])?;
+        Ok(())
     }
 
     /// The vault, from its database and its account key.
@@ -2376,6 +2395,60 @@ mod tests {
         );
         drop(v);
         Vault::open(&path, &fresh).expect("the key is back in the keychain");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A vault that holds nothing yet, whose key the keychain lost (a phone
+    /// restored before anything was saved): a new one, not a vault that
+    /// opens with no key at all. One that holds a device's secret (sync's
+    /// place) waits for its recovery key.
+    #[test]
+    fn an_empty_vault_whose_key_was_lost_starts_over() {
+        let dir =
+            std::env::temp_dir().join(format!("shellwing-vault-empty-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let path = dir.join("vault.db");
+        let v = Vault::open(&path, &MemoryKeys::default()).expect("open");
+        let old = v.recovery_key().expect("rk").expect("made on open");
+        drop(v);
+
+        let fresh = MemoryKeys::default();
+        let v = Vault::open(&path, &fresh).expect("a new vault");
+        assert!(v.kept_in(&fresh));
+        let rk = v.recovery_key().expect("rk").expect("a new one");
+        assert_ne!(rk.to_string(), old.to_string());
+        v.set_password("u@h:22", "hunter2").expect("save");
+        drop(v);
+        Vault::open(&path, &fresh).expect("opens again");
+
+        // Without a keychain: a passphrase makes the new one.
+        let path = dir.join("nokeychain.db");
+        drop(Vault::open(&path, &MemoryKeys::default()).expect("open"));
+        assert_eq!(locked(Vault::open(&path, &NoKeychain)), Lock::New);
+        Vault::unlock(
+            &path,
+            &NoKeychain,
+            Unlock::NewPassphrase("correct horse battery"),
+        )
+        .expect("made");
+
+        // A device's secret is something to keep.
+        let path = dir.join("device.db");
+        let v = Vault::open(&path, &MemoryKeys::default()).expect("open");
+        v.set_device_secret("sync-place", Some("token"))
+            .expect("secret");
+        let rk = v.recovery_key().expect("rk").expect("made on open");
+        drop(v);
+        let fresh = MemoryKeys::default();
+        assert_eq!(locked(Vault::open(&path, &fresh)), Lock::Recovery);
+        let v = Vault::unlock(&path, &fresh, Unlock::RecoveryKey(&rk.to_string())).expect("rk");
+        assert_eq!(
+            v.device_secret("sync-place")
+                .expect("read")
+                .as_deref()
+                .map(|s| s.as_str()),
+            Some("token")
+        );
         let _ = std::fs::remove_dir_all(&dir);
     }
 
