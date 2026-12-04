@@ -148,7 +148,7 @@ counter and the device id.
 | Git (GitHub, GitLab, Gitea, any host) | Developers | Private repo URL; git signs in (token optional) | Rejected push | Medium (the system's `git`) |
 | S3-compatible (AWS, R2, B2, MinIO, Wasabi) | Self-hosters | Endpoint, bucket, keys | `If-Match` | Low ([OpenDAL](https://opendal.apache.org)) |
 | WebDAV (Nextcloud, Synology, Koofr) | Self-hosters | URL, user, password | ETag | Low (OpenDAL) |
-| Google Drive | Everyone | Sign in with Google | Weak (see below) | Medium: OAuth app registered (Testing), backend designed below |
+| Google Drive | Everyone | Sign in with Google | `If-Match` (Drive API v2); a new name is not guarded | Medium: OAuth app registered (Testing), backend designed below |
 | OneDrive, Dropbox | Everyone | OAuth sign-in | Weak | Medium: shellwing must register an OAuth app with each |
 | shellwing cloud | Paying users | Wing account sign-in | Full | High (server + portal) |
 | shellwing-server, self-hosted | Teams, self-hosters | URL + sign-in | Full | Shared with the cloud ([teams.md](teams.md)) |
@@ -297,20 +297,30 @@ folder to choose, no desktop Drive app, no keys to type.
 
 ### The backend
 
-Our own client of the Drive v3 REST API over `reqwest` (already in
+Our own client of the Drive REST API over `reqwest` (already in
 `crates/remote`), not OpenDAL's `gdrive` service: that one maps paths to
 folders with a lookup per path, picks one file at random where two share a
 name, has no listing of changes, and refreshes tokens itself, which Android
 cannot use (below).
 
+- **v2 where it has ETags, v3 for the rest.** Only Drive API v2 honours
+  `If-Match` (below), and only v2 gives a file's ETag: in a listing, in the
+  changes feed, and in the answer to a write. So listing, the changes feed
+  and writes over a file go through v2; creating, reading, deleting and
+  `about.get` through v3. Should Google retire v2, `replace` writes as a
+  folder does and the engine's merge keeps it right, as for a folder.
 - **Names to ids.** Drive addresses files by id, and two files may share a
-  name. The backend keeps a map of name to ids, built by one full listing
-  (`files.list`, `spaces=appDataFolder`, 1000 a page, fields `id, name,
-  version, md5Checksum`), then kept up to date with `changes.list` from the
-  token the listing started at.
-- **A round with nothing new** costs one `changes.list` call, as the server's
-  "what changed since" does. A file is read again only when its `version`
-  changed since it was read.
+  name. The backend keeps a map of name to id and ETag, built by one full
+  listing (v2 `files.list`, `'appDataFolder' in parents`, 1000 a page, fields
+  `id, title, etag`), then kept up to date with the changes feed from the
+  token taken just before the listing.
+- **A round with nothing new** costs one changes call (0.7 s measured), as
+  the server's "what changed since" does. A file is read again only when its
+  ETag changed since it was read.
+- **The changes feed lags 2 to 4 s** (measured: creates, updates and deletes
+  all came, each after 2.2 to 3.9 s). A round just after another device wrote
+  may miss it; the next one sees it, and `If-Match` keeps the write in between
+  from overwriting it.
 - **Two files with one name** happen when two devices create the same new
   file at once (Drive does not refuse it). The backend shows the oldest as
   `records/<id>.sw` and each other as `records/<id> (drive <fileId>).sw`: the
@@ -321,12 +331,16 @@ cannot use (below).
 - **Writes.** A new file is a multipart `files.create` with
   `parents=[appDataFolder]`; a known one, a media `files.update` of its id; a
   removal, `files.delete`.
-- **Conditional writes (weak).** Drive v3 has no `If-Match` on an update. The
-  spike checks two ways, in this order: the v2 API's `If-Match` with the
-  file's ETag on `files.update`, and if Google no longer honours it, a check
-  of the file's `version` just before writing (which narrows the race without
-  closing it). Where neither holds, `replace` writes as a folder does, and the
-  next round merges what was lost, as the engine does for a folder.
+- **Conditional writes.** `replace` over a known file is a v2 media update
+  with `If-Match: <etag>`. Measured: the current ETag passes; a stale one is
+  refused with 412 `conditionNotMet` and the content stays as it was; the
+  answer to a write carries the new ETag, so a device need not read its own
+  write back. v3 takes `If-Match` and ignores it (a stale one gave 200), so
+  it is never used for this. A metadata change moves the ETag too, which
+  only costs a needless read. A **new** file cannot be guarded: Drive has no
+  unique names, so two devices creating one name make two files, shown as
+  copies (above). A 412 on a file another device deleted (Drive answers 412,
+  not 404, to an `If-Match` on a missing id) makes the backend list again.
 - **Errors.** 401 refreshes the token once and tries again; 403 with
   `rateLimitExceeded`/`userRateLimitExceeded` and 429/5xx back off
   (1, 2, 4 … 30 s) and end the round; `storageQuotaExceeded` says so in
@@ -347,22 +361,30 @@ The OAuth clients are the app's, not the person's: they come with the build
 - **iOS:** `ASWebAuthenticationSession` with the iOS client, its reversed
   client id as the redirect scheme, PKCE, no secret. The refresh token goes
   to the core, which refreshes as on the desktop.
-- **Android:** Google Identity Services' `AuthorizationClient`, with the
-  Android client (matched by package and signing key). Google no longer gives
-  Android clients a custom-scheme redirect, and this flow gives an access
-  token, not a refresh token: asked again once it was granted, it answers
-  without showing anything, so the app asks for one whenever the core needs
-  one, the foreground sync service included. It needs Google Play services;
-  a device without them is offered the other places.
+- **Android:** Google Identity Services' `AuthorizationClient`
+  (`play-services-auth` 22), with the Android client (matched by package and
+  signing key). Google no longer gives Android clients a custom-scheme
+  redirect, and this flow gives an access token, not a refresh token. The
+  spike found:
+  - the first time, an account chooser and the consent screen, through the
+    activity; then a token whose scopes are `drive.appdata` alone, which
+    Drive takes;
+  - asked again, on screen, a token at once (in 43 ms), with nothing shown;
+  - asked with the application's context only, the app in the background
+    (the launcher in front), a token too, which Drive takes. So the core
+    asks the Kotlin side for a token whenever it needs one, sync in the
+    background included.
+  The request names the account (`setAccount`) once one was chosen, so that
+  a phone with several Google accounts never asks which again. It needs
+  Google Play services; a device without them is offered the other places.
 - **In the core**, a token source: a refresh token (desktop, iOS), or a
   foreign trait the Kotlin side implements (Android), as the mobile crate
   already does for other callbacks (`uniffi::export(with_foreign)`).
 - **What is kept:** the refresh token is the place's device secret, in the
   vault's `keys` table, never synced, as other places' credentials. Stopping
   sync revokes it (`oauth2.googleapis.com/revoke`). The place shows the
-  account's address, from Drive's `about.get` (`user.emailAddress`) if the
-  `drive.appdata` scope reaches it, else the `email` scope is added (also
-  non-sensitive); the spike tells which.
+  account's address, from Drive's `about.get` (`user.emailAddress`), which
+  `drive.appdata` alone reaches (measured): no other scope is asked for.
 - **Joining** from another device is as with any place: sign in to the same
   Google account there, then pair or give the recovery key.
 
@@ -387,18 +409,19 @@ not have, so it is not used.
 ### Tests
 
 - The backend against a fake Drive: a small HTTP server in the tests with the
-  calls used (`files.list`, `files.create`, `files.update`, `files.get`
-  `alt=media`, `files.delete`, `changes.list`), including two files of one
-  name, a stale `version`, 401, 403 and 429.
+  calls used (v2 `files.list`, `changes` and media update with `If-Match`;
+  v3 `files.create`, `files.get` `alt=media`, `files.delete`, `about`),
+  including two files of one name, a stale ETag (412), a deleted file (412),
+  a lagging changes feed, 401, 403 and 429.
 - Against the real Drive, gated by an environment variable holding a test
   account's refresh token, as the device tests are: a round trip, two
   "devices" writing one record, and the hidden folder emptied after.
 
 ### Building it
 
-1. A spike against the real API: conditional writes (v2 `If-Match`, or
-   `version`), `about.get` under `drive.appdata`, and Android's
-   `AuthorizationClient` answering from the sync service.
+1. A spike against the real API (done, 2026-12-04): its findings are
+   above, marked measured. Names with `/` are kept as they are, and Drive
+   keeps two files of one name.
 2. The backend and desktop sign-in, with the fake Drive.
 3. iOS sign-in.
 4. Android sign-in.
