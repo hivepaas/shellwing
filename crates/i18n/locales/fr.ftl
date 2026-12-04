@@ -5395,6 +5395,9 @@ t847f4536 = la phrase secrète de { $path }
 # A full-screen program is running: leave it, then try again.
 t1dca493f = Un programme plein écran s'exécute : quittez-le, puis réessayez.
 
+# The vault is locked: open it in Settings, under Vault.
+t7c6654d9 = Le coffre est verrouillé : ouvrez-le dans Réglages, sous Coffre.
+
 # Unlock shellwing
 t25d6e4bc = Déverrouiller shellwing
 
@@ -6142,6 +6145,9 @@ tcc1f38f4 = { $name } est sur { $host } : elle sert désormais à se connecter.
 
 # {name} was on {host} already.
 t1b42e91e = { $name } était déjà sur { $host }.
+
+# Its passphrase opens it, or its recovery key (13 groups of four).
+td54cf94c = Sa phrase secrète l'ouvre, ou sa clé de récupération (13 groupes de quatre).
 
 # No keys yet. Make one, then install it on a host from a session's menu: it signs in from then on, without a password.
 td823bccd = Aucune clé pour l'instant. Générez-en une, puis installez-la sur un serveur depuis le menu d'une session : elle sert ensuite à se connecter, sans mot de passe.

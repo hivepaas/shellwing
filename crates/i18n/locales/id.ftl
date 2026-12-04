@@ -5335,6 +5335,9 @@ t847f4536 = frasa sandi { $path }
 # A full-screen program is running: leave it, then try again.
 t1dca493f = Program layar penuh sedang berjalan: keluar darinya, lalu coba lagi.
 
+# The vault is locked: open it in Settings, under Vault.
+t7c6654d9 = Brankas terkunci: buka di Pengaturan, pada Brankas.
+
 # Unlock shellwing
 t25d6e4bc = Buka kunci shellwing
 
@@ -6075,6 +6078,9 @@ tcc1f38f4 = { $name } ada di { $host }: mulai sekarang dipakai untuk masuk.
 
 # {name} was on {host} already.
 t1b42e91e = { $name } sudah ada di { $host }.
+
+# Its passphrase opens it, or its recovery key (13 groups of four).
+td54cf94c = Brankas dibuka dengan frasa sandinya, atau kunci pemulihannya (13 kelompok berisi empat).
 
 # No keys yet. Make one, then install it on a host from a session's menu: it signs in from then on, without a password.
 td823bccd = Belum ada kunci. Buat satu, lalu pasang di host dari menu sesi: sejak itu kunci dipakai untuk masuk, tanpa kata sandi.

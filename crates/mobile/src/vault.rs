@@ -37,11 +37,23 @@ impl KeyStore for Keys {
     }
 }
 
+/// What opens the vault while it is locked.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum VaultLock {
+    /// Its passphrase, or its recovery key.
+    Passphrase,
+    /// Its recovery key only: the Keychain lost its key and no passphrase
+    /// was set. The recovery key puts the key back.
+    Recovery,
+}
+
 /// How the vault stands.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct VaultState {
     pub ready: bool,
-    /// Why it is not, when it is not.
+    /// Locked: what opens it ([`Shellwing::unlock_vault`]).
+    pub lock: Option<VaultLock>,
+    /// Why it did not open, when it is neither open nor locked.
     pub problem: Option<String>,
 }
 
@@ -71,9 +83,47 @@ pub struct KeyRow {
 impl Shellwing {
     pub fn vault_state(&self) -> VaultState {
         let ready = self.vault.get().is_some();
+        let lock = if ready { None } else { self.lock() };
         VaultState {
             ready,
-            problem: if ready { None } else { self.vault.problem() },
+            lock,
+            problem: if ready || lock.is_some() {
+                None
+            } else {
+                self.vault.problem()
+            },
+        }
+    }
+
+    /// Opens the locked vault with its passphrase or its recovery key
+    /// (`text`), as the desktop does; a recovery key puts its key back in
+    /// the Keychain. Blocks on the key derivation: not on the main thread.
+    pub fn unlock_vault(&self, text: String) -> Result<(), MobileError> {
+        use shellwing_vault::{Error, Lock, RecoveryKey, Unlock};
+        let tried = match self.vault.locked() {
+            None => return self.open_vault().map(|_| ()),
+            Some(Lock::Passphrase) => match self.vault.unlock(Unlock::Passphrase(&text)) {
+                // Not the passphrase: perhaps the recovery key.
+                Err(Error::WrongPassphrase) if RecoveryKey::parse(&text).is_some() => {
+                    self.vault.unlock(Unlock::RecoveryKey(&text))
+                }
+                other => other,
+            },
+            Some(_) => self.vault.unlock(Unlock::RecoveryKey(&text)),
+        };
+        match tried {
+            Ok(_) => {
+                // What waited for it: sync's place and secrets.
+                self.sync.worker.now();
+                Ok(())
+            }
+            Err(e @ (Error::WrongPassphrase | Error::WrongRecoveryKey)) => Err(
+                MobileError::Failed(tr!("That does not open it: {e}.", e = e.to_string())),
+            ),
+            Err(e) => Err(MobileError::Failed(tr!(
+                "The vault stays locked: {e}",
+                e = e.to_string()
+            ))),
         }
     }
 
@@ -170,11 +220,24 @@ impl Shellwing {
 impl Shellwing {
     pub(crate) fn open_vault(&self) -> Result<Arc<shellwing_vault::Vault>, MobileError> {
         self.vault.get().ok_or_else(|| {
-            MobileError::Failed(
+            MobileError::Failed(if self.lock().is_some() {
+                tr!("The vault is locked: open it in Settings, under Vault.")
+            } else {
                 self.vault
                     .problem()
-                    .unwrap_or_else(|| tr!("the vault is not open")),
-            )
+                    .unwrap_or_else(|| tr!("the vault is not open"))
+            })
         })
+    }
+
+    /// What opens the vault, while it is locked.
+    fn lock(&self) -> Option<VaultLock> {
+        use shellwing_vault::Lock;
+        match self.vault.locked()? {
+            Lock::Passphrase => Some(VaultLock::Passphrase),
+            Lock::Recovery => Some(VaultLock::Recovery),
+            // The phones always have a keychain: never asked for.
+            Lock::New => None,
+        }
     }
 }

@@ -43,7 +43,12 @@ struct SyncView: View {
 
     var body: some View {
         Group {
-            if let started {
+            if let lock = app.vaultState().lock {
+                // Sync keeps its place's secret in the vault: opened first.
+                Form { VaultUnlockSection(lock: lock) }
+                    .scrollContentBackground(.hidden)
+                    .background(Dusk.panel.ignoresSafeArea())
+            } else if let started {
                 StartedView(key: started) { self.started = nil }
             } else if let status = app.sync, status.place != nil, status.pairing == nil {
                 SyncingView(status: status)

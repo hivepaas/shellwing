@@ -5335,6 +5335,9 @@ t847f4536 = { $path } 的密碼片語
 # A full-screen program is running: leave it, then try again.
 t1dca493f = 正在執行全螢幕程式：請先離開它，然後再試一次。
 
+# The vault is locked: open it in Settings, under Vault.
+t7c6654d9 = 保險庫已鎖定：請在「設定」的「保險庫」中開啟。
+
 # Unlock shellwing
 t25d6e4bc = 解鎖 shellwing
 
@@ -6075,6 +6078,9 @@ tcc1f38f4 = { $name } 已安裝到 { $host }：今後將用它登入。
 
 # {name} was on {host} already.
 t1b42e91e = { $host } 上已有 { $name }。
+
+# Its passphrase opens it, or its recovery key (13 groups of four).
+td54cf94c = 可用其密碼片語或復原金鑰（13 組，每組 4 個字元）開啟。
 
 # No keys yet. Make one, then install it on a host from a session's menu: it signs in from then on, without a password.
 td823bccd = 還沒有金鑰。請產生一個，然後從工作階段選單中將它安裝到主機上：此後即可用它登入，無需密碼。

@@ -5248,6 +5248,9 @@ t847f4536 = cụm mật khẩu của { $path }
 # A full-screen program is running: leave it, then try again.
 t1dca493f = Một chương trình toàn màn hình đang chạy: thoát nó rồi thử lại.
 
+# The vault is locked: open it in Settings, under Vault.
+t7c6654d9 = Kho đang khoá: hãy mở ở Cài đặt, mục Kho.
+
 # Unlock shellwing
 t25d6e4bc = Mở khoá shellwing
 
@@ -5988,6 +5991,9 @@ tcc1f38f4 = { $name } đã có trên { $host }: từ giờ sẽ đăng nhập b�
 
 # {name} was on {host} already.
 t1b42e91e = { $name } đã có sẵn trên { $host }.
+
+# Its passphrase opens it, or its recovery key (13 groups of four).
+td54cf94c = Cụm mật khẩu sẽ mở được, hoặc khoá khôi phục (13 nhóm bốn ký tự).
 
 # No keys yet. Make one, then install it on a host from a session's menu: it signs in from then on, without a password.
 td823bccd = Chưa có khoá nào. Hãy tạo một khoá, rồi cài lên máy chủ từ menu của phiên: từ đó sẽ đăng nhập bằng khoá, không cần mật khẩu.
