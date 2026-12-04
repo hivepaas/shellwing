@@ -3506,7 +3506,7 @@ impl Workspace {
                 let at = place.clone();
                 ws.at_place(
                     place,
-                    |vault, b| Ok(vault.start_over(b)?.to_string()),
+                    |vault, b| Ok(vault.start_over_at(b)?.to_string()),
                     move |ws, done, window, cx| match done {
                         Ok(rk) => {
                             ws.keep_sync_place(Some(&at), cx);

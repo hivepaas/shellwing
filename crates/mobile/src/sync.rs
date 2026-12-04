@@ -456,7 +456,7 @@ impl Shellwing {
         let vault = self.open_vault()?;
         let config = place.config();
         let backend = worker::open(&config, &vault).map_err(MobileError::of)?;
-        let key = shellwing_vault::transact(backend.as_ref(), |b| vault.start_over(b))
+        let key = shellwing_vault::transact(backend.as_ref(), |b| vault.start_over_at(b))
             .map_err(MobileError::of)?
             .to_string();
         self.sync_at(config)?;
