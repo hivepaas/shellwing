@@ -4660,8 +4660,32 @@ t8cd53b17 = 동기화 암호 문구 입력
 # The one a device that syncs set to let new devices join.
 taf23bf2b = 동기화 중인 기기에서 새 기기 추가용으로 설정한 암호 문구.
 
+# Start over here
+taae11fcb = 여기서 처음부터 다시 시작
+
+# Delete the vault there, for every device, and sync this one instead.
+t2f052f15 = 그곳의 보관함을 모든 기기에서 삭제하고 대신 이 보관함을 동기화합니다.
+
+# To start over instead
+tbeb79b84 = 대신 처음부터 다시 시작하려면
+
+# Stop syncing on the devices that sync there, delete the shellwing folder there, then connect again.
+t5164c9f1 = 그곳으로 동기화하는 기기에서 동기화를 중지하고, 그곳의 shellwing 폴더를 삭제한 뒤 다시 연결하세요.
+
 # {folder} holds a vault from another device: join it
 t3ef84906 = { $folder }에 다른 기기의 보관함이 있음: 참여
+
+# It is deleted for every device. Stop syncing on the devices that sync there first: otherwise they put theirs back at their next sync. What each device holds stays on it.
+tebb3387c = 모든 기기에서 삭제됩니다. 먼저 그곳으로 동기화하는 기기에서 동기화를 중지하세요. 그렇지 않으면 다음 동기화 때 그 기기들이 자기 보관함을 다시 올립니다. 각 기기에 있는 것은 그대로 남습니다.
+
+# Delete and start over
+t09c44b27 = 삭제하고 다시 시작
+
+# Delete the vault at {place}?
+tf1213c1e = { $place }의 보관함을 삭제할까요?
+
+# Cannot sync: {e}
+td3aecb42 = 동기화할 수 없습니다: { $e }
 
 # Code {code}
 t0e7c074b = 코드 { $code }
@@ -4713,9 +4737,6 @@ t8df04abb = 이 저장소는 누구나 읽을 수 있습니다
 
 # Not connected: anyone can read this repository.
 t649a5b7d = 연결되지 않음: 이 저장소는 누구나 읽을 수 있습니다.
-
-# Cannot sync: {e}
-td3aecb42 = 동기화할 수 없습니다: { $e }
 
 # The vault: {why}.
 t775cecf8 = 보관함: { $why }.
@@ -5893,6 +5914,9 @@ t71d27652 = 다른 기기에서 설정한 암호 문구
 # Join with the passphrase
 t97bef16c = 암호 문구로 참여
 
+# shellwing did not start.
+td364ab30 = shellwing이 시작되지 않았습니다.
+
 # A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t6ffb5a15 = Google 계정 드라이브에 있는 shellwing 전용 숨김 폴더입니다. 모든 기기가 같은 계정으로 로그인합니다. shellwing은 드라이브의 다른 내용을 보지 않으며, 그곳에 보관하는 것은 암호화되어 있습니다.
 
@@ -5904,9 +5928,6 @@ t9526bd07 = GitHub, GitLab, Gitea 또는 자체 서버의 비공개 저장소를
 
 # The password is kept in this phone's vault, never in the place.
 t76c422df = 비밀번호는 이 휴대폰의 보관함에 보관되며, 위치에는 절대 저장되지 않습니다.
-
-# shellwing did not start.
-td364ab30 = shellwing이 시작되지 않았습니다.
 
 # Column {n}
 tb3578e13 = { $n }열

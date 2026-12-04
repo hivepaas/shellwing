@@ -270,6 +270,16 @@ private fun Pairing(model: AppModel, pairing: Pairing) {
     }
 }
 
+/** How a place is named in a question: the Google account, or its address. */
+private fun placeName(p: Place): String = when (p) {
+    is Place.GoogleDrive -> "${p.account} (Google Drive)"
+    is Place.WebDav -> p.url
+    is Place.S3 -> p.bucket
+    is Place.Git -> p.url
+    is Place.Folder -> p.path
+    is Place.Server -> p.url
+}
+
 private enum class Kind(val label: String) { GoogleDrive("Google Drive"), WebDav("WebDAV"), S3("S3"), Git("Git") }
 
 /** Choosing a place, connecting, and joining what is there; while this phone asks to join, how that goes. */
@@ -299,6 +309,8 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
     var joinPassphrase by remember { mutableStateOf("") }
     /** Signed in to another Google account than this vault's before: to confirm. */
     var anotherAccount by remember { mutableStateOf<GoogleAccount?>(null) }
+    /** Starting over where another device's vault is: to confirm. */
+    var startingOver by remember { mutableStateOf<Place?>(null) }
     if (pairing != null) {
         Pairing(model, pairing)
         return
@@ -392,6 +404,36 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
         )
     }
 
+    startingOver?.let { p ->
+        AlertDialog(
+            onDismissRequest = { startingOver = null },
+            title = { Text(tr("Delete the vault at {place}?", "place" to placeName(p))) },
+            text = {
+                Text(tr("It is deleted for every device. Stop syncing on the devices that sync there first: otherwise they put theirs back at their next sync. What each device holds stays on it."))
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    startingOver = null
+                    val core = model.core ?: return@TextButton
+                    busy = true
+                    problem = null
+                    scope.launch {
+                        try {
+                            val key = withContext(Dispatchers.IO) { core.startOver(p) }
+                            other = null
+                            onStarted(key)
+                        } catch (e: Exception) {
+                            problem = e.said()
+                        }
+                        busy = false
+                        model.refreshSync()
+                    }
+                }) { Text(tr("Delete and start over"), color = Dusk.bad) }
+            },
+            dismissButton = { TextButton(onClick = { startingOver = null }) { Text(tr("Cancel")) } },
+        )
+    }
+
     anotherAccount?.let { account ->
         AlertDialog(
             onDismissRequest = { anotherAccount = null },
@@ -451,6 +493,18 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
                     OutlinedButton(onClick = { reach { it.joinWithPassphrase(p, joinPassphrase) } }, enabled = !busy && joinPassphrase.isNotEmpty()) {
                         Text(tr("Join with the passphrase"))
                     }
+                }
+                // Not wanted: what is there removed, for every device. Drive's
+                // folder is hidden, so the app does it; elsewhere it is said how.
+                HorizontalDivider(color = Dusk.line)
+                Heading(tr("To start over instead"))
+                if (p is Place.GoogleDrive) {
+                    Hint(tr("Delete the vault there, for every device, and sync this one instead."))
+                    OutlinedButton(onClick = { startingOver = p }, enabled = !busy) {
+                        Text(tr("Start over here"), color = Dusk.bad)
+                    }
+                } else {
+                    Hint(tr("Stop syncing on the devices that sync there, delete the shellwing folder there, then connect again."))
                 }
             }
             else -> {

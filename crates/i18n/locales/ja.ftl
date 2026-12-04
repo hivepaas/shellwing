@@ -4660,8 +4660,32 @@ t8cd53b17 = 同期パスフレーズを入力
 # The one a device that syncs set to let new devices join.
 taf23bf2b = 同期中のデバイスで、新しいデバイスの参加用に設定したもの。
 
+# Start over here
+taae11fcb = ここで最初からやり直す
+
+# Delete the vault there, for every device, and sync this one instead.
+t2f052f15 = そこにある保管庫をすべてのデバイスについて削除し、代わりにこの保管庫を同期します。
+
+# To start over instead
+tbeb79b84 = 代わりに最初からやり直すには
+
+# Stop syncing on the devices that sync there, delete the shellwing folder there, then connect again.
+t5164c9f1 = そこへ同期しているデバイスで同期を止め、そこにある shellwing フォルダを削除してから、もう一度接続してください。
+
 # {folder} holds a vault from another device: join it
 t3ef84906 = { $folder } には別のデバイスの保管庫があります：参加する
+
+# It is deleted for every device. Stop syncing on the devices that sync there first: otherwise they put theirs back at their next sync. What each device holds stays on it.
+tebb3387c = すべてのデバイスについて削除されます。先にそこへ同期しているデバイスで同期を止めてください。そうしないと、次の同期でそれらが自分の保管庫を戻します。各デバイスにあるものはそのまま残ります。
+
+# Delete and start over
+t09c44b27 = 削除して最初からやり直す
+
+# Delete the vault at {place}?
+tf1213c1e = { $place } の保管庫を削除しますか?
+
+# Cannot sync: {e}
+td3aecb42 = 同期できません：{ $e }
 
 # Code {code}
 t0e7c074b = コード { $code }
@@ -4713,9 +4737,6 @@ t8df04abb = このリポジトリは誰でも読めます
 
 # Not connected: anyone can read this repository.
 t649a5b7d = 接続されていません。このリポジトリは誰でも読めます。
-
-# Cannot sync: {e}
-td3aecb42 = 同期できません：{ $e }
 
 # The vault: {why}.
 t775cecf8 = 保管庫：{ $why }。
@@ -5893,6 +5914,9 @@ t71d27652 = もう一方のデバイスで設定したパスフレーズ
 # Join with the passphrase
 t97bef16c = パスフレーズで参加
 
+# shellwing did not start.
+td364ab30 = shellwing を起動できませんでした。
+
 # A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t6ffb5a15 = Google アカウントのドライブにある shellwing 専用の非表示フォルダです。どのデバイスも同じアカウントでサインインします。shellwing はドライブのほかの内容を見ることはなく、そこに保管するものは暗号化されています。
 
@@ -5904,9 +5928,6 @@ t9526bd07 = GitHub、GitLab、Gitea、または自前のサーバー上のプラ
 
 # The password is kept in this phone's vault, never in the place.
 t76c422df = パスワードはこの iPhone の保管庫に保存され、同期先には置かれません。
-
-# shellwing did not start.
-td364ab30 = shellwing を起動できませんでした。
 
 # Column {n}
 tb3578e13 = { $n } 列目

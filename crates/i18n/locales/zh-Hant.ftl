@@ -4735,8 +4735,32 @@ t8cd53b17 = 輸入同步密碼片語
 # The one a device that syncs set to let new devices join.
 taf23bf2b = 由某台同步中的裝置設定、用於讓新裝置加入的密碼片語。
 
+# Start over here
+taae11fcb = 在這裡重新開始
+
+# Delete the vault there, for every device, and sync this one instead.
+t2f052f15 = 刪除那裡的保險庫(對所有裝置),改為同步這個保險庫。
+
+# To start over instead
+tbeb79b84 = 若要改為重新開始
+
+# Stop syncing on the devices that sync there, delete the shellwing folder there, then connect again.
+t5164c9f1 = 請在同步到那裡的裝置上停止同步,刪除那裡的 shellwing 資料夾,然後重新連線。
+
 # {folder} holds a vault from another device: join it
 t3ef84906 = { $folder } 中有另一台裝置的保險庫：加入它
+
+# It is deleted for every device. Stop syncing on the devices that sync there first: otherwise they put theirs back at their next sync. What each device holds stays on it.
+tebb3387c = 它會對所有裝置刪除。請先在同步到那裡的裝置上停止同步:否則它們會在下次同步時把自己的放回去。每部裝置上的內容仍會保留在該裝置上。
+
+# Delete and start over
+t09c44b27 = 刪除並重新開始
+
+# Delete the vault at {place}?
+tf1213c1e = 要刪除 { $place } 的保險庫嗎?
+
+# Cannot sync: {e}
+td3aecb42 = 無法同步：{ $e }
 
 # Code {code}
 t0e7c074b = 代碼 { $code }
@@ -4788,9 +4812,6 @@ t8df04abb = 任何人都能讀取此存放庫
 
 # Not connected: anyone can read this repository.
 t649a5b7d = 未連線：任何人都能讀取此存放庫。
-
-# Cannot sync: {e}
-td3aecb42 = 無法同步：{ $e }
 
 # The vault: {why}.
 t775cecf8 = 保險庫：{ $why }。
@@ -5980,6 +6001,9 @@ t71d27652 = 在另一台裝置上設定的密碼片語
 # Join with the passphrase
 t97bef16c = 用密碼片語加入
 
+# shellwing did not start.
+td364ab30 = shellwing 未能啟動。
+
 # A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t6ffb5a15 = 位於你 Google 帳戶雲端硬碟中、shellwing 專用的隱藏資料夾:每部裝置都以同一個帳戶登入。shellwing 看不到你雲端硬碟中的其他內容,它在那裡保存的內容都經過加密。
 
@@ -5991,9 +6015,6 @@ t9526bd07 = GitHub、GitLab、Gitea 或你自己伺服器上的私人存放庫�
 
 # The password is kept in this phone's vault, never in the place.
 t76c422df = 密碼儲存在這支手機的保險庫中，絕不會存放在同步位置。
-
-# shellwing did not start.
-td364ab30 = shellwing 未能啟動。
 
 # Column {n}
 tb3578e13 = 第 { $n } 欄

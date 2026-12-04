@@ -275,6 +275,8 @@ private struct SetUpSyncView: View {
     @State private var other: (place: Place, passphrase: Bool)?
     @State private var joinKey = ""
     @State private var joinPassphrase = ""
+    /// Starting over where another device's vault is: to confirm.
+    @State private var startingOver: Place?
 
     var body: some View {
         if let pairing {
@@ -301,6 +303,20 @@ private struct SetUpSyncView: View {
         .autocorrectionDisabled()
         .disabled(busy)
         .overlay { if busy { ProgressView() } }
+        .confirmationDialog(
+            tr("Delete the vault at {place}?", ["place": startingOver.map(Self.placeName) ?? ""]),
+            isPresented: Binding(
+                get: { startingOver != nil },
+                set: { if !$0 { startingOver = nil } }
+            ),
+            titleVisibility: .visible,
+            presenting: startingOver
+        ) { place in
+            Button(tr("Delete and start over"), role: .destructive) { startOver(place) }
+            Button(tr("Cancel"), role: .cancel) {}
+        } message: { _ in
+            Text(tr("It is deleted for every device. Stop syncing on the devices that sync there first: otherwise they put theirs back at their next sync. What each device holds stays on it."))
+        }
         .confirmationDialog(
             tr("This vault synced with another Google account here"),
             isPresented: Binding(
@@ -411,6 +427,58 @@ private struct SetUpSyncView: View {
                 SectionHeading(text: tr("Passphrase"))
             }
             .listRowBackground(Dusk.surface)
+        }
+        // Not wanted: what is there removed, for every device. Drive's
+        // folder is hidden, so the app does it; elsewhere it is said how.
+        Section {
+            if case .googleDrive = place {
+                Text(tr("Delete the vault there, for every device, and sync this one instead."))
+                    .foregroundStyle(Dusk.label)
+                Button(tr("Start over here"), role: .destructive) { startingOver = place }
+            } else {
+                Text(tr("Stop syncing on the devices that sync there, delete the shellwing folder there, then connect again."))
+                    .foregroundStyle(Dusk.label)
+            }
+        } header: {
+            SectionHeading(text: tr("To start over instead"))
+        }
+        .listRowBackground(Dusk.surface)
+    }
+
+    /// How a place is named in a question: the Google account, or its address.
+    private static func placeName(_ place: Place) -> String {
+        switch place {
+        case .googleDrive(let account, _): return "\(account) (Google Drive)"
+        case .webDav(let url, _): return url
+        case .s3(_, _, let bucket, _, _): return bucket
+        case .git(let url, _, _): return url
+        case .folder(let path): return path
+        case .server(let url): return url
+        }
+    }
+
+    /// Removes another device's vault at `place`, for every device, and
+    /// starts this one there.
+    private func startOver(_ place: Place) {
+        busy = true
+        problem = nil
+        let core = app.core
+        Task.detached {
+            do {
+                guard let core else { throw MobileError.Failed(tr("shellwing did not start.")) }
+                let key = try core.startOver(place: place)
+                await MainActor.run {
+                    busy = false
+                    other = nil
+                    onStarted(key)
+                    app.refreshSync()
+                }
+            } catch {
+                await MainActor.run {
+                    busy = false
+                    problem = "\(error)"
+                }
+            }
         }
     }
 

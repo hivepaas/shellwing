@@ -4735,8 +4735,32 @@ t8cd53b17 = Ketik frasa sandi sinkronisasi
 # The one a device that syncs set to let new devices join.
 taf23bf2b = Yang diatur oleh perangkat yang tersinkron agar perangkat baru dapat bergabung.
 
+# Start over here
+taae11fcb = Mulai ulang di sini
+
+# Delete the vault there, for every device, and sync this one instead.
+t2f052f15 = Hapus brankas di sana, untuk setiap perangkat, dan sinkronkan brankas ini sebagai gantinya.
+
+# To start over instead
+tbeb79b84 = Untuk mulai ulang
+
+# Stop syncing on the devices that sync there, delete the shellwing folder there, then connect again.
+t5164c9f1 = Hentikan sinkronisasi di perangkat yang menyinkronkan ke sana, hapus folder shellwing di sana, lalu hubungkan lagi.
+
 # {folder} holds a vault from another device: join it
 t3ef84906 = { $folder } berisi brankas dari perangkat lain: bergabunglah
+
+# It is deleted for every device. Stop syncing on the devices that sync there first: otherwise they put theirs back at their next sync. What each device holds stays on it.
+tebb3387c = Brankas dihapus untuk setiap perangkat. Hentikan dulu sinkronisasi di perangkat yang menyinkronkan ke sana: jika tidak, perangkat itu akan mengunggah brankasnya lagi pada sinkronisasi berikutnya. Yang ada di setiap perangkat tetap tersimpan di perangkat itu.
+
+# Delete and start over
+t09c44b27 = Hapus dan mulai ulang
+
+# Delete the vault at {place}?
+tf1213c1e = Hapus brankas di { $place }?
+
+# Cannot sync: {e}
+td3aecb42 = Tidak dapat menyinkronkan: { $e }
 
 # Code {code}
 t0e7c074b = Kode { $code }
@@ -4788,9 +4812,6 @@ t8df04abb = Siapa pun dapat membaca repositori ini
 
 # Not connected: anyone can read this repository.
 t649a5b7d = Tidak terhubung: siapa pun dapat membaca repositori ini.
-
-# Cannot sync: {e}
-td3aecb42 = Tidak dapat menyinkronkan: { $e }
 
 # The vault: {why}.
 t775cecf8 = Brankas: { $why }.
@@ -5980,6 +6001,9 @@ t71d27652 = Frasa sandi yang diatur di perangkat lain
 # Join with the passphrase
 t97bef16c = Bergabung dengan frasa sandi
 
+# shellwing did not start.
+td364ab30 = shellwing tidak dapat dimulai.
+
 # A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t6ffb5a15 = Folder tersembunyi milik shellwing sendiri di Drive akun Google Anda: setiap perangkat masuk dengan akun yang sama. shellwing tidak melihat apa pun lainnya di Drive Anda, dan yang disimpannya di sana terenkripsi.
 
@@ -5991,9 +6015,6 @@ t9526bd07 = Repositori privat di GitHub, GitLab, Gitea, atau server Anda sendiri
 
 # The password is kept in this phone's vault, never in the place.
 t76c422df = Kata sandi disimpan di brankas ponsel ini, tidak pernah di tempat sinkronisasi.
-
-# shellwing did not start.
-td364ab30 = shellwing tidak dapat dimulai.
 
 # Column {n}
 tb3578e13 = Kolom { $n }

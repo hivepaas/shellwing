@@ -4791,8 +4791,32 @@ t8cd53b17 = Escribe la frase de contraseña de sincronización
 # The one a device that syncs set to let new devices join.
 taf23bf2b = La que definió un dispositivo que sincroniza para que se unan dispositivos nuevos.
 
+# Start over here
+taae11fcb = Empezar de nuevo aquí
+
+# Delete the vault there, for every device, and sync this one instead.
+t2f052f15 = Eliminar la bóveda de allí, para todos los dispositivos, y sincronizar esta en su lugar.
+
+# To start over instead
+tbeb79b84 = Para empezar de nuevo
+
+# Stop syncing on the devices that sync there, delete the shellwing folder there, then connect again.
+t5164c9f1 = Deja de sincronizar en los dispositivos que sincronizan allí, elimina allí la carpeta shellwing y vuelve a conectar.
+
 # {folder} holds a vault from another device: join it
 t3ef84906 = { $folder } contiene una bóveda de otro dispositivo: únete a ella
+
+# It is deleted for every device. Stop syncing on the devices that sync there first: otherwise they put theirs back at their next sync. What each device holds stays on it.
+tebb3387c = Se elimina para todos los dispositivos. Deja de sincronizar primero en los dispositivos que sincronizan allí: si no, volverán a subir la suya en su próxima sincronización. Lo que tiene cada dispositivo se queda en él.
+
+# Delete and start over
+t09c44b27 = Eliminar y empezar de nuevo
+
+# Delete the vault at {place}?
+tf1213c1e = ¿Eliminar la bóveda de { $place }?
+
+# Cannot sync: {e}
+td3aecb42 = No se puede sincronizar: { $e }
 
 # Code {code}
 t0e7c074b = Código { $code }
@@ -4844,9 +4868,6 @@ t8df04abb = Cualquiera puede leer este repositorio
 
 # Not connected: anyone can read this repository.
 t649a5b7d = Sin conexión: cualquiera puede leer este repositorio.
-
-# Cannot sync: {e}
-td3aecb42 = No se puede sincronizar: { $e }
 
 # The vault: {why}.
 t775cecf8 = La bóveda: { $why }.
@@ -6047,6 +6068,9 @@ t71d27652 = La frase de contraseña definida en el otro dispositivo
 # Join with the passphrase
 t97bef16c = Unirse con la frase de contraseña
 
+# shellwing did not start.
+td364ab30 = shellwing no se inició.
+
 # A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t6ffb5a15 = Una carpeta oculta propia de shellwing en el Drive de tu cuenta de Google: cada dispositivo inicia sesión con la misma cuenta. shellwing no ve nada más de tu Drive, y lo que guarda allí está cifrado.
 
@@ -6058,9 +6082,6 @@ t9526bd07 = Un repositorio privado en GitHub, GitLab, Gitea o tu propio servidor
 
 # The password is kept in this phone's vault, never in the place.
 t76c422df = La contraseña se guarda en la bóveda de este teléfono, nunca en el lugar.
-
-# shellwing did not start.
-td364ab30 = shellwing no se inició.
 
 # Column {n}
 tb3578e13 = Columna { $n }

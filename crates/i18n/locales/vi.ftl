@@ -4660,8 +4660,32 @@ t8cd53b17 = Nhập cụm mật khẩu đồng bộ
 # The one a device that syncs set to let new devices join.
 taf23bf2b = Cụm mật khẩu mà một thiết bị đang đồng bộ đã đặt để thiết bị mới tham gia.
 
+# Start over here
+taae11fcb = Bắt đầu lại ở đây
+
+# Delete the vault there, for every device, and sync this one instead.
+t2f052f15 = Xoá kho ở đó, cho mọi thiết bị, và đồng bộ kho này thay vào.
+
+# To start over instead
+tbeb79b84 = Để bắt đầu lại
+
+# Stop syncing on the devices that sync there, delete the shellwing folder there, then connect again.
+t5164c9f1 = Hãy dừng đồng bộ trên các thiết bị đang đồng bộ ở đó, xoá thư mục shellwing ở đó, rồi kết nối lại.
+
 # {folder} holds a vault from another device: join it
 t3ef84906 = { $folder } chứa kho của một thiết bị khác: hãy tham gia
+
+# It is deleted for every device. Stop syncing on the devices that sync there first: otherwise they put theirs back at their next sync. What each device holds stays on it.
+tebb3387c = Kho sẽ bị xoá cho mọi thiết bị. Hãy dừng đồng bộ trên các thiết bị đang đồng bộ ở đó trước: nếu không, chúng sẽ đưa kho của mình lên lại ở lần đồng bộ sau. Những gì mỗi thiết bị đang có vẫn được giữ trên thiết bị đó.
+
+# Delete and start over
+t09c44b27 = Xoá và bắt đầu lại
+
+# Delete the vault at {place}?
+tf1213c1e = Xoá kho ở { $place }?
+
+# Cannot sync: {e}
+td3aecb42 = Không đồng bộ được: { $e }
 
 # Code {code}
 t0e7c074b = Mã { $code }
@@ -4713,9 +4737,6 @@ t8df04abb = Ai cũng đọc được repository này
 
 # Not connected: anyone can read this repository.
 t649a5b7d = Chưa kết nối: ai cũng đọc được repository này.
-
-# Cannot sync: {e}
-td3aecb42 = Không đồng bộ được: { $e }
 
 # The vault: {why}.
 t775cecf8 = Kho: { $why }.
@@ -5893,6 +5914,9 @@ t71d27652 = Cụm mật khẩu đã đặt trên thiết bị kia
 # Join with the passphrase
 t97bef16c = Tham gia bằng cụm mật khẩu
 
+# shellwing did not start.
+td364ab30 = shellwing không khởi động được.
+
 # A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t6ffb5a15 = Một thư mục ẩn riêng của shellwing trong Drive của tài khoản Google của bạn: mọi thiết bị đều đăng nhập bằng cùng một tài khoản. shellwing không thấy gì khác trong Drive của bạn, và những gì nó giữ ở đó đều được mã hoá.
 
@@ -5904,9 +5928,6 @@ t9526bd07 = Một repository riêng tư trên GitHub, GitLab, Gitea hoặc máy 
 
 # The password is kept in this phone's vault, never in the place.
 t76c422df = Mật khẩu được giữ trong kho của điện thoại này, không bao giờ ở chỗ đồng bộ.
-
-# shellwing did not start.
-td364ab30 = shellwing không khởi động được.
 
 # Column {n}
 tb3578e13 = Cột { $n }

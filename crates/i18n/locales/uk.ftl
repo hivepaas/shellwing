@@ -4903,8 +4903,32 @@ t8cd53b17 = Введіть парольну фразу синхронізаці�
 # The one a device that syncs set to let new devices join.
 taf23bf2b = Та, яку задали на пристрої, що синхронізується, щоб нові пристрої могли приєднуватися.
 
+# Start over here
+taae11fcb = Почати заново тут
+
+# Delete the vault there, for every device, and sync this one instead.
+t2f052f15 = Видалити там сховище для всіх пристроїв і синхронізувати замість нього це.
+
+# To start over instead
+tbeb79b84 = Щоб почати заново
+
+# Stop syncing on the devices that sync there, delete the shellwing folder there, then connect again.
+t5164c9f1 = Зупиніть синхронізацію на пристроях, які синхронізуються там, видаліть там теку shellwing і підключіться знову.
+
 # {folder} holds a vault from another device: join it
 t3ef84906 = У { $folder } є сховище з іншого пристрою: приєднайтеся до нього
+
+# It is deleted for every device. Stop syncing on the devices that sync there first: otherwise they put theirs back at their next sync. What each device holds stays on it.
+tebb3387c = Його буде видалено для всіх пристроїв. Спершу зупиніть синхронізацію на пристроях, які синхронізуються там: інакше під час наступної синхронізації вони повернуть своє. Те, що є на кожному пристрої, на ньому й залишиться.
+
+# Delete and start over
+t09c44b27 = Видалити й почати заново
+
+# Delete the vault at {place}?
+tf1213c1e = Видалити сховище в { $place }?
+
+# Cannot sync: {e}
+td3aecb42 = Не вдалося синхронізувати: { $e }
 
 # Code {code}
 t0e7c074b = Код { $code }
@@ -4956,9 +4980,6 @@ t8df04abb = Цей репозиторій може читати будь-хто
 
 # Not connected: anyone can read this repository.
 t649a5b7d = Не підключено: цей репозиторій може читати будь-хто.
-
-# Cannot sync: {e}
-td3aecb42 = Не вдалося синхронізувати: { $e }
 
 # The vault: {why}.
 t775cecf8 = Сховище: { $why }.
@@ -6181,6 +6202,9 @@ t71d27652 = Парольна фраза, задана на іншому прис
 # Join with the passphrase
 t97bef16c = Приєднатися за парольною фразою
 
+# shellwing did not start.
+td364ab30 = shellwing не запустився.
+
 # A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t6ffb5a15 = Прихована тека лише для shellwing на Диску вашого облікового запису Google: кожен пристрій входить із тим самим обліковим записом. shellwing більше нічого не бачить на вашому Диску, а те, що він там зберігає, зашифровано.
 
@@ -6192,9 +6216,6 @@ t9526bd07 = Приватний репозиторій на GitHub, GitLab, Gitea
 
 # The password is kept in this phone's vault, never in the place.
 t76c422df = Пароль зберігається в сховищі цього телефону, а не в місці синхронізації.
-
-# shellwing did not start.
-td364ab30 = shellwing не запустився.
 
 # Column {n}
 tb3578e13 = Стовпець { $n }

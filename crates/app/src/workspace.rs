@@ -3391,10 +3391,12 @@ impl Workspace {
     /// Joining a vault found in a folder: by approving on a device that
     /// syncs it, or with its recovery key.
     fn ask_join_how(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let (folder, joins) = match &self.asking {
-            Some(Asking::JoinHow { place, passphrase }) => {
-                (crate::syncing::describe(place), *passphrase)
-            }
+        let (folder, joins, drive) = match &self.asking {
+            Some(Asking::JoinHow { place, passphrase }) => (
+                crate::syncing::describe(place),
+                *passphrase,
+                matches!(place, SyncPlace::GoogleDrive(_)),
+            ),
             _ => return,
         };
         let mut entries =
@@ -3422,6 +3424,27 @@ impl Workspace {
                 )),
             );
         }
+        // Not wanted: what is there removed, for every device. Drive's
+        // folder is hidden, so the app does it; elsewhere it is said how.
+        if drive {
+            entries.push(
+                Entry::new(
+                    Kind::Choice("start-over".into()),
+                    "",
+                    tr!("Start over here"),
+                )
+                .detail(tr!(
+                    "Delete the vault there, for every device, and sync this one instead."
+                )),
+            );
+        } else {
+            entries.push(
+                Entry::new(Kind::Note, "", tr!("To start over instead"))
+                    .detail(tr!(
+                        "Stop syncing on the devices that sync there, delete the shellwing folder there, then connect again."
+                    )),
+            );
+        }
         let palette = cx.new(|cx| {
             Palette::chooser(
                 &tr!(
@@ -3433,6 +3456,70 @@ impl Workspace {
             )
         });
         self.show_palette(palette, false, window, cx);
+    }
+
+    /// The join step for `place`, as connecting to it shows it (UI tests:
+    /// a Google Drive place cannot be reached there).
+    #[cfg(all(test, feature = "ui-tests"))]
+    pub fn show_join_how(&mut self, place: SyncPlace, window: &mut Window, cx: &mut Context<Self>) {
+        self.asking = Some(Asking::JoinHow {
+            place,
+            passphrase: false,
+        });
+        self.ask_join_how(window, cx);
+    }
+
+    /// Starting over at `place`, as the join step's choice does (UI tests:
+    /// against a folder, which they can reach).
+    #[cfg(all(test, feature = "ui-tests"))]
+    pub fn start_over_at(&mut self, place: SyncPlace, window: &mut Window, cx: &mut Context<Self>) {
+        self.ask_to_start_over(place, window, cx);
+    }
+
+    /// Asks before removing the vault at `place` (another device's), for
+    /// every device, then starts this one there.
+    fn ask_to_start_over(&mut self, place: SyncPlace, window: &mut Window, cx: &mut Context<Self>) {
+        if self.prompting {
+            return;
+        }
+        self.prompting = true;
+        let at = crate::syncing::describe(&place);
+        let detail = tr!(
+            "It is deleted for every device. Stop syncing on the devices that sync there first: otherwise they put theirs back at their next sync. What each device holds stays on it."
+        );
+        let (cancel, delete) = (tr!("Cancel"), tr!("Delete and start over"));
+        let answer = window.prompt(
+            PromptLevel::Critical,
+            &tr!("Delete the vault at {place}?", place = at),
+            Some(&detail),
+            &[cancel.as_str(), delete.as_str()],
+            cx,
+        );
+        cx.spawn_in(window, async move |this, cx| {
+            let delete = matches!(answer.await, Ok(1));
+            let _ = this.update_in(cx, |ws, window, cx| {
+                ws.prompting = false;
+                if !delete {
+                    // Back to the ways in.
+                    return ws.sync_with(place, window, cx);
+                }
+                let at = place.clone();
+                ws.at_place(
+                    place,
+                    |vault, b| Ok(vault.start_over(b)?.to_string()),
+                    move |ws, done, window, cx| match done {
+                        Ok(rk) => {
+                            ws.keep_sync_place(Some(&at), cx);
+                            ws.show_recovery_key(rk, true, window, cx);
+                        }
+                        Err(e) => ws.sync_failed(tr!("Cannot sync: {e}", e = e.to_string()), cx),
+                    },
+                    window,
+                    cx,
+                );
+            });
+        })
+        .detach();
     }
 
     /// Where this device's request to join stands.
@@ -5256,6 +5343,8 @@ impl Workspace {
                 } else if how == "passphrase" {
                     self.asking = Some(Asking::JoinPassphrase(folder));
                     self.ask_join_passphrase(None, window, cx);
+                } else if how == "start-over" {
+                    self.ask_to_start_over(folder, window, cx);
                 } else {
                     self.asking = Some(Asking::RecoveryKey(folder));
                     self.ask_recovery_key(false, window, cx);
