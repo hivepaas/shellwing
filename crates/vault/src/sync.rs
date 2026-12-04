@@ -461,6 +461,28 @@ impl Vault {
         Ok(rk)
     }
 
+    /// Starts again at a place another vault syncs in: what that vault keeps
+    /// there (its records, images, pairing and `format.json`) is removed,
+    /// then this vault starts syncing there, with its recovery key. Devices
+    /// still syncing there put theirs back at their next sync unless they
+    /// stopped first; what each device holds of its own stays on it.
+    pub fn start_over(&self, b: &dyn Backend) -> Result<RecoveryKey> {
+        for dir in [RECORDS, ATTACHMENTS, crate::pairing::DIR] {
+            for name in b.list(dir)? {
+                b.remove(&format!("{dir}/{name}"))?;
+            }
+        }
+        // A place that kept several (Drive's leftovers) shows the next one
+        // once one is gone.
+        for _ in 0..8 {
+            if b.read(FORMAT)?.is_none() {
+                break;
+            }
+            b.remove(FORMAT)?;
+        }
+        self.start_sync(b)
+    }
+
     /// Takes the space key of the vault in `b`, opened with its recovery key,
     /// so this device reads and writes the same records. Local records are
     /// sealed again with that key and merged at the next sync.
@@ -1116,6 +1138,38 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("dir");
         dir
+    }
+
+    /// Another device's vault at the place, and this one starts over there:
+    /// that vault's files go, this one's go up, and the other device's own
+    /// copy stays on it.
+    #[test]
+    fn a_vault_starts_over_where_another_synced() {
+        let dir = temp("start-over");
+        let folder = Folder::new(&dir.join("shared"));
+        let (keys_a, keys_b) = (MemoryKeys::default(), MemoryKeys::default());
+        let a = Vault::open(&dir.join("a.db"), &keys_a).expect("a");
+        let b = Vault::open(&dir.join("b.db"), &keys_b).expect("b");
+        a.set_password("deploy@old", "from-a").expect("save");
+        a.start_sync(&folder).expect("start a");
+        a.sync(&folder).expect("sync a");
+        assert_eq!(b.folder_state(&folder).expect("state"), FolderState::Other);
+
+        b.set_password("deploy@new", "from-b").expect("save");
+        let rk = b.start_over(&folder).expect("start over").to_string();
+        assert_eq!(b.folder_state(&folder).expect("state"), FolderState::Ours);
+        b.sync(&folder).expect("sync b");
+
+        // A third device joining finds B's vault alone.
+        let c = Vault::open(&dir.join("c.db"), &MemoryKeys::default()).expect("c");
+        c.join(&folder, &rk).expect("join");
+        c.sync(&folder).expect("sync c");
+        let password = |v: &Vault, t: &str| v.password(t).expect("read").map(|p| p.to_string());
+        assert_eq!(password(&c, "deploy@new").as_deref(), Some("from-b"));
+        assert_eq!(password(&c, "deploy@old"), None, "A's records went");
+        // A's own copy stays; at the place, it is another vault now.
+        assert_eq!(password(&a, "deploy@old").as_deref(), Some("from-a"));
+        assert_eq!(a.folder_state(&folder).expect("state"), FolderState::Other);
     }
 
     #[test]

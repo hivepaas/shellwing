@@ -6,7 +6,7 @@
 use std::collections::BTreeMap;
 
 use shellwing_presence::confirm::How;
-use shellwing_vault::{Folder, MemoryKeys, Snippet, Vault};
+use shellwing_vault::{Folder, FolderState, MemoryKeys, Snippet, Vault};
 
 use super::{Policy, USER, Ui, lock, scenario};
 
@@ -365,6 +365,71 @@ scenario!(
         ui.wait_until("the recovery key asked for", |ui| ui.ws(|ws, _, _| ws.palette_open()));
         ui.line(&key);
         joined_with_the_other_devices_records(ui, &server);
+    }
+);
+
+scenario!(
+    /// A folder that holds another device's vault: the join step says how to
+    /// start over instead (delete the folder there), and offers no button to.
+    a_folder_held_by_another_vault_says_how_to_start_over,
+    |ui| {
+        let server = ui.server(Policy::password());
+        let shared = ui.dir.join("cloud-drive");
+        let _ = other_device_first(ui, &shared, &server);
+        choose_folder(ui, &shared);
+        let (listed, _) = ui.palette_list().expect("the join step");
+        let titles: Vec<&str> = listed.iter().map(|(_, t)| t.as_str()).collect();
+        assert!(titles.contains(&"To start over instead"), "{titles:?}");
+        assert!(!titles.contains(&"Start over here"), "{titles:?}");
+    }
+);
+
+scenario!(
+    /// A Google Drive holding another device's vault: the join step offers to
+    /// start over there, and asks first; Cancel goes back to joining.
+    google_drive_offers_to_start_over,
+    |ui| {
+        use shellwing_config::{GoogleDriveSync, SyncPlace};
+        ui.open();
+        ui.wait_until("the vault to open", |ui| ui.vault().is_some());
+        let place = SyncPlace::GoogleDrive(GoogleDriveSync {
+            account: "me@example.com".into(),
+            account_id: "acct".into(),
+        });
+        ui.ws(|ws, window, cx| ws.show_join_how(place, window, cx));
+        let (listed, _) = ui.palette_list().expect("the join step");
+        let titles: Vec<&str> = listed.iter().map(|(_, t)| t.as_str()).collect();
+        assert!(titles.contains(&"Start over here"), "{titles:?}");
+        ui.line("Start over here");
+        ui.answer_prompt("Cancel");
+        // Back to connecting, which this test cannot reach: tried, and said.
+        ui.wait_for_notice_in("Cannot sync", crate::notice::Tone::Bad);
+    }
+);
+
+scenario!(
+    /// Starting over where another device's vault is: asked first, then that
+    /// vault's files go, this one's go up, and the recovery key shows.
+    starting_over_removes_the_other_vault_there,
+    |ui| {
+        use shellwing_config::SyncPlace;
+        let server = ui.server(Policy::password());
+        let shared = ui.dir.join("cloud-drive");
+        let (other, folder, _key) = other_device_first(ui, &shared, &server);
+        ui.open();
+        ui.wait_until("the vault to open", |ui| ui.vault().is_some());
+        let place = SyncPlace::Folder(shared.clone());
+        ui.ws(|ws, window, cx| ws.start_over_at(place, window, cx));
+        ui.answer_prompt("Delete and start over");
+        ui.wait_until("this vault there", |ui| {
+            ui.vault()
+                .is_some_and(|v| v.folder_state(&folder).ok() == Some(FolderState::Ours))
+        });
+        assert_eq!(
+            other.folder_state(&folder).expect("state"),
+            FolderState::Other,
+            "the other device's vault is not there any more"
+        );
     }
 );
 

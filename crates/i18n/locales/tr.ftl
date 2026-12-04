@@ -4791,8 +4791,32 @@ t8cd53b17 = Eşitleme parola ifadesini yazın
 # The one a device that syncs set to let new devices join.
 taf23bf2b = Eşitleme yapan bir cihazın, yeni cihazların katılması için ayarladığı.
 
+# Start over here
+taae11fcb = Burada baştan başla
+
+# Delete the vault there, for every device, and sync this one instead.
+t2f052f15 = Oradaki kasayı her cihaz için sil ve onun yerine bunu eşitle.
+
+# To start over instead
+tbeb79b84 = Bunun yerine baştan başlamak için
+
+# Stop syncing on the devices that sync there, delete the shellwing folder there, then connect again.
+t5164c9f1 = Oraya eşitleyen cihazlarda eşitlemeyi durdurun, oradaki shellwing klasörünü silin, sonra yeniden bağlanın.
+
 # {folder} holds a vault from another device: join it
 t3ef84906 = { $folder } başka bir cihazın kasasını içeriyor: ona katılın
+
+# It is deleted for every device. Stop syncing on the devices that sync there first: otherwise they put theirs back at their next sync. What each device holds stays on it.
+tebb3387c = Her cihaz için silinir. Önce oraya eşitleyen cihazlarda eşitlemeyi durdurun: yoksa bir sonraki eşitlemede kendi kasalarını geri koyarlar. Her cihazdakiler o cihazda kalır.
+
+# Delete and start over
+t09c44b27 = Sil ve baştan başla
+
+# Delete the vault at {place}?
+tf1213c1e = { $place } konumundaki kasa silinsin mi?
+
+# Cannot sync: {e}
+td3aecb42 = Eşitlenemiyor: { $e }
 
 # Code {code}
 t0e7c074b = Kod { $code }
@@ -4844,9 +4868,6 @@ t8df04abb = Bu depoyu herkes okuyabilir
 
 # Not connected: anyone can read this repository.
 t649a5b7d = Bağlanılmadı: bu depoyu herkes okuyabilir.
-
-# Cannot sync: {e}
-td3aecb42 = Eşitlenemiyor: { $e }
 
 # The vault: {why}.
 t775cecf8 = Kasa: { $why }.
@@ -6047,6 +6068,9 @@ t71d27652 = Diğer cihazda ayarlanan parola ifadesi
 # Join with the passphrase
 t97bef16c = Parola ifadesiyle katıl
 
+# shellwing did not start.
+td364ab30 = shellwing başlamadı.
+
 # A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t6ffb5a15 = Google hesabınızın Drive'ında yalnızca shellwing'e ait gizli bir klasör: her cihaz aynı hesapla oturum açar. shellwing Drive'ınızdaki başka hiçbir şeyi görmez ve orada tuttukları şifrelidir.
 
@@ -6058,9 +6082,6 @@ t9526bd07 = GitHub, GitLab, Gitea veya kendi sunucunuzdaki özel bir depo; https
 
 # The password is kept in this phone's vault, never in the place.
 t76c422df = Parola bu telefonun kasasında saklanır, asla konumda değil.
-
-# shellwing did not start.
-td364ab30 = shellwing başlamadı.
 
 # Column {n}
 tb3578e13 = Sütun { $n }

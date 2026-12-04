@@ -37,7 +37,7 @@ use crate::recovery::RecoveryKey;
 use crate::sync::{Backend, FolderState};
 use crate::{Error, KEY_LEN, Result, Vault, cipher, random};
 
-const DIR: &str = "pairing";
+pub(crate) const DIR: &str = "pairing";
 /// How long a request stays open.
 pub const LIFETIME_MS: u64 = 10 * 60 * 1000;
 const COMMIT: &[u8] = b"shellwing pairing commit v1";

@@ -837,3 +837,56 @@ fn an_app_signs_in_through_its_own_scheme() {
         Some("com.googleusercontent.apps.1-abc:/oauth2redirect")
     );
 }
+
+/// Starting over in a Drive another vault syncs in: everything of it goes,
+/// leftover copies of `format.json` too, and this vault's goes up.
+#[test]
+fn a_vault_starts_over_in_a_drive_another_synced() {
+    let dir = std::env::temp_dir().join(format!("shellwing-gdrive-over-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("dir");
+    let (endpoints, fake) = fake();
+    let other = Vault::open(&dir.join("other.db"), &MemoryKeys::default()).expect("other");
+    other.set_password("deploy@old", "old").expect("save");
+    other.start_sync(&drive(&endpoints)).expect("start");
+    other.sync(&drive(&endpoints)).expect("sync");
+    // A leftover copy of it, as two devices starting at once leave.
+    {
+        let mut f = fake.lock().expect("fake");
+        let format = f
+            .files
+            .values()
+            .find(|x| x.title == "format.json")
+            .map(|x| x.data.clone())
+            .expect("format.json");
+        f.put("format.json", &format);
+    }
+    fake.lock().expect("fake").put("pairing/req.json", b"{}");
+
+    let here = drive(&endpoints);
+    let v = Vault::open(&dir.join("v.db"), &MemoryKeys::default()).expect("v");
+    assert_eq!(v.folder_state(&here).expect("state"), FolderState::Other);
+    v.start_over(&here).expect("start over");
+    v.sync(&here).expect("sync");
+    let names: Vec<String> = fake
+        .lock()
+        .expect("fake")
+        .files
+        .values()
+        .map(|f| f.title.clone())
+        .collect();
+    assert_eq!(
+        names.iter().filter(|n| *n == "format.json").count(),
+        1,
+        "{names:?}"
+    );
+    assert!(
+        !names.iter().any(|n| n.starts_with("pairing/")),
+        "{names:?}"
+    );
+    assert_eq!(
+        v.folder_state(&drive(&endpoints)).expect("state"),
+        FolderState::Ours
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}

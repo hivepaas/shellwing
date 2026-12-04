@@ -448,6 +448,21 @@ impl Shellwing {
         Ok(found)
     }
 
+    /// Starts again at `place`, where another device's vault is: what that
+    /// vault keeps there is removed, for every device, and this one starts
+    /// syncing there. Gives the recovery key. Blocks on the network: off the
+    /// main thread.
+    pub fn start_over(&self, place: Place) -> Result<String, MobileError> {
+        let vault = self.open_vault()?;
+        let config = place.config();
+        let backend = worker::open(&config, &vault).map_err(MobileError::of)?;
+        let key = shellwing_vault::transact(backend.as_ref(), |b| vault.start_over(b))
+            .map_err(MobileError::of)?
+            .to_string();
+        self.sync_at(config)?;
+        Ok(key)
+    }
+
     /// Joins the vault at `place` with its recovery key (13 groups of 4).
     pub fn join_with_recovery_key(&self, place: Place, key: String) -> Result<(), MobileError> {
         let vault = self.open_vault()?;
