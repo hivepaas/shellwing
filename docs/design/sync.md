@@ -148,7 +148,8 @@ counter and the device id.
 | Git (GitHub, GitLab, Gitea, any host) | Developers | Private repo URL; git signs in (token optional) | Rejected push | Medium (the system's `git`) |
 | S3-compatible (AWS, R2, B2, MinIO, Wasabi) | Self-hosters | Endpoint, bucket, keys | `If-Match` | Low ([OpenDAL](https://opendal.apache.org)) |
 | WebDAV (Nextcloud, Synology, Koofr) | Self-hosters | URL, user, password | ETag | Low (OpenDAL) |
-| Google Drive, OneDrive, Dropbox | Everyone | OAuth sign-in | Weak | Medium: shellwing must register an OAuth app with each |
+| Google Drive | Everyone | Sign in with Google | Weak (see below) | Medium: OAuth app registered (Testing), backend designed below |
+| OneDrive, Dropbox | Everyone | OAuth sign-in | Weak | Medium: shellwing must register an OAuth app with each |
 | shellwing cloud | Paying users | Wing account sign-in | Full | High (server + portal) |
 | shellwing-server, self-hosted | Teams, self-hosters | URL + sign-in | Full | Shared with the cloud ([teams.md](teams.md)) |
 
@@ -202,7 +203,7 @@ Build order:
    the cloud: no server of ours is needed.
 3. Git, through the system's `git` (built: `crates/remote/src/git.rs`).
 4. A shellwing server (built, on the desktop). Then shellwing cloud and the portal.
-5. Drive, OneDrive and Dropbox.
+5. Google Drive (designed below), then OneDrive and Dropbox.
 
 **S3 and WebDAV as built.**
 
@@ -272,3 +273,136 @@ Build order:
   A refresh within 2 s of the last with nothing written fetches nothing, as
   pairing and the sync look several times a minute; pairing looks every 5 s
   over Git instead of 2.
+
+## Google Drive
+
+Designed, not built. A person picks *Google Drive*, signs in with Google
+once on each device, and the vault syncs with nothing else to set up: no
+folder to choose, no desktop Drive app, no keys to type.
+
+### Where the files go
+
+- **The app's hidden folder** (`appDataFolder`), through the `drive.appdata`
+  scope only. The person does not see it in Drive and cannot delete a file of
+  it by mistake; shellwing cannot see anything else in their Drive. Google
+  lists the folder (and its size) under Drive's settings, *Manage apps*, where
+  it can be deleted whole.
+- **One folder per Cloud project, per Google account.** Every client of the
+  project (desktop, iOS, Android) sees the same folder, so the devices of one
+  person meet there. The clients must therefore stay in the one project
+  (`shellwing`): a client made in another would see an empty folder.
+- **Flat.** Each file's Drive name is the engine's path (`format.json`,
+  `records/<id>.sw`, `pairing/<file>`); `/` is allowed in a Drive name, and no
+  folders are made or looked up.
+
+### The backend
+
+Our own client of the Drive v3 REST API over `reqwest` (already in
+`crates/remote`), not OpenDAL's `gdrive` service: that one maps paths to
+folders with a lookup per path, picks one file at random where two share a
+name, has no listing of changes, and refreshes tokens itself, which Android
+cannot use (below).
+
+- **Names to ids.** Drive addresses files by id, and two files may share a
+  name. The backend keeps a map of name to ids, built by one full listing
+  (`files.list`, `spaces=appDataFolder`, 1000 a page, fields `id, name,
+  version, md5Checksum`), then kept up to date with `changes.list` from the
+  token the listing started at.
+- **A round with nothing new** costs one `changes.list` call, as the server's
+  "what changed since" does. A file is read again only when its `version`
+  changed since it was read.
+- **Two files with one name** happen when two devices create the same new
+  file at once (Drive does not refuse it). The backend shows the oldest as
+  `records/<id>.sw` and each other as `records/<id> (drive <fileId>).sw`: the
+  engine already reads such names as copies of the record, merges them, and
+  removes the extra ones once it has written ([`file_id`], as for a sync
+  tool's conflicted copies). `format.json` and `pairing/` files have one
+  writer each, so a second copy of one is a leftover: the newest is read.
+- **Writes.** A new file is a multipart `files.create` with
+  `parents=[appDataFolder]`; a known one, a media `files.update` of its id; a
+  removal, `files.delete`.
+- **Conditional writes (weak).** Drive v3 has no `If-Match` on an update. The
+  spike checks two ways, in this order: the v2 API's `If-Match` with the
+  file's ETag on `files.update`, and if Google no longer honours it, a check
+  of the file's `version` just before writing (which narrows the race without
+  closing it). Where neither holds, `replace` writes as a folder does, and the
+  next round merges what was lost, as the engine does for a folder.
+- **Errors.** 401 refreshes the token once and tries again; 403 with
+  `rateLimitExceeded`/`userRateLimitExceeded` and 429/5xx back off
+  (1, 2, 4 … 30 s) and end the round; `storageQuotaExceeded` says so in
+  Settings, as a full disk would.
+
+### Signing in
+
+The OAuth clients are the app's, not the person's: they come with the build
+(the project and its clients are set up, in Testing).
+
+- **Desktop** (macOS, Windows, Linux): the installed-app flow, as signing in
+  to a shellwing server goes ([`SignIn`], RFC 8252): the browser, a loopback
+  redirect to `http://127.0.0.1:<port>`, PKCE, then the code exchanged at
+  `oauth2.googleapis.com/token` for a refresh token. The Desktop client has a
+  secret, which Google does not treat as one for installed apps; it still
+  comes from the build's environment (`option_env!`), not the source, and a
+  build without it does not offer Google Drive.
+- **iOS:** `ASWebAuthenticationSession` with the iOS client, its reversed
+  client id as the redirect scheme, PKCE, no secret. The refresh token goes
+  to the core, which refreshes as on the desktop.
+- **Android:** Google Identity Services' `AuthorizationClient`, with the
+  Android client (matched by package and signing key). Google no longer gives
+  Android clients a custom-scheme redirect, and this flow gives an access
+  token, not a refresh token: asked again once it was granted, it answers
+  without showing anything, so the app asks for one whenever the core needs
+  one, the foreground sync service included. It needs Google Play services;
+  a device without them is offered the other places.
+- **In the core**, a token source: a refresh token (desktop, iOS), or a
+  foreign trait the Kotlin side implements (Android), as the mobile crate
+  already does for other callbacks (`uniffi::export(with_foreign)`).
+- **What is kept:** the refresh token is the place's device secret, in the
+  vault's `keys` table, never synced, as other places' credentials. Stopping
+  sync revokes it (`oauth2.googleapis.com/revoke`). The place shows the
+  account's address, from Drive's `about.get` (`user.emailAddress`) if the
+  `drive.appdata` scope reaches it, else the `email` scope is added (also
+  non-sensitive); the spike tells which.
+- **Joining** from another device is as with any place: sign in to the same
+  Google account there, then pair or give the recovery key.
+
+### When it runs
+
+As for the other backends (focus, every few minutes, after a change). Drive's
+push (`changes.watch`) needs a public HTTPS address to call, which an app does
+not have, so it is not used.
+
+### Before people can use it
+
+- **Testing mode** (now): only the test users can sign in, and Google ends a
+  refresh token after 7 days, so a device signs in again weekly. Enough to
+  build and try it.
+- **Production** needs, on the project: an Android client for the release
+  signing key (and Play's app-signing key, if it ships through Play); the app
+  domain and a privacy policy page on shellwing.app, saying that shellwing
+  reads and writes only its own hidden folder and that what it puts there is
+  encrypted on the device; then *Publish* and Google's brand verification.
+  `drive.appdata` being non-sensitive, no security assessment is needed.
+
+### Tests
+
+- The backend against a fake Drive: a small HTTP server in the tests with the
+  calls used (`files.list`, `files.create`, `files.update`, `files.get`
+  `alt=media`, `files.delete`, `changes.list`), including two files of one
+  name, a stale `version`, 401, 403 and 429.
+- Against the real Drive, gated by an environment variable holding a test
+  account's refresh token, as the device tests are: a round trip, two
+  "devices" writing one record, and the hidden folder emptied after.
+
+### Building it
+
+1. A spike against the real API: conditional writes (v2 `If-Match`, or
+   `version`), `about.get` under `drive.appdata`, and Android's
+   `AuthorizationClient` answering from the sync service.
+2. The backend and desktop sign-in, with the fake Drive.
+3. iOS sign-in.
+4. Android sign-in.
+5. Production: the release client, the privacy page, publishing.
+
+[`file_id`]: ../../crates/vault/src/sync.rs
+[`SignIn`]: ../../crates/remote/src/server.rs
