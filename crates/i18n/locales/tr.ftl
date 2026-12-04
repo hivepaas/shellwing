@@ -4629,6 +4629,9 @@ t6b22b8e8 = Biri { $name } koleksiyonuna erişimini kaybetti: anahtarı değişt
 # Somebody lost access to {name}: its key is replaced.
 t189f91dc = Biri { $name } koleksiyonuna erişimini kaybetti: anahtarı değiştirildi.
 
+# Another device started over at {place}: this device stopped syncing there. Connect again in Settings › Sync to join the vault there.
+tc6181798 = Başka bir cihaz { $place } konumunda baştan başladı: bu cihaz oraya eşitlemeyi bıraktı. Oradaki kasaya katılmak için Ayarlar › Eşitleme bölümünden yeniden bağlanın.
+
 # Sync: {e}
 t8cb8c8c3 = Eşitleme: { $e }
 
@@ -4806,8 +4809,8 @@ t5164c9f1 = Oraya eşitleyen cihazlarda eşitlemeyi durdurun, oradaki shellwing 
 # {folder} holds a vault from another device: join it
 t3ef84906 = { $folder } başka bir cihazın kasasını içeriyor: ona katılın
 
-# It is deleted for every device. Stop syncing on the devices that sync there first: otherwise they put theirs back at their next sync. What each device holds stays on it.
-tebb3387c = Her cihaz için silinir. Önce oraya eşitleyen cihazlarda eşitlemeyi durdurun: yoksa bir sonraki eşitlemede kendi kasalarını geri koyarlar. Her cihazdakiler o cihazda kalır.
+# It is deleted for every device. The devices that sync there stop syncing, and join the vault from here again. What each device holds stays on it.
+t4724ef65 = Her cihaz için silinir. Oraya eşitleyen cihazlar eşitlemeyi bırakır ve kasaya buradan yeniden katılır. Her cihazdakiler o cihazda kalır.
 
 # Delete and start over
 t09c44b27 = Sil ve baştan başla
@@ -5415,6 +5418,9 @@ t847f4536 = { $path } anahtarının parola ifadesi
 
 # A full-screen program is running: leave it, then try again.
 t1dca493f = Tam ekran bir program çalışıyor: ondan çıkın, sonra yeniden deneyin.
+
+# Another device started over at {place}: this phone stopped syncing there. Connect again to join the vault there.
+tcf615a6b = Başka bir cihaz { $place } konumunda baştan başladı: bu telefon oraya eşitlemeyi bıraktı. Oradaki kasaya katılmak için yeniden bağlanın.
 
 # iCloud is not available here.
 t7f6937e9 = iCloud burada kullanılamıyor.

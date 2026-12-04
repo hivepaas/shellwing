@@ -106,6 +106,17 @@ shellwing/
 One file per record means two devices editing different hosts never touch the
 same file.
 
+**Several files at once.** A request to a store over the network takes long
+(about 2 s on OneDrive), so a sync reads and writes up to
+`Backend::parallel()` files together: 8 for S3, WebDAV, Google Drive and a
+shellwing server; 1 for a folder and Git, whose files are local, and for
+iCloud for now (below). Each record's write is one piece of work (write, take
+in another device's version if refused, write again, remove its other copies),
+so records go together but a record's own steps keep their order. Images are sent before any record, as
+before. The texts a write lost to another device's become notes in a later
+wave, once the wave is written. Once a piece of work fails no other is
+started, and the round ends with that error, as one at a time.
+
 ### Merging
 
 Each field carries a hybrid logical clock (HLC): physical milliseconds, a
@@ -150,7 +161,8 @@ counter and the device id.
 | WebDAV (Nextcloud, Synology, Koofr) | Self-hosters | URL, user, password | ETag | Low (OpenDAL) |
 | iCloud (CloudKit private database) | Apple devices | None: the system's Apple ID | Change tag (`ifServerRecordUnchanged`) | Low: designed below; iOS built, macOS next |
 | Google Drive | Everyone | Sign in with Google | `If-Match` (Drive API v2); a new name is not guarded | Medium: OAuth app registered (Testing), backend designed below |
-| OneDrive, Dropbox | Everyone | OAuth sign-in | Weak | Medium: shellwing must register an OAuth app with each |
+| OneDrive | Everyone | Sign in with Microsoft | `If-Match` on the file's id; a new name is guarded too (`conflictBehavior=fail`) | Medium: app registered (Entra, any account), backend designed below |
+| Dropbox | Everyone | OAuth sign-in | Not measured | Medium: shellwing must register an app |
 | shellwing cloud | Paying users | Wing account sign-in | Full | High (server + portal) |
 | shellwing-server, self-hosted | Teams, self-hosters | URL + sign-in | Full | Shared with the cloud ([teams.md](teams.md)) |
 
@@ -204,7 +216,7 @@ Build order:
    the cloud: no server of ours is needed.
 3. Git, through the system's `git` (built: `crates/remote/src/git.rs`).
 4. A shellwing server (built, on the desktop). Then shellwing cloud and the portal.
-5. Google Drive (designed below), then OneDrive and Dropbox.
+5. Google Drive (built, below), then OneDrive (designed below), then Dropbox.
 
 **S3 and WebDAV as built.**
 
@@ -449,6 +461,141 @@ not have, so it is not used.
    iOS, as it could be tried on this machine.
 5. Production: the release client, the privacy page, publishing.
 
+## OneDrive
+
+Designed, not built. A person picks *OneDrive*, signs in with Microsoft once
+on each device, and the vault syncs with nothing else to set up, as with
+Google Drive. It is the place for people on Windows, and the first one that
+reaches an Android phone for them: Android has no folder backend, so there
+only Google Drive did.
+
+The spike (2026-12-04, a personal Microsoft account) measured what is marked
+measured below; its script calls Microsoft Graph v1.0 directly.
+
+### Where the files go
+
+- **The app folder**, through `Files.ReadWrite.AppFolder` only (with
+  `offline_access` and `User.Read`). Measured: the app reaches nothing else
+  in the drive. `/me/drive/root` answers as an empty folder, a folder of the
+  person's own is 404, and `/me/drive` itself is 403.
+- **Not hidden**, unlike Drive's: it is `Apps/shellwing/` in the person's
+  OneDrive (named after the app's display name in Entra), where they see it
+  and can delete or move its files. Everything in it is encrypted; a file
+  removed there comes back from the devices, as with a folder.
+- **One folder per app registration, per account.** Every client of the one
+  registration (desktop, iOS, Android) sees the same folder.
+- **Real folders.** The engine's names are paths in it (`format.json`,
+  `records/<id>.sw`, `pairing/<file>`). Measured: a write to a path makes its
+  folders. Names are not case-sensitive in OneDrive; the engine's are lower
+  case (ids are hex).
+
+### The backend
+
+Our own client of Graph over `reqwest`, as for Drive.
+
+- **Listing: the delta feed of the app folder**
+  (`/me/drive/special/approot/delta`). The first call pages through every
+  item; then its `deltaLink` gives what changed since. Measured:
+  - each item comes with its `eTag`, its name, and its folder's path
+    (`parentReference.path`, `/drive/root:/Apps/shellwing/records`);
+  - a deleted item comes with its id only, so the backend keeps a map of id
+    to name;
+  - a round with nothing new is that one call (2.4 s);
+  - an update, a new file and a removal each came in 1.5 to 2.3 s.
+- **Every call is slow.** Measured: 0.9 to 4.3 s a request, most about 2 s
+  (Drive's took 0.7 s). Four writes one after another took 10.2 s; twelve,
+  eight at a time, took 4.0 s. `$batch` (twenty uploads in one request, the
+  content in base64) works but took 11.9 s, so it is not used. The backend
+  takes eight requests at once (`parallel`, under Engine), as the other
+  stores over the network do. A first sync of a real vault still gets timed.
+- **Reading** a file's content is a 302 to a download address that takes no
+  token. Measured: sending the Graph token there is refused (401); without
+  it, the content comes with the item's `eTag` as its `ETag`. `reqwest`
+  drops `Authorization` on a redirect to another host; a test keeps it so.
+- **A new file** is a `PUT` to its path with
+  `@microsoft.graph.conflictBehavior=fail`. Measured: 201 with its `id` and
+  `eTag`; a name that exists, 409 `nameAlreadyExists`. Two devices creating
+  one name at once: one 201, the other 409. So unlike Drive a new name is
+  guarded, and no copies need merging: a 409 reads the other device's file
+  and the engine merges as after a refused `replace`.
+  `If-None-Match: *` is ignored (it overwrote the file, 200): never used.
+- **`replace` over a known file** is a `PUT` to `/me/drive/items/{id}/content`
+  with `If-Match` on the ETag of what this device last read or wrote, never
+  the newest the feed listed (as found for Drive). Measured: the current one,
+  200 and the new ETag; a stale one, 412 `notAllowed`, the content as it was;
+  a file another device deleted, 404. **Never
+  by path**: an `If-Match` `PUT` to the path of a deleted file made a new
+  file (201) instead of refusing. A 412 or a 404 makes the backend look
+  again and answer `Ok(false)`.
+- **A metadata change moves the ETag** (measured), which only costs a
+  needless read.
+- **A removal** is a `DELETE` of the id. Measured: `If-Match` stale, 412
+  `resourceModified`; a name already gone, 204.
+- **Errors.** 401 refreshes the token once and tries again; `invalid_grant`
+  asks to connect again. 429 and 503 wait for `Retry-After` (or 1, 2 and
+  4 s), then end the round. 507 `insufficientStorage` / `quotaLimitReached`
+  say the account's storage is full.
+- **Which account.** `/me` (`User.Read`) gives the account's `id`, which
+  the place keeps, and its address to show (`mail`, else
+  `userPrincipalName`). The backend refuses a token of another account, and
+  signing in to another than this vault's last asks first, as for Drive.
+
+### Signing in
+
+The app registration `shellwing` in Entra (2026-12-04): any Microsoft
+account, personal or of an organization (`signInAudience`
+`AzureADandPersonalMicrosoftAccount`), a public client with no secret, so
+its client id is in the source and every build can offer OneDrive.
+
+- **Desktop:** the authorization code flow with PKCE, at
+  `login.microsoftonline.com/common/oauth2/v2.0`, through the browser and a
+  loopback port, sharing `server::Loopback` with the other sign-ins. The
+  redirect registered is `http://localhost`, which Entra matches on any
+  port (measured: `http://localhost:43125`).
+- **Tokens.** Measured: an access token for 3599 s, and a refresh token
+  though the granted scopes listed leave `offline_access` out. **The refresh
+  token changes at each refresh**: the backend keeps the new one (the
+  place's device secret is rewritten). The one before still worked after
+  it changed, so a save lost in between does not sign the device out.
+- **iOS:** `ASWebAuthenticationSession`, redirect
+  `msauth.com.hivepaas.shellwing://auth` (an iOS platform on the
+  registration), PKCE; the core keeps and refreshes the token as on the
+  desktop. Not tried yet.
+- **Android:** a Custom Tab, coming back to a redirect of the app's own
+  (an Android platform on the registration: the package and its signing
+  key's hash). Entra, unlike Google, gives Android clients a redirect, so the
+  core keeps the refresh token there too and no foreign token source is
+  needed; no Google Play services either. Not tried yet.
+- **Stopping sync** forgets the token: Microsoft has no endpoint for an app
+  to revoke its own refresh token. The person can take the app's access
+  back in their Microsoft account's settings, among the apps given access.
+
+### Accounts of an organization
+
+Not measured: the spike had a personal account only. Before offering them:
+
+- Entra says on the registration that people *cannot grant consent to newly
+  registered multitenant apps without verified publishers*: an account of an
+  organization needs publisher verification (an MPN id), or an admin there
+  to allow the app.
+- Graph documents the delta feed of OneDrive for Business as working on the
+  drive's root only. If the app folder's is refused, each round lists
+  `records/` and `pairing/` instead (`children`, 1000 a page).
+- Until measured, signing in with such an account says it is not supported
+  yet.
+
+### Building it
+
+1. A spike against the real API (done, 2026-12-04, a personal account):
+   the findings above.
+2. The backend and desktop sign-in, with a fake Graph in the tests, as for
+   Drive (the calls above, a 409 race, a stale ETag, a deleted file, a
+   rotated refresh token, 401, 429 with `Retry-After`, the redirect to the
+   download address); Settings › Sync › OneDrive. Then a first sync of a
+   real vault, timed.
+3. Android sign-in, which can be tried on this machine; then iOS.
+4. An account of an organization: measure, then publisher verification.
+
 ## iCloud
 
 A person on an iPhone or iPad picks *iCloud* and the vault syncs: no sign-in
@@ -494,7 +641,9 @@ cannot be opened.
   signed in later is refused, not synced with.
 - **Writes one at a time.** The engine's `Backend` writes a file per call, so
   a first sync of a big vault takes a while (200 records, about 2 minutes).
-  Batching writes (`modifyRecords` takes 400) is for later.
+  Taking several at once (`Backend::parallel`, under Engine), or batching
+  writes (`modifyRecords` takes 400), is for later, measured against CloudKit
+  first.
 
 ### Environments
 

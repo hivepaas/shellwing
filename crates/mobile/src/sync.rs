@@ -12,6 +12,7 @@ use shellwing_config::{
     GitSync, GoogleDriveSync, ICloudSync, S3Sync, ServerSync, SyncPlace, SyncPlaceText, WebDavSync,
 };
 use shellwing_core::sync::{self as worker, SyncEvent, SyncWorker};
+use shellwing_i18n::tr;
 use shellwing_remote::icloud;
 use shellwing_vault::{AskState, FolderState, Request};
 
@@ -474,6 +475,13 @@ impl Syncing {
                             s.syncing = false;
                             s.error = Some(e);
                         }
+                        // Started over from another device: stopped here.
+                        SyncEvent::Replaced(place) => {
+                            s.syncing = false;
+                            s.last = None;
+                            let _ = keep_place(&joined_store, None);
+                            s.error = Some(replaced(&place));
+                        }
                         SyncEvent::Asking(a) => {
                             let p = pairing(&a);
                             if p != Pairing::Waiting && !matches!(p, Pairing::Compare { .. }) {
@@ -516,6 +524,14 @@ fn pairing(a: &AskState) -> Pairing {
         AskState::Refused => Pairing::Refused,
         AskState::Expired => Pairing::Expired,
     }
+}
+
+/// What the phone says once another device started over at `place`.
+fn replaced(place: &SyncPlace) -> String {
+    tr!(
+        "Another device started over at {place}: this phone stopped syncing there. Connect again to join the vault there.",
+        place = worker::describe(place)
+    )
 }
 
 /// `[sync]` in config.toml: where this device syncs.

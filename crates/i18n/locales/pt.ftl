@@ -4629,6 +4629,9 @@ t6b22b8e8 = Alguém perdeu o acesso a { $name }: a chave da coleção foi substi
 # Somebody lost access to {name}: its key is replaced.
 t189f91dc = Alguém perdeu o acesso a { $name }: a chave da coleção foi substituída.
 
+# Another device started over at {place}: this device stopped syncing there. Connect again in Settings › Sync to join the vault there.
+tc6181798 = Outro dispositivo começou de novo em { $place }: este dispositivo deixou de sincronizar lá. Conecte de novo em Configurações › Sincronização para se juntar ao cofre de lá.
+
 # Sync: {e}
 t8cb8c8c3 = Sincronização: { $e }
 
@@ -4806,8 +4809,8 @@ t5164c9f1 = Pare a sincronização nos dispositivos que sincronizam lá, elimine
 # {folder} holds a vault from another device: join it
 t3ef84906 = { $folder } contém um cofre de outro dispositivo: entrar nele
 
-# It is deleted for every device. Stop syncing on the devices that sync there first: otherwise they put theirs back at their next sync. What each device holds stays on it.
-tebb3387c = É eliminado para todos os dispositivos. Pare primeiro a sincronização nos dispositivos que sincronizam lá: senão eles voltam a pôr o seu na próxima sincronização. O que cada dispositivo tem fica nele.
+# It is deleted for every device. The devices that sync there stop syncing, and join the vault from here again. What each device holds stays on it.
+t4724ef65 = É eliminado para todos os dispositivos. Os dispositivos que sincronizam lá deixam de o fazer e voltam a juntar-se ao cofre a partir daqui. O que cada dispositivo tem fica nele.
 
 # Delete and start over
 t09c44b27 = Eliminar e começar de novo
@@ -5415,6 +5418,9 @@ t847f4536 = a frase secreta de { $path }
 
 # A full-screen program is running: leave it, then try again.
 t1dca493f = Um programa em tela cheia está rodando: saia dele e tente de novo.
+
+# Another device started over at {place}: this phone stopped syncing there. Connect again to join the vault there.
+tcf615a6b = Outro dispositivo começou de novo em { $place }: este telemóvel deixou de sincronizar lá. Conecte de novo para se juntar ao cofre de lá.
 
 # iCloud is not available here.
 t7f6937e9 = O iCloud não está disponível aqui.

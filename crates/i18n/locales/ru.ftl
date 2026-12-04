@@ -4741,6 +4741,9 @@ t6b22b8e8 = Кто-то потерял доступ к коллекции { $nam
 # Somebody lost access to {name}: its key is replaced.
 t189f91dc = Кто-то потерял доступ к коллекции { $name }: её ключ заменён.
 
+# Another device started over at {place}: this device stopped syncing there. Connect again in Settings › Sync to join the vault there.
+tc6181798 = Другое устройство начало заново в { $place }: это устройство прекратило синхронизацию там. Подключитесь снова в Настройки › Синхронизация, чтобы присоединиться к хранилищу там.
+
 # Sync: {e}
 t8cb8c8c3 = Синхронизация: { $e }
 
@@ -4918,8 +4921,8 @@ t5164c9f1 = Остановите синхронизацию на устройс�
 # {folder} holds a vault from another device: join it
 t3ef84906 = В { $folder } хранилище с другого устройства: подключитесь к нему
 
-# It is deleted for every device. Stop syncing on the devices that sync there first: otherwise they put theirs back at their next sync. What each device holds stays on it.
-tebb3387c = Оно удаляется для всех устройств. Сначала остановите синхронизацию на устройствах, которые синхронизируются там: иначе при следующей синхронизации они вернут своё. То, что есть на каждом устройстве, на нём и останется.
+# It is deleted for every device. The devices that sync there stop syncing, and join the vault from here again. What each device holds stays on it.
+t4724ef65 = Оно удаляется для всех устройств. Устройства, которые синхронизируются там, прекращают синхронизацию и снова присоединяются к хранилищу отсюда. То, что есть на каждом устройстве, на нём и останется.
 
 # Delete and start over
 t09c44b27 = Удалить и начать заново
@@ -5535,6 +5538,9 @@ t847f4536 = парольную фразу { $path }
 
 # A full-screen program is running: leave it, then try again.
 t1dca493f = Запущена полноэкранная программа: выйдите из неё и повторите попытку.
+
+# Another device started over at {place}: this phone stopped syncing there. Connect again to join the vault there.
+tcf615a6b = Другое устройство начало заново в { $place }: этот телефон прекратил синхронизацию там. Подключитесь снова, чтобы присоединиться к хранилищу там.
 
 # iCloud is not available here.
 t7f6937e9 = iCloud здесь недоступен.

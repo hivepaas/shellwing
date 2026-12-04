@@ -4629,6 +4629,9 @@ t6b22b8e8 = Jemand hat den Zugriff auf { $name } verloren: Der Schlüssel der Sa
 # Somebody lost access to {name}: its key is replaced.
 t189f91dc = Jemand hat den Zugriff auf { $name } verloren: Der Schlüssel der Sammlung wurde ersetzt.
 
+# Another device started over at {place}: this device stopped syncing there. Connect again in Settings › Sync to join the vault there.
+tc6181798 = Ein anderes Gerät hat bei { $place } neu begonnen: Dieses Gerät synchronisiert dort nicht mehr. Verbinde dich unter Einstellungen › Sync erneut, um dem Tresor dort beizutreten.
+
 # Sync: {e}
 t8cb8c8c3 = Sync: { $e }
 
@@ -4806,8 +4809,8 @@ t5164c9f1 = Beende die Synchronisierung auf den Geräten, die dort synchronisier
 # {folder} holds a vault from another device: join it
 t3ef84906 = { $folder } enthält einen Tresor von einem anderen Gerät: beitreten
 
-# It is deleted for every device. Stop syncing on the devices that sync there first: otherwise they put theirs back at their next sync. What each device holds stays on it.
-tebb3387c = Er wird für jedes Gerät gelöscht. Beende zuerst die Synchronisierung auf den Geräten, die dort synchronisieren: Sonst legen sie ihren bei der nächsten Synchronisierung wieder ab. Was jedes Gerät hat, bleibt darauf.
+# It is deleted for every device. The devices that sync there stop syncing, and join the vault from here again. What each device holds stays on it.
+t4724ef65 = Er wird für jedes Gerät gelöscht. Die Geräte, die dort synchronisieren, hören damit auf und treten dem Tresor von hier wieder bei. Was jedes Gerät hat, bleibt darauf.
 
 # Delete and start over
 t09c44b27 = Löschen und neu beginnen
@@ -5415,6 +5418,9 @@ t847f4536 = die Passphrase von { $path }
 
 # A full-screen program is running: leave it, then try again.
 t1dca493f = Ein Vollbildprogramm läuft: Beende es und versuche es dann erneut.
+
+# Another device started over at {place}: this phone stopped syncing there. Connect again to join the vault there.
+tcf615a6b = Ein anderes Gerät hat bei { $place } neu begonnen: Dieses Smartphone synchronisiert dort nicht mehr. Verbinde dich erneut, um dem Tresor dort beizutreten.
 
 # iCloud is not available here.
 t7f6937e9 = iCloud ist hier nicht verfügbar.

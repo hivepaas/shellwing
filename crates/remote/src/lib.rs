@@ -454,6 +454,12 @@ impl Remote {
 /// How long a request may take.
 const TIMEOUT: Duration = Duration::from_secs(30);
 
+/// How many requests a sync makes at once to a store over the network
+/// ([`Backend::parallel`]): each takes long (OneDrive's about 2 s, measured
+/// in docs/design/sync.md), and eight at once went three times as fast
+/// there with no request refused.
+pub(crate) const AT_ONCE: usize = 8;
+
 /// An ETag as `If-Match` takes it: quoted.
 fn quoted(tag: &str) -> String {
     format!("\"{tag}\"")
@@ -470,6 +476,10 @@ fn bare(tag: &str) -> String {
 }
 
 impl Backend for Remote {
+    fn parallel(&self) -> usize {
+        AT_ONCE
+    }
+
     fn list(&self, dir: &str) -> io::Result<Vec<String>> {
         let entries = match self.op.list(&format!("{dir}/")) {
             Ok(e) => e,

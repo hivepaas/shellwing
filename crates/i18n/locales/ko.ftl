@@ -4498,6 +4498,9 @@ t6b22b8e8 = 누군가 { $name }에 대한 접근 권한을 잃음: 키가 교체
 # Somebody lost access to {name}: its key is replaced.
 t189f91dc = 누군가 { $name }에 대한 접근 권한을 잃음: 키가 교체되었습니다.
 
+# Another device started over at {place}: this device stopped syncing there. Connect again in Settings › Sync to join the vault there.
+tc6181798 = 다른 기기가 { $place }에서 처음부터 다시 시작했습니다. 이 기기는 그곳으로의 동기화를 멈췄습니다. 설정 › 동기화에서 다시 연결하면 그곳의 보관함에 참여할 수 있습니다.
+
 # Sync: {e}
 t8cb8c8c3 = 동기화: { $e }
 
@@ -4675,8 +4678,8 @@ t5164c9f1 = 그곳으로 동기화하는 기기에서 동기화를 중지하고,
 # {folder} holds a vault from another device: join it
 t3ef84906 = { $folder }에 다른 기기의 보관함이 있음: 참여
 
-# It is deleted for every device. Stop syncing on the devices that sync there first: otherwise they put theirs back at their next sync. What each device holds stays on it.
-tebb3387c = 모든 기기에서 삭제됩니다. 먼저 그곳으로 동기화하는 기기에서 동기화를 중지하세요. 그렇지 않으면 다음 동기화 때 그 기기들이 자기 보관함을 다시 올립니다. 각 기기에 있는 것은 그대로 남습니다.
+# It is deleted for every device. The devices that sync there stop syncing, and join the vault from here again. What each device holds stays on it.
+t4724ef65 = 모든 기기에서 삭제됩니다. 그곳으로 동기화하는 기기들은 동기화를 멈추고, 여기서 보관함에 다시 참여합니다. 각 기기에 있는 것은 그대로 남습니다.
 
 # Delete and start over
 t09c44b27 = 삭제하고 다시 시작
@@ -5268,6 +5271,9 @@ t847f4536 = { $path }의 암호 문구
 
 # A full-screen program is running: leave it, then try again.
 t1dca493f = 전체 화면 프로그램이 실행 중입니다. 프로그램을 나간 뒤 다시 시도하세요.
+
+# Another device started over at {place}: this phone stopped syncing there. Connect again to join the vault there.
+tcf615a6b = 다른 기기가 { $place }에서 처음부터 다시 시작했습니다. 이 휴대폰은 그곳으로의 동기화를 멈췄습니다. 다시 연결하면 그곳의 보관함에 참여할 수 있습니다.
 
 # iCloud is not available here.
 t7f6937e9 = 여기서는 iCloud를 사용할 수 없습니다.

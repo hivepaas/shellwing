@@ -9,6 +9,8 @@
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as B64;
@@ -66,6 +68,54 @@ pub trait Backend: Send + Sync {
     fn collections(&self) -> Option<&dyn crate::Collections> {
         None
     }
+    /// How many files a sync reads or writes here at once. 1 (the default):
+    /// one after another, as for a folder or a Git repository. A store over
+    /// the network takes several, each request taking long.
+    fn parallel(&self) -> usize {
+        1
+    }
+}
+
+/// `work` done on each item, up to `at_once` at a time, the answers in the
+/// items' order. Once one fails no other is started, and the first error in
+/// that order is given back.
+fn each<T: Send, R: Send>(
+    at_once: usize,
+    items: Vec<T>,
+    work: impl Fn(T) -> Result<R> + Sync,
+) -> Result<Vec<R>> {
+    let threads = at_once.min(items.len());
+    if threads <= 1 {
+        return items.into_iter().map(work).collect();
+    }
+    let answers: Vec<Mutex<Option<Result<R>>>> = items.iter().map(|_| Mutex::new(None)).collect();
+    // Taken in order, so the items started are the first ones.
+    let items = Mutex::new(items.into_iter().enumerate());
+    let failed = AtomicBool::new(false);
+    std::thread::scope(|s| {
+        for _ in 0..threads {
+            s.spawn(|| {
+                while !failed.load(Ordering::Relaxed) {
+                    let next = items.lock().unwrap_or_else(|e| e.into_inner()).next();
+                    let Some((i, item)) = next else { break };
+                    let answer = work(item);
+                    if answer.is_err() {
+                        failed.store(true, Ordering::Relaxed);
+                    }
+                    *answers[i].lock().unwrap_or_else(|e| e.into_inner()) = Some(answer);
+                }
+            });
+        }
+    });
+    let mut done = Vec::with_capacity(answers.len());
+    for answer in answers {
+        match answer.into_inner().unwrap_or_else(|e| e.into_inner()) {
+            Some(answer) => done.push(answer?),
+            // Not started: only after an error, given back above.
+            None => return Err(Error::Sync("a sync stopped halfway".into())),
+        }
+    }
+    Ok(done)
 }
 
 /// Tries at publishing, each over what the others published just before.
@@ -196,6 +246,8 @@ struct Sides {
     /// The store's files sealed with an older key than the space's current
     /// one (a collection's key replaced), to seal again.
     stale: BTreeSet<String>,
+    /// The personal space's files its key does not open.
+    unreadable: usize,
 }
 
 /// A record's state on one side of a merge.
@@ -338,6 +390,17 @@ struct Pending {
     stale: bool,
 }
 
+/// What keeping a record did.
+#[derive(Default)]
+struct Settled {
+    /// The notes' texts lost to another device's version written meanwhile.
+    lost: Vec<(String, Record)>,
+    /// The images the record refers to.
+    used: BTreeSet<String>,
+    pulled: usize,
+    pushed: usize,
+}
+
 /// The note to keep a lost text in: `text` is the losing side's version of
 /// note `note`. Its id and every stamp come from the losing edit, so each
 /// device that finds the loss makes the same note, and a copy deleted since
@@ -394,6 +457,10 @@ pub struct SyncReport {
     pub copies: Vec<String>,
     /// How each collection served there went (a shellwing server).
     pub collections: Vec<crate::CollectionOutcome>,
+    /// Records there this vault's key does not open, left alone: one a
+    /// device of the vault that was there before wrote as this one started
+    /// over (docs/design/sync.md), or one damaged.
+    pub unreadable: usize,
 }
 
 /// Whether a store already holds a vault, and whose.
@@ -445,6 +512,12 @@ impl Vault {
             FolderState::Ours => return Ok(rk),
             FolderState::Empty => {}
         }
+        b.write(FORMAT, &self.new_format(&rk)?)?;
+        Ok(rk)
+    }
+
+    /// `format.json` of this vault, starting at a place.
+    fn new_format(&self, rk: &RecoveryKey) -> Result<Vec<u8>> {
         let format = Format {
             format: 1,
             space: SPACE.into(),
@@ -457,30 +530,29 @@ impl Vault {
             )?),
             passphrase: None,
         };
-        b.write(FORMAT, &serde_json::to_vec_pretty(&format)?)?;
-        Ok(rk)
+        Ok(serde_json::to_vec_pretty(&format)?)
     }
 
-    /// Starts again at a place another vault syncs in: what that vault keeps
-    /// there (its records, images, pairing and `format.json`) is removed,
-    /// then this vault starts syncing there, with its recovery key. Devices
-    /// still syncing there put theirs back at their next sync unless they
-    /// stopped first; what each device holds of its own stays on it.
+    /// Starts again at a place another vault syncs in: this vault's
+    /// `format.json` is written over that one's, then what that vault keeps
+    /// there (its records, images, pairing) is removed. Gives this vault's
+    /// recovery key.
+    ///
+    /// The new `format.json` first: from their next round on, devices still
+    /// syncing the old vault there find another one and stop (they have to
+    /// join this one), and the place is never empty for one of them to start
+    /// its own in. A record one of them wrote meanwhile is not this vault's
+    /// and is left alone ([`SyncReport::unreadable`]). What each device holds
+    /// stays on it.
     pub fn start_over_at(&self, b: &dyn Backend) -> Result<RecoveryKey> {
+        let rk = self.recovery_key_or_new()?;
+        b.write(FORMAT, &self.new_format(&rk)?)?;
         for dir in [RECORDS, ATTACHMENTS, crate::pairing::DIR] {
             for name in b.list(dir)? {
                 b.remove(&format!("{dir}/{name}"))?;
             }
         }
-        // A place that kept several (Drive's leftovers) shows the next one
-        // once one is gone.
-        for _ in 0..8 {
-            if b.read(FORMAT)?.is_none() {
-                break;
-            }
-            b.remove(FORMAT)?;
-        }
-        self.start_sync(b)
+        Ok(rk)
     }
 
     /// Takes the space key of the vault in `b`, opened with its recovery key,
@@ -646,8 +718,12 @@ impl Vault {
             remote,
             local,
             stale,
+            unreadable,
         } = self.sides(b, &personal)?;
-        let mut report = SyncReport::default();
+        let mut report = SyncReport {
+            unreadable,
+            ..SyncReport::default()
+        };
         // Images first: those the notes here refer to that the store lacks,
         // so no device finds a note before its images
         // (docs/design/note-images.md). This also puts back one that went
@@ -670,16 +746,20 @@ impl Vault {
             .into_iter()
             .map(|a| a.id)
             .collect();
-        for id in refs_here.intersection(&stored) {
-            if listed.contains_key(id) {
-                continue;
-            }
-            if let Some(data) = self.sealed_attachment(id)? {
-                // Refused: another device put it there since the listing.
-                b.replace(&format!("{ATTACHMENTS}/{id}.sw"), &data)?;
-                report.images_pushed += 1;
-            }
-        }
+        let at_once = b.parallel();
+        let unsent: Vec<&String> = refs_here
+            .intersection(&stored)
+            .filter(|id| !listed.contains_key(*id))
+            .collect();
+        let sent = each(at_once, unsent, |id| {
+            let Some(data) = self.sealed_attachment(id)? else {
+                return Ok(false);
+            };
+            // Refused: another device put it there since the listing.
+            b.replace(&format!("{ATTACHMENTS}/{id}.sw"), &data)?;
+            Ok(true)
+        })?;
+        report.images_pushed += sent.into_iter().filter(|s| *s).count();
         let used = self.merge_sides(
             b,
             &personal,
@@ -689,33 +769,47 @@ impl Vault {
                 remote,
                 local,
                 stale,
+                unreadable,
             },
             true,
             &mut report,
         )?;
         // Images the merged notes show that are not here yet, from the
         // store, checked to be what their ids say.
-        for id in used.difference(&stored) {
+        let missing: Vec<&String> = used.difference(&stored).collect();
+        let fetched = each(at_once, missing, |id| {
             let data = match listed.get(id) {
                 Some(name) => b.read(&format!("{ATTACHMENTS}/{name}"))?,
                 None => None,
             };
-            match data.and_then(|d| self.check_attachment(id, &d).map(|n| (d, n))) {
-                Some((data, bytes)) => {
-                    self.store_attachment(id, &data, bytes)?;
-                    report.images_pulled += 1;
-                }
-                // Not synced yet (another device still sending it), or
-                // damaged: the note shows a placeholder; tried again next time.
-                None => report.images_missing += 1,
+            Ok(
+                match data.and_then(|d| self.check_attachment(id, &d).map(|n| (d, n))) {
+                    Some((data, bytes)) => {
+                        self.store_attachment(id, &data, bytes)?;
+                        true
+                    }
+                    // Not synced yet (another device still sending it), or
+                    // damaged: the note shows a placeholder; tried again next
+                    // time.
+                    None => false,
+                },
+            )
+        })?;
+        for got in fetched {
+            match got {
+                true => report.images_pulled += 1,
+                false => report.images_missing += 1,
             }
         }
         // Those no note has shown for long go, here and there.
-        for id in self.tend_attachments(&used, crate::now_ms())? {
-            if let Some(name) = listed.get(&id) {
-                b.remove(&format!("{ATTACHMENTS}/{name}"))?;
-            }
-        }
+        let old: Vec<String> = self
+            .tend_attachments(&used, crate::now_ms())?
+            .into_iter()
+            .filter_map(|id| listed.get(&id).cloned())
+            .collect();
+        each(at_once, old, |name| {
+            Ok(b.remove(&format!("{ATTACHMENTS}/{name}"))?)
+        })?;
         Ok(report)
     }
 
@@ -746,16 +840,27 @@ impl Vault {
         // Remote versions of each record, with the files they came from.
         let mut remote: BTreeMap<String, Vec<(String, Version)>> = BTreeMap::new();
         let mut stale = BTreeSet::new();
+        let mut unreadable = 0;
         let current = self.space_version(space)?;
-        for name in b.list(RECORDS)? {
-            let Some(id) = file_id(&name).map(str::to_string) else {
-                continue;
-            };
-            let Some(bytes) = b.read(&format!("{RECORDS}/{name}"))? else {
-                continue;
-            };
-            let Some((kind, version)) = self.version_in(space, &id, &bytes)? else {
-                continue;
+        let names: Vec<(String, String)> = b
+            .list(RECORDS)?
+            .into_iter()
+            .filter_map(|name| file_id(&name).map(|id| (id.to_string(), name.clone())))
+            .collect();
+        let files = each(b.parallel(), names, |(id, name)| {
+            let bytes = b.read(&format!("{RECORDS}/{name}"))?;
+            Ok(bytes.map(|bytes| (id, name, bytes)))
+        })?;
+        for (id, name, bytes) in files.into_iter().flatten() {
+            let (kind, version) = match self.version_in(space, &id, &bytes) {
+                Ok(Some(found)) => found,
+                Ok(None) => continue,
+                // Not this vault's: left there, and the rest synced.
+                Err(Error::Decrypt) if matches!(space, Space::Personal) => {
+                    unreadable += 1;
+                    continue;
+                }
+                Err(e) => return Err(e),
             };
             if serde_json::from_slice::<Envelope>(&bytes)
                 .is_ok_and(|e| e.data.is_some() && e.key < current)
@@ -784,6 +889,7 @@ impl Vault {
             remote,
             local,
             stale,
+            unreadable,
         })
     }
 
@@ -803,6 +909,7 @@ impl Vault {
             mut remote,
             mut local,
             stale,
+            ..
         } = sides;
         // The images the notes refer to once merged, to fetch the missing.
         let mut used: BTreeSet<String> = BTreeSet::new();
@@ -843,9 +950,18 @@ impl Vault {
             });
         }
         self.keep_copies(space, lost, held, &mut queue, report)?;
-        while let Some(p) = queue.pop_front() {
-            let lost = self.settle(b, space, p, &kinds, &mut used, writes, report)?;
-            self.keep_copies(space, lost, held, &mut queue, report)?;
+        // Written several at once where the store takes it. The texts a
+        // write lost to another device's become notes, written after.
+        while !queue.is_empty() {
+            let wave: Vec<Pending> = queue.drain(..).collect();
+            for settled in each(b.parallel(), wave, |p| {
+                self.settle(b, space, p, &kinds, writes)
+            })? {
+                used.extend(settled.used);
+                report.pulled += settled.pulled;
+                report.pushed += settled.pushed;
+                self.keep_copies(space, settled.lost, held, &mut queue, report)?;
+            }
         }
         Ok(used)
     }
@@ -889,19 +1005,15 @@ impl Vault {
         Ok(None)
     }
 
-    /// Keeps a merged record here and in the store. Gives back the notes'
-    /// texts lost to another device's version written meanwhile.
-    #[allow(clippy::too_many_arguments)]
+    /// Keeps a merged record here and in the store.
     fn settle(
         &self,
         b: &dyn Backend,
         space: &Space,
         p: Pending,
         kinds: &BTreeMap<String, String>,
-        used: &mut BTreeSet<String>,
         writes: bool,
-        report: &mut SyncReport,
-    ) -> Result<Vec<(String, Record)>> {
+    ) -> Result<Settled> {
         let Pending {
             id,
             here,
@@ -909,9 +1021,9 @@ impl Vault {
             merged,
             stale,
         } = p;
-        let mut lost = Vec::new();
+        let mut settled = Settled::default();
         if let Version::Live(r) = &merged {
-            used.extend(r.attachment_refs());
+            settled.used.extend(r.attachment_refs());
         }
         let kind = match &merged {
             Version::Live(r) => clear_kind(&r.kind).to_string(),
@@ -919,7 +1031,7 @@ impl Vault {
         };
         if !here.as_ref().is_some_and(|h| h.same(&merged)) {
             self.store_version_in(space, &id, &kind, &merged)?;
-            report.pulled += 1;
+            settled.pulled += 1;
         }
         let canonical = format!("{id}.sw");
         let up_to_date =
@@ -938,9 +1050,9 @@ impl Vault {
                 {
                     let (m, text) = merge(merged, theirs);
                     merged = m;
-                    lost.extend(text.map(|r| (id.clone(), r)));
+                    settled.lost.extend(text.map(|r| (id.clone(), r)));
                     self.store_version_in(space, &id, &kind, &merged)?;
-                    report.pulled += 1;
+                    settled.pulled += 1;
                 }
             }
             for (name, _) in &there {
@@ -948,9 +1060,9 @@ impl Vault {
                     b.remove(&format!("{RECORDS}/{name}"))?;
                 }
             }
-            report.pushed += 1;
+            settled.pushed += 1;
         }
-        Ok(lost)
+        Ok(settled)
     }
 
     /// Keeps each text `lost` as a note of its own, to merge and write with
@@ -1167,9 +1279,44 @@ mod tests {
         let password = |v: &Vault, t: &str| v.password(t).expect("read").map(|p| p.to_string());
         assert_eq!(password(&c, "deploy@new").as_deref(), Some("from-b"));
         assert_eq!(password(&c, "deploy@old"), None, "A's records went");
-        // A's own copy stays; at the place, it is another vault now.
+        // A's own copy stays; at the place, it is another vault now, and A
+        // syncing there is refused: it writes nothing more.
         assert_eq!(password(&a, "deploy@old").as_deref(), Some("from-a"));
         assert_eq!(a.folder_state(&folder).expect("state"), FolderState::Other);
+        a.set_password("deploy@later", "late").expect("save");
+        assert!(matches!(a.sync(&folder), Err(Error::OtherVault)));
+
+        // A record A sealed as B started over (its round was under way):
+        // left alone, and the rest syncs.
+        let stray = a_record_of(&a);
+        std::fs::write(
+            dir.join("shared/shellwing/records").join(&stray.0),
+            &stray.1,
+        )
+        .expect("stray");
+        let report = b.sync(&folder).expect("sync b with a stray");
+        assert_eq!(report.unreadable, 1);
+        assert_eq!(password(&b, "deploy@later"), None);
+    }
+
+    /// A record file of `v`, as it would write one: its name and bytes,
+    /// sealed with `v`'s key.
+    fn a_record_of(v: &Vault) -> (String, Vec<u8>) {
+        let elsewhere = temp("a-record-of");
+        let folder = Folder::new(&elsewhere);
+        v.start_sync(&folder).expect("start");
+        v.sync(&folder).expect("sync");
+        let name = folder
+            .list(RECORDS)
+            .expect("list")
+            .into_iter()
+            .next()
+            .expect("a record");
+        let bytes = folder
+            .read(&format!("{RECORDS}/{name}"))
+            .expect("read")
+            .expect("there");
+        (name, bytes)
     }
 
     #[test]
@@ -1325,13 +1472,19 @@ mod tests {
     }
 
     /// A folder where another device writes between this one's listing and
-    /// its write, as a server's conditional write would report.
+    /// its write of the record `on`, as a server's conditional write would
+    /// report.
     struct Racing<'a> {
         inner: Folder,
         meanwhile: std::sync::Mutex<Option<Box<dyn FnOnce() + Send + 'a>>>,
+        on: String,
+        at_once: usize,
     }
 
     impl Backend for Racing<'_> {
+        fn parallel(&self) -> usize {
+            self.at_once
+        }
         fn list(&self, dir: &str) -> io::Result<Vec<String>> {
             self.inner.list(dir)
         }
@@ -1345,8 +1498,7 @@ mod tests {
             self.inner.remove(name)
         }
         fn replace(&self, name: &str, data: &[u8]) -> io::Result<bool> {
-            let other = name
-                .starts_with("records/")
+            let other = (name == self.on)
                 .then(|| self.meanwhile.lock().expect("lock").take())
                 .flatten();
             match other {
@@ -1361,7 +1513,16 @@ mod tests {
 
     #[test]
     fn a_record_written_meanwhile_is_taken_in_before_writing_again() {
-        let dir = temp("racing");
+        written_meanwhile("racing", 1);
+    }
+
+    #[test]
+    fn a_record_written_meanwhile_is_taken_in_when_writing_several_at_once() {
+        written_meanwhile("racing-several", 8);
+    }
+
+    fn written_meanwhile(name: &str, at_once: usize) {
+        let dir = temp(name);
         let folder = Folder::new(&dir.join("shared"));
         let (keys_a, keys_b) = (MemoryKeys::default(), MemoryKeys::default());
         let a = Vault::open(&dir.join("a.db"), &keys_a).expect("a");
@@ -1371,7 +1532,15 @@ mod tests {
         a.sync(&folder).expect("sync a");
         b.join(&folder, &rk).expect("join");
         b.sync(&folder).expect("sync b");
+        let on = match folder.list(RECORDS).expect("list").as_slice() {
+            [name] => format!("{RECORDS}/{name}"),
+            names => panic!("one record: {names:?}"),
+        };
 
+        // Others for A to write beside it, several at once.
+        for i in 0..12 {
+            a.set_password(&format!("h{i}@web"), "x").expect("save");
+        }
         // A changes it; B changes it later, and writes it while A syncs.
         a.set_password("deploy@web", "from-a").expect("edit a");
         // Later by the clock: B's edit is the newer.
@@ -1383,6 +1552,8 @@ mod tests {
                 b.sync(&Folder::new(&dir.join("shared")))
                     .expect("b meanwhile");
             }))),
+            on,
+            at_once,
         };
         let report = a.sync(&racing).expect("sync a");
         assert!(report.pulled >= 1, "B's write was taken in: {report:?}");
@@ -1394,6 +1565,140 @@ mod tests {
         assert_eq!(pw(&a).as_deref(), Some("from-b"), "the newer edit, at once");
         b.sync(&folder).expect("sync b");
         assert_eq!(pw(&b).as_deref(), Some("from-b"));
+        assert_eq!(
+            b.password("h11@web").expect("read").map(|p| p.to_string()),
+            Some("x".into())
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn each_keeps_the_order_and_its_limit() {
+        use std::sync::atomic::AtomicUsize;
+        let now = AtomicUsize::new(0);
+        let most = AtomicUsize::new(0);
+        let done = each(4, (0..40).collect(), |i: usize| {
+            let n = now.fetch_add(1, Ordering::SeqCst) + 1;
+            most.fetch_max(n, Ordering::SeqCst);
+            std::thread::sleep(std::time::Duration::from_millis(5));
+            now.fetch_sub(1, Ordering::SeqCst);
+            Ok(i * 2)
+        })
+        .expect("each");
+        assert_eq!(done, (0..40).map(|i| i * 2).collect::<Vec<_>>());
+        let most = most.load(Ordering::SeqCst);
+        assert!((2..=4).contains(&most), "at once: {most}");
+    }
+
+    #[test]
+    fn each_stops_at_an_error_and_gives_the_first() {
+        use std::sync::atomic::AtomicUsize;
+        let started = AtomicUsize::new(0);
+        let failed = each(4, (0..100).collect(), |i: usize| {
+            started.fetch_add(1, Ordering::SeqCst);
+            std::thread::sleep(std::time::Duration::from_millis(2));
+            match i {
+                3 => Err(Error::Sync("three".into())),
+                7 => Err(Error::Sync("seven".into())),
+                _ => Ok(i),
+            }
+        });
+        assert!(matches!(failed, Err(Error::Sync(e)) if e == "three"));
+        assert!(started.load(Ordering::SeqCst) < 100, "it stopped");
+        // One at a time: nothing after the error is started.
+        let started = AtomicUsize::new(0);
+        let failed = each(1, (0..10).collect(), |i: usize| {
+            started.fetch_add(1, Ordering::SeqCst);
+            if i == 3 {
+                Err(Error::Sync("three".into()))
+            } else {
+                Ok(i)
+            }
+        });
+        assert!(failed.is_err());
+        assert_eq!(started.load(Ordering::SeqCst), 4);
+    }
+
+    /// A folder whose every request takes a while, as over the network,
+    /// counting how many run at once.
+    struct Slow {
+        inner: Folder,
+        at_once: usize,
+        now: std::sync::atomic::AtomicUsize,
+        most: std::sync::atomic::AtomicUsize,
+    }
+
+    impl Slow {
+        fn new(dir: &Path, at_once: usize) -> Slow {
+            Slow {
+                inner: Folder::new(dir),
+                at_once,
+                now: Default::default(),
+                most: Default::default(),
+            }
+        }
+        fn slowly<T>(&self, f: impl FnOnce() -> T) -> T {
+            let n = self.now.fetch_add(1, Ordering::SeqCst) + 1;
+            self.most.fetch_max(n, Ordering::SeqCst);
+            std::thread::sleep(std::time::Duration::from_millis(10));
+            let answer = f();
+            self.now.fetch_sub(1, Ordering::SeqCst);
+            answer
+        }
+    }
+
+    impl Backend for Slow {
+        fn parallel(&self) -> usize {
+            self.at_once
+        }
+        fn list(&self, dir: &str) -> io::Result<Vec<String>> {
+            self.inner.list(dir)
+        }
+        fn read(&self, name: &str) -> io::Result<Option<Vec<u8>>> {
+            self.slowly(|| self.inner.read(name))
+        }
+        fn write(&self, name: &str, data: &[u8]) -> io::Result<()> {
+            self.slowly(|| self.inner.write(name, data))
+        }
+        fn remove(&self, name: &str) -> io::Result<()> {
+            self.slowly(|| self.inner.remove(name))
+        }
+    }
+
+    #[test]
+    fn a_store_over_the_network_is_read_and_written_several_files_at_once() {
+        let dir = temp("several");
+        let (_, a, b) = two_devices(&dir);
+        for i in 0..24 {
+            a.set_password(&format!("h{i}@web"), &format!("pw{i}"))
+                .expect("save");
+        }
+        let slow = Slow::new(&dir.join("shared"), 8);
+        let report = a.sync(&slow).expect("sync a");
+        assert_eq!(report.pushed, 24);
+        let most = slow.most.load(Ordering::SeqCst);
+        assert!((2..=8).contains(&most), "writes at once: {most}");
+
+        let slow = Slow::new(&dir.join("shared"), 8);
+        let report = b.sync(&slow).expect("sync b");
+        assert_eq!(report.pulled, 24);
+        let most = slow.most.load(Ordering::SeqCst);
+        assert!((2..=8).contains(&most), "reads at once: {most}");
+        for i in [0, 11, 23] {
+            assert_eq!(
+                b.password(&format!("h{i}@web"))
+                    .expect("read")
+                    .map(|p| p.to_string()),
+                Some(format!("pw{i}"))
+            );
+        }
+
+        // One at a time where the store says so.
+        a.set_password("h0@web", "again").expect("edit");
+        a.set_password("h1@web", "again").expect("edit");
+        let slow = Slow::new(&dir.join("shared"), 1);
+        a.sync(&slow).expect("sync a");
+        assert_eq!(slow.most.load(Ordering::SeqCst), 1);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -1934,15 +2239,30 @@ mod tests {
 
     #[test]
     fn a_text_lost_to_a_write_made_meanwhile_is_kept() {
-        let dir = temp("lost-meanwhile");
+        lost_meanwhile("lost-meanwhile", 1);
+    }
+
+    #[test]
+    fn a_text_lost_to_a_write_made_meanwhile_is_kept_when_writing_several_at_once() {
+        lost_meanwhile("lost-meanwhile-several", 8);
+    }
+
+    fn lost_meanwhile(name: &str, at_once: usize) {
+        let dir = temp(name);
         let (folder, a, b) = two_devices(&dir);
-        changed_on_both(&folder, &a, &b);
+        // Others for A to write beside it, several at once.
+        for i in 0..12 {
+            a.set_password(&format!("h{i}@web"), "x").expect("save");
+        }
+        let note = changed_on_both(&folder, &a, &b);
         let racing = Racing {
             inner: Folder::new(&dir.join("shared")),
             meanwhile: std::sync::Mutex::new(Some(Box::new(|| {
                 b.sync(&Folder::new(&dir.join("shared")))
                     .expect("b meanwhile");
             }))),
+            on: format!("{RECORDS}/{note}.sw"),
+            at_once,
         };
         let report = a.sync(&racing).expect("sync a");
         assert_eq!(report.copies, ["Disk usage (from desk)"]);

@@ -49,6 +49,10 @@ pub enum SyncEvent {
     PairingFailed(String),
     /// Whether a passphrase joins new devices to the vault there.
     PassphraseJoins(bool),
+    /// The place this device synced with holds another vault now: another
+    /// device started over there (docs/design/sync.md). This device stopped
+    /// syncing there, writing nothing; it can join the vault there again.
+    Replaced(SyncPlace),
 }
 
 /// The vault's own secret of the place (a WebDAV password, an S3 secret
@@ -250,6 +254,9 @@ impl SyncWorker {
                 let mut told: Option<AskState> = None;
                 // Due at once: the first sync runs at start.
                 let mut last_sync: Option<Instant> = None;
+                // The place the last sync went well at: one that holds
+                // another vault later was started over from another device.
+                let mut synced_at: Option<SyncPlace> = None;
                 // Those waiting for a sync to be over: told when the round
                 // that took their wake is done.
                 let mut acks: Vec<mpsc::Sender<()>> = vec![];
@@ -378,7 +385,28 @@ impl SyncWorker {
                         return;
                     }
                     let now_held = holding.lock().map(|h| h.clone()).unwrap_or_default();
-                    let event = sync_once(&vault, store, config.as_ref(), &now_held);
+                    let event = match sync_once(&vault, &place, store, config.as_ref(), &now_held) {
+                        SyncEvent::Done(r) => {
+                            synced_at = Some(place.clone());
+                            SyncEvent::Done(r)
+                        }
+                        // Synced there before, and another vault is there
+                        // now: started over from another device. Stopped
+                        // here, so nothing more is tried there.
+                        SyncEvent::Replaced(_) if synced_at.as_ref() == Some(&place) => {
+                            synced_at = None;
+                            if let Ok(mut w) = watched.lock() {
+                                *w = None;
+                            }
+                            SyncEvent::Replaced(place.clone())
+                        }
+                        // Another vault from the first (a folder set by
+                        // hand): to join, as before.
+                        SyncEvent::Replaced(_) => {
+                            SyncEvent::Failed(shellwing_vault::Error::OtherVault.to_string())
+                        }
+                        e => e,
+                    };
                     if events.send_blocking(event).is_err() {
                         return;
                     }
@@ -553,6 +581,7 @@ impl SyncWorker {
 /// merged result back into them.
 fn sync_once(
     vault: &Vault,
+    place: &SyncPlace,
     store: &dyn Backend,
     config: Option<&Store>,
     held: &BTreeSet<String>,
@@ -609,6 +638,8 @@ fn sync_once(
     match (synced, hosts_problem.or(written)) {
         (Ok(_), Some(p)) => SyncEvent::Failed(p),
         (Ok(r), None) => SyncEvent::Done(r),
+        // Whether it was this device's place is the worker's to say.
+        (Err(shellwing_vault::Error::OtherVault), _) => SyncEvent::Replaced(place.clone()),
         (Err(e), _) => SyncEvent::Failed(e.to_string()),
     }
 }
@@ -764,7 +795,14 @@ mod tests {
 
         /// One round, as the worker does it.
         fn sync(&self, folder: &Folder) {
-            match sync_once(&self.vault, folder, Some(&self.store), &BTreeSet::new()) {
+            let place = SyncPlace::Folder(std::path::PathBuf::new());
+            match sync_once(
+                &self.vault,
+                &place,
+                folder,
+                Some(&self.store),
+                &BTreeSet::new(),
+            ) {
                 SyncEvent::Done(_) => {}
                 SyncEvent::Failed(e) => panic!("sync: {e}"),
                 _ => panic!("not a sync"),
@@ -833,6 +871,7 @@ mod tests {
         };
         let a = Device::new(&root, "a", "");
         let b = Device::new(&root, "b", "");
+        let here = SyncPlace::Folder(root.join("sync"));
 
         // Only a place that takes identities makes one.
         let elsewhere = Folder::new(&root.join("elsewhere"));
@@ -840,14 +879,14 @@ mod tests {
         assert!(b.vault.identity().expect("read").is_none());
 
         assert!(matches!(
-            sync_once(&a.vault, &server, None, &BTreeSet::new()),
+            sync_once(&a.vault, &here, &server, None, &BTreeSet::new()),
             SyncEvent::Done(_)
         ));
         let made = a.vault.identity().expect("read").expect("made").public();
         let rk = a.vault.recovery_key().expect("rk").expect("started");
         b.vault.join(&server, &rk.to_string()).expect("join");
         assert!(matches!(
-            sync_once(&b.vault, &server, None, &BTreeSet::new()),
+            sync_once(&b.vault, &here, &server, None, &BTreeSet::new()),
             SyncEvent::Done(_)
         ));
         assert_eq!(

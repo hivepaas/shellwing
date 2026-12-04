@@ -4629,6 +4629,9 @@ t6b22b8e8 = Qualcuno ha perso l'accesso a { $name }: la sua chiave è stata sost
 # Somebody lost access to {name}: its key is replaced.
 t189f91dc = Qualcuno ha perso l'accesso a { $name }: la sua chiave è stata sostituita.
 
+# Another device started over at {place}: this device stopped syncing there. Connect again in Settings › Sync to join the vault there.
+tc6181798 = Un altro dispositivo ha ricominciato in { $place }: questo dispositivo ha smesso di sincronizzare lì. Connettiti di nuovo in Impostazioni › Sincronizzazione per unirti alla cassaforte che c’è.
+
 # Sync: {e}
 t8cb8c8c3 = Sincronizzazione: { $e }
 
@@ -4806,8 +4809,8 @@ t5164c9f1 = Interrompi la sincronizzazione sui dispositivi che sincronizzano lì
 # {folder} holds a vault from another device: join it
 t3ef84906 = { $folder } contiene una cassaforte di un altro dispositivo: unisciti
 
-# It is deleted for every device. Stop syncing on the devices that sync there first: otherwise they put theirs back at their next sync. What each device holds stays on it.
-tebb3387c = Viene eliminata per ogni dispositivo. Interrompi prima la sincronizzazione sui dispositivi che sincronizzano lì: altrimenti rimettono la loro alla sincronizzazione successiva. Ciò che ogni dispositivo contiene resta su di esso.
+# It is deleted for every device. The devices that sync there stop syncing, and join the vault from here again. What each device holds stays on it.
+t4724ef65 = Viene eliminata per ogni dispositivo. I dispositivi che sincronizzano lì smettono e si uniscono di nuovo alla cassaforte da qui. Ciò che ogni dispositivo contiene resta su di esso.
 
 # Delete and start over
 t09c44b27 = Elimina e ricomincia
@@ -5415,6 +5418,9 @@ t847f4536 = la passphrase di { $path }
 
 # A full-screen program is running: leave it, then try again.
 t1dca493f = È in esecuzione un programma a schermo intero: chiudilo, poi riprova.
+
+# Another device started over at {place}: this phone stopped syncing there. Connect again to join the vault there.
+tcf615a6b = Un altro dispositivo ha ricominciato in { $place }: questo telefono ha smesso di sincronizzare lì. Connettiti di nuovo per unirti alla cassaforte che c’è.
 
 # iCloud is not available here.
 t7f6937e9 = iCloud non è disponibile qui.

@@ -4498,6 +4498,9 @@ t6b22b8e8 = { $name } へのアクセスを失ったユーザーがいます：�
 # Somebody lost access to {name}: its key is replaced.
 t189f91dc = { $name } へのアクセスを失ったユーザーがいます：鍵は置き換えられました。
 
+# Another device started over at {place}: this device stopped syncing there. Connect again in Settings › Sync to join the vault there.
+tc6181798 = 別のデバイスが { $place } で最初からやり直しました。このデバイスはそこへの同期を止めました。設定 › 同期 でもう一度接続すると、そこにある保管庫に参加できます。
+
 # Sync: {e}
 t8cb8c8c3 = 同期：{ $e }
 
@@ -4675,8 +4678,8 @@ t5164c9f1 = そこへ同期しているデバイスで同期を止め、そこ�
 # {folder} holds a vault from another device: join it
 t3ef84906 = { $folder } には別のデバイスの保管庫があります：参加する
 
-# It is deleted for every device. Stop syncing on the devices that sync there first: otherwise they put theirs back at their next sync. What each device holds stays on it.
-tebb3387c = すべてのデバイスについて削除されます。先にそこへ同期しているデバイスで同期を止めてください。そうしないと、次の同期でそれらが自分の保管庫を戻します。各デバイスにあるものはそのまま残ります。
+# It is deleted for every device. The devices that sync there stop syncing, and join the vault from here again. What each device holds stays on it.
+t4724ef65 = すべてのデバイスについて削除されます。そこへ同期しているデバイスは同期を止め、ここから保管庫にもう一度参加します。各デバイスにあるものはそのまま残ります。
 
 # Delete and start over
 t09c44b27 = 削除して最初からやり直す
@@ -5268,6 +5271,9 @@ t847f4536 = { $path } のパスフレーズ
 
 # A full-screen program is running: leave it, then try again.
 t1dca493f = フルスクリーンのプログラムが動作中です。終了してからもう一度お試しください。
+
+# Another device started over at {place}: this phone stopped syncing there. Connect again to join the vault there.
+tcf615a6b = 別のデバイスが { $place } で最初からやり直しました。このスマートフォンはそこへの同期を止めました。もう一度接続すると、そこにある保管庫に参加できます。
 
 # iCloud is not available here.
 t7f6937e9 = ここでは iCloud を利用できません。

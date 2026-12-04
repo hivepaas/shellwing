@@ -4498,6 +4498,9 @@ t6b22b8e8 = Có người đã mất quyền truy cập { $name }: khoá của b�
 # Somebody lost access to {name}: its key is replaced.
 t189f91dc = Có người đã mất quyền truy cập { $name }: khoá của bộ sưu tập đã được thay.
 
+# Another device started over at {place}: this device stopped syncing there. Connect again in Settings › Sync to join the vault there.
+tc6181798 = Một thiết bị khác đã bắt đầu lại ở { $place }: thiết bị này đã dừng đồng bộ ở đó. Hãy kết nối lại trong Cài đặt › Đồng bộ để tham gia kho ở đó.
+
 # Sync: {e}
 t8cb8c8c3 = Đồng bộ: { $e }
 
@@ -4675,8 +4678,8 @@ t5164c9f1 = Hãy dừng đồng bộ trên các thiết bị đang đồng bộ 
 # {folder} holds a vault from another device: join it
 t3ef84906 = { $folder } chứa kho của một thiết bị khác: hãy tham gia
 
-# It is deleted for every device. Stop syncing on the devices that sync there first: otherwise they put theirs back at their next sync. What each device holds stays on it.
-tebb3387c = Kho sẽ bị xoá cho mọi thiết bị. Hãy dừng đồng bộ trên các thiết bị đang đồng bộ ở đó trước: nếu không, chúng sẽ đưa kho của mình lên lại ở lần đồng bộ sau. Những gì mỗi thiết bị đang có vẫn được giữ trên thiết bị đó.
+# It is deleted for every device. The devices that sync there stop syncing, and join the vault from here again. What each device holds stays on it.
+t4724ef65 = Kho sẽ bị xoá cho mọi thiết bị. Các thiết bị đang đồng bộ ở đó sẽ dừng đồng bộ và tham gia lại kho từ đây. Những gì mỗi thiết bị đang có vẫn được giữ trên thiết bị đó.
 
 # Delete and start over
 t09c44b27 = Xoá và bắt đầu lại
@@ -5268,6 +5271,9 @@ t847f4536 = cụm mật khẩu của { $path }
 
 # A full-screen program is running: leave it, then try again.
 t1dca493f = Một chương trình toàn màn hình đang chạy: thoát nó rồi thử lại.
+
+# Another device started over at {place}: this phone stopped syncing there. Connect again to join the vault there.
+tcf615a6b = Một thiết bị khác đã bắt đầu lại ở { $place }: điện thoại này đã dừng đồng bộ ở đó. Hãy kết nối lại để tham gia kho ở đó.
 
 # iCloud is not available here.
 t7f6937e9 = iCloud không dùng được ở đây.

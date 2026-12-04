@@ -4498,6 +4498,9 @@ t6b22b8e8 = 有人已失去对 { $name } 的访问权限：其密钥已更换。
 # Somebody lost access to {name}: its key is replaced.
 t189f91dc = 有人已失去对 { $name } 的访问权限：其密钥已更换。
 
+# Another device started over at {place}: this device stopped syncing there. Connect again in Settings › Sync to join the vault there.
+tc6181798 = 另一台设备已在 { $place } 重新开始:此设备已停止同步到那里。请在“设置 › 同步”中重新连接,以加入那里的保险库。
+
 # Sync: {e}
 t8cb8c8c3 = 同步：{ $e }
 
@@ -4675,8 +4678,8 @@ t5164c9f1 = 请在同步到那里的设备上停止同步,删除那里的 shellw
 # {folder} holds a vault from another device: join it
 t3ef84906 = { $folder } 中有另一台设备的保险库：加入它
 
-# It is deleted for every device. Stop syncing on the devices that sync there first: otherwise they put theirs back at their next sync. What each device holds stays on it.
-tebb3387c = 它会对所有设备删除。请先在同步到那里的设备上停止同步:否则它们会在下次同步时把自己的放回去。每台设备上的内容仍会保留在该设备上。
+# It is deleted for every device. The devices that sync there stop syncing, and join the vault from here again. What each device holds stays on it.
+t4724ef65 = 它会对所有设备删除。同步到那里的设备会停止同步,并从这里重新加入保险库。每台设备上的内容仍会保留在该设备上。
 
 # Delete and start over
 t09c44b27 = 删除并重新开始
@@ -5268,6 +5271,9 @@ t847f4536 = { $path } 的密码短语
 
 # A full-screen program is running: leave it, then try again.
 t1dca493f = 正在运行全屏程序：请先退出，然后重试。
+
+# Another device started over at {place}: this phone stopped syncing there. Connect again to join the vault there.
+tcf615a6b = 另一台设备已在 { $place } 重新开始:此手机已停止同步到那里。请重新连接,以加入那里的保险库。
 
 # iCloud is not available here.
 t7f6937e9 = 此处无法使用 iCloud。
