@@ -603,8 +603,11 @@ Not measured: the spike had a personal account only. Before offering them:
 
 ## iCloud
 
-A person on an iPhone or iPad picks *iCloud* and the vault syncs: no sign-in
-(the system's Apple ID), no folder, nothing typed.
+A person on an iPhone, an iPad or a Mac picks *iCloud* and the vault syncs:
+no sign-in (the system's Apple ID), no folder, nothing typed. On Linux,
+Windows and Android they sign in to their Apple ID in a browser, and the app
+reaches the same records through CloudKit Web Services (below), with what
+that costs said where they pick it.
 
 ### Where the files go
 
@@ -622,8 +625,8 @@ A person on an iPhone or iPad picks *iCloud* and the vault syncs: no sign-in
 Rust holds the logic (`crates/remote/src/icloud.rs`); the platform only
 reaches CloudKit, through the trait `CloudStore` (iOS: `CloudKitStore.swift`
 behind the foreign trait `ICloudStore`; macOS: `crates/cloudkit`; set with
-`icloud::set_platform_store`). Without it (Windows, Linux, Android) the place
-cannot be opened.
+`icloud::set_platform_store`; Linux, Windows and Android: `icloud::WebStore`,
+through the web, below).
 
 - **Few round trips.** A CloudKit request takes 0.4 to 0.6 s (measured), so
   files are not read one by one: the zone's changes feed
@@ -649,14 +652,109 @@ cannot be opened.
   wait for one ask of the feed. A first sync of a big vault still makes a
   save per record: batching them (`modifyRecords` takes 400) is for later.
 
+### Through the web: Linux, Windows, Android
+
+CloudKit Web Services reach the person's private database over HTTPS, with
+an API token of the container's and the person's sign-in. The spike
+(2026-12-05, Development, a script calling the REST API from Linux) measured
+what is marked measured below.
+
+**What it reaches.** The same zone and records as the apps on Apple devices
+(measured: `zones/list` gives `shellwing`, and `records/changes` the seven
+records the iOS Simulator saved, `File` with `data` as bytes, each with its
+`recordChangeTag`). So a vault syncs across an iPhone, a Mac and a Linux
+desktop alike, in one environment.
+
+**The backend** is `icloud::WebStore`, a `CloudStore` of our own over
+`reqwest` in `crates/remote`; the rest of `icloud.rs` is shared.
+
+- **The feed**: `records/changes` with the zone's `syncToken` (measured:
+  44 characters; given back, only what changed since).
+- **A version is the record's change tag**; `Version::fields` stays empty,
+  which only the platforms' stores read.
+- **Saves are conditional** as on the devices (measured, `records/modify`):
+  - `create` of a name that exists: `CONFLICT`, "record to insert already
+    exists";
+  - `update` with the tag this device last read or wrote: done, the new tag;
+    with an older one: `CONFLICT`, "client oplock error";
+  - `delete` with a stale tag: `CONFLICT` too; `forceDelete` of a record
+    already gone: done.
+- **Past 700 KB, an asset**: `assets/upload` gives an address, the bytes go
+  there, and the record is saved with its receipt; reading follows the
+  `downloadURL` the feed gives. Measured: 1 MiB up in 6.2 s, down in 1.7 s,
+  the same bytes.
+- **One write at a time.** A request takes 0.6 to 1 s (measured). Reads go
+  together (eight lookups at once: all done in 0.8 s), but two writes to
+  the zone at once are refused, one of them `409 TRY_AGAIN_LATER`, "Sync
+  zone CAS Op-Lock failed" (measured: of eight at once, two went through).
+  So `WebStore` writes one request at a time, and on `TRY_AGAIN_LATER` (which
+  another device's write can cause too) waits 1, 2 and 4 s, then ends the
+  round. Eight saves one after another took 7 s.
+- **Batches, later.** `records/modify` takes many records in one request,
+  not atomic, each answered apart (measured: 50 in 2.2 s, 200 in 4.6 s). A
+  first sync of a big vault, a save per record, takes minutes until the
+  engine hands a backend several writes at once.
+
+**The person's sign-in** is a web auth token, which the store sends with
+every request.
+
+- **It changes**: every answer carries the next one
+  (`X-Apple-CloudKit-Web-Auth-Token`, measured), which the store keeps
+  as the place's device secret, saved when a round ends. **The ones before
+  keep working** (measured: the first, used again after later ones were
+  given, minutes on), so an answer lost on the way, or the app stopped
+  before saving, does not sign the device out, and reads can share one.
+- **How long it lasts**: Apple says 30 minutes, or two weeks with *Keep me
+  signed in* ticked on its sign-in page. Being measured: whether a token
+  still works after hours, and whether one kept up to date lasts longer
+  than the sign-in's two weeks.
+- **Signed out**, `421 AUTHENTICATION_REQUIRED` with an address to sign in
+  at: the place says to sign in again, and Settings › Sync offers it.
+- **Signing in** is Apple's page in the browser, the Apple ID and password
+  typed there every time (measured: a second sign-in in the same browser
+  asked for them again), and a two-factor code when Apple asks. The page
+  then sends the browser to the API token's callback with `ckWebAuthToken`
+  in its query. The callback is one of:
+  - `https://` an address of ours: not used. The token would reach our
+    server in the query, and its logs would hold one that keeps working.
+  - `http://localhost`: not used. Measured, Apple drops the port: the
+    callback set as `localhost:8765/icloud` was sent to
+    `http://localhost/icloud`, twice. Port 80 needs root on Linux.
+  - `cloudkit-icloud.com.hivepaas.shellwing://`, a scheme of the app's own:
+    **used**.
+    - Android: the sign-in opens in a Custom Tab, and an intent filter on
+      the scheme brings the token back.
+    - The desktop registers the scheme for the person when they sign in:
+      on Windows under `HKCU\Software\Classes`; on Linux a `.desktop` file
+      in `~/.local/share/applications` and `xdg-mime default`. The browser
+      starts `shellwing <address>`, which hands it to the open app as any
+      second start does (one app per config, #299).
+    - Where nothing answers the scheme (a browser that will not open it),
+      the address the browser shows can be pasted into the app.
+- **Whose iCloud**: `public/users/caller` gives the user record name, the
+  same `account_id` as the devices' (measured: one `_…` name, from the web).
+- **The API token** goes in every request's address and is no secret (web
+  pages carry theirs); each environment has its own, in the source. The
+  spike's, *shellwing spike (web services)* in Development, has its
+  callback on `localhost`: the scheme's replaces it.
+
+**What it costs, said when picking iCloud there:**
+
+1. Sign in to your Apple ID in the browser on this device, and again when
+   Apple ends it: at least every two weeks.
+2. Slower than on an Apple device, and a first sync of a big vault takes
+   minutes.
+3. As elsewhere, changes come on focus and every few minutes, not at once.
+
 ### Environments
 
 CloudKit has a Development and a Production environment, each with its own
 data. Debug builds on iOS use Development; App Store builds, and any
 Developer ID-signed Mac app (its profile allows Production only), use
-Production. The schema (`File`: `data` bytes, `asset` asset) is made by the
-first saves in Development and must be deployed to Production in the
-CloudKit Console before a release.
+Production. Linux, Windows and Android use Development in debug builds and
+Production in release ones, each with its API token. The schema (`File`:
+`data` bytes, `asset` asset) is made by the first saves in Development and
+must be deployed to Production in the CloudKit Console before a release.
 
 ### Building it
 
@@ -670,10 +768,15 @@ CloudKit Console before a release.
 4. Changes pushed at once (`CKDatabaseSubscription` and silent pushes):
    later; until then, as other backends, a sync on focus and every few
    minutes.
-5. Android, Windows, Linux: not planned. CloudKit Web Services would need
-   the person to sign in to their Apple ID in a browser again at least every
-   two weeks, its token changing at every request; they sync through Google
-   Drive instead.
+5. Linux, Windows, Android, through the web:
+   1. A spike against CloudKit Web Services (done, 2026-12-05): measured as
+      above; how long a token lasts, being measured.
+   2. `WebStore`, with a fake CloudKit in the tests (a stale tag, a create
+      that exists, `TRY_AGAIN_LATER`, the token changing, 421, an asset);
+      the desktop's sign-in and the scheme on Linux and Windows; Settings ›
+      Sync › iCloud there, with what it costs.
+   3. Android: the Custom Tab and the intent filter.
+   4. Batched writes, for a first sync.
 
 [`file_id`]: ../../crates/vault/src/sync.rs
 [`SignIn`]: ../../crates/remote/src/server.rs
