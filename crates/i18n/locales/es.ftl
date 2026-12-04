@@ -4629,6 +4629,9 @@ t6b22b8e8 = Alguien perdió el acceso a { $name }: su clave se ha reemplazado. C
 # Somebody lost access to {name}: its key is replaced.
 t189f91dc = Alguien perdió el acceso a { $name }: su clave se ha reemplazado.
 
+# Another device started over at {place}: this device stopped syncing there. Connect again in Settings › Sync to join the vault there.
+tc6181798 = Otro dispositivo empezó de nuevo en { $place }: este dispositivo dejó de sincronizar allí. Vuelve a conectar en Ajustes › Sincronización para unirte a la bóveda de allí.
+
 # Sync: {e}
 t8cb8c8c3 = Sincronización: { $e }
 
@@ -4806,8 +4809,8 @@ t5164c9f1 = Deja de sincronizar en los dispositivos que sincronizan allí, elimi
 # {folder} holds a vault from another device: join it
 t3ef84906 = { $folder } contiene una bóveda de otro dispositivo: únete a ella
 
-# It is deleted for every device. Stop syncing on the devices that sync there first: otherwise they put theirs back at their next sync. What each device holds stays on it.
-tebb3387c = Se elimina para todos los dispositivos. Deja de sincronizar primero en los dispositivos que sincronizan allí: si no, volverán a subir la suya en su próxima sincronización. Lo que tiene cada dispositivo se queda en él.
+# It is deleted for every device. The devices that sync there stop syncing, and join the vault from here again. What each device holds stays on it.
+t4724ef65 = Se elimina para todos los dispositivos. Los dispositivos que sincronizan allí dejan de hacerlo y vuelven a unirse a la bóveda desde aquí. Lo que tiene cada dispositivo se queda en él.
 
 # Delete and start over
 t09c44b27 = Eliminar y empezar de nuevo
@@ -5415,6 +5418,9 @@ t847f4536 = la frase de contraseña de { $path }
 
 # A full-screen program is running: leave it, then try again.
 t1dca493f = Hay un programa de pantalla completa en ejecución: sal de él y vuelve a intentarlo.
+
+# Another device started over at {place}: this phone stopped syncing there. Connect again to join the vault there.
+tcf615a6b = Otro dispositivo empezó de nuevo en { $place }: este teléfono dejó de sincronizar allí. Vuelve a conectar para unirte a la bóveda de allí.
 
 # The vault is locked: open it in Settings, under Vault.
 t7c6654d9 = La bóveda está bloqueada: ábrela en Ajustes, en Bóveda.

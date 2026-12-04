@@ -434,6 +434,35 @@ scenario!(
 );
 
 scenario!(
+    /// Another device started over at the folder this one syncs with: this
+    /// one stops syncing there (writing nothing more), says so, and keeps
+    /// no place in config.toml, to join again when it is connected again.
+    started_over_elsewhere_stops_syncing_here,
+    |ui| {
+        ui.open();
+        let (shared, _key) = sync_with_a_new_folder(ui);
+        ui.wait_until("the first sync", |ui| {
+            ui.ws(|ws, _, _| ws.last_synced_for_tests().is_some())
+        });
+        let other_dir = ui.dir.join("other-device");
+        std::fs::create_dir_all(&other_dir).expect("dir");
+        let other = Vault::open(&other_dir.join("vault.db"), &MemoryKeys::default()).expect("vault");
+        let folder = Folder::new(&shared);
+        other.start_over_at(&folder).expect("started over");
+        sync_now(ui);
+        ui.wait_for_notice("Another device started over at");
+        let config = std::fs::read_to_string(ui.config_dir().join("config.toml"))
+            .unwrap_or_default();
+        assert!(!config.contains("folder ="), "the place is forgotten\n{config}");
+        assert_eq!(
+            other.folder_state(&folder).expect("state"),
+            FolderState::Ours,
+            "nothing of this device's went back there"
+        );
+    }
+);
+
+scenario!(
     /// The same folder joined with no key typed: approved on the other
     /// device, which sees this one ask.
     join_a_folder_approved_on_the_other_device,

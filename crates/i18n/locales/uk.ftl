@@ -4741,6 +4741,9 @@ t6b22b8e8 = Хтось втратив доступ до колекції { $name
 # Somebody lost access to {name}: its key is replaced.
 t189f91dc = Хтось втратив доступ до колекції { $name }: її ключ замінено.
 
+# Another device started over at {place}: this device stopped syncing there. Connect again in Settings › Sync to join the vault there.
+tc6181798 = Інший пристрій почав заново в { $place }: цей пристрій припинив синхронізацію там. Підключіться знову в Налаштування › Синхронізація, щоб приєднатися до сховища там.
+
 # Sync: {e}
 t8cb8c8c3 = Синхронізація: { $e }
 
@@ -4918,8 +4921,8 @@ t5164c9f1 = Зупиніть синхронізацію на пристроях,
 # {folder} holds a vault from another device: join it
 t3ef84906 = У { $folder } є сховище з іншого пристрою: приєднайтеся до нього
 
-# It is deleted for every device. Stop syncing on the devices that sync there first: otherwise they put theirs back at their next sync. What each device holds stays on it.
-tebb3387c = Його буде видалено для всіх пристроїв. Спершу зупиніть синхронізацію на пристроях, які синхронізуються там: інакше під час наступної синхронізації вони повернуть своє. Те, що є на кожному пристрої, на ньому й залишиться.
+# It is deleted for every device. The devices that sync there stop syncing, and join the vault from here again. What each device holds stays on it.
+t4724ef65 = Його буде видалено для всіх пристроїв. Пристрої, які синхронізуються там, припиняють синхронізацію і знову приєднуються до сховища звідси. Те, що є на кожному пристрої, на ньому й залишиться.
 
 # Delete and start over
 t09c44b27 = Видалити й почати заново
@@ -5535,6 +5538,9 @@ t847f4536 = парольну фразу { $path }
 
 # A full-screen program is running: leave it, then try again.
 t1dca493f = Запущено повноекранну програму: вийдіть із неї й спробуйте ще раз.
+
+# Another device started over at {place}: this phone stopped syncing there. Connect again to join the vault there.
+tcf615a6b = Інший пристрій почав заново в { $place }: цей телефон припинив синхронізацію там. Підключіться знову, щоб приєднатися до сховища там.
 
 # The vault is locked: open it in Settings, under Vault.
 t7c6654d9 = Сховище заблоковано: відкрийте його в Налаштуваннях, у розділі «Сховище».

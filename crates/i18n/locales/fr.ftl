@@ -4629,6 +4629,9 @@ t6b22b8e8 = Une personne a perdu l'accès à { $name } : sa clé a été remplac
 # Somebody lost access to {name}: its key is replaced.
 t189f91dc = Une personne a perdu l'accès à { $name } : sa clé a été remplacée.
 
+# Another device started over at {place}: this device stopped syncing there. Connect again in Settings › Sync to join the vault there.
+tc6181798 = Un autre appareil a recommencé à { $place } : cet appareil a arrêté d’y synchroniser. Reconnectez-vous dans Réglages › Synchronisation pour rejoindre le coffre qui s’y trouve.
+
 # Sync: {e}
 t8cb8c8c3 = Synchronisation : { $e }
 
@@ -4806,8 +4809,8 @@ t5164c9f1 = Arrêtez la synchronisation sur les appareils qui y synchronisent, s
 # {folder} holds a vault from another device: join it
 t3ef84906 = { $folder } contient un coffre d'un autre appareil : le rejoindre
 
-# It is deleted for every device. Stop syncing on the devices that sync there first: otherwise they put theirs back at their next sync. What each device holds stays on it.
-tebb3387c = Il est supprimé pour chaque appareil. Arrêtez d’abord la synchronisation sur les appareils qui y synchronisent : sinon ils y remettent le leur à leur prochaine synchronisation. Ce que chaque appareil contient y reste.
+# It is deleted for every device. The devices that sync there stop syncing, and join the vault from here again. What each device holds stays on it.
+t4724ef65 = Il est supprimé pour chaque appareil. Les appareils qui y synchronisent s’arrêtent et rejoignent le coffre d’ici. Ce que chaque appareil contient y reste.
 
 # Delete and start over
 t09c44b27 = Supprimer et recommencer
@@ -5415,6 +5418,9 @@ t847f4536 = la phrase secrète de { $path }
 
 # A full-screen program is running: leave it, then try again.
 t1dca493f = Un programme plein écran s'exécute : quittez-le, puis réessayez.
+
+# Another device started over at {place}: this phone stopped syncing there. Connect again to join the vault there.
+tcf615a6b = Un autre appareil a recommencé à { $place } : ce téléphone a arrêté d’y synchroniser. Reconnectez-vous pour rejoindre le coffre qui s’y trouve.
 
 # The vault is locked: open it in Settings, under Vault.
 t7c6654d9 = Le coffre est verrouillé : ouvrez-le dans Réglages, sous Coffre.

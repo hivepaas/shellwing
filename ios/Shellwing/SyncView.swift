@@ -315,7 +315,7 @@ private struct SetUpSyncView: View {
             Button(tr("Delete and start over"), role: .destructive) { startOver(place) }
             Button(tr("Cancel"), role: .cancel) {}
         } message: { _ in
-            Text(tr("It is deleted for every device. Stop syncing on the devices that sync there first: otherwise they put theirs back at their next sync. What each device holds stays on it."))
+            Text(tr("It is deleted for every device. The devices that sync there stop syncing, and join the vault from here again. What each device holds stays on it."))
         }
         .confirmationDialog(
             tr("This vault synced with another Google account here"),
