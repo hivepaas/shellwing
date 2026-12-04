@@ -27,7 +27,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material.icons.filled.Group
-import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.GppMaybe
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Key
@@ -420,7 +419,6 @@ private fun HostItem(
     onDelete: (() -> Unit)?,
 ) {
     var menu by remember { mutableStateOf(false) }
-    val tint = host.color?.let { rgb(it) } ?: Dusk.soft
     Box {
         Row(
             Modifier.fillMaxWidth().height(72.dp)
@@ -429,10 +427,7 @@ private fun HostItem(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box {
-                Box(
-                    Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(tint.copy(alpha = 0.18f)),
-                    contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Outlined.Dns, null, tint = tint, modifier = Modifier.size(22.dp)) }
+                HostTile(host.name, host.icon, host.color, size = 40.dp)
                 if (session != null) {
                     Box(
                         Modifier.align(Alignment.BottomEnd).offset(3.dp, 3.dp).size(12.dp).clip(CircleShape)

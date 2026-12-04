@@ -6,8 +6,9 @@
 #   scripts/build_android.sh            release libraries
 #   scripts/build_android.sh --debug    quicker to build, slower to run
 #
-# Writes android/app/src/main/jniLibs/<abi>/ and
-# android/app/build/generated/uniffi/ (neither is committed). Needs the NDK
+# Writes android/app/src/main/jniLibs/<abi>/, android/app/build/generated/uniffi/
+# and the host icons' shapes in android/app/build/generated/hosticons/ (none
+# is committed). Needs the NDK
 # (ANDROID_NDK_HOME, or one under ~/Android/Sdk/ndk), cargo-ndk
 # (cargo install cargo-ndk), Zig 0.17 on PATH, and the two targets:
 #   rustup target add aarch64-linux-android x86_64-linux-android
@@ -52,4 +53,7 @@ rm -rf "$OUT"
 "$CARGO" run -q -p shellwing-mobile --features bindgen --bin uniffi-bindgen -- \
 	generate --library "target/x86_64-linux-android/$PROFILE/libshellwing_mobile.so" \
 	--language kotlin --out-dir "$OUT" --no-format
-echo "built $APP/src/main/jniLibs and $OUT"
+
+# The host tiles' icons, from the desktop's SVGs.
+python3 scripts/host_icons_android.py "$APP/build/generated/hosticons"
+echo "built $APP/src/main/jniLibs, $OUT and the host icons"

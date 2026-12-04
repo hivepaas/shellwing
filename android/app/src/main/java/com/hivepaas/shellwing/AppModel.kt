@@ -221,6 +221,7 @@ class AppModel(private val app: ShellwingApp) {
                 scope.launch { core.tidyPlaced(session)?.let { model.notice = it } }
             }
             model.statusChanged = ::sessionsChanged
+            model.systemSeen = ::reload
             sessions.add(model)
             sessionsChanged()
             model
