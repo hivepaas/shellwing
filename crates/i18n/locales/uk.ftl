@@ -3220,6 +3220,9 @@ tdfb04144 = S3-сумісне
 # shellwing server
 t5fee1d8d = Сервер shellwing
 
+# Sign in with Google
+t5f146018 = Увійти через Google
+
 # iCloud Drive, Syncthing, a Dropbox or OneDrive folder, a network share.
 tc7eed334 = iCloud Drive, Syncthing, папка Dropbox або OneDrive, мережева папка.
 
@@ -3249,6 +3252,12 @@ t837b43b8 = Ключ доступу
 
 # Secret key
 t47252d7a = Секретний ключ
+
+# A hidden folder of shellwing's own in your Google account's Drive: you sign in in the browser, on each device with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
+t1497df80 = Прихована тека лише для shellwing на Диску вашого облікового запису Google: вхід виконується в браузері, на кожному пристрої з тим самим обліковим записом. shellwing більше нічого не бачить на вашому Диску, а те, що він там зберігає, зашифровано.
+
+# Not on the phones yet.
+tdda7d94b = На телефонах поки немає.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Сервер shellwing, який працює у вас або у вашій компанії: вхід виконується в браузері. Дані зберігаються зашифрованими, а ваших ключів у сервера немає.
@@ -4920,6 +4929,18 @@ tad5847da = Не вдалося синхронізувати: сховище: { 
 
 # Cannot keep the password: {e}
 tcf7fa2ce = Не вдалося зберегти пароль: { $e }
+
+# Your devices sync through one Google account's Drive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
+t081948c0 = Ваші пристрої синхронізуються через Диск одного облікового запису Google. Якщо ви мали на увазі попередній, увійдіть із ним; { $account } — інший обліковий запис, і ваших інших пристроїв там немає.
+
+# Use {account}
+t6031bd93 = Використати { $account }
+
+# This vault synced with another Google account here
+t034ab2ca = Це сховище синхронізувалося тут з іншим обліковим записом Google
+
+# Not connected: another Google account.
+t49ca10e8 = Не підключено: інший обліковий запис Google.
 
 # Connecting to {place}…
 tea99befd = Підключення до { $place }…

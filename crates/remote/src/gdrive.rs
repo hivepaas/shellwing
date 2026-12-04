@@ -1,0 +1,946 @@
+//! Google Drive: the app's hidden folder in a Google account
+//! (docs/design/sync.md, Google Drive).
+//!
+//! **Where.** `appDataFolder`, through the `drive.appdata` scope alone: the
+//! person does not see it in Drive, and shellwing sees nothing else there.
+//! Every client of the Cloud project sees the same folder, so a person's
+//! devices meet in it. Flat: a file's Drive name is the engine's path
+//! (`records/<id>.sw`).
+//!
+//! **ETags.** Only Drive API v2 honours `If-Match`, and only v2 gives a file's
+//! ETag (in a listing, the changes feed and a write's answer), so those go
+//! through v2; reading, deleting and naming the account through v3. A round
+//! with nothing new costs one call to the changes feed.
+//!
+//! **Two files, one name.** Drive does not refuse a second file of a name,
+//! which two devices creating one record at once make. A `.sw` file's other
+//! copies are listed as `<id> (drive <file id>).sw`, which the engine merges
+//! as a sync tool's conflicted copies and removes once it has written.
+//!
+//! **Signing in** (desktop) is Google's installed-app flow: the browser, a
+//! loopback port, PKCE ([`SignIn`]). The refresh token is the place's secret.
+
+use std::collections::{BTreeMap, HashMap};
+use std::io;
+use std::sync::atomic::AtomicBool;
+use std::sync::{Mutex, MutexGuard};
+use std::time::{Duration, Instant};
+
+use reqwest::{Client, Method, RequestBuilder, Response, StatusCode};
+use serde::Deserialize;
+use shellwing_vault::Backend;
+
+use crate::server::{Loopback, client, query_encoded, runtime};
+use crate::{kept_read, poisoned, short};
+
+/// The only scope asked for: the app's own hidden folder.
+pub const SCOPE: &str = "https://www.googleapis.com/auth/drive.appdata";
+
+/// The desktop client of the Cloud project `shellwing`, for macOS, Windows
+/// and Linux. Every client must be in that one project: another's would see
+/// another (empty) hidden folder.
+const DESKTOP_CLIENT: &str =
+    "336820239733-uul79e50egffia4mhasqurj85ol39uad.apps.googleusercontent.com";
+
+/// The desktop client's secret. Google does not treat an installed app's as
+/// one, but it stays out of the source: from the build's environment.
+const DESKTOP_SECRET: Option<&str> = option_env!("SHELLWING_GOOGLE_SECRET");
+
+/// How long before an access token runs out a new one is asked for.
+const ACCESS_MARGIN: Duration = Duration::from_secs(60);
+/// The most files asked for at a time, in a listing or the changes feed.
+const PAGE: u32 = 1000;
+/// Waits before asking again when Drive is busy (429, 5xx, a rate limit);
+/// after the last, the round ends and the next sync tries again.
+#[cfg(not(test))]
+const BUSY_WAITS: [Duration; 3] = [
+    Duration::from_secs(1),
+    Duration::from_secs(2),
+    Duration::from_secs(4),
+];
+#[cfg(test)]
+const BUSY_WAITS: [Duration; 3] = [Duration::from_millis(5); 3];
+/// The fields a file is described by, in a v2 listing, change or answer.
+const FILE_FIELDS: &str = "id,title,etag,createdDate,modifiedDate,labels(trashed)";
+
+/// Whether this build can sign in to Google: it came with the desktop
+/// client's secret.
+pub fn offered() -> bool {
+    DESKTOP_SECRET.is_some_and(|s| !s.is_empty())
+}
+
+/// Where Google answers: its own addresses, or a fake one in the tests.
+#[derive(Clone)]
+struct Endpoints {
+    auth: String,
+    token: String,
+    revoke: String,
+    /// `https://www.googleapis.com`: `drive/v2`, `drive/v3`, `upload/…`.
+    api: String,
+}
+
+impl Endpoints {
+    fn google() -> Endpoints {
+        Endpoints {
+            auth: "https://accounts.google.com/o/oauth2/v2/auth".into(),
+            token: "https://oauth2.googleapis.com/token".into(),
+            revoke: "https://oauth2.googleapis.com/revoke".into(),
+            api: "https://www.googleapis.com".into(),
+        }
+    }
+}
+
+/// The app's OAuth client on this platform.
+#[derive(Clone)]
+struct OAuthClient {
+    id: String,
+    secret: String,
+}
+
+impl OAuthClient {
+    fn desktop() -> io::Result<OAuthClient> {
+        match DESKTOP_SECRET {
+            Some(secret) if !secret.is_empty() => Ok(OAuthClient {
+                id: DESKTOP_CLIENT.into(),
+                secret: secret.into(),
+            }),
+            _ => Err(io::Error::new(
+                io::ErrorKind::Unsupported,
+                "this build of shellwing cannot sign in to Google",
+            )),
+        }
+    }
+}
+
+/// The Google account signed in, as Drive names it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Account {
+    /// Its address, to show.
+    pub email: String,
+    /// Its id in Drive (`permissionId`), which an address change leaves as
+    /// it is.
+    pub id: String,
+}
+
+#[derive(Deserialize)]
+struct Tokens {
+    access_token: String,
+    #[serde(default)]
+    refresh_token: Option<String>,
+    #[serde(default)]
+    expires_in: u64,
+    /// The scopes granted, space-separated: a person may untick one.
+    #[serde(default)]
+    scope: String,
+}
+
+#[derive(Deserialize)]
+struct TokenError {
+    #[serde(default)]
+    error: String,
+}
+
+#[derive(Deserialize)]
+struct About {
+    user: AboutUser,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct AboutUser {
+    #[serde(default)]
+    email_address: String,
+    #[serde(default)]
+    permission_id: String,
+}
+
+/// What Google says when the person kept the box of the one scope unticked.
+fn not_allowed() -> io::Error {
+    io::Error::new(
+        io::ErrorKind::PermissionDenied,
+        "shellwing was not allowed its folder in Google Drive: sign in again and leave its box ticked",
+    )
+}
+
+/// What Google says when a refresh token stopped working: signed out there,
+/// access taken back, or (while the app is in Testing) a week gone by.
+fn signed_out() -> io::Error {
+    io::Error::new(
+        io::ErrorKind::PermissionDenied,
+        "Google signed this device out: connect again in Settings › Sync",
+    )
+}
+
+/// A sign-in under way (desktop): a port listening, and the address to open.
+pub struct SignIn {
+    loopback: Loopback,
+    endpoints: Endpoints,
+    client: OAuthClient,
+    browser_url: String,
+}
+
+impl SignIn {
+    /// Starts listening. Nothing has reached Google yet.
+    pub fn begin() -> io::Result<SignIn> {
+        SignIn::begin_with(Endpoints::google(), OAuthClient::desktop()?)
+    }
+
+    fn begin_with(endpoints: Endpoints, client: OAuthClient) -> io::Result<SignIn> {
+        let loopback = Loopback::bind("/")?;
+        let browser_url = format!(
+            "{}?client_id={}&redirect_uri={}&response_type=code&scope={}&code_challenge={}&code_challenge_method=S256&state={}&access_type=offline&prompt=consent",
+            endpoints.auth,
+            query_encoded(&client.id),
+            query_encoded(&loopback.redirect),
+            query_encoded(SCOPE),
+            loopback.challenge,
+            loopback.state,
+        );
+        Ok(SignIn {
+            loopback,
+            endpoints,
+            client,
+            browser_url,
+        })
+    }
+
+    /// What to open in the browser.
+    pub fn browser_url(&self) -> &str {
+        &self.browser_url
+    }
+
+    /// Waits for the browser, exchanges its code, and asks Drive whose
+    /// account it is. Gives the refresh token, the place's secret. Blocks:
+    /// not for the UI thread.
+    pub fn wait(self, cancel: &AtomicBool) -> io::Result<(String, Account)> {
+        let code = self.loopback.wait_for_code(cancel)?;
+        let runtime = runtime()?;
+        let http = client(&runtime)?;
+        let request = http.post(&self.endpoints.token).form(&[
+            ("client_id", self.client.id.as_str()),
+            ("client_secret", self.client.secret.as_str()),
+            ("code", code.as_str()),
+            ("code_verifier", self.loopback.verifier.as_str()),
+            ("grant_type", "authorization_code"),
+            ("redirect_uri", self.loopback.redirect.as_str()),
+        ]);
+        let answer = runtime
+            .block_on(async move { request.send().await })
+            .map_err(|e| io::Error::other(short(&e.to_string())))?;
+        if !answer.status().is_success() {
+            return Err(io::Error::other(format!(
+                "Google answered {} to signing in",
+                answer.status().as_u16()
+            )));
+        }
+        let tokens: Tokens = runtime
+            .block_on(async move { answer.json().await })
+            .map_err(|e| io::Error::other(short(&e.to_string())))?;
+        if !tokens.scope.split_whitespace().any(|s| s == SCOPE) {
+            return Err(not_allowed());
+        }
+        let refresh = tokens
+            .refresh_token
+            .ok_or_else(|| io::Error::other("Google gave no token to keep"))?;
+        let request = http
+            .get(format!("{}/drive/v3/about", self.endpoints.api))
+            .query(&[("fields", "user(emailAddress,permissionId)")])
+            .bearer_auth(&tokens.access_token);
+        let answer = runtime
+            .block_on(async move { request.send().await })
+            .map_err(|e| io::Error::other(short(&e.to_string())))?;
+        if !answer.status().is_success() {
+            return Err(io::Error::other(format!(
+                "Google Drive answered {} when asked whose account it is",
+                answer.status().as_u16()
+            )));
+        }
+        let about: About = runtime
+            .block_on(async move { answer.json().await })
+            .map_err(|e| io::Error::other(short(&e.to_string())))?;
+        Ok((
+            refresh,
+            Account {
+                email: about.user.email_address,
+                id: about.user.permission_id,
+            },
+        ))
+    }
+}
+
+/// Takes back what this device was allowed: its refresh token stops working.
+/// Blocks: not for the UI thread.
+pub fn revoke(refresh_token: &str) -> io::Result<()> {
+    revoke_at(&Endpoints::google(), refresh_token)
+}
+
+fn revoke_at(endpoints: &Endpoints, refresh_token: &str) -> io::Result<()> {
+    let runtime = runtime()?;
+    let request = client(&runtime)?
+        .post(&endpoints.revoke)
+        .form(&[("token", refresh_token)]);
+    let answer = runtime
+        .block_on(async move { request.send().await })
+        .map_err(|e| io::Error::other(short(&e.to_string())))?;
+    // 400: already not working, which is what was wanted.
+    if answer.status().is_success() || answer.status() == StatusCode::BAD_REQUEST {
+        Ok(())
+    } else {
+        Err(io::Error::other(format!(
+            "Google answered {} to signing out",
+            answer.status().as_u16()
+        )))
+    }
+}
+
+/// A file in the hidden folder, as Drive last described it.
+#[derive(Clone, Debug)]
+struct Item {
+    name: String,
+    etag: String,
+    /// RFC 3339, which sorts as text.
+    created: String,
+    modified: String,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct FileV2 {
+    id: String,
+    #[serde(default)]
+    title: String,
+    #[serde(default)]
+    etag: String,
+    #[serde(default)]
+    created_date: String,
+    #[serde(default)]
+    modified_date: String,
+    #[serde(default)]
+    labels: Labels,
+}
+
+#[derive(Default, Deserialize)]
+struct Labels {
+    #[serde(default)]
+    trashed: bool,
+}
+
+impl FileV2 {
+    fn item(self) -> (String, Item) {
+        (
+            self.id,
+            Item {
+                name: self.title,
+                etag: self.etag,
+                created: self.created_date,
+                modified: self.modified_date,
+            },
+        )
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Listing {
+    #[serde(default)]
+    items: Vec<FileV2>,
+    next_page_token: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct ChangesV2 {
+    #[serde(default)]
+    items: Vec<ChangeV2>,
+    next_page_token: Option<String>,
+    new_start_page_token: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct ChangeV2 {
+    file_id: String,
+    #[serde(default)]
+    deleted: bool,
+    file: Option<FileV2>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct StartPage {
+    start_page_token: String,
+}
+
+/// A `.sw` file's name for one of its other copies: `records/<id>.sw` and
+/// file `X` give `records/<id> (drive X).sw`.
+fn copy_name(name: &str, file: &str) -> String {
+    match name.strip_suffix(".sw") {
+        Some(stem) => format!("{stem} (drive {file}).sw"),
+        None => format!("{name} (drive {file})"),
+    }
+}
+
+/// The names the engine sees, each to its file: of several files of one
+/// name, a `.sw` one's oldest keeps the name and the others are copies; any
+/// other's newest is the one (one writer: the others are leftovers).
+fn shown_names(files: &HashMap<String, Item>) -> BTreeMap<String, String> {
+    let mut by_name: BTreeMap<&str, Vec<(&String, &Item)>> = BTreeMap::new();
+    for (id, item) in files {
+        by_name.entry(&item.name).or_default().push((id, item));
+    }
+    let mut shown = BTreeMap::new();
+    for (name, mut group) in by_name {
+        if name.ends_with(".sw") {
+            group.sort_by(|a, b| (&a.1.created, a.0).cmp(&(&b.1.created, b.0)));
+            for (n, (id, _)) in group.into_iter().enumerate() {
+                let key = if n == 0 {
+                    name.to_string()
+                } else {
+                    copy_name(name, id)
+                };
+                shown.insert(key, id.clone());
+            }
+        } else if let Some((id, _)) = group
+            .into_iter()
+            .max_by(|a, b| (&a.1.modified, a.0).cmp(&(&b.1.modified, b.0)))
+        {
+            shown.insert(name.to_string(), id.clone());
+        }
+    }
+    shown
+}
+
+#[derive(Default)]
+struct State {
+    access: Option<(String, Instant)>,
+    /// Whose Drive this is has been asked, once.
+    checked: bool,
+    /// Where the changes feed goes on from; None: not listed yet.
+    page: Option<String>,
+    /// When the feed was last asked.
+    pulled: Option<Instant>,
+    /// Every file in the hidden folder, by its id.
+    files: HashMap<String, Item>,
+    /// What was read, by file id, with the ETag it had.
+    kept: HashMap<String, (String, Vec<u8>)>,
+    /// The ETag of what this device last read or wrote of each file: what a
+    /// write over it is conditional on. Not what the changes feed says since,
+    /// which may be another device's write this one never read.
+    seen: HashMap<String, String>,
+}
+
+/// The backend of the app's hidden folder in a Google account's Drive.
+pub struct Drive {
+    endpoints: Endpoints,
+    client: OAuthClient,
+    refresh_token: String,
+    /// The account this place was signed in to; another is refused.
+    account_id: String,
+    runtime: tokio::runtime::Runtime,
+    http: Client,
+    state: Mutex<State>,
+}
+
+/// Within this, a read of a file outside a listing (`format.json`) trusts
+/// the feed as last asked: a round asks it once.
+const FRESH: Duration = Duration::from_secs(2);
+
+impl Drive {
+    /// The desktop's. Making it does not reach Google yet.
+    pub fn open(refresh_token: &str, account_id: &str) -> io::Result<Drive> {
+        Drive::open_with(
+            Endpoints::google(),
+            OAuthClient::desktop()?,
+            refresh_token,
+            account_id,
+        )
+    }
+
+    fn open_with(
+        endpoints: Endpoints,
+        client_: OAuthClient,
+        refresh_token: &str,
+        account_id: &str,
+    ) -> io::Result<Drive> {
+        let runtime = runtime()?;
+        let http = client(&runtime)?;
+        Ok(Drive {
+            endpoints,
+            client: client_,
+            refresh_token: refresh_token.to_string(),
+            account_id: account_id.to_string(),
+            runtime,
+            http,
+            state: Mutex::new(State::default()),
+        })
+    }
+
+    fn state(&self) -> io::Result<MutexGuard<'_, State>> {
+        self.state.lock().map_err(poisoned)
+    }
+
+    fn send(&self, request: RequestBuilder) -> io::Result<Response> {
+        self.runtime
+            .block_on(async move { request.send().await })
+            .map_err(|e| io::Error::other(short(&e.to_string())))
+    }
+
+    fn json<T: serde::de::DeserializeOwned>(&self, answer: Response) -> io::Result<T> {
+        self.runtime
+            .block_on(async move { answer.json().await })
+            .map_err(|e| io::Error::other(short(&e.to_string())))
+    }
+
+    fn bytes(&self, answer: Response) -> io::Result<Vec<u8>> {
+        self.runtime
+            .block_on(async move { answer.bytes().await })
+            .map(|b| b.to_vec())
+            .map_err(|e| io::Error::other(short(&e.to_string())))
+    }
+
+    /// An access token, a new one once it is about to run out.
+    fn access(&self) -> io::Result<String> {
+        if let Some((token, until)) = &self.state()?.access
+            && Instant::now() < *until
+        {
+            return Ok(token.clone());
+        }
+        let answer = self.send(self.http.post(&self.endpoints.token).form(&[
+            ("client_id", self.client.id.as_str()),
+            ("client_secret", self.client.secret.as_str()),
+            ("refresh_token", self.refresh_token.as_str()),
+            ("grant_type", "refresh_token"),
+        ]))?;
+        if !answer.status().is_success() {
+            let status = answer.status();
+            let why: TokenError = self.json(answer).unwrap_or(TokenError {
+                error: String::new(),
+            });
+            return Err(if why.error == "invalid_grant" {
+                signed_out()
+            } else {
+                io::Error::other(format!("Google answered {} to a token", status.as_u16()))
+            });
+        }
+        let tokens: Tokens = self.json(answer)?;
+        if !tokens.scope.is_empty() && !tokens.scope.split_whitespace().any(|s| s == SCOPE) {
+            return Err(not_allowed());
+        }
+        let life = Duration::from_secs(tokens.expires_in.max(120)) - ACCESS_MARGIN;
+        self.state()?.access = Some((tokens.access_token.clone(), Instant::now() + life));
+        Ok(tokens.access_token)
+    }
+
+    /// A request with the token. A 401 asks for another token, once; Drive
+    /// busy is asked again after a wait, a few times.
+    fn authorized(
+        &self,
+        method: Method,
+        path: &str,
+        build: impl Fn(RequestBuilder) -> RequestBuilder,
+    ) -> io::Result<Response> {
+        let url = format!("{}{path}", self.endpoints.api);
+        let attempt = |token: String| {
+            self.send(build(
+                self.http.request(method.clone(), &url).bearer_auth(token),
+            ))
+        };
+        let mut waits = BUSY_WAITS.iter();
+        loop {
+            let mut answer = attempt(self.access()?)?;
+            if answer.status() == StatusCode::UNAUTHORIZED {
+                self.state()?.access = None;
+                answer = attempt(self.access()?)?;
+            }
+            if !busy(&answer) {
+                return Ok(answer);
+            }
+            match waits.next() {
+                Some(wait) => std::thread::sleep(*wait),
+                None => return Ok(answer),
+            }
+        }
+    }
+
+    /// Why an answer is not a success, in words.
+    fn refused(&self, answer: Response) -> io::Error {
+        let status = answer.status();
+        let body = self.bytes(answer).unwrap_or_default();
+        let text = String::from_utf8_lossy(&body);
+        if text.contains("storageQuotaExceeded") {
+            return io::Error::other("the Google account's storage is full");
+        }
+        match status {
+            StatusCode::UNAUTHORIZED => signed_out(),
+            StatusCode::FORBIDDEN if text.contains("insufficient") => not_allowed(),
+            StatusCode::TOO_MANY_REQUESTS => {
+                io::Error::other("Google Drive is busy: trying again at the next sync")
+            }
+            s if s.is_server_error() || text.contains("ateLimitExceeded") => {
+                io::Error::other("Google Drive is busy: trying again at the next sync")
+            }
+            s => io::Error::other(format!("Google Drive answered {}", s.as_u16())),
+        }
+    }
+
+    /// Refuses another account than the place's: a device signed in to
+    /// another would see another, empty, folder.
+    fn check_account(&self) -> io::Result<()> {
+        if self.state()?.checked {
+            return Ok(());
+        }
+        if !self.account_id.is_empty() {
+            let answer = self.authorized(Method::GET, "/drive/v3/about", |r| {
+                r.query(&[("fields", "user(permissionId)")])
+            })?;
+            if !answer.status().is_success() {
+                return Err(self.refused(answer));
+            }
+            let about: About = self.json(answer)?;
+            if about.user.permission_id != self.account_id {
+                return Err(io::Error::new(
+                    io::ErrorKind::PermissionDenied,
+                    "this device is signed in to another Google account than its place's: connect again in Settings › Sync",
+                ));
+            }
+        }
+        self.state()?.checked = true;
+        Ok(())
+    }
+
+    /// Brings the files up to date: the whole folder the first time, what
+    /// changed since afterwards. `always`: ask the feed even if it was just
+    /// asked.
+    fn pull(&self, always: bool) -> io::Result<()> {
+        self.check_account()?;
+        let page = {
+            let state = self.state()?;
+            if !always && state.pulled.is_some_and(|at| at.elapsed() < FRESH) {
+                return Ok(());
+            }
+            state.page.clone()
+        };
+        match page {
+            None => self.list_all(),
+            Some(page) => self.changes_since(page),
+        }?;
+        self.state()?.pulled = Some(Instant::now());
+        Ok(())
+    }
+
+    fn list_all(&self) -> io::Result<()> {
+        // The feed's token first: what changes during the listing comes again.
+        let answer = self.authorized(Method::GET, "/drive/v2/changes/startPageToken", |r| {
+            r.query(&[("spaces", "appDataFolder")])
+        })?;
+        if !answer.status().is_success() {
+            return Err(self.refused(answer));
+        }
+        let start: StartPage = self.json(answer)?;
+        let mut files = HashMap::new();
+        let mut next: Option<String> = None;
+        loop {
+            let token = next.clone();
+            let answer = self.authorized(Method::GET, "/drive/v2/files", |r| {
+                let r = r.query(&[
+                    ("spaces", "appDataFolder"),
+                    ("q", "'appDataFolder' in parents and trashed = false"),
+                    ("maxResults", &PAGE.to_string()),
+                    ("fields", &format!("nextPageToken,items({FILE_FIELDS})")),
+                ]);
+                match &token {
+                    Some(t) => r.query(&[("pageToken", t)]),
+                    None => r,
+                }
+            })?;
+            if !answer.status().is_success() {
+                return Err(self.refused(answer));
+            }
+            let listing: Listing = self.json(answer)?;
+            files.extend(listing.items.into_iter().map(FileV2::item));
+            next = listing.next_page_token;
+            if next.is_none() {
+                break;
+            }
+        }
+        let mut state = self.state()?;
+        state.kept.retain(|id, _| files.contains_key(id));
+        state.seen.retain(|id, _| files.contains_key(id));
+        state.files = files;
+        state.page = Some(start.start_page_token);
+        Ok(())
+    }
+
+    fn changes_since(&self, mut page: String) -> io::Result<()> {
+        loop {
+            let token = page.clone();
+            let answer = self.authorized(Method::GET, "/drive/v2/changes", |r| {
+                r.query(&[
+                    ("pageToken", token.as_str()),
+                    ("spaces", "appDataFolder"),
+                    ("includeDeleted", "true"),
+                    ("maxResults", &PAGE.to_string()),
+                    (
+                        "fields",
+                        &format!(
+                            "nextPageToken,newStartPageToken,items(fileId,deleted,file({FILE_FIELDS}))"
+                        ),
+                    ),
+                ])
+            })?;
+            if !answer.status().is_success() {
+                return Err(self.refused(answer));
+            }
+            let changes: ChangesV2 = self.json(answer)?;
+            let mut state = self.state()?;
+            for change in changes.items {
+                match change.file {
+                    Some(file) if !change.deleted && !file.labels.trashed => {
+                        let (id, item) = file.item();
+                        if state
+                            .kept
+                            .get(&id)
+                            .is_some_and(|(tag, _)| *tag != item.etag)
+                        {
+                            state.kept.remove(&id);
+                        }
+                        state.files.insert(id, item);
+                    }
+                    _ => {
+                        state.files.remove(&change.file_id);
+                        state.kept.remove(&change.file_id);
+                        state.seen.remove(&change.file_id);
+                    }
+                }
+            }
+            if let Some(next) = changes.new_start_page_token {
+                state.page = Some(next);
+                return Ok(());
+            }
+            match changes.next_page_token {
+                Some(next) => page = next,
+                // Neither: start over with a whole listing next time.
+                None => {
+                    state.page = None;
+                    return Ok(());
+                }
+            }
+        }
+    }
+
+    /// The file shown as `name`, and its ETag as this device last read or
+    /// wrote it (else as listed).
+    fn file_of(&self, name: &str) -> io::Result<Option<(String, String)>> {
+        let state = self.state()?;
+        Ok(shown_names(&state.files).get(name).and_then(|id| {
+            let etag = state
+                .seen
+                .get(id)
+                .or_else(|| state.files.get(id).map(|i| &i.etag))?;
+            Some((id.clone(), etag.clone()))
+        }))
+    }
+
+    /// The ETag Drive lists for file `id` now.
+    fn listed_etag(&self, id: &str) -> io::Result<Option<String>> {
+        Ok(self.state()?.files.get(id).map(|i| i.etag.clone()))
+    }
+
+    /// Notes the file as Drive described it after this device wrote it.
+    fn wrote(&self, answer: Response, data: &[u8]) -> io::Result<()> {
+        let file: FileV2 = self.json(answer)?;
+        let (id, item) = file.item();
+        let mut state = self.state()?;
+        if kept_read(&item.name) {
+            state
+                .kept
+                .insert(id.clone(), (item.etag.clone(), data.to_vec()));
+        }
+        state.seen.insert(id.clone(), item.etag.clone());
+        state.files.insert(id, item);
+        Ok(())
+    }
+
+    /// Makes a file named `name`. No condition can guard it: Drive has no
+    /// unique names.
+    fn create(&self, name: &str, data: &[u8]) -> io::Result<()> {
+        let boundary = format!("shellwing{}", crate::server::random_text(12)?);
+        let meta = serde_json::json!({ "title": name, "parents": [{ "id": "appDataFolder" }] });
+        let mut body = Vec::with_capacity(data.len() + 512);
+        body.extend_from_slice(
+            format!("--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{meta}\r\n--{boundary}\r\nContent-Type: application/octet-stream\r\n\r\n")
+                .as_bytes(),
+        );
+        body.extend_from_slice(data);
+        body.extend_from_slice(format!("\r\n--{boundary}--").as_bytes());
+        let answer = self.authorized(Method::POST, "/upload/drive/v2/files", |r| {
+            r.query(&[("uploadType", "multipart"), ("fields", FILE_FIELDS)])
+                .header(
+                    "Content-Type",
+                    format!("multipart/related; boundary={boundary}"),
+                )
+                .body(body.clone())
+        })?;
+        if !answer.status().is_success() {
+            return Err(self.refused(answer));
+        }
+        self.wrote(answer, data)
+    }
+
+    /// Writes over file `id`, only if it is still `etag` when given.
+    /// `Ok(false)`: it is not (another device wrote it, or removed it).
+    fn update(&self, id: &str, etag: Option<&str>, data: &[u8]) -> io::Result<bool> {
+        let answer =
+            self.authorized(Method::PUT, &format!("/upload/drive/v2/files/{id}"), |r| {
+                let r = r
+                    .query(&[("uploadType", "media"), ("fields", FILE_FIELDS)])
+                    .header("Content-Type", "application/octet-stream")
+                    .body(data.to_vec());
+                match etag {
+                    Some(tag) => r.header("If-Match", tag),
+                    None => r,
+                }
+            })?;
+        match answer.status() {
+            // Changed since, or gone: Drive says 412 to both.
+            StatusCode::PRECONDITION_FAILED | StatusCode::NOT_FOUND => {
+                self.look_again(id)?;
+                Ok(false)
+            }
+            s if s.is_success() => {
+                self.wrote(answer, data)?;
+                Ok(true)
+            }
+            _ => Err(self.refused(answer)),
+        }
+    }
+
+    /// Asks Drive about file `id` now: changed (its new ETag, and what was
+    /// kept of it dropped), or gone.
+    fn look_again(&self, id: &str) -> io::Result<()> {
+        let answer = self.authorized(Method::GET, &format!("/drive/v2/files/{id}"), |r| {
+            r.query(&[("fields", FILE_FIELDS)])
+        })?;
+        let mut found = None;
+        if answer.status().is_success() {
+            let file: FileV2 = self.json(answer)?;
+            if !file.labels.trashed {
+                found = Some(file.item());
+            }
+        } else if answer.status() != StatusCode::NOT_FOUND {
+            return Err(self.refused(answer));
+        }
+        let mut state = self.state()?;
+        state.kept.remove(id);
+        state.seen.remove(id);
+        match found {
+            Some((id, item)) => {
+                state.files.insert(id, item);
+            }
+            None => {
+                state.files.remove(id);
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Drive asks to be asked again later.
+fn busy(answer: &Response) -> bool {
+    let s = answer.status();
+    s == StatusCode::TOO_MANY_REQUESTS || s.is_server_error()
+}
+
+impl Backend for Drive {
+    fn list(&self, dir: &str) -> io::Result<Vec<String>> {
+        self.pull(true)?;
+        let prefix = format!("{dir}/");
+        Ok(shown_names(&self.state()?.files)
+            .into_keys()
+            .filter_map(|name| name.strip_prefix(&prefix).map(str::to_string))
+            .filter(|name| !name.contains('/'))
+            .collect())
+    }
+
+    fn read(&self, name: &str) -> io::Result<Option<Vec<u8>>> {
+        self.pull(false)?;
+        let Some((id, _)) = self.file_of(name)? else {
+            return Ok(None);
+        };
+        let Some(etag) = self.listed_etag(&id)? else {
+            return Ok(None);
+        };
+        {
+            let mut state = self.state()?;
+            if let Some((had, bytes)) = state.kept.get(&id).cloned()
+                && had == etag
+            {
+                state.seen.insert(id, etag);
+                return Ok(Some(bytes));
+            }
+        }
+        let answer = self.authorized(Method::GET, &format!("/drive/v3/files/{id}"), |r| {
+            r.query(&[("alt", "media")])
+        })?;
+        match answer.status() {
+            StatusCode::NOT_FOUND => {
+                let mut state = self.state()?;
+                state.files.remove(&id);
+                state.kept.remove(&id);
+                Ok(None)
+            }
+            s if s.is_success() => {
+                let bytes = self.bytes(answer)?;
+                // What was read may be newer than the listing's ETag (the
+                // feed lags): a write over it is then refused, and read again.
+                let mut state = self.state()?;
+                if kept_read(name) {
+                    state.kept.insert(id.clone(), (etag.clone(), bytes.clone()));
+                }
+                state.seen.insert(id, etag);
+                Ok(Some(bytes))
+            }
+            _ => Err(self.refused(answer)),
+        }
+    }
+
+    fn write(&self, name: &str, data: &[u8]) -> io::Result<()> {
+        self.pull(false)?;
+        if let Some((id, _)) = self.file_of(name)?
+            && self.update(&id, None, data)?
+        {
+            return Ok(());
+        }
+        self.create(name, data)
+    }
+
+    fn remove(&self, name: &str) -> io::Result<()> {
+        self.pull(false)?;
+        let Some((id, _)) = self.file_of(name)? else {
+            return Ok(());
+        };
+        let answer = self.authorized(Method::DELETE, &format!("/drive/v3/files/{id}"), |r| r)?;
+        if !answer.status().is_success() && answer.status() != StatusCode::NOT_FOUND {
+            return Err(self.refused(answer));
+        }
+        let mut state = self.state()?;
+        state.files.remove(&id);
+        state.kept.remove(&id);
+        state.seen.remove(&id);
+        Ok(())
+    }
+
+    fn replace(&self, name: &str, data: &[u8]) -> io::Result<bool> {
+        self.pull(false)?;
+        match self.file_of(name)? {
+            Some((id, etag)) => self.update(&id, Some(&etag), data),
+            None => {
+                self.create(name, data)?;
+                Ok(true)
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;

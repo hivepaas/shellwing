@@ -3115,6 +3115,9 @@ tdfb04144 = S3 互換
 # shellwing server
 t5fee1d8d = shellwing サーバー
 
+# Sign in with Google
+t5f146018 = Google でサインイン
+
 # iCloud Drive, Syncthing, a Dropbox or OneDrive folder, a network share.
 tc7eed334 = iCloud Drive、Syncthing、Dropbox や OneDrive のフォルダ、ネットワーク共有。
 
@@ -3144,6 +3147,12 @@ t837b43b8 = アクセスキー
 
 # Secret key
 t47252d7a = シークレットキー
+
+# A hidden folder of shellwing's own in your Google account's Drive: you sign in in the browser, on each device with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
+t1497df80 = Google アカウントのドライブにある shellwing 専用の非表示フォルダです。ブラウザでサインインし、どのデバイスでも同じアカウントを使います。shellwing はドライブのほかの内容を見ることはなく、そこに保管するものは暗号化されています。
+
+# Not on the phones yet.
+tdda7d94b = スマートフォンではまだ使えません。
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = あなたまたは会社が運用する shellwing サーバーです。ブラウザでサインインします。データは暗号化して保管され、サーバーが鍵を持つことはありません。
@@ -4677,6 +4686,18 @@ tad5847da = 同期できません。保管庫：{ $why }。
 
 # Cannot keep the password: {e}
 tcf7fa2ce = パスワードを保存できません：{ $e }
+
+# Your devices sync through one Google account's Drive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
+t081948c0 = デバイスは 1 つの Google アカウントのドライブを通じて同期します。以前使ったアカウントのつもりなら、そちらでサインインしてください。{ $account } は別のアカウントで、ほかのデバイスはそこにありません。
+
+# Use {account}
+t6031bd93 = { $account } を使う
+
+# This vault synced with another Google account here
+t034ab2ca = この保管庫はここで別の Google アカウントと同期していました
+
+# Not connected: another Google account.
+t49ca10e8 = 接続されていません。別の Google アカウントです。
 
 # Connecting to {place}…
 tea99befd = { $place } に接続中…

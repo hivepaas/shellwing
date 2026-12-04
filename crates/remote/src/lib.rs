@@ -23,6 +23,7 @@ use std::time::Duration;
 use opendal::{ErrorKind, Operator, blocking, layers, services};
 use shellwing_vault::{Backend, Folder};
 
+pub mod gdrive;
 pub mod git;
 pub mod server;
 pub use git::{Git, GitRepo, Install, NoGit};
@@ -73,6 +74,14 @@ pub enum Place {
         /// others may read the repository.
         device: String,
     },
+    /// The app's hidden folder in a Google account's Drive. `refresh_token`
+    /// is this device's, from signing in ([`gdrive::SignIn`]); `account_id`
+    /// the account it was (another is refused), `account` its address.
+    GoogleDrive {
+        account: String,
+        account_id: String,
+        refresh_token: String,
+    },
 }
 
 impl Place {
@@ -95,6 +104,7 @@ impl Place {
                 }
             }
             Place::Server { url, .. } => format!("{} (shellwing server)", host_of(url)),
+            Place::GoogleDrive { account, .. } => format!("{account} (Google Drive)"),
             Place::Git { url, branch, .. } => {
                 let repo = url
                     .trim()
@@ -119,6 +129,11 @@ impl Place {
             Place::Server { url, refresh_token } => {
                 Ok(Arc::new(server::Server::open(url, refresh_token)?))
             }
+            Place::GoogleDrive {
+                account_id,
+                refresh_token,
+                ..
+            } => Ok(Arc::new(gdrive::Drive::open(refresh_token, account_id)?)),
             Place::WebDav {
                 url,
                 user,

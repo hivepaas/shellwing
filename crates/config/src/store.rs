@@ -19,6 +19,7 @@ pub enum SyncPlaceText {
     WebDav(crate::WebDavSync),
     S3(crate::S3Sync),
     Git(crate::GitSync),
+    GoogleDrive(crate::GoogleDriveSync),
 }
 
 const SETTINGS: &str = "config.toml";
@@ -383,7 +384,7 @@ impl Store {
                 .or_insert_with(toml_edit::table)
                 .as_table_like_mut()
                 .ok_or("`sync` is not a table")?;
-            for key in ["folder", "server", "webdav", "s3", "git"] {
+            for key in ["folder", "server", "webdav", "s3", "git", "google_drive"] {
                 sync.remove(key);
             }
             let inline = |pairs: &[(&str, &str)]| {
@@ -410,6 +411,12 @@ impl Store {
                     sync.insert(
                         "git",
                         inline(&[("url", &g.url), ("branch", &g.branch), ("user", &g.user)]),
+                    );
+                }
+                Some(SyncPlaceText::GoogleDrive(g)) => {
+                    sync.insert(
+                        "google_drive",
+                        inline(&[("account", &g.account), ("account_id", &g.account_id)]),
                     );
                 }
                 Some(SyncPlaceText::S3(s3)) => {
@@ -1017,6 +1024,15 @@ mod tests {
         let sync = s.settings().expect("load").sync;
         assert!(sync.s3.is_none());
         assert_eq!(sync.place(), Some(crate::SyncPlace::Git(git)));
+        let drive = crate::GoogleDriveSync {
+            account: "me@example.com".into(),
+            account_id: "01234567890123456789".into(),
+        };
+        s.set_sync_place(Some(&SyncPlaceText::GoogleDrive(drive.clone())))
+            .expect("google drive");
+        let sync = s.settings().expect("load").sync;
+        assert!(sync.git.is_none(), "git gave way");
+        assert_eq!(sync.place(), Some(crate::SyncPlace::GoogleDrive(drive)));
         s.set_sync_place(None).expect("remove");
         assert_eq!(s.settings().expect("load").sync.place(), None);
     }

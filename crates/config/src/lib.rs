@@ -27,9 +27,9 @@ pub use hosts::{
 };
 pub use hosts_sync::{Fields, new_id};
 pub use settings::{
-    Appearance, ColorMode, Cursor, CursorStyle, Files, Font, General, GitSync, Log, LogFormat,
-    OnDisconnect, Padding, S3Sync, Scrollbar, ServerSync, Settings, Ssh, Sync, SyncPlace, Terminal,
-    UI_FONT_SIZE, UiFont, Updates, VaultSettings, WebDavSync,
+    Appearance, ColorMode, Cursor, CursorStyle, Files, Font, General, GitSync, GoogleDriveSync,
+    Log, LogFormat, OnDisconnect, Padding, S3Sync, Scrollbar, ServerSync, Settings, Ssh, Sync,
+    SyncPlace, Terminal, UI_FONT_SIZE, UiFont, Updates, VaultSettings, WebDavSync,
 };
 pub use shortcuts::{Chord, Hotkey, Keymap, Mods, Os, ShortcutSettings};
 pub use state::{

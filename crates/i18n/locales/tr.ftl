@@ -3168,6 +3168,9 @@ tdfb04144 = S3 uyumlu
 # shellwing server
 t5fee1d8d = shellwing sunucusu
 
+# Sign in with Google
+t5f146018 = Google ile oturum aç
+
 # iCloud Drive, Syncthing, a Dropbox or OneDrive folder, a network share.
 tc7eed334 = iCloud Drive, Syncthing, bir Dropbox veya OneDrive klasörü, bir ağ paylaşımı.
 
@@ -3197,6 +3200,12 @@ t837b43b8 = Erişim anahtarı
 
 # Secret key
 t47252d7a = Gizli anahtar
+
+# A hidden folder of shellwing's own in your Google account's Drive: you sign in in the browser, on each device with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
+t1497df80 = Google hesabınızın Drive'ında yalnızca shellwing'e ait gizli bir klasör: tarayıcıda oturum açarsınız, her cihazda aynı hesapla. shellwing Drive'ınızdaki başka hiçbir şeyi görmez ve orada tuttukları şifrelidir.
+
+# Not on the phones yet.
+tdda7d94b = Telefonlarda henüz yok.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Sizin veya şirketinizin çalıştırdığı bir shellwing sunucusu: tarayıcıda oturum açarsınız. Verilerinizi şifreli tutar ve anahtarlarınıza asla sahip olmaz.
@@ -4808,6 +4817,18 @@ tad5847da = Eşitlenemiyor: kasa: { $why }.
 
 # Cannot keep the password: {e}
 tcf7fa2ce = Parola saklanamıyor: { $e }
+
+# Your devices sync through one Google account's Drive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
+t081948c0 = Cihazlarınız tek bir Google hesabının Drive'ı üzerinden eşitlenir. Daha önce kullandığınız hesabı kastettiyseniz onunla oturum açın; { $account } başka bir hesap ve diğer cihazlarınız orada değil.
+
+# Use {account}
+t6031bd93 = { $account } kullan
+
+# This vault synced with another Google account here
+t034ab2ca = Bu kasa burada başka bir Google hesabıyla eşitleniyordu
+
+# Not connected: another Google account.
+t49ca10e8 = Bağlanılmadı: başka bir Google hesabı.
 
 # Connecting to {place}…
 tea99befd = { $place } ile bağlantı kuruluyor…

@@ -3168,6 +3168,9 @@ tdfb04144 = Compatibile S3
 # shellwing server
 t5fee1d8d = Server shellwing
 
+# Sign in with Google
+t5f146018 = Accedi con Google
+
 # iCloud Drive, Syncthing, a Dropbox or OneDrive folder, a network share.
 tc7eed334 = iCloud Drive, Syncthing, una cartella Dropbox o OneDrive, una condivisione di rete.
 
@@ -3197,6 +3200,12 @@ t837b43b8 = Chiave di accesso
 
 # Secret key
 t47252d7a = Chiave segreta
+
+# A hidden folder of shellwing's own in your Google account's Drive: you sign in in the browser, on each device with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
+t1497df80 = Una cartella nascosta solo di shellwing nel Drive del tuo account Google: accedi nel browser, su ogni dispositivo con lo stesso account. shellwing non vede nient’altro nel tuo Drive, e ciò che vi conserva è cifrato.
+
+# Not on the phones yet.
+tdda7d94b = Non ancora sui telefoni.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Un server shellwing gestito da te o dalla tua azienda: accedi nel browser. Conserva i tuoi dati cifrati e non ha mai le tue chiavi.
@@ -4808,6 +4817,18 @@ tad5847da = Impossibile sincronizzare: la cassaforte: { $why }.
 
 # Cannot keep the password: {e}
 tcf7fa2ce = Impossibile conservare la password: { $e }
+
+# Your devices sync through one Google account's Drive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
+t081948c0 = I tuoi dispositivi si sincronizzano tramite il Drive di un solo account Google. Se intendevi quello usato prima, accedi con quello; { $account } è un altro, dove gli altri tuoi dispositivi non ci sono.
+
+# Use {account}
+t6031bd93 = Usa { $account }
+
+# This vault synced with another Google account here
+t034ab2ca = Questa cassaforte si sincronizzava qui con un altro account Google
+
+# Not connected: another Google account.
+t49ca10e8 = Non connesso: un altro account Google.
 
 # Connecting to {place}…
 tea99befd = Connessione a { $place }…

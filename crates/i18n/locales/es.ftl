@@ -3168,6 +3168,9 @@ tdfb04144 = Compatible con S3
 # shellwing server
 t5fee1d8d = Servidor shellwing
 
+# Sign in with Google
+t5f146018 = Iniciar sesión con Google
+
 # iCloud Drive, Syncthing, a Dropbox or OneDrive folder, a network share.
 tc7eed334 = iCloud Drive, Syncthing, una carpeta de Dropbox o OneDrive, una carpeta de red compartida.
 
@@ -3197,6 +3200,12 @@ t837b43b8 = Clave de acceso
 
 # Secret key
 t47252d7a = Clave secreta
+
+# A hidden folder of shellwing's own in your Google account's Drive: you sign in in the browser, on each device with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
+t1497df80 = Una carpeta oculta propia de shellwing en el Drive de tu cuenta de Google: inicias sesión en el navegador, en cada dispositivo con la misma cuenta. shellwing no ve nada más de tu Drive, y lo que guarda allí está cifrado.
+
+# Not on the phones yet.
+tdda7d94b = Aún no en los teléfonos.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Un servidor shellwing que gestionas tú o tu empresa: inicias sesión en el navegador. Guarda tus datos cifrados y nunca tiene tus claves.
@@ -4808,6 +4817,18 @@ tad5847da = No se puede sincronizar: la bóveda: { $why }.
 
 # Cannot keep the password: {e}
 tcf7fa2ce = No se puede guardar la contraseña: { $e }
+
+# Your devices sync through one Google account's Drive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
+t081948c0 = Tus dispositivos se sincronizan a través del Drive de una cuenta de Google. Si te referías a la que usaste antes, inicia sesión con ella; { $account } es otra, donde no están tus otros dispositivos.
+
+# Use {account}
+t6031bd93 = Usar { $account }
+
+# This vault synced with another Google account here
+t034ab2ca = Esta bóveda se sincronizaba aquí con otra cuenta de Google
+
+# Not connected: another Google account.
+t49ca10e8 = Sin conexión: otra cuenta de Google.
 
 # Connecting to {place}…
 tea99befd = Conectando con { $place }…

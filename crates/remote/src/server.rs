@@ -75,7 +75,7 @@ pub fn check_address(address: &str) -> Result<String, &'static str> {
 }
 
 /// `text` as a URL's query takes it.
-fn query_encoded(text: &str) -> String {
+pub(crate) fn query_encoded(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for b in text.bytes() {
         match b {
@@ -89,7 +89,7 @@ fn query_encoded(text: &str) -> String {
 }
 
 /// A query's value, undone.
-fn query_decoded(text: &str) -> String {
+pub(crate) fn query_decoded(text: &str) -> String {
     let bytes = text.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;
@@ -121,13 +121,13 @@ fn query_decoded(text: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
-fn random_text(bytes: usize) -> io::Result<String> {
+pub(crate) fn random_text(bytes: usize) -> io::Result<String> {
     let mut data = vec![0u8; bytes];
     getrandom::fill(&mut data).map_err(|e| io::Error::other(e.to_string()))?;
     Ok(URL_SAFE_NO_PAD.encode(data))
 }
 
-fn runtime() -> io::Result<tokio::runtime::Runtime> {
+pub(crate) fn runtime() -> io::Result<tokio::runtime::Runtime> {
     // reqwest, on rustls with ring. Once is enough; again is harmless.
     let _ = rustls::crypto::ring::default_provider().install_default();
     tokio::runtime::Builder::new_multi_thread()
@@ -137,7 +137,7 @@ fn runtime() -> io::Result<tokio::runtime::Runtime> {
         .build()
 }
 
-fn client(runtime: &tokio::runtime::Runtime) -> io::Result<Client> {
+pub(crate) fn client(runtime: &tokio::runtime::Runtime) -> io::Result<Client> {
     let _in = runtime.enter();
     Client::builder()
         .timeout(TIMEOUT)
@@ -145,81 +145,47 @@ fn client(runtime: &tokio::runtime::Runtime) -> io::Result<Client> {
         .map_err(|e| io::Error::other(short(&e.to_string())))
 }
 
-/// A sign-in under way: a port listening, and the address to open.
-pub struct SignIn {
-    server: String,
+/// A port on this machine the browser comes back to with a code (RFC 8252),
+/// and the PKCE verifier and state that go with it.
+pub(crate) struct Loopback {
     listener: TcpListener,
-    redirect: String,
-    verifier: String,
-    state: String,
-    browser_url: String,
+    /// What the browser is sent back to.
+    pub(crate) redirect: String,
+    /// The path of `redirect`, before its query.
+    path: &'static str,
+    pub(crate) verifier: String,
+    pub(crate) state: String,
+    /// The verifier's hash, for the address to open.
+    pub(crate) challenge: String,
 }
 
-impl SignIn {
-    /// Starts listening. Nothing has reached the server yet.
-    pub fn begin(address: &str, device: &str, platform: &str) -> io::Result<SignIn> {
-        let server =
-            check_address(address).map_err(|e| io::Error::new(io::ErrorKind::InvalidInput, e))?;
+impl Loopback {
+    /// Listens on a free port; the browser is sent to `path` there (`/` is
+    /// written as no path at all, as Google takes it).
+    pub(crate) fn bind(path: &'static str) -> io::Result<Loopback> {
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0))?;
         listener.set_nonblocking(true)?;
-        let redirect = format!(
-            "http://127.0.0.1:{}/callback",
-            listener.local_addr()?.port()
-        );
+        let port = listener.local_addr()?.port();
+        let redirect = match path {
+            "/" => format!("http://127.0.0.1:{port}"),
+            p => format!("http://127.0.0.1:{port}{p}"),
+        };
         // 32 bytes: 43 characters, the least RFC 7636 takes.
         let verifier = random_text(32)?;
         let state = random_text(16)?;
         let challenge = URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()));
-        let browser_url = format!(
-            "{server}/connect-device/?redirect_uri={}&code_challenge={challenge}&state={state}&device_name={}&platform={}",
-            query_encoded(&redirect),
-            query_encoded(device),
-            query_encoded(platform),
-        );
-        Ok(SignIn {
-            server,
+        Ok(Loopback {
             listener,
             redirect,
+            path,
             verifier,
             state,
-            browser_url,
+            challenge,
         })
     }
 
-    /// What to open in the browser.
-    pub fn browser_url(&self) -> &str {
-        &self.browser_url
-    }
-
-    /// Waits for the browser, then exchanges its code. Gives the refresh
-    /// token, the place's secret. Blocks: not for the UI thread.
-    pub fn wait(self, cancel: &AtomicBool) -> io::Result<String> {
-        let code = self.wait_for_code(cancel)?;
-        let runtime = runtime()?;
-        let client = client(&runtime)?;
-        let request = client
-            .post(format!("{}/api/devices/token", self.server))
-            .json(&serde_json::json!({
-                "code": code,
-                "codeVerifier": self.verifier,
-                "redirectUri": self.redirect,
-            }));
-        let answer = runtime
-            .block_on(async move { request.send().await })
-            .map_err(|e| io::Error::other(short(&e.to_string())))?;
-        if !answer.status().is_success() {
-            return Err(refused(&runtime, answer));
-        }
-        let tokens: Answer<Tokens> = runtime
-            .block_on(async move { answer.json().await })
-            .map_err(|e| io::Error::other(short(&e.to_string())))?;
-        tokens
-            .data
-            .refresh_token
-            .ok_or_else(|| io::Error::other("the server gave no token"))
-    }
-
-    fn wait_for_code(&self, cancel: &AtomicBool) -> io::Result<String> {
+    /// Waits for the browser to come back with the code.
+    pub(crate) fn wait_for_code(&self, cancel: &AtomicBool) -> io::Result<String> {
         let end = Instant::now() + SIGN_IN_TIME;
         loop {
             if cancel.load(Ordering::Relaxed) {
@@ -260,15 +226,18 @@ impl SignIn {
         (&mut reader).take(8 * 1024).read_line(&mut line).ok()?;
         let target = line.split_whitespace().nth(1)?.to_string();
         let mut stream = reader.into_inner();
-        let code = target.strip_prefix("/callback?").and_then(|query| {
-            let value = |name: &str| {
-                query.split('&').find_map(|pair| {
-                    let (k, v) = pair.split_once('=')?;
-                    (k == name).then(|| query_decoded(v))
-                })
-            };
-            (value("state")?.as_str() == self.state).then(|| value("code"))?
-        });
+        let code = target
+            .strip_prefix(self.path)
+            .and_then(|rest| rest.strip_prefix('?'))
+            .and_then(|query| {
+                let value = |name: &str| {
+                    query.split('&').find_map(|pair| {
+                        let (k, v) = pair.split_once('=')?;
+                        (k == name).then(|| query_decoded(v))
+                    })
+                };
+                (value("state")?.as_str() == self.state).then(|| value("code"))?
+            });
         let (status, page) = match &code {
             Some(_) => ("200 OK", SIGNED_IN_PAGE),
             None => ("400 Bad Request", FAILED_PAGE),
@@ -279,6 +248,68 @@ impl SignIn {
             page.len()
         );
         code
+    }
+}
+
+/// A sign-in under way: a port listening, and the address to open.
+pub struct SignIn {
+    server: String,
+    loopback: Loopback,
+    browser_url: String,
+}
+
+impl SignIn {
+    /// Starts listening. Nothing has reached the server yet.
+    pub fn begin(address: &str, device: &str, platform: &str) -> io::Result<SignIn> {
+        let server =
+            check_address(address).map_err(|e| io::Error::new(io::ErrorKind::InvalidInput, e))?;
+        let loopback = Loopback::bind("/callback")?;
+        let browser_url = format!(
+            "{server}/connect-device/?redirect_uri={}&code_challenge={}&state={}&device_name={}&platform={}",
+            query_encoded(&loopback.redirect),
+            loopback.challenge,
+            loopback.state,
+            query_encoded(device),
+            query_encoded(platform),
+        );
+        Ok(SignIn {
+            server,
+            loopback,
+            browser_url,
+        })
+    }
+
+    /// What to open in the browser.
+    pub fn browser_url(&self) -> &str {
+        &self.browser_url
+    }
+
+    /// Waits for the browser, then exchanges its code. Gives the refresh
+    /// token, the place's secret. Blocks: not for the UI thread.
+    pub fn wait(self, cancel: &AtomicBool) -> io::Result<String> {
+        let code = self.loopback.wait_for_code(cancel)?;
+        let runtime = runtime()?;
+        let client = client(&runtime)?;
+        let request = client
+            .post(format!("{}/api/devices/token", self.server))
+            .json(&serde_json::json!({
+                "code": code,
+                "codeVerifier": self.loopback.verifier,
+                "redirectUri": self.loopback.redirect,
+            }));
+        let answer = runtime
+            .block_on(async move { request.send().await })
+            .map_err(|e| io::Error::other(short(&e.to_string())))?;
+        if !answer.status().is_success() {
+            return Err(refused(&runtime, answer));
+        }
+        let tokens: Answer<Tokens> = runtime
+            .block_on(async move { answer.json().await })
+            .map_err(|e| io::Error::other(short(&e.to_string())))?;
+        tokens
+            .data
+            .refresh_token
+            .ok_or_else(|| io::Error::other("the server gave no token"))
     }
 }
 
@@ -1621,7 +1652,7 @@ mod tests {
         assert_eq!(value_in(&url, "platform"), "linux");
         assert_eq!(value_in(&url, "code_challenge").len(), 43);
         assert!(
-            !url.contains(&sign_in.verifier),
+            !url.contains(&sign_in.loopback.verifier),
             "the verifier never goes to the browser"
         );
         let redirect = value_in(&url, "redirect_uri");

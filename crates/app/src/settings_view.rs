@@ -13,8 +13,8 @@ use gpui::{
     SharedString, WeakEntity, Window, div, prelude::*, px, rgb, uniform_list,
 };
 use shellwing_config::{
-    Color, ColorMode, CursorStyle, GitSync, HostKey, LogFormat, OnDisconnect, S3Sync, Scrollbar,
-    ServerSync, SettingValue, Settings, SyncPlace, Theme, WebDavSync,
+    Color, ColorMode, CursorStyle, GitSync, GoogleDriveSync, HostKey, LogFormat, OnDisconnect,
+    S3Sync, Scrollbar, ServerSync, SettingValue, Settings, SyncPlace, Theme, WebDavSync,
 };
 
 use shellwing_i18n::{tr, tr_n};
@@ -207,6 +207,13 @@ enum SyncKind {
     S3,
     Git,
     Server,
+    GoogleDrive,
+}
+
+/// Whether Google Drive is offered: a build that can sign in to Google (UI
+/// tests see it, and are told this build cannot).
+fn google_drive_offered() -> bool {
+    shellwing_remote::gdrive::offered() || cfg!(feature = "ui-tests")
 }
 
 impl SyncForm {
@@ -232,7 +239,9 @@ impl SyncForm {
         let git = sync.git.clone().unwrap_or_default();
         let server = sync.server.clone().unwrap_or_default();
         SyncForm {
-            kind: if sync.server.is_some() {
+            kind: if sync.google_drive.is_some() {
+                SyncKind::GoogleDrive
+            } else if sync.server.is_some() {
                 SyncKind::Server
             } else if sync.git.is_some() {
                 SyncKind::Git
@@ -308,6 +317,7 @@ impl SyncForm {
             SyncKind::S3 => &self.s3,
             SyncKind::Git => &self.git,
             SyncKind::Server => &self.server,
+            SyncKind::GoogleDrive => &[],
         }
     }
 
@@ -317,6 +327,8 @@ impl SyncForm {
         let text = |i: &Entity<TextInput>| i.read(cx).text().trim().to_string();
         match self.kind {
             SyncKind::Folder => Err(tr!("choose a folder")),
+            // Whose Drive is known once signed in.
+            SyncKind::GoogleDrive => Ok((SyncPlace::GoogleDrive(Default::default()), None)),
             SyncKind::Server => {
                 let url = text(&self.server[0]);
                 if url.is_empty() {
@@ -610,6 +622,10 @@ impl SettingsView {
                 self.sync_form.problem = None;
                 self.sign_in_to_server(server, window, cx);
             }
+            Ok((SyncPlace::GoogleDrive(_), _)) => {
+                self.sync_form.problem = None;
+                self.sign_in_to_google(window, cx);
+            }
             Ok((place, secret)) => {
                 self.sync_form.problem = None;
                 // Git: the system's, or how to get it, before anything else.
@@ -678,6 +694,52 @@ impl SettingsView {
                         let _ = v.workspace.update(cx, |ws, cx| {
                             ws.connect_sync(SyncPlace::Server(server), Some(token), window, cx)
                         });
+                    }
+                    Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
+                    Err(e) => {
+                        v.sync_form.problem = Some(tr!("Cannot sign in: {e}", e = e.to_string()));
+                    }
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    /// Signs in to Google in the browser, then starts syncing with the
+    /// account's Drive. What that gives this device is the place's secret.
+    fn sign_in_to_google(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let sign_in = match shellwing_remote::gdrive::SignIn::begin() {
+            Ok(sign_in) => sign_in,
+            Err(e) => {
+                self.sync_form.problem = Some(tr!("Cannot sign in: {e}", e = e.to_string()));
+                return cx.notify();
+            }
+        };
+        cx.open_url(sign_in.browser_url());
+        let cancel = Arc::new(AtomicBool::new(false));
+        self.sync_form.signing_in = Some(cancel.clone());
+        cx.notify();
+        // A thread of its own: it may wait for minutes, on a person.
+        let (answer, answered) = async_channel::bounded(1);
+        std::thread::spawn(move || {
+            let _ = answer.send_blocking(sign_in.wait(&cancel));
+        });
+        cx.spawn_in(window, async move |this, cx| {
+            let Ok(done) = answered.recv().await else {
+                return;
+            };
+            let _ = this.update_in(cx, |v, window, cx| {
+                v.sync_form.signing_in = None;
+                match done {
+                    Ok((token, account)) => {
+                        let place = SyncPlace::GoogleDrive(GoogleDriveSync {
+                            account: account.email,
+                            account_id: account.id,
+                        });
+                        let _ = v
+                            .workspace
+                            .update(cx, |ws, cx| ws.connect_sync(place, Some(token), window, cx));
                     }
                     Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
                     Err(e) => {
@@ -2147,6 +2209,11 @@ impl SettingsView {
             (SyncKind::Git, "Git".to_string()),
             (SyncKind::Server, tr!("shellwing server")),
         ];
+        let mut kinds = kinds;
+        if google_drive_offered() {
+            // First: the one that asks least of a person.
+            kinds.insert(0, (SyncKind::GoogleDrive, "Google Drive".to_string()));
+        }
         let pick = self.pills(
             "sync-kind",
             kinds,
@@ -2180,6 +2247,10 @@ impl SettingsView {
         let connect = match form.signing_in {
             Some(_) => small_button("sync-cancel-sign-in", &tr!("Cancel"))
                 .on_click(cx.listener(|v, _, _, cx| v.cancel_sign_in(cx))),
+            None if form.kind == SyncKind::GoogleDrive => {
+                small_button("sync-connect", &tr!("Sign in with Google"))
+                    .on_click(cx.listener(|v, _, w, cx| v.connect_sync(w, cx)))
+            }
             None => small_button("sync-connect", &tr!("Connect"))
                 .on_click(cx.listener(|v, _, w, cx| v.connect_sync(w, cx))),
         };
@@ -2215,6 +2286,12 @@ impl SettingsView {
                 .child(field(&tr!("Folder in the bucket"), &form.s3[3]))
                 .child(field(&tr!("Access key"), &form.s3[4]))
                 .child(field(&tr!("Secret key"), &form.s3[5])),
+            SyncKind::GoogleDrive => div()
+                .flex()
+                .flex_col()
+                .gap(px(10.))
+                .child(label(&tr!("A hidden folder of shellwing's own in your Google account's Drive: you sign in in the browser, on each device with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.")))
+                .child(label(&tr!("Not on the phones yet."))),
             SyncKind::Server => div()
                 .flex()
                 .flex_col()
@@ -2249,7 +2326,7 @@ impl SettingsView {
             .child(pick)
             .child(body)
             .when(remote, |d| {
-                d.when(form.kind != SyncKind::Server, |d| {
+                d.when(!matches!(form.kind, SyncKind::Server | SyncKind::GoogleDrive), |d| {
                     d.child(label(&tr!(
                         "The password, secret key or token stays on this device, in the vault; other devices sign in with their own."
                     )))
