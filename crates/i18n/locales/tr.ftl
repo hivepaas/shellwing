@@ -5395,6 +5395,9 @@ t847f4536 = { $path } anahtarının parola ifadesi
 # A full-screen program is running: leave it, then try again.
 t1dca493f = Tam ekran bir program çalışıyor: ondan çıkın, sonra yeniden deneyin.
 
+# The vault is locked: open it in Settings, under Vault.
+t7c6654d9 = Kasa kilitli: Ayarlar'da, Kasa bölümünden açın.
+
 # Unlock shellwing
 t25d6e4bc = shellwing'in kilidini aç
 
@@ -6142,6 +6145,9 @@ tcc1f38f4 = { $name }, { $host } üzerinde: bundan sonra bununla giriş yapılı
 
 # {name} was on {host} already.
 t1b42e91e = { $name } zaten { $host } üzerindeydi.
+
+# Its passphrase opens it, or its recovery key (13 groups of four).
+td54cf94c = Parola ifadesi ya da kurtarma anahtarı (dörderli 13 grup) onu açar.
 
 # No keys yet. Make one, then install it on a host from a session's menu: it signs in from then on, without a password.
 td823bccd = Henüz anahtar yok. Bir tane oluşturun, ardından bir oturumun menüsünden bir ana makineye kurun: o andan itibaren parolasız giriş yapılır.

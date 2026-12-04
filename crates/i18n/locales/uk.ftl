@@ -5515,6 +5515,9 @@ t847f4536 = парольну фразу { $path }
 # A full-screen program is running: leave it, then try again.
 t1dca493f = Запущено повноекранну програму: вийдіть із неї й спробуйте ще раз.
 
+# The vault is locked: open it in Settings, under Vault.
+t7c6654d9 = Сховище заблоковано: відкрийте його в Налаштуваннях, у розділі «Сховище».
+
 # Unlock shellwing
 t25d6e4bc = Розблокувати shellwing
 
@@ -6276,6 +6279,9 @@ tcc1f38f4 = { $name } встановлено на { $host }: відтепер в
 
 # {name} was on {host} already.
 t1b42e91e = { $name } уже був на { $host }.
+
+# Its passphrase opens it, or its recovery key (13 groups of four).
+td54cf94c = Його відкриває парольна фраза або ключ відновлення (13 груп по чотири).
 
 # No keys yet. Make one, then install it on a host from a session's menu: it signs in from then on, without a password.
 td823bccd = Ключів поки немає. Створіть ключ, потім встановіть його на хост із меню сеансу: відтоді вхід виконуватиметься з ним, без пароля.

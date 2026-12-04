@@ -43,7 +43,7 @@ pub use session::{
 };
 pub use settings::{HostKeyWay, KnownHostRow, OnDisconnectWay, SettingsRow, ThemeRow};
 pub use sync::{Connected, JoinRequest, Pairing, Place, SyncListener, SyncStatus};
-pub use vault::{KeyRow, PlatformKeys, SavedSecret, VaultState};
+pub use vault::{KeyRow, PlatformKeys, SavedSecret, VaultLock, VaultState};
 
 #[derive(Debug, thiserror::Error, uniffi::Error)]
 pub enum MobileError {
@@ -1950,6 +1950,37 @@ mod tests {
         app.forget(key.id).expect("deleted");
         assert!(app.keys().is_empty());
         assert!(app.saved_secrets().is_empty());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A Keychain that lost the vault's key (a phone restored, a Simulator
+    /// reset): the vault is locked until its recovery key, which puts the
+    /// key back; what needs it says where it opens.
+    #[test]
+    fn a_vault_whose_key_was_lost_opens_with_its_recovery_key() {
+        let (dir, app) = store_with("");
+        let recovery = app.recovery_key().expect("recovery key");
+        let kept = app.generate_key("laptop".into()).expect("key");
+        drop(app);
+        let keys = Arc::new(MemKeys::default());
+        let app = Shellwing::new(dir.to_string_lossy().into_owned(), keys.clone()).expect("app");
+        let state = app.vault_state();
+        assert!(!state.ready, "{state:?}");
+        assert_eq!(state.lock, Some(VaultLock::Recovery));
+        assert_eq!(state.problem, None);
+        let Err(MobileError::Failed(said)) = app.generate_key("phone".into()) else {
+            panic!("a key made in a locked vault");
+        };
+        assert!(said.contains("Settings"), "{said}");
+        let Err(MobileError::Failed(said)) = app.unlock_vault("not it".into()) else {
+            panic!("opened by anything");
+        };
+        assert!(said.starts_with("That does not open it"), "{said}");
+        app.unlock_vault(recovery).expect("opened");
+        assert!(app.vault_state().ready);
+        assert_eq!(app.vault_state().lock, None);
+        assert_eq!(app.keys(), vec![kept]);
+        assert!(keys.load().expect("keychain").is_some(), "the key is back");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

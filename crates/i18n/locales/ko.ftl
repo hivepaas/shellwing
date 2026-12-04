@@ -5248,6 +5248,9 @@ t847f4536 = { $path }의 암호 문구
 # A full-screen program is running: leave it, then try again.
 t1dca493f = 전체 화면 프로그램이 실행 중입니다. 프로그램을 나간 뒤 다시 시도하세요.
 
+# The vault is locked: open it in Settings, under Vault.
+t7c6654d9 = 보관함이 잠겨 있습니다. 설정의 보관함에서 여세요.
+
 # Unlock shellwing
 t25d6e4bc = shellwing 잠금 해제
 
@@ -5988,6 +5991,9 @@ tcc1f38f4 = { $name }이(가) { $host }에 설치되었습니다. 이제부터 �
 
 # {name} was on {host} already.
 t1b42e91e = { $name }은(는) 이미 { $host }에 있습니다.
+
+# Its passphrase opens it, or its recovery key (13 groups of four).
+td54cf94c = 암호 문구 또는 복구 키(4자씩 13묶음)로 열 수 있습니다.
 
 # No keys yet. Make one, then install it on a host from a session's menu: it signs in from then on, without a password.
 td823bccd = 아직 키가 없습니다. 키를 생성한 뒤 세션 메뉴에서 호스트에 설치하세요. 그때부터 비밀번호 없이 로그인합니다.

@@ -269,7 +269,18 @@ final class AppModel: ObservableObject {
     // thread the first time; after, these return at once.
 
     func vaultState() -> VaultState {
-        core?.vaultState() ?? VaultState(ready: false, problem: problem)
+        core?.vaultState() ?? VaultState(ready: false, lock: nil, problem: problem)
+    }
+
+    /// Opens the locked vault with its passphrase or recovery key, off the
+    /// main thread (the key derivation takes a moment); then what needed it
+    /// shows again.
+    func unlockVault(_ text: String) async throws {
+        guard let core else { return }
+        try await Task.detached { try core.unlockVault(text: text) }.value
+        objectWillChange.send()
+        reload()
+        refreshSync()
     }
 
     func recoveryKey() -> String? {

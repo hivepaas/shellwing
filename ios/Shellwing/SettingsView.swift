@@ -132,30 +132,34 @@ struct SettingsView: View {
                 }
                 .listRowBackground(Dusk.surface)
 
-                Section {
-                    let state = app.vaultState()
-                    if state.ready {
-                        NavigationLink {
-                            SyncView()
-                        } label: {
-                            LabeledContent(tr("Sync")) {
-                                Text(app.sync?.said ?? tr("Off")).foregroundStyle(Dusk.muted)
+                let state = app.vaultState()
+                if let lock = state.lock {
+                    VaultUnlockSection(lock: lock)
+                } else {
+                    Section {
+                        if state.ready {
+                            NavigationLink {
+                                SyncView()
+                            } label: {
+                                LabeledContent(tr("Sync")) {
+                                    Text(app.sync?.said ?? tr("Off")).foregroundStyle(Dusk.muted)
+                                }
                             }
+                            NavigationLink(tr("SSH keys")) { KeysView() }
+                            NavigationLink(tr("Saved passwords")) { SecretsView() }
+                            NavigationLink(tr("Recovery key")) { RecoveryKeyView() }
+                        } else {
+                            Text(state.problem ?? tr("The vault is opening…"))
+                                .foregroundStyle(Dusk.badText)
                         }
-                        NavigationLink(tr("SSH keys")) { KeysView() }
-                        NavigationLink(tr("Saved passwords")) { SecretsView() }
-                        NavigationLink(tr("Recovery key")) { RecoveryKeyView() }
-                    } else {
-                        Text(state.problem ?? tr("The vault is opening…"))
-                            .foregroundStyle(Dusk.badText)
+                    } header: {
+                        SectionHeading(text: tr("Vault"))
+                    } footer: {
+                        Text(tr("Passwords and keys, encrypted on this phone; its key is in the iOS Keychain, on this phone only."))
+                            .foregroundStyle(Dusk.muted)
                     }
-                } header: {
-                    SectionHeading(text: tr("Vault"))
-                } footer: {
-                    Text(tr("Passwords and keys, encrypted on this phone; its key is in the iOS Keychain, on this phone only."))
-                        .foregroundStyle(Dusk.muted)
+                    .listRowBackground(Dusk.surface)
                 }
-                .listRowBackground(Dusk.surface)
 
                 Section {
                     LabeledContent(tr("Hosts"), value: "\(app.sections.flatMap(\.hosts).count)")

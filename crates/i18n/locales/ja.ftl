@@ -5248,6 +5248,9 @@ t847f4536 = { $path } のパスフレーズ
 # A full-screen program is running: leave it, then try again.
 t1dca493f = フルスクリーンのプログラムが動作中です。終了してからもう一度お試しください。
 
+# The vault is locked: open it in Settings, under Vault.
+t7c6654d9 = 保管庫はロックされています。設定の「保管庫」で開いてください。
+
 # Unlock shellwing
 t25d6e4bc = shellwing のロックを解除
 
@@ -5988,6 +5991,9 @@ tcc1f38f4 = { $name } を { $host } に登録しました。今後はこの鍵�
 
 # {name} was on {host} already.
 t1b42e91e = { $name } はすでに { $host } に登録されています。
+
+# Its passphrase opens it, or its recovery key (13 groups of four).
+td54cf94c = パスフレーズまたは復旧キー（4 文字 × 13 グループ）で開けます。
 
 # No keys yet. Make one, then install it on a host from a session's menu: it signs in from then on, without a password.
 td823bccd = 鍵はまだありません。鍵を生成し、セッションのメニューからホストにインストールすると、以降はパスワードなしでサインインできます。

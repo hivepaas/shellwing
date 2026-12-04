@@ -5248,6 +5248,9 @@ t847f4536 = { $path } 的密码短语
 # A full-screen program is running: leave it, then try again.
 t1dca493f = 正在运行全屏程序：请先退出，然后重试。
 
+# The vault is locked: open it in Settings, under Vault.
+t7c6654d9 = 保险库已锁定：请在“设置”的“保险库”中打开。
+
 # Unlock shellwing
 t25d6e4bc = 解锁 shellwing
 
@@ -5988,6 +5991,9 @@ tcc1f38f4 = { $name } 已安装到 { $host }：今后将用它登录。
 
 # {name} was on {host} already.
 t1b42e91e = { $host } 上已有 { $name }。
+
+# Its passphrase opens it, or its recovery key (13 groups of four).
+td54cf94c = 可用其密码短语或恢复密钥（13 组，每组 4 个字符）打开。
 
 # No keys yet. Make one, then install it on a host from a session's menu: it signs in from then on, without a password.
 td823bccd = 还没有密钥。请生成一个，然后从会话菜单中将其安装到主机上：此后无需密码即可用它登录。

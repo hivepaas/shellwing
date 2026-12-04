@@ -5395,6 +5395,9 @@ t847f4536 = die Passphrase von { $path }
 # A full-screen program is running: leave it, then try again.
 t1dca493f = Ein Vollbildprogramm läuft: Beende es und versuche es dann erneut.
 
+# The vault is locked: open it in Settings, under Vault.
+t7c6654d9 = Der Tresor ist gesperrt: Öffne ihn in den Einstellungen, unter Tresor.
+
 # Unlock shellwing
 t25d6e4bc = shellwing entsperren
 
@@ -6142,6 +6145,9 @@ tcc1f38f4 = { $name } ist auf { $host }: Ab jetzt erfolgt die Anmeldung damit.
 
 # {name} was on {host} already.
 t1b42e91e = { $name } war bereits auf { $host }.
+
+# Its passphrase opens it, or its recovery key (13 groups of four).
+td54cf94c = Seine Passphrase öffnet ihn, oder sein Wiederherstellungsschlüssel (13 Vierergruppen).
 
 # No keys yet. Make one, then install it on a host from a session's menu: it signs in from then on, without a password.
 td823bccd = Noch keine Schlüssel. Erzeuge einen und installiere ihn dann über das Menü einer Sitzung auf einem Host: Danach erfolgt die Anmeldung damit, ohne Passwort.

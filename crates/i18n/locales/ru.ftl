@@ -5515,6 +5515,9 @@ t847f4536 = парольную фразу { $path }
 # A full-screen program is running: leave it, then try again.
 t1dca493f = Запущена полноэкранная программа: выйдите из неё и повторите попытку.
 
+# The vault is locked: open it in Settings, under Vault.
+t7c6654d9 = Хранилище заблокировано: откройте его в Настройках, в разделе «Хранилище».
+
 # Unlock shellwing
 t25d6e4bc = Разблокировать shellwing
 
@@ -6276,6 +6279,9 @@ tcc1f38f4 = { $name } установлен на { $host }: теперь вход
 
 # {name} was on {host} already.
 t1b42e91e = { $name } уже был на { $host }.
+
+# Its passphrase opens it, or its recovery key (13 groups of four).
+td54cf94c = Его открывает парольная фраза или ключ восстановления (13 групп по четыре).
 
 # No keys yet. Make one, then install it on a host from a session's menu: it signs in from then on, without a password.
 td823bccd = Ключей пока нет. Создайте ключ, затем установите его на хост из меню сеанса: после этого вход будет выполняться с ним, без пароля.
