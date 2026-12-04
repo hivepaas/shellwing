@@ -1,0 +1,26 @@
+[package]
+name = "shellwing-cloudkit"
+description = "iCloud on macOS: the app's zone in the person's CloudKit private database, for sync"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+shellwing-remote.workspace = true
+objc2 = "0.6"
+block2 = "0.6"
+objc2-foundation = "0.3"
+objc2-cloud-kit = "0.3"
+objc2-core-foundation = "0.3"
+objc2-security = { version = "0.3", default-features = false, features = ["std", "SecTask"] }
+
+# The workspace's lints, except that unsafe code is denied rather than
+# forbidden: CloudKit is reached through objc2, whose calls are unsafe.
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+unwrap_used = "warn"
+dbg_macro = "deny"

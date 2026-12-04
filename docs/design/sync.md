@@ -159,7 +159,7 @@ counter and the device id.
 | Git (GitHub, GitLab, Gitea, any host) | Developers | Private repo URL; git signs in (token optional) | Rejected push | Medium (the system's `git`) |
 | S3-compatible (AWS, R2, B2, MinIO, Wasabi) | Self-hosters | Endpoint, bucket, keys | `If-Match` | Low ([OpenDAL](https://opendal.apache.org)) |
 | WebDAV (Nextcloud, Synology, Koofr) | Self-hosters | URL, user, password | ETag | Low (OpenDAL) |
-| iCloud (CloudKit private database) | Apple devices | None: the system's Apple ID | Change tag (`ifServerRecordUnchanged`) | Low: designed below; iOS built, macOS next |
+| iCloud (CloudKit private database) | Apple devices | None: the system's Apple ID | Change tag (`ifServerRecordUnchanged`) | Low: designed below; iOS and macOS built |
 | Google Drive | Everyone | Sign in with Google | `If-Match` (Drive API v2); a new name is not guarded | Medium: OAuth app registered (Testing), backend designed below |
 | OneDrive | Everyone | Sign in with Microsoft | `If-Match` on the file's id; a new name is guarded too (`conflictBehavior=fail`) | Medium: built on the desktop (personal accounts), below |
 | Dropbox | Everyone | OAuth sign-in | Not measured | Medium: shellwing must register an app |
@@ -621,7 +621,7 @@ A person on an iPhone or iPad picks *iCloud* and the vault syncs: no sign-in
 
 Rust holds the logic (`crates/remote/src/icloud.rs`); the platform only
 reaches CloudKit, through the trait `CloudStore` (iOS: `CloudKitStore.swift`
-behind the foreign trait `ICloudStore`, set with
+behind the foreign trait `ICloudStore`; macOS: `crates/cloudkit`; set with
 `icloud::set_platform_store`). Without it (Windows, Linux, Android) the place
 cannot be opened.
 
@@ -664,7 +664,10 @@ CloudKit Console before a release.
 1. A spike against the real CloudKit (done, 2026-12-04, on the iOS
    Simulator): measured as above.
 2. The backend with a fake store, and iOS (built).
-3. The desktop on macOS, through `objc2-cloud-kit`, in Production: next.
+3. The desktop on macOS (built: `crates/cloudkit`, through
+   `objc2-cloud-kit`, offered only to a build signed with the container's
+   entitlement, as CloudKit stops a process that asks for a container it is
+   not entitled to). Its Developer ID profile allows Production only.
 4. Changes pushed at once (`CKDatabaseSubscription` and silent pushes):
    later; until then, as other backends, a sync on focus and every few
    minutes.

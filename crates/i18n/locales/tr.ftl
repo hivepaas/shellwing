@@ -3168,6 +3168,9 @@ tdfb04144 = S3 uyumlu
 # shellwing server
 t5fee1d8d = shellwing sunucusu
 
+# Use iCloud
+tffdd46ac = iCloud'u kullan
+
 # Sign in with Google
 t5f146018 = Google ile oturum aç
 
@@ -3215,6 +3218,9 @@ t0b6ce2b1 = OneDrive'ınızda yalnızca shellwing'e ait bir klasör, Apps › sh
 
 # A personal Microsoft account; work and school accounts are not supported yet. Not on the phones yet.
 td97bced7 = Kişisel bir Microsoft hesabı; iş ve okul hesapları henüz desteklenmiyor. Telefonlarda henüz yok.
+
+# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
+t0b506582 = iCloud'unuzda shellwing'e ait bir alan: aynı Apple Kimliği ile oturum açmış Mac, iPhone ve iPad'leriniz orada eşitlenir. shellwing iCloud'unuzda başka bir şey görmez ve orada tuttukları şifrelidir. Windows, Linux ve Android'de Google Drive kullanın.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Sizin veya şirketinizin çalıştırdığı bir shellwing sunucusu: tarayıcıda oturum açarsınız. Verilerinizi şifreli tutar ve anahtarlarınıza asla sahip olmaz.
@@ -6080,9 +6086,6 @@ t3a355bd2 = Token
 # Choose another folder…
 tcba15eff = Başka bir klasör seç…
 
-# Use iCloud
-tffdd46ac = iCloud'u kullan
-
 # Sync the vault
 tff5adbd9 = Kasayı eşitle
 
@@ -6109,9 +6112,6 @@ t97bef16c = Parola ifadesiyle katıl
 
 # shellwing did not start.
 td364ab30 = shellwing başlamadı.
-
-# shellwing's own storage in your iCloud: your iPhone and iPad signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. The desktop app does not sync through iCloud yet: to sync with it, use Google Drive.
-t2c7e8579 = iCloud'unuzda shellwing'e ait bir alan: aynı Apple Kimliği ile oturum açmış iPhone ve iPad'iniz orada eşitlenir. shellwing iCloud'unuzda başka bir şey görmez ve orada tuttukları şifrelidir. Masaüstü uygulaması henüz iCloud üzerinden eşitlenmiyor: onunla eşitlemek için Google Drive kullanın.
 
 # A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t6ffb5a15 = Google hesabınızın Drive'ında yalnızca shellwing'e ait gizli bir klasör: her cihaz aynı hesapla oturum açar. shellwing Drive'ınızdaki başka hiçbir şeyi görmez ve orada tuttukları şifrelidir.

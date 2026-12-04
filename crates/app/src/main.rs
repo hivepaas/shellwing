@@ -506,6 +506,9 @@ fn main() -> anyhow::Result<()> {
     shellwing_i18n::set_language(live.settings().general.language.as_deref());
     // A note's text kept from another device's edit is titled in it.
     shellwing_vault::title_copies(syncing::copy_title);
+    // iCloud, where this build may reach it (signed with its entitlement).
+    #[cfg(target_os = "macos")]
+    shellwing_remote::icloud::set_platform_store(shellwing_cloudkit::store());
     // One network runtime for every tab.
     let rt = tokio::runtime::Builder::new_multi_thread()
         .enable_all()

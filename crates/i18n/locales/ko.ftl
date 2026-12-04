@@ -3115,6 +3115,9 @@ tdfb04144 = S3 호환
 # shellwing server
 t5fee1d8d = shellwing 서버
 
+# Use iCloud
+tffdd46ac = iCloud 사용
+
 # Sign in with Google
 t5f146018 = Google로 로그인
 
@@ -3162,6 +3165,9 @@ t0b6ce2b1 = OneDrive에 있는 shellwing 전용 폴더(Apps › shellwing)입니
 
 # A personal Microsoft account; work and school accounts are not supported yet. Not on the phones yet.
 td97bced7 = 개인 Microsoft 계정입니다. 회사 및 학교 계정은 아직 지원되지 않습니다. 휴대폰에서는 아직 사용할 수 없습니다.
+
+# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
+t0b506582 = iCloud 안의 shellwing 전용 저장 공간입니다. 같은 Apple 계정으로 로그인한 Mac, iPhone, iPad가 여기서 동기화됩니다. shellwing은 iCloud의 다른 내용은 보지 않으며, 그곳에 보관하는 것은 암호화됩니다. Windows, Linux, Android에서는 Google Drive를 사용하세요.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = 본인이나 회사가 운영하는 shellwing 서버입니다. 브라우저에서 로그인합니다. 데이터는 암호화되어 보관되며 서버는 키를 갖지 않습니다.
@@ -5926,9 +5932,6 @@ t3a355bd2 = 토큰
 # Choose another folder…
 tcba15eff = 다른 폴더 선택…
 
-# Use iCloud
-tffdd46ac = iCloud 사용
-
 # Sync the vault
 tff5adbd9 = 보관함 동기화
 
@@ -5955,9 +5958,6 @@ t97bef16c = 암호 문구로 참여
 
 # shellwing did not start.
 td364ab30 = shellwing이 시작되지 않았습니다.
-
-# shellwing's own storage in your iCloud: your iPhone and iPad signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. The desktop app does not sync through iCloud yet: to sync with it, use Google Drive.
-t2c7e8579 = iCloud 안의 shellwing 전용 저장 공간입니다. 같은 Apple 계정으로 로그인한 iPhone과 iPad가 여기서 동기화됩니다. shellwing은 iCloud의 다른 내용은 보지 않으며, 그곳에 보관하는 것은 암호화됩니다. 데스크톱 앱은 아직 iCloud로 동기화하지 않습니다. 데스크톱과 동기화하려면 Google Drive를 사용하세요.
 
 # A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t6ffb5a15 = Google 계정 드라이브에 있는 shellwing 전용 숨김 폴더입니다. 모든 기기가 같은 계정으로 로그인합니다. shellwing은 드라이브의 다른 내용을 보지 않으며, 그곳에 보관하는 것은 암호화되어 있습니다.

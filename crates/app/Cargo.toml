@@ -63,6 +63,11 @@ rustls = { version = "0.23", default-features = false, features = ["ring", "std"
 dirs = "7"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 
+# iCloud (sync): CloudKit, for a build signed with the container's
+# entitlement.
+[target.'cfg(target_os = "macos")'.dependencies]
+shellwing-cloudkit.workspace = true
+
 # To write `--help` and errors to the terminal the app was started from: a GUI
 # program on Windows has no console of its own (see main.rs).
 [target.'cfg(windows)'.dependencies]

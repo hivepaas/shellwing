@@ -3142,6 +3142,9 @@ tdfb04144 = Kompatibel S3
 # shellwing server
 t5fee1d8d = Server shellwing
 
+# Use iCloud
+tffdd46ac = Gunakan iCloud
+
 # Sign in with Google
 t5f146018 = Masuk dengan Google
 
@@ -3189,6 +3192,9 @@ t0b6ce2b1 = Folder milik shellwing sendiri di OneDrive Anda, Apps › shellwing:
 
 # A personal Microsoft account; work and school accounts are not supported yet. Not on the phones yet.
 td97bced7 = Akun Microsoft pribadi; akun kerja dan sekolah belum didukung. Belum tersedia di ponsel.
+
+# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
+t0b506582 = Penyimpanan milik shellwing sendiri di iCloud Anda: Mac, iPhone, dan iPad Anda yang masuk dengan Apple ID yang sama disinkronkan di sana. shellwing tidak melihat apa pun lainnya di iCloud Anda, dan apa yang disimpannya di sana dienkripsi. Di Windows, Linux, dan Android, gunakan Google Drive.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Server shellwing yang dijalankan oleh Anda atau perusahaan Anda: Anda masuk di browser. Server menyimpan data Anda terenkripsi dan tidak pernah memiliki kunci Anda.
@@ -6013,9 +6019,6 @@ t3a355bd2 = Token
 # Choose another folder…
 tcba15eff = Pilih folder lain…
 
-# Use iCloud
-tffdd46ac = Gunakan iCloud
-
 # Sync the vault
 tff5adbd9 = Sinkronkan brankas
 
@@ -6042,9 +6045,6 @@ t97bef16c = Bergabung dengan frasa sandi
 
 # shellwing did not start.
 td364ab30 = shellwing tidak dapat dimulai.
-
-# shellwing's own storage in your iCloud: your iPhone and iPad signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. The desktop app does not sync through iCloud yet: to sync with it, use Google Drive.
-t2c7e8579 = Penyimpanan milik shellwing sendiri di iCloud Anda: iPhone dan iPad Anda yang masuk dengan Apple ID yang sama disinkronkan di sana. shellwing tidak melihat apa pun lainnya di iCloud Anda, dan apa yang disimpannya di sana dienkripsi. App desktop belum disinkronkan lewat iCloud: untuk sinkron dengannya, gunakan Google Drive.
 
 # A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t6ffb5a15 = Folder tersembunyi milik shellwing sendiri di Drive akun Google Anda: setiap perangkat masuk dengan akun yang sama. shellwing tidak melihat apa pun lainnya di Drive Anda, dan yang disimpannya di sana terenkripsi.

@@ -13,9 +13,9 @@ use gpui::{
     SharedString, WeakEntity, Window, div, prelude::*, px, rgb, uniform_list,
 };
 use shellwing_config::{
-    Color, ColorMode, CursorStyle, GitSync, GoogleDriveSync, HostKey, LogFormat, OnDisconnect,
-    OneDriveSync, S3Sync, Scrollbar, ServerSync, SettingValue, Settings, SyncPlace, Theme,
-    WebDavSync,
+    Color, ColorMode, CursorStyle, GitSync, GoogleDriveSync, HostKey, ICloudSync, LogFormat,
+    OnDisconnect, OneDriveSync, S3Sync, Scrollbar, ServerSync, SettingValue, Settings, SyncPlace,
+    Theme, WebDavSync,
 };
 
 use shellwing_i18n::{tr, tr_n};
@@ -210,6 +210,13 @@ enum SyncKind {
     Server,
     GoogleDrive,
     OneDrive,
+    ICloud,
+}
+
+/// Whether iCloud is offered: a Mac build signed with the container's
+/// entitlement.
+fn icloud_offered() -> bool {
+    shellwing_remote::icloud::offered()
 }
 
 /// Whether Google Drive is offered: a build that can sign in to Google (UI
@@ -241,7 +248,9 @@ impl SyncForm {
         let git = sync.git.clone().unwrap_or_default();
         let server = sync.server.clone().unwrap_or_default();
         SyncForm {
-            kind: if sync.google_drive.is_some() {
+            kind: if sync.icloud.is_some() {
+                SyncKind::ICloud
+            } else if sync.google_drive.is_some() {
                 SyncKind::GoogleDrive
             } else if sync.onedrive.is_some() {
                 SyncKind::OneDrive
@@ -321,7 +330,7 @@ impl SyncForm {
             SyncKind::S3 => &self.s3,
             SyncKind::Git => &self.git,
             SyncKind::Server => &self.server,
-            SyncKind::GoogleDrive | SyncKind::OneDrive => &[],
+            SyncKind::GoogleDrive | SyncKind::OneDrive | SyncKind::ICloud => &[],
         }
     }
 
@@ -334,6 +343,8 @@ impl SyncForm {
             // Whose Drive is known once signed in.
             SyncKind::GoogleDrive => Ok((SyncPlace::GoogleDrive(Default::default()), None)),
             SyncKind::OneDrive => Ok((SyncPlace::OneDrive(Default::default()), None)),
+            // Whose iCloud is asked when connecting.
+            SyncKind::ICloud => Ok((SyncPlace::ICloud(Default::default()), None)),
             SyncKind::Server => {
                 let url = text(&self.server[0]);
                 if url.is_empty() {
@@ -635,6 +646,10 @@ impl SettingsView {
                 self.sync_form.problem = None;
                 self.sign_in_to_microsoft(window, cx);
             }
+            Ok((SyncPlace::ICloud(_), _)) => {
+                self.sync_form.problem = None;
+                self.use_icloud(window, cx);
+            }
             Ok((place, secret)) => {
                 self.sync_form.problem = None;
                 // Git: the system's, or how to get it, before anything else.
@@ -801,6 +816,31 @@ impl SettingsView {
                     Err(e) => {
                         v.sync_form.problem = Some(tr!("Cannot sign in: {e}", e = e.to_string()));
                     }
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    /// Starts syncing with the app's zone in the iCloud this Mac is signed
+    /// in to: whose it is, asked first, is the place.
+    fn use_icloud(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(store) = shellwing_remote::icloud::platform_store() else {
+            return;
+        };
+        let asked = cx.background_spawn(async move { store.account() });
+        cx.spawn_in(window, async move |this, cx| {
+            let account = asked.await;
+            let _ = this.update_in(cx, |v, window, cx| {
+                match account {
+                    Ok(account_id) => {
+                        let place = SyncPlace::ICloud(ICloudSync { account_id });
+                        let _ = v
+                            .workspace
+                            .update(cx, |ws, cx| ws.connect_sync(place, None, window, cx));
+                    }
+                    Err(e) => v.sync_form.problem = Some(e.to_string()),
                 }
                 cx.notify();
             });
@@ -2276,6 +2316,10 @@ impl SettingsView {
             .position(|(k, _)| *k != SyncKind::GoogleDrive)
             .unwrap_or(0);
         kinds.insert(at, (SyncKind::OneDrive, "OneDrive".to_string()));
+        if icloud_offered() {
+            // On a Mac, iCloud asks even less: nothing at all.
+            kinds.insert(0, (SyncKind::ICloud, "iCloud".to_string()));
+        }
         let pick = self.pills(
             "sync-kind",
             kinds,
@@ -2309,6 +2353,10 @@ impl SettingsView {
         let connect = match form.signing_in {
             Some(_) => small_button("sync-cancel-sign-in", &tr!("Cancel"))
                 .on_click(cx.listener(|v, _, _, cx| v.cancel_sign_in(cx))),
+            None if form.kind == SyncKind::ICloud => {
+                small_button("sync-connect", &tr!("Use iCloud"))
+                    .on_click(cx.listener(|v, _, w, cx| v.connect_sync(w, cx)))
+            }
             None if form.kind == SyncKind::GoogleDrive => {
                 small_button("sync-connect", &tr!("Sign in with Google"))
                     .on_click(cx.listener(|v, _, w, cx| v.connect_sync(w, cx)))
@@ -2364,6 +2412,11 @@ impl SettingsView {
                 .gap(px(10.))
                 .child(label(&tr!("A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.")))
                 .child(label(&tr!("A personal Microsoft account; work and school accounts are not supported yet. Not on the phones yet."))),
+            SyncKind::ICloud => div()
+                .flex()
+                .flex_col()
+                .gap(px(10.))
+                .child(label(&tr!("shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive."))),
             SyncKind::Server => div()
                 .flex()
                 .flex_col()
@@ -2398,7 +2451,7 @@ impl SettingsView {
             .child(pick)
             .child(body)
             .when(remote, |d| {
-                d.when(!matches!(form.kind, SyncKind::Server | SyncKind::GoogleDrive | SyncKind::OneDrive), |d| {
+                d.when(!matches!(form.kind, SyncKind::Server | SyncKind::GoogleDrive | SyncKind::OneDrive | SyncKind::ICloud), |d| {
                     d.child(label(&tr!(
                         "The password, secret key or token stays on this device, in the vault; other devices sign in with their own."
                     )))
