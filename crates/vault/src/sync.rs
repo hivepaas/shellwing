@@ -466,7 +466,7 @@ impl Vault {
     /// then this vault starts syncing there, with its recovery key. Devices
     /// still syncing there put theirs back at their next sync unless they
     /// stopped first; what each device holds of its own stays on it.
-    pub fn start_over(&self, b: &dyn Backend) -> Result<RecoveryKey> {
+    pub fn start_over_at(&self, b: &dyn Backend) -> Result<RecoveryKey> {
         for dir in [RECORDS, ATTACHMENTS, crate::pairing::DIR] {
             for name in b.list(dir)? {
                 b.remove(&format!("{dir}/{name}"))?;
@@ -1156,7 +1156,7 @@ mod tests {
         assert_eq!(b.folder_state(&folder).expect("state"), FolderState::Other);
 
         b.set_password("deploy@new", "from-b").expect("save");
-        let rk = b.start_over(&folder).expect("start over").to_string();
+        let rk = b.start_over_at(&folder).expect("start over").to_string();
         assert_eq!(b.folder_state(&folder).expect("state"), FolderState::Ours);
         b.sync(&folder).expect("sync b");
 
