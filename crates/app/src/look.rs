@@ -132,6 +132,7 @@ impl Live {
             SyncPlace::Git(g) => SyncPlaceText::Git(g.clone()),
             SyncPlace::GoogleDrive(g) => SyncPlaceText::GoogleDrive(g.clone()),
             SyncPlace::ICloud(c) => SyncPlaceText::ICloud(c.clone()),
+            SyncPlace::OneDrive(o) => SyncPlaceText::OneDrive(o.clone()),
         });
         store
             .set_sync_place(text.as_ref())

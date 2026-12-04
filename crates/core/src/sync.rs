@@ -64,6 +64,10 @@ pub const PLACE_SECRET: &str = "sync";
 /// account's Drive asks first, as the devices meet in one account's.
 pub const GOOGLE_ACCOUNT: &str = "sync-google-account";
 
+/// The Microsoft account this vault last synced with through OneDrive on
+/// this device, as [`GOOGLE_ACCOUNT`] is Google's.
+pub const MICROSOFT_ACCOUNT: &str = "sync-microsoft-account";
+
 /// The place with its secret from the vault, ready to open.
 pub fn resolve(place: &SyncPlace, vault: &Vault) -> shellwing_vault::Result<Place> {
     // A token for Git is not needed: git signs in as it does for the user.
@@ -119,6 +123,11 @@ pub fn resolve(place: &SyncPlace, vault: &Vault) -> shellwing_vault::Result<Plac
         SyncPlace::ICloud(c) => Place::ICloud {
             account_id: c.account_id.clone(),
         },
+        SyncPlace::OneDrive(o) => Place::OneDrive {
+            account: o.account.clone(),
+            account_id: o.account_id.clone(),
+            refresh_token: secret()?,
+        },
     })
 }
 
@@ -158,6 +167,11 @@ pub fn describe(place: &SyncPlace) -> String {
         SyncPlace::ICloud(c) => Place::ICloud {
             account_id: c.account_id.clone(),
         },
+        SyncPlace::OneDrive(o) => Place::OneDrive {
+            account: o.account.clone(),
+            account_id: o.account_id.clone(),
+            refresh_token: String::new(),
+        },
     };
     unsealed.describe()
 }
@@ -170,7 +184,15 @@ pub fn open(place: &SyncPlace, vault: &Vault) -> shellwing_vault::Result<Arc<dyn
 /// The backend of the place now, opened again only when the place (or its
 /// secret) changed: a remote one keeps what it read.
 #[derive(Default)]
-struct Opened(Option<(Place, Arc<dyn Backend>)>);
+struct Opened(Option<OpenedPlace>);
+
+struct OpenedPlace {
+    /// As opened, with the secret kept since.
+    place: Place,
+    backend: Arc<dyn Backend>,
+    /// OneDrive's refresh token, which changes as the backend uses it.
+    token: Option<shellwing_remote::onedrive::Token>,
+}
 
 impl Opened {
     fn get(
@@ -178,15 +200,44 @@ impl Opened {
         place: &SyncPlace,
         vault: &Vault,
     ) -> shellwing_vault::Result<Arc<dyn Backend>> {
+        self.keep_renewed(vault);
         let resolved = resolve(place, vault)?;
-        if let Some((p, b)) = &self.0
-            && *p == resolved
+        if let Some(o) = &self.0
+            && o.place == resolved
         {
-            return Ok(b.clone());
+            return Ok(o.backend.clone());
         }
-        let backend = resolved.open()?;
-        self.0 = Some((resolved, backend.clone()));
+        let (backend, token) = resolved.open_tracking()?;
+        self.0 = Some(OpenedPlace {
+            place: resolved,
+            backend: backend.clone(),
+            token,
+        });
         Ok(backend)
+    }
+
+    /// Keeps the refresh token OneDrive gave in place of the one used, as
+    /// the place's secret, so the backend stays open. Not when the secret
+    /// changed meanwhile (signed in again): that one opens anew.
+    fn keep_renewed(&mut self, vault: &Vault) {
+        let Some(OpenedPlace {
+            place: Place::OneDrive { refresh_token, .. },
+            token: Some(token),
+            ..
+        }) = &mut self.0
+        else {
+            return;
+        };
+        let now = token.current();
+        if now == *refresh_token || now.is_empty() {
+            return;
+        }
+        let held = vault.device_secret(PLACE_SECRET).ok().flatten();
+        if held.as_deref().map(String::as_str) == Some(refresh_token.as_str())
+            && vault.set_device_secret(PLACE_SECRET, Some(&now)).is_ok()
+        {
+            *refresh_token = now;
+        }
     }
 }
 
@@ -385,7 +436,10 @@ impl SyncWorker {
                         return;
                     }
                     let now_held = holding.lock().map(|h| h.clone()).unwrap_or_default();
-                    let event = match sync_once(&vault, &place, store, config.as_ref(), &now_held) {
+                    let event = sync_once(&vault, &place, store, config.as_ref(), &now_held);
+                    // A refresh token OneDrive renewed meanwhile, kept.
+                    opened.keep_renewed(&vault);
+                    let event = match event {
                         SyncEvent::Done(r) => {
                             synced_at = Some(place.clone());
                             SyncEvent::Done(r)
@@ -772,6 +826,57 @@ fn write_hosts(store: &Store, vault: &Vault) -> Result<(), String> {
 mod tests {
     use super::*;
     use shellwing_vault::{Folder, MemoryKeys};
+
+    /// OneDrive's backend renewed its refresh token: kept as the place's
+    /// secret, the backend left open; not over one signed in with since.
+    #[test]
+    fn a_renewed_onedrive_token_is_kept() {
+        let dir = std::env::temp_dir().join(format!("shellwing-renewed-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("dir");
+        let keys = MemoryKeys::default();
+        let vault = Vault::open(&dir.join("vault.db"), &keys).expect("vault");
+        let place = |token: &str| Place::OneDrive {
+            account: "me@example.com".into(),
+            account_id: "acct".into(),
+            refresh_token: token.into(),
+        };
+        let opened_with = |token: &str, now: &str| {
+            Opened(Some(OpenedPlace {
+                place: place(token),
+                backend: Arc::new(Folder::new(&dir.join("shared"))),
+                token: Some(shellwing_remote::onedrive::Token::new(now)),
+            }))
+        };
+        let secret = |v: &Vault| {
+            v.device_secret(PLACE_SECRET)
+                .expect("read")
+                .map(|s| s.to_string())
+        };
+
+        vault
+            .set_device_secret(PLACE_SECRET, Some("first"))
+            .expect("keep");
+        let mut opened = opened_with("first", "renewed");
+        opened.keep_renewed(&vault);
+        assert_eq!(secret(&vault).as_deref(), Some("renewed"));
+        let synced = SyncPlace::OneDrive(shellwing_config::OneDriveSync {
+            account: "me@example.com".into(),
+            account_id: "acct".into(),
+        });
+        let before = opened.0.as_ref().map(|o| o.backend.clone()).expect("open");
+        let now = opened.get(&synced, &vault).expect("get");
+        assert!(Arc::ptr_eq(&before, &now), "left open");
+
+        // Signed in again since: that token stays, and opens anew.
+        vault
+            .set_device_secret(PLACE_SECRET, Some("signed-in-again"))
+            .expect("keep");
+        let mut opened = opened_with("renewed", "renewed-again");
+        opened.keep_renewed(&vault);
+        assert_eq!(secret(&vault).as_deref(), Some("signed-in-again"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     struct Device {
         store: Store,

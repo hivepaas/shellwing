@@ -163,12 +163,23 @@ impl Loopback {
     /// Listens on a free port; the browser is sent to `path` there (`/` is
     /// written as no path at all, as Google takes it).
     pub(crate) fn bind(path: &'static str) -> io::Result<Loopback> {
+        Loopback::bind_as("127.0.0.1", path)
+    }
+
+    /// As [`Loopback::bind`], the browser sent back to `localhost`, as
+    /// Microsoft's sign-in takes it: on any port, where the app registered
+    /// `http://localhost`. The port is still 127.0.0.1's.
+    pub(crate) fn bind_localhost(path: &'static str) -> io::Result<Loopback> {
+        Loopback::bind_as("localhost", path)
+    }
+
+    fn bind_as(host: &str, path: &'static str) -> io::Result<Loopback> {
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0))?;
         listener.set_nonblocking(true)?;
         let port = listener.local_addr()?.port();
         let redirect = match path {
-            "/" => format!("http://127.0.0.1:{port}"),
-            p => format!("http://127.0.0.1:{port}{p}"),
+            "/" => format!("http://{host}:{port}"),
+            p => format!("http://{host}:{port}{p}"),
         };
         // 32 bytes: 43 characters, the least RFC 7636 takes.
         let verifier = random_text(32)?;

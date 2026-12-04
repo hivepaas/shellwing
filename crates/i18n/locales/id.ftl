@@ -3145,6 +3145,9 @@ t5fee1d8d = Server shellwing
 # Sign in with Google
 t5f146018 = Masuk dengan Google
 
+# Sign in with Microsoft
+t6f1ccc7d = Masuk dengan Microsoft
+
 # iCloud Drive, Syncthing, a Dropbox or OneDrive folder, a network share.
 tc7eed334 = iCloud Drive, Syncthing, folder Dropbox atau OneDrive, folder berbagi jaringan.
 
@@ -3180,6 +3183,12 @@ t1497df80 = Folder tersembunyi milik shellwing sendiri di Drive akun Google Anda
 
 # On the phones too: Android and iPhone.
 t1edf3b7f = Juga di ponsel: Android dan iPhone.
+
+# A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.
+t0b6ce2b1 = Folder milik shellwing sendiri di OneDrive Anda, Apps › shellwing: Anda masuk di browser, di setiap perangkat dengan akun Microsoft yang sama. shellwing tidak melihat apa pun lainnya di OneDrive Anda, dan yang disimpannya di sana terenkripsi.
+
+# A personal Microsoft account; work and school accounts are not supported yet. Not on the phones yet.
+td97bced7 = Akun Microsoft pribadi; akun kerja dan sekolah belum didukung. Belum tersedia di ponsel.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Server shellwing yang dijalankan oleh Anda atau perusahaan Anda: Anda masuk di browser. Server menyimpan data Anda terenkripsi dan tidak pernah memiliki kunci Anda.
@@ -4789,14 +4798,23 @@ tad5847da = Tidak dapat menyinkronkan: brankas: { $why }.
 # Cannot keep the password: {e}
 tcf7fa2ce = Tidak dapat menyimpan kata sandi: { $e }
 
+# This vault synced with another Microsoft account here
+t2a5f6a77 = Brankas ini sebelumnya disinkronkan di sini dengan akun Microsoft lain
+
+# Your devices sync through one Microsoft account's OneDrive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
+t09c91085 = Perangkat Anda disinkronkan melalui OneDrive satu akun Microsoft. Jika maksud Anda akun yang dipakai sebelumnya, masuklah dengan akun itu; { $account } adalah akun lain, tempat perangkat Anda yang lain tidak ada.
+
+# This vault synced with another Google account here
+t034ab2ca = Brankas ini sebelumnya disinkronkan di sini dengan akun Google lain
+
 # Your devices sync through one Google account's Drive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
 t081948c0 = Perangkat Anda disinkronkan melalui Drive satu akun Google. Jika maksud Anda akun yang dipakai sebelumnya, masuklah dengan akun itu; { $account } adalah akun lain, tempat perangkat Anda yang lain tidak ada.
 
 # Use {account}
 t6031bd93 = Pakai { $account }
 
-# This vault synced with another Google account here
-t034ab2ca = Brankas ini sebelumnya disinkronkan di sini dengan akun Google lain
+# Not connected: another Microsoft account.
+teaa1105d = Tidak terhubung: akun Microsoft lain.
 
 # Not connected: another Google account.
 t49ca10e8 = Tidak terhubung: akun Google lain.

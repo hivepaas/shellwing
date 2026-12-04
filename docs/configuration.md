@@ -1800,6 +1800,33 @@ icloud = { account_id = "_0123456789abcdef0123456789abcdef" }
 - The desktop app does not sync through iCloud yet: to sync a phone with it,
   use Google Drive or another place. Android does not reach iCloud.
 
+**OneDrive:** *Settings › Sync › OneDrive* signs in with Microsoft, in the
+browser. It is on the desktop only for now: the phones do not offer it yet.
+
+```toml
+[sync]
+onedrive = { account = "me@outlook.com", account_id = "0123456789abcdef" }
+```
+
+- shellwing gets **a folder of its own** in that account's OneDrive
+  (`Files.ReadWrite.AppFolder`) and nothing else: it does not see your files.
+  Unlike Drive's, the folder is not hidden: it is *Apps › shellwing* in your
+  OneDrive. What it keeps there is the vault's files, encrypted, as in a
+  folder; a file removed there is written again by the devices.
+- A **personal Microsoft account** (Outlook, Hotmail, Live). A work or school
+  account is refused for now, with a message saying so.
+- **Every device signs in with the same Microsoft account**: that account's
+  folder is where they meet. Signing in to another account than the one this
+  vault synced with here is asked about first.
+- The token Microsoft gives this device is kept in the vault as its own.
+  Microsoft gives a new one each time it is used, and shellwing keeps the new
+  one. *Stop syncing* forgets it. To take shellwing's access back, remove it
+  from the apps that have access, in your Microsoft account's settings.
+- A record another device wrote a moment ago is not written over
+  (`If-Match`), and neither is a new file another device made under the same
+  name. OneDrive takes about 2 s to answer each request, so shellwing sends up
+  to eight at once.
+
 - **The first device** creates a **recovery key** (13 groups of 4 characters) and
   shows it: write it down. *Show the recovery key* shows it again.
 - **Another device** choosing the same folder joins the vault one of two ways;

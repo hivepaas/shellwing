@@ -14,7 +14,8 @@ use gpui::{
 };
 use shellwing_config::{
     Color, ColorMode, CursorStyle, GitSync, GoogleDriveSync, HostKey, LogFormat, OnDisconnect,
-    S3Sync, Scrollbar, ServerSync, SettingValue, Settings, SyncPlace, Theme, WebDavSync,
+    OneDriveSync, S3Sync, Scrollbar, ServerSync, SettingValue, Settings, SyncPlace, Theme,
+    WebDavSync,
 };
 
 use shellwing_i18n::{tr, tr_n};
@@ -208,6 +209,7 @@ enum SyncKind {
     Git,
     Server,
     GoogleDrive,
+    OneDrive,
 }
 
 /// Whether Google Drive is offered: a build that can sign in to Google (UI
@@ -241,6 +243,8 @@ impl SyncForm {
         SyncForm {
             kind: if sync.google_drive.is_some() {
                 SyncKind::GoogleDrive
+            } else if sync.onedrive.is_some() {
+                SyncKind::OneDrive
             } else if sync.server.is_some() {
                 SyncKind::Server
             } else if sync.git.is_some() {
@@ -317,7 +321,7 @@ impl SyncForm {
             SyncKind::S3 => &self.s3,
             SyncKind::Git => &self.git,
             SyncKind::Server => &self.server,
-            SyncKind::GoogleDrive => &[],
+            SyncKind::GoogleDrive | SyncKind::OneDrive => &[],
         }
     }
 
@@ -329,6 +333,7 @@ impl SyncForm {
             SyncKind::Folder => Err(tr!("choose a folder")),
             // Whose Drive is known once signed in.
             SyncKind::GoogleDrive => Ok((SyncPlace::GoogleDrive(Default::default()), None)),
+            SyncKind::OneDrive => Ok((SyncPlace::OneDrive(Default::default()), None)),
             SyncKind::Server => {
                 let url = text(&self.server[0]);
                 if url.is_empty() {
@@ -626,6 +631,10 @@ impl SettingsView {
                 self.sync_form.problem = None;
                 self.sign_in_to_google(window, cx);
             }
+            Ok((SyncPlace::OneDrive(_), _)) => {
+                self.sync_form.problem = None;
+                self.sign_in_to_microsoft(window, cx);
+            }
             Ok((place, secret)) => {
                 self.sync_form.problem = None;
                 // Git: the system's, or how to get it, before anything else.
@@ -734,6 +743,53 @@ impl SettingsView {
                 match done {
                     Ok((token, account)) => {
                         let place = SyncPlace::GoogleDrive(GoogleDriveSync {
+                            account: account.email,
+                            account_id: account.id,
+                        });
+                        let _ = v
+                            .workspace
+                            .update(cx, |ws, cx| ws.connect_sync(place, Some(token), window, cx));
+                    }
+                    Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
+                    Err(e) => {
+                        v.sync_form.problem = Some(tr!("Cannot sign in: {e}", e = e.to_string()));
+                    }
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    /// Signs in to Microsoft in the browser, then starts syncing with the
+    /// account's OneDrive. What that gives this device is the place's
+    /// secret.
+    fn sign_in_to_microsoft(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let sign_in = match shellwing_remote::onedrive::SignIn::begin() {
+            Ok(sign_in) => sign_in,
+            Err(e) => {
+                self.sync_form.problem = Some(tr!("Cannot sign in: {e}", e = e.to_string()));
+                return cx.notify();
+            }
+        };
+        cx.open_url(sign_in.browser_url());
+        let cancel = Arc::new(AtomicBool::new(false));
+        self.sync_form.signing_in = Some(cancel.clone());
+        cx.notify();
+        // A thread of its own: it may wait for minutes, on a person.
+        let (answer, answered) = async_channel::bounded(1);
+        std::thread::spawn(move || {
+            let _ = answer.send_blocking(sign_in.wait(&cancel));
+        });
+        cx.spawn_in(window, async move |this, cx| {
+            let Ok(done) = answered.recv().await else {
+                return;
+            };
+            let _ = this.update_in(cx, |v, window, cx| {
+                v.sync_form.signing_in = None;
+                match done {
+                    Ok((token, account)) => {
+                        let place = SyncPlace::OneDrive(OneDriveSync {
                             account: account.email,
                             account_id: account.id,
                         });
@@ -2214,6 +2270,12 @@ impl SettingsView {
             // First: the one that asks least of a person.
             kinds.insert(0, (SyncKind::GoogleDrive, "Google Drive".to_string()));
         }
+        // Beside it: signing in asks nothing more.
+        let at = kinds
+            .iter()
+            .position(|(k, _)| *k != SyncKind::GoogleDrive)
+            .unwrap_or(0);
+        kinds.insert(at, (SyncKind::OneDrive, "OneDrive".to_string()));
         let pick = self.pills(
             "sync-kind",
             kinds,
@@ -2249,6 +2311,10 @@ impl SettingsView {
                 .on_click(cx.listener(|v, _, _, cx| v.cancel_sign_in(cx))),
             None if form.kind == SyncKind::GoogleDrive => {
                 small_button("sync-connect", &tr!("Sign in with Google"))
+                    .on_click(cx.listener(|v, _, w, cx| v.connect_sync(w, cx)))
+            }
+            None if form.kind == SyncKind::OneDrive => {
+                small_button("sync-connect", &tr!("Sign in with Microsoft"))
                     .on_click(cx.listener(|v, _, w, cx| v.connect_sync(w, cx)))
             }
             None => small_button("sync-connect", &tr!("Connect"))
@@ -2292,6 +2358,12 @@ impl SettingsView {
                 .gap(px(10.))
                 .child(label(&tr!("A hidden folder of shellwing's own in your Google account's Drive: you sign in in the browser, on each device with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.")))
                 .child(label(&tr!("On the phones too: Android and iPhone."))),
+            SyncKind::OneDrive => div()
+                .flex()
+                .flex_col()
+                .gap(px(10.))
+                .child(label(&tr!("A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.")))
+                .child(label(&tr!("A personal Microsoft account; work and school accounts are not supported yet. Not on the phones yet."))),
             SyncKind::Server => div()
                 .flex()
                 .flex_col()
@@ -2326,7 +2398,7 @@ impl SettingsView {
             .child(pick)
             .child(body)
             .when(remote, |d| {
-                d.when(!matches!(form.kind, SyncKind::Server | SyncKind::GoogleDrive), |d| {
+                d.when(!matches!(form.kind, SyncKind::Server | SyncKind::GoogleDrive | SyncKind::OneDrive), |d| {
                     d.child(label(&tr!(
                         "The password, secret key or token stays on this device, in the vault; other devices sign in with their own."
                     )))

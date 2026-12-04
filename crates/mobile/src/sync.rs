@@ -364,6 +364,8 @@ impl Place {
             SyncPlace::ICloud(c) => Place::ICloud {
                 account_id: c.account_id,
             },
+            // The phones do not sign in to Microsoft yet.
+            SyncPlace::OneDrive(_) => return None,
         })
     }
 }
@@ -551,6 +553,7 @@ fn keep_place(store: &shellwing_config::Store, place: Option<&SyncPlace>) -> Res
         SyncPlace::Git(g) => SyncPlaceText::Git(g.clone()),
         SyncPlace::GoogleDrive(g) => SyncPlaceText::GoogleDrive(g.clone()),
         SyncPlace::ICloud(c) => SyncPlaceText::ICloud(c.clone()),
+        SyncPlace::OneDrive(o) => SyncPlaceText::OneDrive(o.clone()),
     });
     store
         .set_sync_place(text.as_ref())

@@ -3118,6 +3118,9 @@ t5fee1d8d = Máy chủ shellwing
 # Sign in with Google
 t5f146018 = Đăng nhập bằng Google
 
+# Sign in with Microsoft
+t6f1ccc7d = Đăng nhập bằng Microsoft
+
 # iCloud Drive, Syncthing, a Dropbox or OneDrive folder, a network share.
 tc7eed334 = iCloud Drive, Syncthing, thư mục Dropbox hoặc OneDrive, một ổ mạng chia sẻ.
 
@@ -3153,6 +3156,12 @@ t1497df80 = Một thư mục ẩn riêng của shellwing trong Drive của tài 
 
 # On the phones too: Android and iPhone.
 t1edf3b7f = Có cả trên điện thoại: Android và iPhone.
+
+# A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.
+t0b6ce2b1 = Một thư mục riêng của shellwing trong OneDrive của bạn, Apps › shellwing: bạn đăng nhập trong trình duyệt, trên mỗi thiết bị bằng cùng một tài khoản Microsoft. shellwing không thấy gì khác trong OneDrive của bạn, và những gì nó giữ ở đó đều được mã hoá.
+
+# A personal Microsoft account; work and school accounts are not supported yet. Not on the phones yet.
+td97bced7 = Một tài khoản Microsoft cá nhân; tài khoản công việc và trường học chưa được hỗ trợ. Chưa có trên điện thoại.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Máy chủ shellwing do bạn hoặc công ty bạn vận hành: bạn đăng nhập trong trình duyệt. Máy chủ giữ dữ liệu của bạn ở dạng mã hóa và không bao giờ có khóa của bạn.
@@ -4714,14 +4723,23 @@ tad5847da = Không đồng bộ được: kho: { $why }.
 # Cannot keep the password: {e}
 tcf7fa2ce = Không giữ được mật khẩu: { $e }
 
+# This vault synced with another Microsoft account here
+t2a5f6a77 = Kho này từng đồng bộ ở đây với một tài khoản Microsoft khác
+
+# Your devices sync through one Microsoft account's OneDrive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
+t09c91085 = Các thiết bị của bạn đồng bộ qua OneDrive của một tài khoản Microsoft. Nếu ý bạn là tài khoản đã dùng trước đó, hãy đăng nhập bằng tài khoản đó; { $account } là tài khoản khác, nơi không có các thiết bị khác của bạn.
+
+# This vault synced with another Google account here
+t034ab2ca = Kho này từng đồng bộ ở đây với một tài khoản Google khác
+
 # Your devices sync through one Google account's Drive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
 t081948c0 = Các thiết bị của bạn đồng bộ qua Drive của một tài khoản Google. Nếu ý bạn là tài khoản đã dùng trước đó, hãy đăng nhập bằng tài khoản đó; { $account } là tài khoản khác, nơi không có các thiết bị khác của bạn.
 
 # Use {account}
 t6031bd93 = Dùng { $account }
 
-# This vault synced with another Google account here
-t034ab2ca = Kho này từng đồng bộ ở đây với một tài khoản Google khác
+# Not connected: another Microsoft account.
+teaa1105d = Chưa kết nối: tài khoản Microsoft khác.
 
 # Not connected: another Google account.
 t49ca10e8 = Chưa kết nối: tài khoản Google khác.

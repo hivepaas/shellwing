@@ -3145,6 +3145,9 @@ t5fee1d8d = shellwing 伺服器
 # Sign in with Google
 t5f146018 = 使用 Google 登入
 
+# Sign in with Microsoft
+t6f1ccc7d = 使用 Microsoft 登入
+
 # iCloud Drive, Syncthing, a Dropbox or OneDrive folder, a network share.
 tc7eed334 = iCloud Drive、Syncthing、Dropbox 或 OneDrive 資料夾、網路共用資料夾。
 
@@ -3180,6 +3183,12 @@ t1497df80 = 位於你 Google 帳戶雲端硬碟中、shellwing 專用的隱藏�
 
 # On the phones too: Android and iPhone.
 t1edf3b7f = 手機上也可使用:Android 與 iPhone。
+
+# A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.
+t0b6ce2b1 = 位於你 OneDrive 中、shellwing 專用的資料夾(Apps › shellwing):在瀏覽器中登入,每部裝置都使用同一個 Microsoft 帳戶。shellwing 看不到你 OneDrive 中的其他內容,它在那裡保存的內容都經過加密。
+
+# A personal Microsoft account; work and school accounts are not supported yet. Not on the phones yet.
+td97bced7 = 個人 Microsoft 帳戶;尚不支援公司或學校帳戶。手機上尚無法使用。
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = 由你或公司營運的 shellwing 伺服器:在瀏覽器中登入。它以加密形式保存你的資料,且絕不持有你的金鑰。
@@ -4789,14 +4798,23 @@ tad5847da = 無法同步：保險庫：{ $why }。
 # Cannot keep the password: {e}
 tcf7fa2ce = 無法儲存密碼：{ $e }
 
+# This vault synced with another Microsoft account here
+t2a5f6a77 = 此保險庫曾在這裡與另一個 Microsoft 帳戶同步
+
+# Your devices sync through one Microsoft account's OneDrive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
+t09c91085 = 你的裝置透過同一個 Microsoft 帳戶的 OneDrive 同步。如果你指的是先前使用的帳戶,請改用該帳戶登入;{ $account } 是另一個帳戶,你的其他裝置不在那裡。
+
+# This vault synced with another Google account here
+t034ab2ca = 此保險庫曾在這裡與另一個 Google 帳戶同步
+
 # Your devices sync through one Google account's Drive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
 t081948c0 = 你的裝置透過同一個 Google 帳戶的雲端硬碟同步。如果你指的是先前使用的帳戶,請改用該帳戶登入;{ $account } 是另一個帳戶,你的其他裝置不在那裡。
 
 # Use {account}
 t6031bd93 = 使用 { $account }
 
-# This vault synced with another Google account here
-t034ab2ca = 此保險庫曾在這裡與另一個 Google 帳戶同步
+# Not connected: another Microsoft account.
+teaa1105d = 未連線：另一個 Microsoft 帳戶。
 
 # Not connected: another Google account.
 t49ca10e8 = 未連線：另一個 Google 帳戶。

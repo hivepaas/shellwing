@@ -3171,6 +3171,9 @@ t5fee1d8d = shellwing sunucusu
 # Sign in with Google
 t5f146018 = Google ile oturum aç
 
+# Sign in with Microsoft
+t6f1ccc7d = Microsoft ile oturum aç
+
 # iCloud Drive, Syncthing, a Dropbox or OneDrive folder, a network share.
 tc7eed334 = iCloud Drive, Syncthing, bir Dropbox veya OneDrive klasörü, bir ağ paylaşımı.
 
@@ -3206,6 +3209,12 @@ t1497df80 = Google hesabınızın Drive'ında yalnızca shellwing'e ait gizli bi
 
 # On the phones too: Android and iPhone.
 t1edf3b7f = Telefonlarda da var: Android ve iPhone.
+
+# A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.
+t0b6ce2b1 = OneDrive'ınızda yalnızca shellwing'e ait bir klasör, Apps › shellwing: tarayıcıda oturum açarsınız, her cihazda aynı Microsoft hesabıyla. shellwing OneDrive'ınızdaki başka hiçbir şeyi görmez ve orada tuttukları şifrelidir.
+
+# A personal Microsoft account; work and school accounts are not supported yet. Not on the phones yet.
+td97bced7 = Kişisel bir Microsoft hesabı; iş ve okul hesapları henüz desteklenmiyor. Telefonlarda henüz yok.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Sizin veya şirketinizin çalıştırdığı bir shellwing sunucusu: tarayıcıda oturum açarsınız. Verilerinizi şifreli tutar ve anahtarlarınıza asla sahip olmaz.
@@ -4845,14 +4854,23 @@ tad5847da = Eşitlenemiyor: kasa: { $why }.
 # Cannot keep the password: {e}
 tcf7fa2ce = Parola saklanamıyor: { $e }
 
+# This vault synced with another Microsoft account here
+t2a5f6a77 = Bu kasa burada başka bir Microsoft hesabıyla eşitleniyordu
+
+# Your devices sync through one Microsoft account's OneDrive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
+t09c91085 = Cihazlarınız tek bir Microsoft hesabının OneDrive'ı üzerinden eşitlenir. Daha önce kullandığınız hesabı kastettiyseniz onunla oturum açın; { $account } başka bir hesap ve diğer cihazlarınız orada değil.
+
+# This vault synced with another Google account here
+t034ab2ca = Bu kasa burada başka bir Google hesabıyla eşitleniyordu
+
 # Your devices sync through one Google account's Drive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
 t081948c0 = Cihazlarınız tek bir Google hesabının Drive'ı üzerinden eşitlenir. Daha önce kullandığınız hesabı kastettiyseniz onunla oturum açın; { $account } başka bir hesap ve diğer cihazlarınız orada değil.
 
 # Use {account}
 t6031bd93 = { $account } kullan
 
-# This vault synced with another Google account here
-t034ab2ca = Bu kasa burada başka bir Google hesabıyla eşitleniyordu
+# Not connected: another Microsoft account.
+teaa1105d = Bağlanılmadı: başka bir Microsoft hesabı.
 
 # Not connected: another Google account.
 t49ca10e8 = Bağlanılmadı: başka bir Google hesabı.

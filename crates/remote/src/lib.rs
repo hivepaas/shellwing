@@ -26,6 +26,7 @@ use shellwing_vault::{Backend, Folder};
 pub mod gdrive;
 pub mod git;
 pub mod icloud;
+pub mod onedrive;
 pub mod server;
 pub use git::{Git, GitRepo, Install, NoGit};
 #[cfg(feature = "libgit")]
@@ -89,6 +90,14 @@ pub enum Place {
     ICloud {
         account_id: String,
     },
+    /// The app folder in a Microsoft account's OneDrive. `refresh_token` is
+    /// this device's, from signing in ([`onedrive::SignIn`]); `account_id`
+    /// the account it was (another is refused), `account` its address.
+    OneDrive {
+        account: String,
+        account_id: String,
+        refresh_token: String,
+    },
 }
 
 impl Place {
@@ -113,6 +122,7 @@ impl Place {
             Place::Server { url, .. } => format!("{} (shellwing server)", host_of(url)),
             Place::GoogleDrive { account, .. } => format!("{account} (Google Drive)"),
             Place::ICloud { .. } => "iCloud".to_string(),
+            Place::OneDrive { account, .. } => format!("{account} (OneDrive)"),
             Place::Git { url, branch, .. } => {
                 let repo = url
                     .trim()
@@ -132,7 +142,28 @@ impl Place {
     /// The backend that reads and writes there. Making a remote one does not
     /// reach the server yet.
     pub fn open(&self) -> io::Result<Arc<dyn Backend>> {
+        self.open_tracking().map(|(backend, _)| backend)
+    }
+
+    /// As [`Place::open`], with the refresh token OneDrive's backend holds:
+    /// Microsoft gives a new one at each refresh, for the app to keep.
+    pub fn open_tracking(&self) -> io::Result<(Arc<dyn Backend>, Option<onedrive::Token>)> {
+        if let Place::OneDrive {
+            account_id,
+            refresh_token,
+            ..
+        } = self
+        {
+            let token = onedrive::Token::new(refresh_token);
+            let backend = onedrive::OneDrive::open(token.clone(), account_id)?;
+            return Ok((Arc::new(backend), Some(token)));
+        }
+        Ok((self.open_untracked()?, None))
+    }
+
+    fn open_untracked(&self) -> io::Result<Arc<dyn Backend>> {
         match self {
+            Place::OneDrive { .. } => Ok(self.open_tracking()?.0),
             Place::Folder(f) => Ok(Arc::new(Folder::new(f))),
             Place::Server { url, refresh_token } => {
                 Ok(Arc::new(server::Server::open(url, refresh_token)?))
