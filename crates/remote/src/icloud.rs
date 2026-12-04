@@ -138,7 +138,10 @@ struct State {
 
 /// The backend of the app's zone in the person's iCloud.
 pub struct ICloud {
-    store: Arc<dyn CloudStore>,
+    /// None: the platform's, looked up when first needed. The app may set
+    /// it after the sync worker opened this place (iOS: once the core is
+    /// made).
+    store: Option<Arc<dyn CloudStore>>,
     /// The account this place was connected with; another is refused.
     account_id: String,
     state: Mutex<State>,
@@ -152,17 +155,29 @@ fn not_here() -> io::Error {
 }
 
 impl ICloud {
-    /// Through the platform's store. Making it does not reach iCloud yet.
+    /// Through the platform's store, looked up when first needed. Making it
+    /// does not reach iCloud yet.
     pub fn open(account_id: &str) -> io::Result<ICloud> {
-        let store = platform_store().ok_or_else(not_here)?;
-        Ok(ICloud::with(store, account_id))
+        Ok(ICloud::new(None, account_id))
     }
 
     pub fn with(store: Arc<dyn CloudStore>, account_id: &str) -> ICloud {
+        ICloud::new(Some(store), account_id)
+    }
+
+    fn new(store: Option<Arc<dyn CloudStore>>, account_id: &str) -> ICloud {
         ICloud {
             store,
             account_id: account_id.to_string(),
             state: Mutex::new(State::default()),
+        }
+    }
+
+    /// The store: this one's, else the platform's now.
+    fn store(&self) -> io::Result<Arc<dyn CloudStore>> {
+        match &self.store {
+            Some(s) => Ok(s.clone()),
+            None => platform_store().ok_or_else(not_here),
         }
     }
 
@@ -176,7 +191,7 @@ impl ICloud {
         if self.state()?.checked {
             return Ok(());
         }
-        let now = self.store.account()?;
+        let now = self.store()?.account()?;
         if !self.account_id.is_empty() && now != self.account_id {
             return Err(io::Error::new(
                 io::ErrorKind::PermissionDenied,
@@ -200,7 +215,7 @@ impl ICloud {
             state.token.clone()
         };
         loop {
-            let Some(changes) = self.store.changes(token.as_deref())? else {
+            let Some(changes) = self.store()?.changes(token.as_deref())? else {
                 // Too old: everything again, from nothing.
                 let mut state = self.state()?;
                 state.token = None;
@@ -229,7 +244,7 @@ impl ICloud {
     }
 
     fn save(&self, name: &str, data: &[u8], expect: &Expect) -> io::Result<bool> {
-        match self.store.save(name, data, expect)? {
+        match self.store()?.save(name, data, expect)? {
             Saved::Done(version) => {
                 let mut state = self.state()?;
                 state.seen.insert(name.to_string(), version.clone());
@@ -285,7 +300,7 @@ impl Backend for ICloud {
 
     fn remove(&self, name: &str) -> io::Result<()> {
         self.check_account()?;
-        self.store.delete(name)?;
+        self.store()?.delete(name)?;
         let mut state = self.state()?;
         state.files.remove(name);
         state.seen.remove(name);

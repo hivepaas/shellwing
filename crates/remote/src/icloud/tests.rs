@@ -299,11 +299,17 @@ fn another_apple_id_is_refused() {
 }
 
 #[test]
-fn without_the_platform_it_cannot_open() {
+fn the_platforms_store_is_looked_up_when_needed() {
     set_platform_store(None);
     assert!(!offered());
+    // Opened before the app set its store (iOS sets it once the core is
+    // made): it is looked up when first needed.
+    let opened = ICloud::open("_me").expect("opens");
     assert_eq!(
-        ICloud::open("_me").err().map(|e| e.kind()),
+        opened.list("records").err().map(|e| e.kind()),
         Some(io::ErrorKind::Unsupported)
     );
+    set_platform_store(Some(Arc::new(Store(fake()))));
+    assert!(opened.list("records").expect("now it is there").is_empty());
+    set_platform_store(None);
 }
