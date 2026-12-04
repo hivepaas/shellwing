@@ -63,6 +63,7 @@ import com.hivepaas.shellwing.core.HostEdit
 import com.hivepaas.shellwing.core.HostKeyWay
 import com.hivepaas.shellwing.core.KeyRow
 import com.hivepaas.shellwing.core.forwardProblem
+import com.hivepaas.shellwing.core.hostColors
 import com.hivepaas.shellwing.said
 import com.hivepaas.shellwing.tr
 
@@ -111,6 +112,7 @@ fun HostEditorScreen(
     var problem by remember { mutableStateOf<String?>(null) }
     var deleting by remember { mutableStateOf(false) }
     var picking by remember { mutableStateOf(false) }
+    var choosingIcon by remember { mutableStateOf(false) }
     val themes = remember { model.core?.themes() ?: emptyList() }
     // Kept above the theme picker, which takes the screen for a moment.
     val scroll = rememberScrollState()
@@ -131,6 +133,19 @@ fun HostEditorScreen(
         ThemePicker(themes, edit.theme, appDefault = true, onBack = { picking = false }) {
             edit = edit.copy(theme = it)
             picking = false
+        }
+        return
+    }
+    // The tile's name and color, as the host list shows them.
+    val tileName = edit.name.ifEmpty { edit.address }
+    val tileColor = edit.color?.let { c ->
+        hostColors().firstOrNull { it.name == c }?.rgb ?: c.removePrefix("#").takeIf { c.startsWith("#") }?.toUIntOrNull(16)
+    }
+    if (choosingIcon) {
+        BackHandler { choosingIcon = false }
+        HostIconPicker(edit.icon, tileName, tileColor, onBack = { choosingIcon = false }) {
+            edit = edit.copy(icon = it)
+            choosingIcon = false
         }
         return
     }
@@ -335,6 +350,10 @@ fun HostEditorScreen(
                 }
             }
             Field(tr("Tags"), tags, placeholder = "web, docker") { tags = it }
+            // What it was seen running is kept by what opens it: a
+            // collection's host by its id, else its alias or name.
+            val seenSpec = if (collection != null) edit.id ?: "" else edit.alias?.ifEmpty { null } ?: edit.name
+            HostIconField(edit.icon, tileName, model.core?.systemSeen(seenSpec), tileColor) { choosingIcon = true }
             ColorChoice(edit.color) { edit = edit.copy(color = it) }
             if (placed == null) {
                 SwitchLine(tr("Favorite: listed first"), null, edit.favorite) { edit = edit.copy(favorite = it) }

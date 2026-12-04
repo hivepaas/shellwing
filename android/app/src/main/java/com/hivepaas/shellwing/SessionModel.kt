@@ -62,6 +62,11 @@ class SessionModel(val spec: String) : SessionListener {
     var connected: (() -> Unit)? = null
     /** Called on the main thread when the status changes. */
     var statusChanged: (() -> Unit)? = null
+    /**
+     * Called on the main thread once the host told what system it runs: its
+     * tile in the host list changes.
+     */
+    var systemSeen: (() -> Unit)? = null
 
     private val main = Handler(Looper.getMainLooper())
     private val scheduled = AtomicBoolean(false)
@@ -91,6 +96,7 @@ class SessionModel(val spec: String) : SessionListener {
         session.offer().let { if (it != offer) offer = it }
         session.heldBack().let { if (it != heldBack) heldBack = it }
         session.notice()?.let { notice = it }
+        if (session.takeSystemSeen()) systemSeen?.invoke()
         session.copied()?.let { copied = it }
         session.loadedEnvs().let { if (it != envs) envs = it }
         session.retrying().let { if (it != retrying) retrying = it }

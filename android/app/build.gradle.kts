@@ -68,6 +68,8 @@ android {
 
     // The Kotlin UniFFI writes from the Rust library (scripts/build_android.sh).
     sourceSets["main"].kotlin.directories += "build/generated/uniffi"
+    // The host icons' shapes, from the desktop's SVGs (the same script).
+    sourceSets["main"].kotlin.directories += "build/generated/hosticons"
 }
 
 // The Rust half of rustls-platform-verifier calls its Kotlin half by name:
