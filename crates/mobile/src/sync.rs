@@ -78,8 +78,11 @@ impl Place {
         }
     }
 
-    fn of(place: &SyncPlace) -> Place {
-        match place.clone() {
+    /// The place, as the phones can set it: Google Drive cannot be yet
+    /// (docs/design/sync.md, Google Drive: signing in there comes later), so
+    /// it is only said, in `SyncStatus::said`.
+    fn of(place: &SyncPlace) -> Option<Place> {
+        Some(match place.clone() {
             SyncPlace::WebDav(w) => Place::WebDav {
                 url: w.url,
                 user: w.user,
@@ -100,7 +103,8 @@ impl Place {
                 branch: g.branch,
                 user: g.user,
             },
-        }
+            SyncPlace::GoogleDrive(_) => return None,
+        })
     }
 }
 
@@ -270,6 +274,7 @@ fn keep_place(store: &shellwing_config::Store, place: Option<&SyncPlace>) -> Res
         SyncPlace::WebDav(w) => SyncPlaceText::WebDav(w.clone()),
         SyncPlace::S3(s) => SyncPlaceText::S3(s.clone()),
         SyncPlace::Git(g) => SyncPlaceText::Git(g.clone()),
+        SyncPlace::GoogleDrive(g) => SyncPlaceText::GoogleDrive(g.clone()),
     });
     store
         .set_sync_place(text.as_ref())
@@ -291,7 +296,7 @@ impl Shellwing {
         let s = lock(&self.sync.state);
         SyncStatus {
             said: place.as_ref().map(worker::describe),
-            place: place.as_ref().map(Place::of),
+            place: place.as_ref().and_then(Place::of),
             syncing: s.syncing,
             last: s.last,
             pulled: s.pulled,

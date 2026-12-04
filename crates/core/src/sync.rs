@@ -55,6 +55,11 @@ pub enum SyncEvent {
 /// key), kept as this device's.
 pub const PLACE_SECRET: &str = "sync";
 
+/// The Google account (its Drive `permissionId`) this vault last synced
+/// with on this device. Stopping sync keeps it: connecting to another
+/// account's Drive asks first, as the devices meet in one account's.
+pub const GOOGLE_ACCOUNT: &str = "sync-google-account";
+
 /// The place with its secret from the vault, ready to open.
 pub fn resolve(place: &SyncPlace, vault: &Vault) -> shellwing_vault::Result<Place> {
     // A token for Git is not needed: git signs in as it does for the user.
@@ -100,6 +105,11 @@ pub fn resolve(place: &SyncPlace, vault: &Vault) -> shellwing_vault::Result<Plac
             // In every commit: the random id, not the computer's name.
             device: vault.device_id().to_string(),
         },
+        SyncPlace::GoogleDrive(g) => Place::GoogleDrive {
+            account: g.account.clone(),
+            account_id: g.account_id.clone(),
+            refresh_token: secret()?,
+        },
     })
 }
 
@@ -130,6 +140,11 @@ pub fn describe(place: &SyncPlace) -> String {
             user: g.user.clone(),
             token: String::new(),
             device: String::new(),
+        },
+        SyncPlace::GoogleDrive(g) => Place::GoogleDrive {
+            account: g.account.clone(),
+            account_id: g.account_id.clone(),
+            refresh_token: String::new(),
         },
     };
     unsealed.describe()

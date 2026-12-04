@@ -3220,6 +3220,9 @@ tdfb04144 = S3-совместимое
 # shellwing server
 t5fee1d8d = Сервер shellwing
 
+# Sign in with Google
+t5f146018 = Войти через Google
+
 # iCloud Drive, Syncthing, a Dropbox or OneDrive folder, a network share.
 tc7eed334 = iCloud Drive, Syncthing, папка Dropbox или OneDrive, сетевая папка.
 
@@ -3249,6 +3252,12 @@ t837b43b8 = Ключ доступа
 
 # Secret key
 t47252d7a = Секретный ключ
+
+# A hidden folder of shellwing's own in your Google account's Drive: you sign in in the browser, on each device with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
+t1497df80 = Скрытая папка только для shellwing на Диске вашего аккаунта Google: вход выполняется в браузере, на каждом устройстве с одним и тем же аккаунтом. shellwing больше ничего не видит на вашем Диске, а то, что он там хранит, зашифровано.
+
+# Not on the phones yet.
+tdda7d94b = На телефонах пока нет.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Сервер shellwing, который работает у вас или в вашей компании: вход выполняется в браузере. Данные хранятся зашифрованными, а ваших ключей у сервера нет.
@@ -4920,6 +4929,18 @@ tad5847da = Не удалось синхронизировать: хранили
 
 # Cannot keep the password: {e}
 tcf7fa2ce = Не удалось сохранить пароль: { $e }
+
+# Your devices sync through one Google account's Drive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
+t081948c0 = Ваши устройства синхронизируются через Диск одного аккаунта Google. Если вы имели в виду прежний, войдите с ним; { $account } — другой аккаунт, и ваших других устройств там нет.
+
+# Use {account}
+t6031bd93 = Использовать { $account }
+
+# This vault synced with another Google account here
+t034ab2ca = Это хранилище синхронизировалось здесь с другим аккаунтом Google
+
+# Not connected: another Google account.
+t49ca10e8 = Нет подключения: другой аккаунт Google.
 
 # Connecting to {place}…
 tea99befd = Подключение к { $place }…

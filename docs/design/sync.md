@@ -306,8 +306,8 @@ cannot use (below).
 - **v2 where it has ETags, v3 for the rest.** Only Drive API v2 honours
   `If-Match` (below), and only v2 gives a file's ETag: in a listing, in the
   changes feed, and in the answer to a write. So listing, the changes feed
-  and writes over a file go through v2; creating, reading, deleting and
-  `about.get` through v3. Should Google retire v2, `replace` writes as a
+  and every write (creating a file too, whose answer carries its ETag) go
+  through v2; reading, deleting and `about.get` through v3. Should Google retire v2, `replace` writes as a
   folder does and the engine's merge keeps it right, as for a folder.
 - **Names to ids.** Drive addresses files by id, and two files may share a
   name. The backend keeps a map of name to id and ETag, built by one full
@@ -337,14 +337,29 @@ cannot use (below).
   answer to a write carries the new ETag, so a device need not read its own
   write back. v3 takes `If-Match` and ignores it (a stale one gave 200), so
   it is never used for this. A metadata change moves the ETag too, which
-  only costs a needless read. A **new** file cannot be guarded: Drive has no
+  only costs a needless read. The ETag a write is conditional on is that of
+  what this device last read or wrote, never the newest the feed listed: the
+  feed may bring another device's write this one has not read, and a write
+  on its ETag would overwrite it unmerged (found against the real Drive).
+  A **new** file cannot be guarded: Drive has no
   unique names, so two devices creating one name make two files, shown as
   copies (above). A 412 on a file another device deleted (Drive answers 412,
   not 404, to an `If-Match` on a missing id) makes the backend list again.
-- **Errors.** 401 refreshes the token once and tries again; 403 with
-  `rateLimitExceeded`/`userRateLimitExceeded` and 429/5xx back off
-  (1, 2, 4 … 30 s) and end the round; `storageQuotaExceeded` says so in
-  Settings, as a full disk would.
+- **Errors.** 401 refreshes the token once and tries again; a refresh
+  refused (`invalid_grant`: signed out, access taken back, or a week gone by
+  in Testing) asks to connect again. 429 and 5xx are asked again after 1, 2
+  and 4 s, then end the round, which the next sync tries again;
+  `storageQuotaExceeded` says the account's storage is full.
+- **Which account.** Signing in asks Drive whose account it is (`about.get`:
+  its address to show, and its `permissionId`, which an address change
+  leaves as it is). The place keeps both (`[sync] google_drive`), and the
+  backend refuses a token of another account. A device keeps the id of the
+  account its vault last synced with (a device secret, which *Stop syncing*
+  leaves): signing in to another asks first, since that account's folder is
+  not where the other devices are.
+- **A scope unticked.** Google lets a person untick a scope on the consent
+  screen; without `drive.appdata` granted, signing in says so and keeps
+  nothing.
 
 ### Signing in
 
@@ -422,7 +437,9 @@ not have, so it is not used.
 1. A spike against the real API (done, 2026-12-04): its findings are
    above, marked measured. Names with `/` are kept as they are, and Drive
    keeps two files of one name.
-2. The backend and desktop sign-in, with the fake Drive.
+2. The backend and desktop sign-in, with the fake Drive (built:
+   `crates/remote/src/gdrive.rs`; Settings › Sync › Google Drive, offered by
+   builds made with `SHELLWING_GOOGLE_SECRET`).
 3. iOS sign-in.
 4. Android sign-in.
 5. Production: the release client, the privacy page, publishing.

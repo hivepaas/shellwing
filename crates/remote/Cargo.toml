@@ -28,7 +28,7 @@ base64 = "0.22"
 # The clone of a Git repository lives in the cache folder.
 dirs = "7"
 # WebDAV's conditional writes, which OpenDAL leaves out; the client it uses.
-reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "json"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "json", "query", "form"] }
 # A shellwing server: its answers, and signing in with PKCE.
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

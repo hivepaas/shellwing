@@ -3168,6 +3168,9 @@ tdfb04144 = S3-kompatibel
 # shellwing server
 t5fee1d8d = shellwing-Server
 
+# Sign in with Google
+t5f146018 = Mit Google anmelden
+
 # iCloud Drive, Syncthing, a Dropbox or OneDrive folder, a network share.
 tc7eed334 = iCloud Drive, Syncthing, ein Dropbox- oder OneDrive-Ordner, eine Netzwerkfreigabe.
 
@@ -3197,6 +3200,12 @@ t837b43b8 = Access Key
 
 # Secret key
 t47252d7a = Secret Key
+
+# A hidden folder of shellwing's own in your Google account's Drive: you sign in in the browser, on each device with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
+t1497df80 = Ein versteckter Ordner nur für shellwing im Drive deines Google-Kontos: Du meldest dich im Browser an, auf jedem Gerät mit demselben Konto. shellwing sieht sonst nichts in deinem Drive, und was es dort speichert, ist verschlüsselt.
+
+# Not on the phones yet.
+tdda7d94b = Auf den Smartphones noch nicht.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Ein shellwing-Server, den du oder deine Firma betreibt: Du meldest dich im Browser an. Er speichert deine Daten verschlüsselt und hat nie deine Schlüssel.
@@ -4808,6 +4817,18 @@ tad5847da = Synchronisierung nicht möglich: der Tresor: { $why }.
 
 # Cannot keep the password: {e}
 tcf7fa2ce = Passwort kann nicht gespeichert werden: { $e }
+
+# Your devices sync through one Google account's Drive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
+t081948c0 = Deine Geräte synchronisieren über das Drive eines Google-Kontos. Wenn du das zuvor verwendete gemeint hast, melde dich stattdessen damit an; { $account } ist ein anderes, in dem deine anderen Geräte nicht sind.
+
+# Use {account}
+t6031bd93 = { $account } verwenden
+
+# This vault synced with another Google account here
+t034ab2ca = Dieser Tresor wurde hier mit einem anderen Google-Konto synchronisiert
+
+# Not connected: another Google account.
+t49ca10e8 = Nicht verbunden: ein anderes Google-Konto.
 
 # Connecting to {place}…
 tea99befd = Verbinde mit { $place }…

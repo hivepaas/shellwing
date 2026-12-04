@@ -159,6 +159,9 @@ pub struct Sync {
     /// A Git repository instead, through the system's git. A token, if one
     /// is used, is in the vault, this device's own.
     pub git: Option<GitSync>,
+    /// The app's hidden folder in a Google account's Drive instead. What this
+    /// device signed in with is in the vault, this device's own.
+    pub google_drive: Option<GoogleDriveSync>,
     /// The settings that are not this device's own sync too
     /// ([`crate::settings_sync::SYNCED`]).
     pub settings: bool,
@@ -172,6 +175,7 @@ impl Default for Sync {
             webdav: None,
             s3: None,
             git: None,
+            google_drive: None,
             settings: true,
         }
     }
@@ -198,7 +202,10 @@ impl Sync {
         if let Some(s3) = &self.s3 {
             return Some(SyncPlace::S3(s3.clone()));
         }
-        self.git.clone().map(SyncPlace::Git)
+        if let Some(g) = &self.git {
+            return Some(SyncPlace::Git(g.clone()));
+        }
+        self.google_drive.clone().map(SyncPlace::GoogleDrive)
     }
 }
 
@@ -246,6 +253,18 @@ pub struct GitSync {
     pub user: String,
 }
 
+/// `[sync] google_drive`: whose Drive, as Google named the account when
+/// this device signed in.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default)]
+pub struct GoogleDriveSync {
+    /// The account's address, to show.
+    pub account: String,
+    /// The account's id in Drive (`permissionId`), which an address change
+    /// leaves as it is: signing in again must come back to it.
+    pub account_id: String,
+}
+
 /// Where the vault syncs, as `[sync]` says; secrets are not in it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SyncPlace {
@@ -254,6 +273,7 @@ pub enum SyncPlace {
     WebDav(WebDavSync),
     S3(S3Sync),
     Git(GitSync),
+    GoogleDrive(GoogleDriveSync),
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize)]

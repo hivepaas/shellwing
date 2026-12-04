@@ -205,6 +205,73 @@ scenario!(
     }
 );
 
+scenario!(
+    /// Google Drive on the Sync page: a sign-in in the browser, not fields.
+    /// A build without Google's client secret says it cannot sign in.
+    google_drive_signs_in_in_the_browser,
+    |ui: &mut Ui| {
+        if shellwing_remote::gdrive::offered() {
+            return; // Built to sign in: it would open the browser.
+        }
+        ui.open();
+        ui.wait_until("the vault to open", |ui| ui.vault().is_some());
+        sync_page(ui);
+        ui.click("sync-kind:5");
+        assert!(ui.find("sync-field:Address").is_none(), "nothing to type");
+        ui.click("sync-connect");
+        ui.wait_until("the reason beside the button", |ui| {
+            ui.sync_problem()
+                .is_some_and(|p| p.contains("cannot sign in to Google"))
+        });
+        let config = std::fs::read_to_string(ui.config_dir().join("config.toml"))
+            .unwrap_or_default();
+        assert!(!config.contains("[sync]"), "{config}");
+    }
+);
+
+scenario!(
+    /// Signed in to another Google account than the one this vault synced
+    /// with here: asked first. Cancel connects nothing and forgets the token;
+    /// Use it goes on, and that account is the one from then on.
+    another_google_account_is_asked_about,
+    |ui: &mut Ui| {
+        use shellwing_config::{GoogleDriveSync, SyncPlace};
+        ui.open();
+        ui.wait_until("the vault to open", |ui| ui.vault().is_some());
+        let vault = ui.vault().expect("vault");
+        vault
+            .set_device_secret(crate::syncing::GOOGLE_ACCOUNT, Some("acct-before"))
+            .expect("noted");
+        let connect = |ui: &mut Ui| {
+            ui.ws(|ws, window, cx| {
+                let place = SyncPlace::GoogleDrive(GoogleDriveSync {
+                    account: "other@example.com".into(),
+                    account_id: "acct-other".into(),
+                });
+                ws.connect_sync(place, Some("refresh".into()), window, cx)
+            })
+        };
+        sync_page(ui);
+        connect(ui);
+        ui.answer_prompt("Cancel");
+        ui.wait_until("the reason beside the button", |ui| {
+            ui.sync_problem()
+                .is_some_and(|p| p.contains("another Google account"))
+        });
+        let secret = |name: &str| vault.device_secret(name).expect("read").map(|s| s.to_string());
+        assert_eq!(secret(crate::syncing::PLACE_SECRET), None, "its token forgotten");
+        assert_eq!(secret(crate::syncing::GOOGLE_ACCOUNT).as_deref(), Some("acct-before"));
+
+        connect(ui);
+        ui.answer_prompt("Use other@example.com");
+        assert_eq!(secret(crate::syncing::GOOGLE_ACCOUNT).as_deref(), Some("acct-other"));
+        // This build cannot reach Google: tried, and said.
+        ui.wait_until("the sync to be tried there", |ui| {
+            ui.sync_problem().is_some_and(|p| p.starts_with("Cannot sync"))
+        });
+    }
+);
+
 /// Another device that has synced with `shared` already, holding the host
 /// `db` for `server` and its saved password; its vault, the folder, and its
 /// recovery key.

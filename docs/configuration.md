@@ -1757,6 +1757,30 @@ git = { url = "git@github.com:me/vault.git" }   # or https://…; branch = "…"
 - Each change is a small commit. The history grows by a few KB a change, which
   is fine for years.
 
+**Google Drive:** *Settings › Sync › Google Drive* signs in with Google in
+the browser (desktop only for now; the phones come later):
+
+```toml
+[sync]
+google_drive = { account = "me@gmail.com", account_id = "01234567890123456789" }
+```
+
+- shellwing gets a **hidden folder of its own** in that account's Drive
+  (`drive.appdata`) and nothing else: it does not see your files, and you do
+  not see its folder in Drive. *Drive settings › Manage apps* shows its size,
+  and can delete it.
+- What it keeps there is the vault's files, encrypted, as in a folder. The
+  token Google gives this device is kept in the vault as its own; *Stop
+  syncing* tells Google to take it back.
+- **Every device signs in with the same Google account**: that account's
+  hidden folder is where they meet. Signing in to another account than the
+  one this vault synced with here is asked about first.
+- A record another device wrote a moment ago is not written over (`If-Match`),
+  as with WebDAV and S3. Drive tells of other devices' changes a few seconds
+  late, so a sync just after theirs may pick them up at the next one.
+- Builds that cannot sign in to Google (made without its client secret, such
+  as one built from source) do not offer it.
+
 - **The first device** creates a **recovery key** (13 groups of 4 characters) and
   shows it: write it down. *Show the recovery key* shows it again.
 - **Another device** choosing the same folder joins the vault one of two ways;

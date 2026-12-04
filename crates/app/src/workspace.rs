@@ -3508,8 +3508,79 @@ impl Workspace {
                 let url = g.url.clone();
                 self.sync_with_git(place, url, window, cx)
             }
+            SyncPlace::GoogleDrive(g) => {
+                let before = vault
+                    .device_secret(crate::syncing::GOOGLE_ACCOUNT)
+                    .ok()
+                    .flatten()
+                    .map(|s| s.to_string());
+                match before {
+                    Some(id) if id != g.account_id => {
+                        self.ask_about_another_google_account(place, window, cx)
+                    }
+                    _ => self.sync_with_google_drive(place, window, cx),
+                }
+            }
             _ => self.sync_with(place, window, cx),
         }
+    }
+
+    /// Asks before syncing with another Google account's Drive than the one
+    /// this vault synced with here: the devices meet in one account's.
+    fn ask_about_another_google_account(
+        &mut self,
+        place: SyncPlace,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.prompting {
+            return;
+        }
+        self.prompting = true;
+        let account = match &place {
+            SyncPlace::GoogleDrive(g) => g.account.clone(),
+            _ => String::new(),
+        };
+        let detail = tr!(
+            "Your devices sync through one Google account's Drive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.",
+            account = account.clone()
+        );
+        let (cancel, anyway) = (tr!("Cancel"), tr!("Use {account}", account = account));
+        let answer = window.prompt(
+            PromptLevel::Warning,
+            &tr!("This vault synced with another Google account here"),
+            Some(&detail),
+            &[cancel.as_str(), anyway.as_str()],
+            cx,
+        );
+        cx.spawn_in(window, async move |this, cx| {
+            let anyway = matches!(answer.await, Ok(1));
+            let _ = this.update_in(cx, |ws, window, cx| {
+                ws.prompting = false;
+                if anyway {
+                    ws.sync_with_google_drive(place, window, cx)
+                } else {
+                    if let Some(v) = ws.vault.ready() {
+                        let _ = v.set_device_secret(crate::syncing::PLACE_SECRET, None);
+                    }
+                    ws.sync_failed(tr!("Not connected: another Google account."), cx)
+                }
+            });
+        })
+        .detach();
+    }
+
+    /// Starts syncing with a Google account's Drive, noting the account.
+    fn sync_with_google_drive(
+        &mut self,
+        place: SyncPlace,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if let (SyncPlace::GoogleDrive(g), Some(v)) = (&place, self.vault.ready()) {
+            let _ = v.set_device_secret(crate::syncing::GOOGLE_ACCOUNT, Some(&g.account_id));
+        }
+        self.sync_with(place, window, cx)
     }
 
     /// Starts syncing with a Git repository, asking first when anyone can
@@ -5626,16 +5697,22 @@ impl Workspace {
                 self.refresh_settings(cx);
             }
             Action::StopSync => {
-                // A server is told: what this device signed in with stops working.
-                if let (Some(SyncPlace::Server(server)), Some(v)) =
+                // A server, or Google, is told: what this device signed in
+                // with stops working.
+                if let (Some(place @ (SyncPlace::Server(_) | SyncPlace::GoogleDrive(_))), Some(v)) =
                     (self.sync.place(), self.vault.ready())
                     && let Ok(Some(token)) = v.device_secret(crate::syncing::PLACE_SECRET)
                 {
                     let token = token.to_string();
                     cx.background_spawn(async move {
                         // Unreachable, it stays signed in there, to be revoked from
-                        // the server's side: syncing stops here all the same.
-                        let _ = shellwing_remote::server::sign_out(&server.url, &token);
+                        // the other side: syncing stops here all the same.
+                        let _ = match place {
+                            SyncPlace::Server(server) => {
+                                shellwing_remote::server::sign_out(&server.url, &token)
+                            }
+                            _ => shellwing_remote::gdrive::revoke(&token),
+                        };
                     })
                     .detach();
                 }

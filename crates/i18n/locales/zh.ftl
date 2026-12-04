@@ -3115,6 +3115,9 @@ tdfb04144 = S3 兼容
 # shellwing server
 t5fee1d8d = shellwing 服务器
 
+# Sign in with Google
+t5f146018 = 使用 Google 登录
+
 # iCloud Drive, Syncthing, a Dropbox or OneDrive folder, a network share.
 tc7eed334 = iCloud Drive、Syncthing、Dropbox 或 OneDrive 文件夹、网络共享。
 
@@ -3144,6 +3147,12 @@ t837b43b8 = 访问密钥
 
 # Secret key
 t47252d7a = 秘密访问密钥
+
+# A hidden folder of shellwing's own in your Google account's Drive: you sign in in the browser, on each device with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
+t1497df80 = 位于你 Google 账号云端硬盘中、shellwing 专用的隐藏文件夹:在浏览器中登录,每台设备都使用同一个账号。shellwing 看不到你云端硬盘中的其他内容,它在那里保存的内容都经过加密。
+
+# Not on the phones yet.
+tdda7d94b = 手机上暂不支持。
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = 由你或公司运营的 shellwing 服务器:在浏览器中登录。它以加密形式保存你的数据,且绝不持有你的密钥。
@@ -4677,6 +4686,18 @@ tad5847da = 无法同步：保险库：{ $why }。
 
 # Cannot keep the password: {e}
 tcf7fa2ce = 无法保存密码：{ $e }
+
+# Your devices sync through one Google account's Drive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
+t081948c0 = 你的设备通过同一个 Google 账号的云端硬盘同步。如果你指的是之前使用的账号,请改用该账号登录;{ $account } 是另一个账号,你的其他设备不在那里。
+
+# Use {account}
+t6031bd93 = 使用 { $account }
+
+# This vault synced with another Google account here
+t034ab2ca = 此保险库曾在这里与另一个 Google 账号同步
+
+# Not connected: another Google account.
+t49ca10e8 = 未连接：另一个 Google 账号。
 
 # Connecting to {place}…
 tea99befd = 正在连接到 { $place }…
