@@ -95,7 +95,7 @@ scenario!(
         ui.palette("Settings");
         ui.wait_until("Settings", |ui| ui.settings_page().is_some());
         ui.click("settings-page:Sync");
-        ui.click("sync-kind:3");
+        ui.click("sync-kind:4");
         ui.click("sync-field:Repository");
         // A file URL as git takes it everywhere: file:///C:/… on Windows
         // (file://C:\… names a host "C:", which git looks for on the network).
@@ -182,7 +182,7 @@ scenario!(
         ui.open();
         ui.wait_until("the vault to open", |ui| ui.vault().is_some());
         sync_page(ui);
-        ui.click("sync-kind:3");
+        ui.click("sync-kind:4");
         ui.click("sync-field:Repository");
         ui.type_text(&url);
         ui.click("sync-connect");
@@ -216,7 +216,7 @@ scenario!(
         ui.open();
         ui.wait_until("the vault to open", |ui| ui.vault().is_some());
         sync_page(ui);
-        ui.click("sync-kind:5");
+        ui.click("sync-kind:0");
         assert!(ui.find("sync-field:Address").is_none(), "nothing to type");
         ui.click("sync-connect");
         ui.wait_until("the reason beside the button", |ui| {
@@ -896,7 +896,7 @@ scenario!(
         ui.palette("Settings");
         ui.wait_until("Settings", |ui| ui.settings_page().is_some());
         ui.click("settings-page:Sync");
-        ui.click("sync-kind:4");
+        ui.click("sync-kind:5");
 
         ui.click("sync-connect");
         ui.wait_until("what is missing", |ui| {

@@ -2211,8 +2211,8 @@ impl SettingsView {
         ];
         let mut kinds = kinds;
         if google_drive_offered() {
-            // Last: the pills are told apart by their place.
-            kinds.push((SyncKind::GoogleDrive, "Google Drive".to_string()));
+            // First: the one that asks least of a person.
+            kinds.insert(0, (SyncKind::GoogleDrive, "Google Drive".to_string()));
         }
         let pick = self.pills(
             "sync-kind",
