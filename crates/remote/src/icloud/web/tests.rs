@@ -614,3 +614,52 @@ fn the_token_comes_back_in_the_callback() {
     );
     assert_eq!(at("https://example.com/"), None);
 }
+
+#[test]
+fn signing_in_waits_for_what_comes_back() {
+    let (endpoints, fake, _writes) = fake();
+    assert!(is_callback(
+        "cloudkit-icloud.com.hivepaas.shellwing://?ckWebAuthToken=x"
+    ));
+    assert!(!is_callback("cloudkit-icloud.com.hivepaas.shellwingx://"));
+    assert!(!is_callback("web-1"));
+
+    // Through the scheme: the address, its token for this device.
+    let sign_in = SignIn::begin_with(endpoints.clone()).expect("begin");
+    assert!(
+        sign_in
+            .browser_url()
+            .starts_with("https://idmsa.apple.com/")
+    );
+    assert!(!deliver(
+        "cloudkit-icloud.com.hivepaas.shellwing://?ckSession=s"
+    ));
+    assert!(deliver(
+        "cloudkit-icloud.com.hivepaas.shellwing://?ckWebAuthToken=web-a"
+    ));
+    let (token, account) = sign_in.wait(&AtomicBool::new(false)).expect("signed in");
+    assert_eq!(account, ACCOUNT);
+    assert_ne!(token, "web-a", "the newest, from the answer");
+    assert!(fake.lock().expect("fake").valid.contains(&token));
+
+    // Pasted: the token alone, around spaces; one iCloud does not take.
+    let sign_in = SignIn::begin_with(endpoints.clone()).expect("begin");
+    assert!(deliver("  web-b\n"));
+    assert_eq!(
+        sign_in.wait(&AtomicBool::new(false)).expect("signed in").1,
+        ACCOUNT
+    );
+    let sign_in = SignIn::begin_with(endpoints.clone()).expect("begin");
+    assert!(deliver("not-a-token"));
+    let e = sign_in.wait(&AtomicBool::new(false)).expect_err("refused");
+    assert_eq!(e.kind(), io::ErrorKind::PermissionDenied);
+
+    // Cancelled, and replaced by a newer one.
+    let sign_in = SignIn::begin_with(endpoints.clone()).expect("begin");
+    let e = sign_in.wait(&AtomicBool::new(true)).expect_err("cancelled");
+    assert_eq!(e.kind(), io::ErrorKind::Interrupted);
+    let older = SignIn::begin_with(endpoints.clone()).expect("begin");
+    let _newer = SignIn::begin_with(endpoints).expect("begin");
+    let e = older.wait(&AtomicBool::new(false)).expect_err("replaced");
+    assert_eq!(e.kind(), io::ErrorKind::Interrupted);
+}

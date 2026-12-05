@@ -2743,6 +2743,9 @@ td432914f = 보관함
 # AI
 t23d5135f = AI
 
+# Off Apple devices, iCloud asks more: you sign in to your Apple ID in the browser, with its password and code, and again whenever Apple ends the sign-in. It syncs slower than on a Mac or iPhone, and a first sync of a big vault takes minutes.
+t607f81d5 = Apple 기기가 아닌 곳에서는 iCloud가 더 많은 것을 요구합니다. 브라우저에서 Apple 계정에 암호와 코드로 로그인해야 하고, Apple이 로그인을 끝낼 때마다 다시 로그인해야 합니다. Mac이나 iPhone보다 동기화가 느리고, 큰 보관함의 첫 동기화에는 몇 분이 걸립니다.
+
 # Its password (an app password, where it has them)
 t22e462e2 = 비밀번호 (앱 비밀번호를 지원하면 앱 비밀번호)
 
@@ -2763,6 +2766,9 @@ ta76cffea = 없음: git이 평소와 같이 인증
 
 # any (Gitea: yours)
 t97f35ca8 = 아무 값 (Gitea: 본인 사용자 이름)
+
+# The address the browser shows
+te5cbb3fd = 브라우저에 표시된 주소
 
 # choose a folder
 tcaf5dc69 = 폴더 선택
@@ -2796,6 +2802,18 @@ t18df5c77 = 로그 보관 위치
 
 # Cannot sign in: {e}
 tf98212fb = 로그인할 수 없습니다: { $e }
+
+# That is another Apple ID than the one this vault syncs with: sign in with that one.
+t313429f3 = 이 보관함이 동기화하는 Apple 계정과 다른 계정입니다. 그 계정으로 로그인하세요.
+
+# No iCloud sign-in in that: paste the whole address the browser shows after signing in.
+tbe35dd99 = iCloud 로그인 정보가 없습니다. 로그인한 뒤 브라우저에 표시되는 주소 전체를 붙여 넣으세요.
+
+# If the browser did not come back to shellwing after you signed in, copy the address it shows and paste it here.
+t7822a154 = 로그인한 뒤 브라우저가 shellwing으로 돌아오지 않았다면, 표시된 주소를 복사해 여기에 붙여 넣으세요.
+
+# Use it
+t1e77da81 = 사용
 
 # git {version} is installed: Connect again.
 t92082827 = git { $version }이(가) 설치되었습니다. 다시 연결하세요.
@@ -3097,6 +3115,9 @@ t4849994e = 동기화할 때
 # With {shown}
 tabf6bc68 = { $shown }과(와) 동기화
 
+# Sign in to iCloud again
+t1bb0a9e4 = iCloud에 다시 로그인
+
 # Show the recovery key
 t16f62979 = 복구 키 보기
 
@@ -3114,6 +3135,9 @@ tdfb04144 = S3 호환
 
 # shellwing server
 t5fee1d8d = shellwing 서버
+
+# Sign in to iCloud
+tdce120f8 = iCloud에 로그인
 
 # Use iCloud
 tffdd46ac = iCloud 사용
@@ -3166,8 +3190,11 @@ t0b6ce2b1 = OneDrive에 있는 shellwing 전용 폴더(Apps › shellwing)입니
 # A personal Microsoft account; work and school accounts are not supported yet. Not on the iPhone and iPad yet.
 t6236dbfc = 개인 Microsoft 계정입니다. 회사 및 학교 계정은 아직 지원되지 않습니다. iPhone과 iPad에서는 아직 사용할 수 없습니다.
 
-# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
-t0b506582 = iCloud 안의 shellwing 전용 저장 공간입니다. 같은 Apple 계정으로 로그인한 Mac, iPhone, iPad가 여기서 동기화됩니다. shellwing은 iCloud의 다른 내용은 보지 않으며, 그곳에 보관하는 것은 암호화됩니다. Windows, Linux, Android에서는 Google Drive를 사용하세요.
+# shellwing's own storage in your iCloud, reached through Apple's web service: your Macs, iPhones and iPads signed in to the same Apple ID sync there too. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted.
+t7bc8c95e = iCloud 안의 shellwing 전용 저장 공간으로, Apple의 웹 서비스를 통해 연결합니다. 같은 Apple 계정으로 로그인한 Mac, iPhone, iPad도 여기서 동기화됩니다. shellwing은 iCloud의 다른 내용은 보지 않으며, 그곳에 보관하는 것은 암호화됩니다.
+
+# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. Windows and Linux reach it too, signing in in the browser.
+t2589344a = iCloud 안의 shellwing 전용 저장 공간입니다. 같은 Apple 계정으로 로그인한 Mac, iPhone, iPad가 여기서 동기화됩니다. shellwing은 iCloud의 다른 내용은 보지 않으며, 그곳에 보관하는 것은 암호화됩니다. Windows와 Linux에서도 브라우저로 로그인해 사용할 수 있습니다.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = 본인이나 회사가 운영하는 shellwing 서버입니다. 브라우저에서 로그인합니다. 데이터는 암호화되어 보관되며 서버는 키를 갖지 않습니다.
@@ -4720,14 +4747,14 @@ ted2b04ee = 이 폴더를 동기화하는 기기에서 shellwing을 여세요. �
 # Sync with this folder
 t8eb0599a = 이 폴더와 동기화
 
+# Cannot keep the password: {e}
+tcf7fa2ce = 비밀번호를 보관할 수 없습니다: { $e }
+
 # it is still opening
 tdc19bf2a = 아직 여는 중
 
 # Cannot sync: the vault: {why}.
 tad5847da = 동기화할 수 없습니다. 보관함: { $why }.
-
-# Cannot keep the password: {e}
-tcf7fa2ce = 비밀번호를 보관할 수 없습니다: { $e }
 
 # This vault synced with another Microsoft account here
 t2a5f6a77 = 이 보관함은 여기서 다른 Microsoft 계정과 동기화되었습니다
@@ -5958,6 +5985,9 @@ t97bef16c = 암호 문구로 참여
 
 # shellwing did not start.
 td364ab30 = shellwing이 시작되지 않았습니다.
+
+# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
+t0b506582 = iCloud 안의 shellwing 전용 저장 공간입니다. 같은 Apple 계정으로 로그인한 Mac, iPhone, iPad가 여기서 동기화됩니다. shellwing은 iCloud의 다른 내용은 보지 않으며, 그곳에 보관하는 것은 암호화됩니다. Windows, Linux, Android에서는 Google Drive를 사용하세요.
 
 # A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t6ffb5a15 = Google 계정 드라이브에 있는 shellwing 전용 숨김 폴더입니다. 모든 기기가 같은 계정으로 로그인합니다. shellwing은 드라이브의 다른 내용을 보지 않으며, 그곳에 보관하는 것은 암호화되어 있습니다.

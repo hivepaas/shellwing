@@ -2848,6 +2848,9 @@ td432914f = Сховище
 # AI
 t23d5135f = AI
 
+# Off Apple devices, iCloud asks more: you sign in to your Apple ID in the browser, with its password and code, and again whenever Apple ends the sign-in. It syncs slower than on a Mac or iPhone, and a first sync of a big vault takes minutes.
+t607f81d5 = Поза пристроями Apple iCloud вимагає більше: ви входите в Apple ID у браузері, з паролем і кодом, і знову щоразу, коли Apple завершує вхід. Синхронізація повільніша, ніж на Mac чи iPhone, а перша синхронізація великого сховища триває хвилини.
+
 # Its password (an app password, where it has them)
 t22e462e2 = Його пароль (пароль застосунку, якщо такі є)
 
@@ -2868,6 +2871,9 @@ ta76cffea = немає: git входить так само, як зазвича�
 
 # any (Gitea: yours)
 t97f35ca8 = будь-яке (Gitea: ваше)
+
+# The address the browser shows
+te5cbb3fd = Адреса, яку показує браузер
 
 # choose a folder
 tcaf5dc69 = виберіть папку
@@ -2901,6 +2907,18 @@ t18df5c77 = Зберігати журнали тут
 
 # Cannot sign in: {e}
 tf98212fb = Не вдалося ввійти: { $e }
+
+# That is another Apple ID than the one this vault syncs with: sign in with that one.
+t313429f3 = Це інший Apple ID, ніж той, з яким синхронізується це сховище: увійдіть із ним.
+
+# No iCloud sign-in in that: paste the whole address the browser shows after signing in.
+tbe35dd99 = Тут немає входу в iCloud: вставте всю адресу, яку браузер показує після входу.
+
+# If the browser did not come back to shellwing after you signed in, copy the address it shows and paste it here.
+t7822a154 = Якщо після входу браузер не повернувся до shellwing, скопіюйте адресу, яку він показує, і вставте її сюди.
+
+# Use it
+t1e77da81 = Використати
 
 # git {version} is installed: Connect again.
 t92082827 = git { $version } встановлено: натисніть «Підключитися» ще раз.
@@ -3202,6 +3220,9 @@ t4849994e = Коли синхронізується
 # With {shown}
 tabf6bc68 = З { $shown }
 
+# Sign in to iCloud again
+t1bb0a9e4 = Увійти в iCloud знову
+
 # Show the recovery key
 t16f62979 = Показати ключ відновлення
 
@@ -3219,6 +3240,9 @@ tdfb04144 = S3-сумісне
 
 # shellwing server
 t5fee1d8d = Сервер shellwing
+
+# Sign in to iCloud
+tdce120f8 = Увійти в iCloud
 
 # Use iCloud
 tffdd46ac = Використовувати iCloud
@@ -3271,8 +3295,11 @@ t0b6ce2b1 = Тека лише для shellwing у вашому OneDrive, Apps �
 # A personal Microsoft account; work and school accounts are not supported yet. Not on the iPhone and iPad yet.
 t6236dbfc = Особистий обліковий запис Microsoft; робочі та навчальні облікові записи поки не підтримуються. На iPhone та iPad поки немає.
 
-# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
-t0b506582 = Власне сховище shellwing у вашому iCloud: ваші Mac, iPhone та iPad з тим самим Apple ID синхронізуються там. shellwing не бачить нічого іншого у вашому iCloud, а те, що він там зберігає, зашифровано. У Windows, Linux та Android використовуйте Google Drive.
+# shellwing's own storage in your iCloud, reached through Apple's web service: your Macs, iPhones and iPads signed in to the same Apple ID sync there too. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted.
+t7bc8c95e = Власне сховище shellwing у вашому iCloud, доступне через вебсервіс Apple: ваші Mac, iPhone та iPad з тим самим Apple ID теж синхронізуються там. shellwing не бачить нічого іншого у вашому iCloud, а те, що він там зберігає, зашифровано.
+
+# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. Windows and Linux reach it too, signing in in the browser.
+t2589344a = Власне сховище shellwing у вашому iCloud: ваші Mac, iPhone та iPad з тим самим Apple ID синхронізуються там. shellwing не бачить нічого іншого у вашому iCloud, а те, що він там зберігає, зашифровано. Windows та Linux теж можуть до нього підключатися, із входом у браузері.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Сервер shellwing, який працює у вас або у вашій компанії: вхід виконується в браузері. Дані зберігаються зашифрованими, а ваших ключів у сервера немає.
@@ -4963,14 +4990,14 @@ ted2b04ee = Відкрийте shellwing на пристрої, що синхр�
 # Sync with this folder
 t8eb0599a = Синхронізувати з цією папкою
 
+# Cannot keep the password: {e}
+tcf7fa2ce = Не вдалося зберегти пароль: { $e }
+
 # it is still opening
 tdc19bf2a = воно ще відкривається
 
 # Cannot sync: the vault: {why}.
 tad5847da = Не вдалося синхронізувати: сховище: { $why }.
-
-# Cannot keep the password: {e}
-tcf7fa2ce = Не вдалося зберегти пароль: { $e }
 
 # This vault synced with another Microsoft account here
 t2a5f6a77 = Це сховище синхронізувалося тут з іншим обліковим записом Microsoft
@@ -6246,6 +6273,9 @@ t97bef16c = Приєднатися за парольною фразою
 
 # shellwing did not start.
 td364ab30 = shellwing не запустився.
+
+# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
+t0b506582 = Власне сховище shellwing у вашому iCloud: ваші Mac, iPhone та iPad з тим самим Apple ID синхронізуються там. shellwing не бачить нічого іншого у вашому iCloud, а те, що він там зберігає, зашифровано. У Windows, Linux та Android використовуйте Google Drive.
 
 # A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t6ffb5a15 = Прихована тека лише для shellwing на Диску вашого облікового запису Google: кожен пристрій входить із тим самим обліковим записом. shellwing більше нічого не бачить на вашому Диску, а те, що він там зберігає, зашифровано.

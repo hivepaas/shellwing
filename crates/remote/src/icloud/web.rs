@@ -14,7 +14,8 @@
 //! one refused that way is tried again after a wait. Reads go together.
 
 use std::io;
-use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Mutex, mpsc};
 use std::time::Duration;
 
 use base64::Engine as _;
@@ -134,6 +135,100 @@ pub fn token_from_callback(address: &str) -> Option<String> {
             .then(|| query_decoded(&value.replace('+', "%2B")))
             .filter(|t| !t.is_empty())
     })
+}
+
+/// Whether `arg`, what this app was started with, is the address the
+/// sign-in came back to through [`SCHEME`].
+pub fn is_callback(arg: &str) -> bool {
+    arg.strip_prefix(SCHEME)
+        .is_some_and(|rest| rest.starts_with(':'))
+}
+
+/// Where the token goes when it comes back: the sign-in waiting, if any.
+static WAITING: Mutex<Option<mpsc::Sender<String>>> = Mutex::new(None);
+
+/// Gives the sign-in under way what came back: the address the browser was
+/// sent to (through [`SCHEME`], or pasted), or the token alone, pasted.
+/// False: no sign-in waits, or there is no token in it.
+pub fn deliver(text: &str) -> bool {
+    let text = text.trim();
+    let token = if text.contains('?') {
+        token_from_callback(text)
+    } else if text.is_empty() || text.contains(char::is_whitespace) || text.contains(':') {
+        None
+    } else {
+        Some(text.to_string())
+    };
+    let Some(token) = token else {
+        return false;
+    };
+    WAITING
+        .lock()
+        .ok()
+        .and_then(|w| w.as_ref().map(|to| to.send(token).is_ok()))
+        .unwrap_or(false)
+}
+
+/// A sign-in under way: open [`SignIn::browser_url`] in the browser, and
+/// [`deliver`] what comes back. A newer one replaces it.
+pub struct SignIn {
+    endpoints: Endpoints,
+    browser_url: String,
+    answers: mpsc::Receiver<String>,
+}
+
+impl SignIn {
+    /// Asks iCloud where to sign in. Reaches iCloud: not for the UI thread.
+    pub fn begin() -> io::Result<SignIn> {
+        SignIn::begin_with(Endpoints::apple().ok_or_else(not_offered)?)
+    }
+
+    pub(crate) fn begin_with(endpoints: Endpoints) -> io::Result<SignIn> {
+        let browser_url = sign_in_address_at(&endpoints)?;
+        let (to, answers) = mpsc::channel();
+        *WAITING.lock().map_err(poisoned)? = Some(to);
+        Ok(SignIn {
+            endpoints,
+            browser_url,
+            answers,
+        })
+    }
+
+    pub fn browser_url(&self) -> &str {
+        &self.browser_url
+    }
+
+    /// Waits for the token, and asks whose iCloud it is. Gives the token,
+    /// the place's secret, and the account's id. Blocks: not for the UI
+    /// thread.
+    pub fn wait(self, cancel: &AtomicBool) -> io::Result<(String, String)> {
+        let given = loop {
+            if cancel.load(Ordering::Relaxed) {
+                return Err(io::Error::from(io::ErrorKind::Interrupted));
+            }
+            match self.answers.recv_timeout(Duration::from_millis(100)) {
+                Ok(token) => break token,
+                Err(mpsc::RecvTimeoutError::Timeout) => {}
+                // Another sign-in took its place.
+                Err(mpsc::RecvTimeoutError::Disconnected) => {
+                    return Err(io::Error::from(io::ErrorKind::Interrupted));
+                }
+            }
+        };
+        let token = Token::new(&given);
+        let store = WebStore::with(self.endpoints.clone(), token.clone())?;
+        let account = store.account().map_err(|e| {
+            if e.kind() == io::ErrorKind::PermissionDenied {
+                io::Error::new(
+                    io::ErrorKind::PermissionDenied,
+                    "iCloud did not take that sign-in: sign in again",
+                )
+            } else {
+                e
+            }
+        })?;
+        Ok((token.current(), account))
+    }
 }
 
 /// The person's private database through CloudKit Web Services.

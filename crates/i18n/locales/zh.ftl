@@ -2743,6 +2743,9 @@ td432914f = 保险库
 # AI
 t23d5135f = AI
 
+# Off Apple devices, iCloud asks more: you sign in to your Apple ID in the browser, with its password and code, and again whenever Apple ends the sign-in. It syncs slower than on a Mac or iPhone, and a first sync of a big vault takes minutes.
+t607f81d5 = 在 Apple 设备之外，iCloud 要求更多：你需要在浏览器中用密码和验证码登录 Apple 账户，每当 Apple 结束登录时还要再登录一次。同步速度比在 Mac 或 iPhone 上慢，大型保险库的首次同步需要几分钟。
+
 # Its password (an app password, where it has them)
 t22e462e2 = 该服务的密码（如支持应用专用密码，请使用它）
 
@@ -2763,6 +2766,9 @@ ta76cffea = 留空：git 按你平时的方式登录
 
 # any (Gitea: yours)
 t97f35ca8 = 任意（Gitea：你的用户名）
+
+# The address the browser shows
+te5cbb3fd = 浏览器显示的地址
 
 # choose a folder
 tcaf5dc69 = 选择文件夹
@@ -2796,6 +2802,18 @@ t18df5c77 = 将日志保存在此处
 
 # Cannot sign in: {e}
 tf98212fb = 无法登录:{ $e }
+
+# That is another Apple ID than the one this vault syncs with: sign in with that one.
+t313429f3 = 这个 Apple 账户与此保险库同步所用的不同：请用那个账户登录。
+
+# No iCloud sign-in in that: paste the whole address the browser shows after signing in.
+tbe35dd99 = 其中没有 iCloud 登录信息：请粘贴登录后浏览器显示的完整地址。
+
+# If the browser did not come back to shellwing after you signed in, copy the address it shows and paste it here.
+t7822a154 = 如果登录后浏览器没有回到 shellwing，请复制它显示的地址并粘贴到这里。
+
+# Use it
+t1e77da81 = 使用
 
 # git {version} is installed: Connect again.
 t92082827 = 已安装 git { $version }：请重新连接。
@@ -3097,6 +3115,9 @@ t4849994e = 同步时
 # With {shown}
 tabf6bc68 = 与 { $shown } 同步
 
+# Sign in to iCloud again
+t1bb0a9e4 = 重新登录 iCloud
+
 # Show the recovery key
 t16f62979 = 显示恢复密钥
 
@@ -3114,6 +3135,9 @@ tdfb04144 = S3 兼容
 
 # shellwing server
 t5fee1d8d = shellwing 服务器
+
+# Sign in to iCloud
+tdce120f8 = 登录 iCloud
 
 # Use iCloud
 tffdd46ac = 使用 iCloud
@@ -3166,8 +3190,11 @@ t0b6ce2b1 = 位于你 OneDrive 中、shellwing 专用的文件夹(Apps › shell
 # A personal Microsoft account; work and school accounts are not supported yet. Not on the iPhone and iPad yet.
 t6236dbfc = 个人 Microsoft 账户;暂不支持工作或学校账户。iPhone 和 iPad 上暂不可用。
 
-# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
-t0b506582 = 你的 iCloud 中专属 shellwing 的存储空间：用同一个 Apple 账户登录的 Mac、iPhone 和 iPad 会在这里同步。shellwing 看不到你 iCloud 中的其他内容，存放在这里的内容都经过加密。在 Windows、Linux 和 Android 上，请使用 Google Drive。
+# shellwing's own storage in your iCloud, reached through Apple's web service: your Macs, iPhones and iPads signed in to the same Apple ID sync there too. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted.
+t7bc8c95e = 你的 iCloud 中专属 shellwing 的存储空间，通过 Apple 的网络服务访问：用同一个 Apple 账户登录的 Mac、iPhone 和 iPad 也会在这里同步。shellwing 看不到你 iCloud 中的其他内容，存放在这里的内容都经过加密。
+
+# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. Windows and Linux reach it too, signing in in the browser.
+t2589344a = 你的 iCloud 中专属 shellwing 的存储空间：用同一个 Apple 账户登录的 Mac、iPhone 和 iPad 会在这里同步。shellwing 看不到你 iCloud 中的其他内容，存放在这里的内容都经过加密。Windows 和 Linux 也能通过浏览器登录来使用。
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = 由你或公司运营的 shellwing 服务器:在浏览器中登录。它以加密形式保存你的数据,且绝不持有你的密钥。
@@ -4720,14 +4747,14 @@ ted2b04ee = 在同步此文件夹的设备上打开 shellwing：它会询问是�
 # Sync with this folder
 t8eb0599a = 与此文件夹同步
 
+# Cannot keep the password: {e}
+tcf7fa2ce = 无法保存密码：{ $e }
+
 # it is still opening
 tdc19bf2a = 仍在打开中
 
 # Cannot sync: the vault: {why}.
 tad5847da = 无法同步：保险库：{ $why }。
-
-# Cannot keep the password: {e}
-tcf7fa2ce = 无法保存密码：{ $e }
 
 # This vault synced with another Microsoft account here
 t2a5f6a77 = 此保险库曾在这里与另一个 Microsoft 账户同步
@@ -5958,6 +5985,9 @@ t97bef16c = 用密码短语加入
 
 # shellwing did not start.
 td364ab30 = shellwing 未能启动。
+
+# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
+t0b506582 = 你的 iCloud 中专属 shellwing 的存储空间：用同一个 Apple 账户登录的 Mac、iPhone 和 iPad 会在这里同步。shellwing 看不到你 iCloud 中的其他内容，存放在这里的内容都经过加密。在 Windows、Linux 和 Android 上，请使用 Google Drive。
 
 # A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t6ffb5a15 = 位于你 Google 账号云端硬盘中、shellwing 专用的隐藏文件夹:每台设备都使用同一个账号登录。shellwing 看不到你云端硬盘中的其他内容,它在那里保存的内容都经过加密。

@@ -53,6 +53,7 @@ mod sync_panel;
 mod tab_overview;
 mod term_viewer;
 mod ui_font;
+mod url_scheme;
 mod view;
 mod workspace;
 
@@ -491,7 +492,12 @@ fn main() -> anyhow::Result<()> {
         println!("{USAGE}");
         return Ok(());
     }
-    let (arg, forwards) = match parse_args(std::env::args().skip(1)) {
+    // iCloud's sign-in coming back (url_scheme.rs) is for the open app,
+    // which waits for it; with none open, nothing waits: this one opens.
+    let given = std::env::args()
+        .skip(1)
+        .filter(|a| !shellwing_remote::icloud::web::is_callback(a));
+    let (arg, forwards) = match parse_args(given) {
         Ok(a) => a,
         Err(e) => {
             eprintln!("shellwing: {e}\n{USAGE}");

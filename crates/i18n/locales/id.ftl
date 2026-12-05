@@ -2770,6 +2770,9 @@ td432914f = Brankas
 # AI
 t23d5135f = AI
 
+# Off Apple devices, iCloud asks more: you sign in to your Apple ID in the browser, with its password and code, and again whenever Apple ends the sign-in. It syncs slower than on a Mac or iPhone, and a first sync of a big vault takes minutes.
+t607f81d5 = Di luar perangkat Apple, iCloud meminta lebih banyak: Anda masuk ke Apple ID di browser, dengan kata sandi dan kodenya, dan masuk lagi setiap kali Apple mengakhiri sesi masuk. Sinkronisasinya lebih lambat daripada di Mac atau iPhone, dan sinkronisasi pertama brankas yang besar memakan waktu beberapa menit.
+
 # Its password (an app password, where it has them)
 t22e462e2 = Kata sandinya (kata sandi aplikasi, jika tersedia)
 
@@ -2790,6 +2793,9 @@ ta76cffea = tidak ada: git masuk seperti biasanya untuk Anda
 
 # any (Gitea: yours)
 t97f35ca8 = apa saja (Gitea: milik Anda)
+
+# The address the browser shows
+te5cbb3fd = Alamat yang ditampilkan browser
 
 # choose a folder
 tcaf5dc69 = pilih folder
@@ -2823,6 +2829,18 @@ t18df5c77 = Simpan log di sini
 
 # Cannot sign in: {e}
 tf98212fb = Tidak dapat masuk: { $e }
+
+# That is another Apple ID than the one this vault syncs with: sign in with that one.
+t313429f3 = Itu Apple ID yang berbeda dari yang dipakai brankas ini untuk sinkronisasi: masuklah dengan yang itu.
+
+# No iCloud sign-in in that: paste the whole address the browser shows after signing in.
+tbe35dd99 = Tidak ada sesi masuk iCloud di situ: tempel seluruh alamat yang ditampilkan browser setelah masuk.
+
+# If the browser did not come back to shellwing after you signed in, copy the address it shows and paste it here.
+t7822a154 = Jika browser tidak kembali ke shellwing setelah Anda masuk, salin alamat yang ditampilkannya dan tempel di sini.
+
+# Use it
+t1e77da81 = Gunakan
 
 # git {version} is installed: Connect again.
 t92082827 = git { $version } terpasang: Hubungkan lagi.
@@ -3124,6 +3142,9 @@ t4849994e = Kapan sinkronisasi berjalan
 # With {shown}
 tabf6bc68 = Dengan { $shown }
 
+# Sign in to iCloud again
+t1bb0a9e4 = Masuk lagi ke iCloud
+
 # Show the recovery key
 t16f62979 = Tampilkan kunci pemulihan
 
@@ -3141,6 +3162,9 @@ tdfb04144 = Kompatibel S3
 
 # shellwing server
 t5fee1d8d = Server shellwing
+
+# Sign in to iCloud
+tdce120f8 = Masuk ke iCloud
 
 # Use iCloud
 tffdd46ac = Gunakan iCloud
@@ -3193,8 +3217,11 @@ t0b6ce2b1 = Folder milik shellwing sendiri di OneDrive Anda, Apps › shellwing:
 # A personal Microsoft account; work and school accounts are not supported yet. Not on the iPhone and iPad yet.
 t6236dbfc = Akun Microsoft pribadi; akun kerja dan sekolah belum didukung. Belum tersedia di iPhone dan iPad.
 
-# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
-t0b506582 = Penyimpanan milik shellwing sendiri di iCloud Anda: Mac, iPhone, dan iPad Anda yang masuk dengan Apple ID yang sama disinkronkan di sana. shellwing tidak melihat apa pun lainnya di iCloud Anda, dan apa yang disimpannya di sana dienkripsi. Di Windows, Linux, dan Android, gunakan Google Drive.
+# shellwing's own storage in your iCloud, reached through Apple's web service: your Macs, iPhones and iPads signed in to the same Apple ID sync there too. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted.
+t7bc8c95e = Penyimpanan milik shellwing sendiri di iCloud Anda, dijangkau melalui layanan web Apple: Mac, iPhone, dan iPad Anda yang masuk dengan Apple ID yang sama juga disinkronkan di sana. shellwing tidak melihat apa pun lainnya di iCloud Anda, dan apa yang disimpannya di sana dienkripsi.
+
+# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. Windows and Linux reach it too, signing in in the browser.
+t2589344a = Penyimpanan milik shellwing sendiri di iCloud Anda: Mac, iPhone, dan iPad Anda yang masuk dengan Apple ID yang sama disinkronkan di sana. shellwing tidak melihat apa pun lainnya di iCloud Anda, dan apa yang disimpannya di sana dienkripsi. Windows dan Linux juga bisa menjangkaunya, dengan masuk di browser.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Server shellwing yang dijalankan oleh Anda atau perusahaan Anda: Anda masuk di browser. Server menyimpan data Anda terenkripsi dan tidak pernah memiliki kunci Anda.
@@ -4795,14 +4822,14 @@ ted2b04ee = Buka shellwing di perangkat yang menyinkronkan folder ini: perangkat
 # Sync with this folder
 t8eb0599a = Sinkronkan dengan folder ini
 
+# Cannot keep the password: {e}
+tcf7fa2ce = Tidak dapat menyimpan kata sandi: { $e }
+
 # it is still opening
 tdc19bf2a = masih sedang dibuka
 
 # Cannot sync: the vault: {why}.
 tad5847da = Tidak dapat menyinkronkan: brankas: { $why }.
-
-# Cannot keep the password: {e}
-tcf7fa2ce = Tidak dapat menyimpan kata sandi: { $e }
 
 # This vault synced with another Microsoft account here
 t2a5f6a77 = Brankas ini sebelumnya disinkronkan di sini dengan akun Microsoft lain
@@ -6045,6 +6072,9 @@ t97bef16c = Bergabung dengan frasa sandi
 
 # shellwing did not start.
 td364ab30 = shellwing tidak dapat dimulai.
+
+# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
+t0b506582 = Penyimpanan milik shellwing sendiri di iCloud Anda: Mac, iPhone, dan iPad Anda yang masuk dengan Apple ID yang sama disinkronkan di sana. shellwing tidak melihat apa pun lainnya di iCloud Anda, dan apa yang disimpannya di sana dienkripsi. Di Windows, Linux, dan Android, gunakan Google Drive.
 
 # A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t6ffb5a15 = Folder tersembunyi milik shellwing sendiri di Drive akun Google Anda: setiap perangkat masuk dengan akun yang sama. shellwing tidak melihat apa pun lainnya di Drive Anda, dan yang disimpannya di sana terenkripsi.

@@ -1784,8 +1784,10 @@ google_drive = { account = "me@gmail.com", account_id = "01234567890123456789" }
 - Builds that cannot sign in to Google (made without its client secret, such
   as one built from source) do not offer it.
 
-**iCloud** (Mac, iPhone and iPad): *Settings › Sync › iCloud* uses the
-Apple ID the device is signed in to; there is nothing to sign in to or type:
+**iCloud** (Mac, iPhone and iPad; Windows and Linux through the web):
+*Settings › Sync › iCloud* uses the Apple ID the device is signed in to;
+there is nothing to sign in to or type. On Windows and Linux, *Sign in to
+iCloud* opens Apple's page in the browser instead:
 
 ```toml
 [sync]
@@ -1800,8 +1802,16 @@ icloud = { account_id = "_0123456789abcdef0123456789abcdef" }
 - A record another device saved a moment ago is not written over, as with
   Google Drive.
 - On a Mac, only the app as released (signed by its developer) reaches
-  iCloud: one built from source does not offer it. Windows, Linux and Android
-  do not reach iCloud: use Google Drive there.
+  iCloud: one built from source does not offer it.
+- **On Windows and Linux** shellwing reaches iCloud through Apple's web
+  service, which asks more: the Apple ID's password and code in the browser,
+  and again whenever Apple ends the sign-in (Sync then says so, and *Sign in
+  to iCloud again* is beside the place). It is slower than on an Apple
+  device, and a first sync of a big vault takes minutes. After signing in,
+  the browser opens `cloudkit-icloud.com.hivepaas.shellwing://…`, which
+  shellwing registers for you when you sign in; where the browser does not
+  open it, paste the address it shows into the field under the button.
+  For now only development builds offer it; Android does not yet.
 
 **OneDrive:** *Settings › Sync › OneDrive* signs in with Microsoft, in the
 browser: on Android, in a browser tab that comes back to the app. The iPhone

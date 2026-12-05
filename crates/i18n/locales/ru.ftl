@@ -2848,6 +2848,9 @@ td432914f = Хранилище
 # AI
 t23d5135f = AI
 
+# Off Apple devices, iCloud asks more: you sign in to your Apple ID in the browser, with its password and code, and again whenever Apple ends the sign-in. It syncs slower than on a Mac or iPhone, and a first sync of a big vault takes minutes.
+t607f81d5 = Вне устройств Apple iCloud требует больше: вы входите в Apple ID в браузере, с паролем и кодом, и снова каждый раз, когда Apple завершает вход. Синхронизация медленнее, чем на Mac или iPhone, а первая синхронизация большого хранилища занимает минуты.
+
 # Its password (an app password, where it has them)
 t22e462e2 = Его пароль (пароль приложения, если они есть)
 
@@ -2868,6 +2871,9 @@ ta76cffea = нет: git входит так же, как у вас
 
 # any (Gitea: yours)
 t97f35ca8 = любой (Gitea: ваш)
+
+# The address the browser shows
+te5cbb3fd = Адрес, который показывает браузер
 
 # choose a folder
 tcaf5dc69 = выберите папку
@@ -2901,6 +2907,18 @@ t18df5c77 = Хранить журналы здесь
 
 # Cannot sign in: {e}
 tf98212fb = Не удалось войти: { $e }
+
+# That is another Apple ID than the one this vault syncs with: sign in with that one.
+t313429f3 = Это другой Apple ID, а не тот, с которым синхронизируется это хранилище: войдите с ним.
+
+# No iCloud sign-in in that: paste the whole address the browser shows after signing in.
+tbe35dd99 = В этом нет входа в iCloud: вставьте весь адрес, который браузер показывает после входа.
+
+# If the browser did not come back to shellwing after you signed in, copy the address it shows and paste it here.
+t7822a154 = Если после входа браузер не вернулся в shellwing, скопируйте адрес, который он показывает, и вставьте его сюда.
+
+# Use it
+t1e77da81 = Использовать
 
 # git {version} is installed: Connect again.
 t92082827 = git { $version } установлен: подключитесь снова.
@@ -3202,6 +3220,9 @@ t4849994e = При синхронизации
 # With {shown}
 tabf6bc68 = С { $shown }
 
+# Sign in to iCloud again
+t1bb0a9e4 = Войти в iCloud снова
+
 # Show the recovery key
 t16f62979 = Показать ключ восстановления
 
@@ -3219,6 +3240,9 @@ tdfb04144 = S3-совместимое
 
 # shellwing server
 t5fee1d8d = Сервер shellwing
+
+# Sign in to iCloud
+tdce120f8 = Войти в iCloud
 
 # Use iCloud
 tffdd46ac = Использовать iCloud
@@ -3271,8 +3295,11 @@ t0b6ce2b1 = Папка только для shellwing в вашем OneDrive, App
 # A personal Microsoft account; work and school accounts are not supported yet. Not on the iPhone and iPad yet.
 t6236dbfc = Личная учётная запись Microsoft; рабочие и учебные учётные записи пока не поддерживаются. На iPhone и iPad пока нет.
 
-# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
-t0b506582 = Собственное хранилище shellwing в вашем iCloud: ваши Mac, iPhone и iPad с одним и тем же Apple ID синхронизируются там. shellwing не видит ничего другого в вашем iCloud, а то, что он там хранит, зашифровано. В Windows, Linux и Android используйте Google Drive.
+# shellwing's own storage in your iCloud, reached through Apple's web service: your Macs, iPhones and iPads signed in to the same Apple ID sync there too. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted.
+t7bc8c95e = Собственное хранилище shellwing в вашем iCloud, доступное через веб-сервис Apple: ваши Mac, iPhone и iPad с одним и тем же Apple ID тоже синхронизируются там. shellwing не видит ничего другого в вашем iCloud, а то, что он там хранит, зашифровано.
+
+# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. Windows and Linux reach it too, signing in in the browser.
+t2589344a = Собственное хранилище shellwing в вашем iCloud: ваши Mac, iPhone и iPad с одним и тем же Apple ID синхронизируются там. shellwing не видит ничего другого в вашем iCloud, а то, что он там хранит, зашифровано. Windows и Linux тоже могут к нему подключаться, со входом в браузере.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Сервер shellwing, который работает у вас или в вашей компании: вход выполняется в браузере. Данные хранятся зашифрованными, а ваших ключей у сервера нет.
@@ -4963,14 +4990,14 @@ ted2b04ee = Откройте shellwing на устройстве, синхрон
 # Sync with this folder
 t8eb0599a = Синхронизировать с этой папкой
 
+# Cannot keep the password: {e}
+tcf7fa2ce = Не удалось сохранить пароль: { $e }
+
 # it is still opening
 tdc19bf2a = оно ещё открывается
 
 # Cannot sync: the vault: {why}.
 tad5847da = Не удалось синхронизировать: хранилище: { $why }.
-
-# Cannot keep the password: {e}
-tcf7fa2ce = Не удалось сохранить пароль: { $e }
 
 # This vault synced with another Microsoft account here
 t2a5f6a77 = Это хранилище синхронизировалось здесь с другой учётной записью Microsoft
@@ -6246,6 +6273,9 @@ t97bef16c = Подключиться с парольной фразой
 
 # shellwing did not start.
 td364ab30 = shellwing не запустился.
+
+# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
+t0b506582 = Собственное хранилище shellwing в вашем iCloud: ваши Mac, iPhone и iPad с одним и тем же Apple ID синхронизируются там. shellwing не видит ничего другого в вашем iCloud, а то, что он там хранит, зашифровано. В Windows, Linux и Android используйте Google Drive.
 
 # A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t6ffb5a15 = Скрытая папка только для shellwing на Диске вашего аккаунта Google: каждое устройство входит с одним и тем же аккаунтом. shellwing больше ничего не видит на вашем Диске, а то, что он там хранит, зашифровано.

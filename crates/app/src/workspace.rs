@@ -3408,7 +3408,10 @@ impl Workspace {
             Some(Asking::JoinHow { place, passphrase }) => (
                 crate::syncing::describe(place),
                 *passphrase,
-                matches!(place, SyncPlace::GoogleDrive(_) | SyncPlace::OneDrive(_)),
+                matches!(
+                    place,
+                    SyncPlace::GoogleDrive(_) | SyncPlace::OneDrive(_) | SyncPlace::ICloud(_)
+                ),
             ),
             _ => return,
         };
@@ -3438,8 +3441,8 @@ impl Workspace {
             );
         }
         // Not wanted: what is there removed, for every device. Drive's
-        // folder is hidden, and OneDrive's is the app's own, so the app does
-        // it; elsewhere it is said how.
+        // folder is hidden, and OneDrive's folder and iCloud's zone are the
+        // app's own, so the app does it; elsewhere it is said how.
         if drive {
             entries.push(
                 Entry::new(
@@ -3579,6 +3582,25 @@ impl Workspace {
             }
         })
         .detach();
+    }
+
+    /// Signed in again to the place this vault syncs with (iCloud through
+    /// the web, whose sign-in Apple ended): its secret replaced, and a sync
+    /// now, which opens it anew.
+    pub fn signed_in_again(&mut self, secret: &str, cx: &mut Context<Self>) {
+        let Some(vault) = self.vault.ready() else {
+            return;
+        };
+        if let Err(e) = vault.set_device_secret(crate::syncing::PLACE_SECRET, Some(secret)) {
+            return self.say(
+                Notice::bad(tr!("Cannot keep the password: {e}", e = e.to_string())),
+                CONFIG_NOTICE,
+                cx,
+            );
+        }
+        self.sync_error = None;
+        self.sync.now();
+        self.say(tr!("Syncing…"), THEME_NOTICE, cx);
     }
 
     /// Saves the secret of a WebDAV server or S3 storage (from Settings ›

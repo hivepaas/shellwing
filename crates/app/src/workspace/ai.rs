@@ -252,6 +252,18 @@ impl Workspace {
     /// forward, and opens the host it was given, as at a start (not while
     /// locked: the lock comes forward alone).
     fn show_again(&mut self, args: Vec<String>, cx: &mut Context<Self>) {
+        // iCloud's sign-in coming back, to the sign-in that waits for it.
+        if let [address] = args.as_slice()
+            && shellwing_remote::icloud::web::is_callback(address)
+        {
+            if !shellwing_remote::icloud::web::deliver(address) {
+                eprintln!("iCloud's sign-in came back, but no sign-in waits for it");
+            }
+            return self.in_window(cx, |_, window, cx| {
+                window.activate_window();
+                cx.activate(true);
+            });
+        }
         let (spec, forwards) = crate::parse_args(args.into_iter()).unwrap_or_default();
         self.in_window(cx, move |ws, window, cx| {
             window.activate_window();
