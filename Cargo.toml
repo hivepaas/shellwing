@@ -22,6 +22,7 @@ shellwing-remote = { path = "crates/remote" }
 shellwing-presence = { path = "crates/presence" }
 shellwing-i18n = { path = "crates/i18n" }
 shellwing-update = { path = "crates/update" }
+shellwing-signed = { path = "crates/signed" }
 shellwing-spawn = { path = "crates/spawn" }
 shellwing-import = { path = "crates/import" }
 shellwing-cloudkit = { path = "crates/cloudkit" }

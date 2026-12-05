@@ -5539,6 +5539,9 @@ tad4e4b8f = Бастіон
 # Test
 t2ffcbe05 = Тест
 
+# This is not a valid shellwing license key.
+tb120175c = Це не дійсний ліцензійний ключ shellwing.
+
 # this device syncs with no shellwing server: connect one in Settings › Sync
 t10561845 = цей пристрій не синхронізується з жодним сервером shellwing: підключіть його в Налаштування › Синхронізація
 

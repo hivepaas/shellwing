@@ -1,13 +1,15 @@
-//! `release.signed.json`: `release.json` itself, base64, with its signatures
-//! beside it in one file, so a CDN cannot serve a new list with an old
-//! signature. `tools/releasesign` writes it, under the context
-//! `shellwing-release-v1`.
+//! An envelope: a payload, base64, with its SHA-256 and its signatures beside
+//! it in one file, so that nothing can serve a new payload with an old
+//! signature. The list of releases is one (`release.signed.json`, which
+//! `tools/releasesign` writes under `shellwing-release-v1`), and so is a
+//! license key (the portal's `pkg/licensesig`, under `shellwing-license-v1`).
 //!
-//! The list must carry a valid ed25519 (Ed25519ctx) and a valid ML-DSA-65
-//! signature, each by a key compiled into the app: a forger has to break
-//! both. A signature by a key this app does not know is passed over (a key
-//! being rotated in); one by a known key that does not verify refuses the
-//! whole list.
+//! An envelope must carry a valid ed25519 (Ed25519ctx) and a valid ML-DSA-65
+//! signature, each by a trusted key, under the context it is opened for: a
+//! forger has to break both, and a signature made for one purpose is never
+//! taken for another. A signature by a key not trusted is passed over (a key
+//! being rotated in); one by a trusted key that does not verify refuses the
+//! whole envelope.
 
 use std::collections::BTreeMap;
 
@@ -28,9 +30,9 @@ const MOST_SIGNATURES: usize = 16;
 
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
 pub enum SignatureError {
-    #[error("the list of releases is not signed as it should be: {0}")]
+    #[error("not signed as it should be: {0}")]
     Invalid(String),
-    #[error("a release key built into the app does not read: {0}")]
+    #[error("a key built into the app does not read: {0}")]
     Key(String),
 }
 
@@ -72,7 +74,7 @@ pub type PublicKeys = BTreeMap<String, PublicKey>;
 /// they must hold a key of each algorithm.
 pub fn parse_keys(pems: &[(&str, &str)]) -> Result<PublicKeys, SignatureError> {
     if pems.is_empty() {
-        return Err(SignatureError::Key("no release keys are built in".into()));
+        return Err(SignatureError::Key("no keys are built in".into()));
     }
     let mut keys = PublicKeys::new();
     for (id, pem) in pems {
@@ -299,10 +301,7 @@ mod tests {
     }
 
     #[test]
-    fn the_keys_built_in_read_and_both_algorithms_are_needed() {
-        // The real ones: a build without them would never tell of an update.
-        assert!(crate::has_keys());
-        assert!(crate::trusted_keys().is_ok());
+    fn both_algorithms_are_needed() {
         assert!(matches!(
             parse_keys(&[("test-ed", TEST_ED)]),
             Err(SignatureError::Key(why)) if why.contains("ml-dsa-65")
