@@ -18,9 +18,15 @@
 //! are one, as the worker's pairing look, folder check and sync are),
 //! however many folders the round lists: a round with nothing new costs
 //! that one call.
+//!
+//! **Told of changes.** The place asks iCloud to push a notice when the
+//! private database changes ([`CloudStore::watch`]); the app hands it to
+//! [`changed`], which wakes the sync and has it ask the feed again. Without
+//! one (no network then, a simulator) the minute's sync finds the changes.
 
 use std::collections::HashMap;
 use std::io;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
@@ -89,6 +95,38 @@ pub trait CloudStore: Send + Sync {
     fn save(&self, name: &str, data: &[u8], expect: &Expect) -> io::Result<Saved>;
     /// Removes the record; one already gone is fine.
     fn delete(&self, name: &str) -> io::Result<()>;
+    /// Asks iCloud to tell this device when the database changes: a silent
+    /// push, which the app hands to [`changed`]. Asked again until it works.
+    fn watch(&self) -> io::Result<()> {
+        Ok(())
+    }
+}
+
+/// iCloud's notices that the database changed, counted: a feed asked before
+/// the last one is not trusted to be fresh.
+static HEARD: AtomicU64 = AtomicU64::new(0);
+
+/// What a notice wakes: the sync worker.
+type Listener = Arc<dyn Fn() + Send + Sync>;
+
+static LISTENER: Mutex<Option<Listener>> = Mutex::new(None);
+
+/// iCloud told the app that the private database changed (a push of the
+/// subscription [`CloudStore::watch`] made): the next look asks the feed
+/// again, and the sync is woken.
+pub fn changed() {
+    HEARD.fetch_add(1, Ordering::SeqCst);
+    let listener = LISTENER.lock().ok().and_then(|l| l.clone());
+    if let Some(wake) = listener {
+        wake();
+    }
+}
+
+/// What [`changed`] wakes: the sync worker sets it.
+pub fn on_change(listener: Option<Listener>) {
+    if let Ok(mut l) = LISTENER.lock() {
+        *l = listener;
+    }
 }
 
 static PLATFORM: Mutex<Option<Arc<dyn CloudStore>>> = Mutex::new(None);
@@ -123,6 +161,10 @@ const ROUND: Duration = Duration::from_secs(5);
 struct State {
     /// Whose iCloud this is has been asked, once.
     checked: bool,
+    /// iCloud pushes this device a notice when the database changes.
+    watching: bool,
+    /// [`HEARD`] when the feed was last asked.
+    heard: u64,
     /// Where the feed goes on from; None: not listed yet.
     token: Option<Vec<u8>>,
     /// When the feed was last asked; None: ask it at the next look (a round
@@ -148,6 +190,8 @@ pub struct ICloud {
     /// One ask of the feed at a time: a sync reads several files at once
     /// ([`Backend::parallel`]), and they wait for the one ask.
     pulling: Mutex<()>,
+    /// iCloud's notices, counted: [`HEARD`], but in tests.
+    notices: &'static AtomicU64,
 }
 
 fn not_here() -> io::Error {
@@ -174,6 +218,7 @@ impl ICloud {
             account_id: account_id.to_string(),
             state: Mutex::new(State::default()),
             pulling: Mutex::new(()),
+            notices: &HEARD,
         }
     }
 
@@ -206,15 +251,31 @@ impl ICloud {
         Ok(())
     }
 
+    /// Has iCloud push a notice when the database changes, once it works.
+    /// Its failing costs nothing but those notices: the minute's sync looks
+    /// all the same.
+    fn watch(&self) {
+        if self.state().is_ok_and(|s| s.watching) {
+            return;
+        }
+        if self.store().and_then(|s| s.watch()).is_ok()
+            && let Ok(mut state) = self.state()
+        {
+            state.watching = true;
+        }
+    }
+
     /// Brings the files up to date: every record the first time, what
     /// changed since afterwards; nothing if the feed was asked in this round
     /// already.
     fn pull(&self) -> io::Result<()> {
         self.check_account()?;
+        self.watch();
         let _one = self.pulling.lock().map_err(poisoned)?;
+        let heard = self.notices.load(Ordering::SeqCst);
         let mut token = {
             let state = self.state()?;
-            if state.pulled.is_some_and(|at| at.elapsed() < FRESH) {
+            if state.heard == heard && state.pulled.is_some_and(|at| at.elapsed() < FRESH) {
                 return Ok(());
             }
             state.token.clone()
@@ -243,6 +304,7 @@ impl ICloud {
             token = Some(changes.token);
             if !changes.more {
                 state.pulled = Some(Instant::now());
+                state.heard = heard;
                 return Ok(());
             }
         }
@@ -321,7 +383,9 @@ impl Backend for ICloud {
     /// saved.
     fn refresh(&self) -> io::Result<()> {
         let mut state = self.state()?;
-        if state.pulled.is_some_and(|at| at.elapsed() >= ROUND) {
+        if state.heard != self.notices.load(Ordering::SeqCst)
+            || state.pulled.is_some_and(|at| at.elapsed() >= ROUND)
+        {
             state.pulled = None;
         }
         Ok(())

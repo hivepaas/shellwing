@@ -49,6 +49,8 @@ final class AppModel: ObservableObject {
             core = nil
             problem = "\(error)"
         }
+        // iCloud's pushes that the database changed sync through it.
+        CloudNotices.core = core
         language = languageInUse()
         syncHears.app = self
         core?.setSyncListener(listener: syncHears)

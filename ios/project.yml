@@ -51,6 +51,8 @@ targets:
         UIUserInterfaceStyle: Dark
         NSFaceIDUsageDescription: shellwing asks that it is you before it shows itself, when you set it to lock, and before it shows a secret, such as an environment's values.
         NSLocalNetworkUsageDescription: shellwing connects to servers on your network over SSH.
+        # iCloud's silent pushes when the vault changed on another device.
+        UIBackgroundModes: [remote-notification]
     # CloudKit: sync through the user's own private database
     # (docs/design/sync.md).
     entitlements:
@@ -61,6 +63,10 @@ targets:
         # Production in every build, debug too: the Mac app (Developer ID)
         # can only use Production, and the devices meet there.
         com.apple.developer.icloud-container-environment: Production
+        # The pushes of the CloudKit subscription (CloudNotices.swift).
+        # Development for builds Xcode signs; an App Store export turns it
+        # to production.
+        aps-environment: development
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hivepaas.shellwing

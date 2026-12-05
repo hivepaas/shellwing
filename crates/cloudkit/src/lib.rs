@@ -14,8 +14,12 @@ mod mac;
 pub use mac::{CONTAINER, MacCloudKit, entitled};
 
 /// The store to give [`shellwing_remote::icloud::set_platform_store`]: on a
-/// Mac build entitled to the container, else none.
+/// Mac build entitled to the container, else none. Called before the app
+/// runs: it readies the app for iCloud's pushes.
 #[cfg(target_os = "macos")]
 pub fn store() -> Option<std::sync::Arc<dyn shellwing_remote::icloud::CloudStore>> {
-    entitled().then(|| std::sync::Arc::new(MacCloudKit) as _)
+    entitled().then(|| {
+        mac::hear_pushes();
+        std::sync::Arc::new(MacCloudKit) as _
+    })
 }

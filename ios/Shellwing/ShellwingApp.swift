@@ -2,6 +2,8 @@ import SwiftUI
 
 @main
 struct ShellwingApp: App {
+    /// iCloud's silent pushes come to it.
+    @UIApplicationDelegateAdaptor(CloudNotices.self) private var notices
     @StateObject private var app = AppModel()
     @StateObject private var lock = AppLock()
     @Environment(\.scenePhase) private var phase

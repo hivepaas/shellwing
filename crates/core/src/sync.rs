@@ -297,6 +297,11 @@ impl SyncWorker {
         events: async_channel::Sender<SyncEvent>,
     ) -> SyncWorker {
         let (wake, woken) = mpsc::channel::<Cmd>();
+        // iCloud's notices that the database changed: a sync at once.
+        let waking = wake.clone();
+        shellwing_remote::icloud::on_change(Some(Arc::new(move || {
+            let _ = waking.send(Cmd::Sync);
+        })));
         let place: Arc<Mutex<Option<SyncPlace>>> = Arc::default();
         let watched = place.clone();
         let held: Arc<Mutex<BTreeSet<String>>> = Arc::default();
