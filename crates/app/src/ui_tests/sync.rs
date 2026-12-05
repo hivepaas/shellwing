@@ -257,7 +257,7 @@ scenario!(
 );
 
 scenario!(
-    /// Dropbox on the Sync page, beside OneDrive: a sign-in in the browser,
+    /// Dropbox on the Sync page, after iCloud: a sign-in in the browser,
     /// at Dropbox's, coming back to the port registered on the app; nothing
     /// to type. Cancel stops waiting.
     dropbox_signs_in_in_the_browser,
@@ -265,8 +265,8 @@ scenario!(
         ui.open();
         ui.wait_until("the vault to open", |ui| ui.vault().is_some());
         sync_page(ui);
-        // Google Drive, which UI tests see, OneDrive, Dropbox.
-        ui.click("sync-kind:2");
+        let _mine = dropbox_ports_to_myself();
+        ui.click(&dropbox_kind());
         assert!(ui.find("sync-field:Address").is_none(), "nothing to type");
         ui.click("sync-connect");
         let url = ui.opened_url().expect("the browser opened");
@@ -295,6 +295,7 @@ scenario!(
     /// in says so beside the button, and no browser opens.
     dropbox_says_when_its_ports_are_taken,
     |ui: &mut Ui| {
+        let _mine = dropbox_ports_to_myself();
         // Held here; one already held elsewhere is taken all the same.
         let _held: Vec<_> = [52819, 52820, 52821]
             .into_iter()
@@ -303,7 +304,7 @@ scenario!(
         ui.open();
         ui.wait_until("the vault to open", |ui| ui.vault().is_some());
         sync_page(ui);
-        ui.click("sync-kind:2");
+        ui.click(&dropbox_kind());
         ui.click("sync-connect");
         ui.wait_until("the reason beside the button", |ui| {
             ui.sync_problem().is_some_and(|p| {
@@ -327,8 +328,8 @@ scenario!(
         ui.open();
         ui.wait_until("the vault to open", |ui| ui.vault().is_some());
         sync_page(ui);
-        // After the other clouds: Google Drive, OneDrive, Dropbox, iCloud.
-        ui.click("sync-kind:3");
+        // After OneDrive: Google Drive, OneDrive, iCloud, then Dropbox.
+        ui.click("sync-kind:2");
         assert!(ui.find("sync-field:Address").is_none(), "nothing to type");
         assert!(ui.find("sync-connect").is_some());
         assert!(ui.find("sync-icloud-costs").is_some(), "what it asks, said");
@@ -1056,9 +1057,36 @@ scenario!(
     }
 );
 
-/// Git's pill on the Sync page: after Google Drive, OneDrive, Dropbox,
-/// iCloud where it goes through the web (Linux, Windows), a folder, WebDAV
-/// and S3.
+/// Dropbox's registered ports (52819 to 52821), to this scenario alone:
+/// scenarios run at once, each in a process of its own, and one holds
+/// them all. Port 52818 is the lock; held by something else for 30 s, the
+/// scenario goes on without it.
+fn dropbox_ports_to_myself() -> Option<std::net::TcpListener> {
+    let end = std::time::Instant::now() + std::time::Duration::from_secs(30);
+    loop {
+        if let Ok(lock) = std::net::TcpListener::bind(("127.0.0.1", 52818)) {
+            return Some(lock);
+        }
+        if std::time::Instant::now() > end {
+            return None;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+}
+
+/// Dropbox's pill on the Sync page: the last of the clouds, after Google
+/// Drive, OneDrive and iCloud where it goes through the web (Linux,
+/// Windows).
+fn dropbox_kind() -> String {
+    format!(
+        "sync-kind:{}",
+        2 + usize::from(crate::settings_view::icloud_through_the_web())
+    )
+}
+
+/// Git's pill on the Sync page: after Google Drive, OneDrive, iCloud where
+/// it goes through the web (Linux, Windows), Dropbox, a folder, WebDAV and
+/// S3.
 fn git_kind() -> String {
     format!(
         "sync-kind:{}",

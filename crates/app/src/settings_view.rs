@@ -2562,15 +2562,25 @@ impl SettingsView {
             .position(|(k, _)| *k != SyncKind::GoogleDrive)
             .unwrap_or(0);
         kinds.insert(at, (SyncKind::OneDrive, "OneDrive".to_string()));
-        kinds.insert(at + 1, (SyncKind::Dropbox, "Dropbox".to_string()));
         if icloud_through_the_web() {
-            // With the other clouds, after them: off Apple devices it asks
-            // more, which its own text says.
-            kinds.insert(at + 2, (SyncKind::ICloud, "iCloud".to_string()));
+            // With the other clouds, after OneDrive: off Apple devices it
+            // asks more, which its own text says.
+            kinds.insert(at + 1, (SyncKind::ICloud, "iCloud".to_string()));
         } else if icloud_offered() {
             // On a Mac, iCloud asks even less: nothing at all.
             kinds.insert(0, (SyncKind::ICloud, "iCloud".to_string()));
         }
+        // The last of the clouds, after iCloud.
+        let after = kinds
+            .iter()
+            .rposition(|(k, _)| {
+                matches!(
+                    k,
+                    SyncKind::GoogleDrive | SyncKind::OneDrive | SyncKind::ICloud
+                )
+            })
+            .map_or(0, |i| i + 1);
+        kinds.insert(after, (SyncKind::Dropbox, "Dropbox".to_string()));
         let pick = self.pills(
             "sync-kind",
             kinds,
