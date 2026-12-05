@@ -40,7 +40,9 @@ Each plan has everything of the one before it.
 says. Paddle takes 5% and $0.50 a payment: about 30% of a $1.99 month and 7.5%
 of a $19.99 year, so the year is the one shown first.
 
-**Open:** a trial. Proposed: 14 days of Plus, once per account, as packwing's.
+**A trial:** 14 days of Plus, once per account, started from the portal's
+account page, as packwing's. Its key says it is a trial, and Settings ›
+License shows *Trial, until …*; past it, Free.
 
 ## Where a limit applies
 
@@ -72,8 +74,17 @@ app:
 - **Bound to an account**, delivered as a **key** checked offline, under its
   own signing context, `shellwing-license-v1`, so that no other product's key
   can pass for it. The key pair is the one every product shares.
-- **Plans:** `plus` (a subscription, monthly or yearly), then `pro` and
-  `business` (by the seat), not sold until shellwing cloud opens.
+- **Plans**, named with the app first, since the portal sells several apps and
+  a plan's ID is the portal's alone (`pro` is packwing's and Tracewing's):
+  - `shellwing-plus`, "Plus": a subscription, monthly or yearly, and the
+    trial's plan;
+  - `shellwing-pro`, "Pro", and `shellwing-business`, "Business" (by the
+    seat), not sold until shellwing cloud opens.
+
+  Paddle's prices say `{"product": "shellwing", "plan": "shellwing-plus",
+  "period": "monthly"}` (or `"yearly"`), and the catalog's products carry the
+  app's name, "Shellwing Plus", so that a receipt says what was bought. The app
+  shows the plan's name alone.
 - **One key for every device** of the person: the desktop and Android. Keys are
   not counted per device.
 - A key carries its plan, who it is issued to, and when it ends; past its end
@@ -111,9 +122,8 @@ A page of its own, just before About, as packwing's:
 - **Without one:** the plans and their prices, *Buy* (shellwing.app/pricing,
   then the portal's checkout), and a field to paste a key, with *Activate*.
 - **Manage subscription** opens the portal's account page.
-- The key is kept in the vault, as the device's own, and does not sync: each
-  device takes it once. **Open:** whether it should sync, so that pasting it on
-  one device does for all.
+- The key is kept in the vault, as the device's own, and **does not sync**:
+  each device takes it once.
 
 Android has the same page under Settings, through the mobile crate. The iPhone
 app does not ship, and gets it with the rest when it does.
@@ -133,7 +143,8 @@ app does not ship, and gets it with the rest when it does.
 
 ## Order
 
-1. The portal: the `shellwing` product, its plans, the sandbox catalog.
+1. The portal: the `shellwing` product, its plans and trial, the sandbox
+   catalog.
 2. `crates/core`'s `license`: the check, the refresh, its tests with keys
    signed by the development pair.
 3. Settings › License on the desktop: paste, refresh, remove, buy.
