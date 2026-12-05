@@ -177,7 +177,7 @@ counter and the device id.
 | iCloud (CloudKit private database) | Apple devices | None: the system's Apple ID | Change tag (`ifServerRecordUnchanged`) | Low: designed below; iOS and macOS built |
 | Google Drive | Everyone | Sign in with Google | `If-Match` (Drive API v2); a new name is not guarded | Medium: OAuth app registered (Testing), backend designed below |
 | OneDrive | Everyone | Sign in with Microsoft | `If-Match` on the file's id; a new name is guarded too (`conflictBehavior=fail`) | Medium: built on the desktop, iOS and Android (personal accounts), below |
-| Dropbox | Everyone | Sign in with Dropbox | `update` by rev; a new name is guarded too (`mode: add`); a deleted file comes back | Medium: built on the desktop and Android (app in Development), below |
+| Dropbox | Everyone | Sign in with Dropbox | `update` by rev; a new name is guarded too (`mode: add`); a deleted file comes back | Medium: built on the desktop, iOS and Android (app in Development), below |
 | shellwing cloud | Paying users | Wing account sign-in | Full | High (server + portal) |
 | shellwing-server, self-hosted | Teams, self-hosters | URL + sign-in | Full | Shared with the cloud ([teams.md](teams.md)) |
 
@@ -250,7 +250,7 @@ Build order:
 3. Git, through the system's `git` (built: `crates/remote/src/git.rs`).
 4. A shellwing server (built, on the desktop). Then shellwing cloud and the portal.
 5. Google Drive (built, below), then OneDrive (built on the desktop, iOS and Android, below),
-   then Dropbox (built on the desktop and Android, below).
+   then Dropbox (built on the desktop, iOS and Android, below).
 
 **S3 and WebDAV as built.**
 
@@ -648,8 +648,8 @@ Not measured: the spike had a personal account only. Before offering them:
 
 ## Dropbox
 
-Built on the desktop and Android (`crates/remote/src/dropbox.rs`); iOS is
-still to come. A person picks *Dropbox*, signs in once on each device,
+Built on the desktop, Android, iPhone and iPad
+(`crates/remote/src/dropbox.rs`). A person picks *Dropbox*, signs in once on each device,
 and the vault syncs with nothing else to set up, as with Google Drive and
 OneDrive. It reaches people who keep their files in Dropbox on every system,
 the Android phone included, without its app or a folder picker.
@@ -785,9 +785,12 @@ Dropbox; there is no secret (PKCE).
   `com.hivepaas.shellwing://auth`, as for OneDrive (`onedrive::AppSignIn`'s
   redirect): registered on the app, and accepted by the authorize page
   (measured: no redirect error). PKCE as on the desktop, and the `state`
-  checked when the address comes back. Android is built
-  (`dropbox::AppSignIn`, the mobile crate's `DropboxSignIn`, the Custom Tab of
-  `SignInTab.kt`, shared with OneDrive: one sign-in waits at a time).
+  checked when the address comes back. Built: `dropbox::AppSignIn`, the
+  mobile crate's `DropboxSignIn`; on Android the Custom Tab of `SignInTab.kt`,
+  shared with OneDrive and a server (one sign-in waits at a time); on iOS
+  `SyncView.swift`, through SwiftUI's `webAuthenticationSession`. Joining a
+  vault there offers *Start over here* on every device, as Dropbox's app
+  folder is the app's own.
 - **Which account.** `users/get_current_account` (`account_info.read`)
   gives the `account_id`, which the place keeps, and the address to show.
   Signing in to another than this vault's last asks first, as for Drive.
@@ -827,8 +830,8 @@ need. Until measured, a team account is let in and its first sync watched.
    6.6 s, and a second device joined and synced in 7.3 s). Still to do: a
    first sync of a large vault, timed.
 3. The longpoll, so an open device takes a change in seconds.
-4. Android sign-in (built: Settings › Sync › Dropbox on the phone); then
-   iOS, the same redirect as OneDrive.
+4. Android, then iOS sign-in (built: Settings › Sync › Dropbox on the
+   phones), the same redirect as OneDrive.
 5. Production approval, before Dropbox is offered beyond the developers.
 
 ## iCloud

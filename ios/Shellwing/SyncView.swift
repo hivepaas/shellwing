@@ -245,7 +245,7 @@ private struct SetUpSyncView: View {
     let onStarted: (String) -> Void
 
     enum Kind: String, CaseIterable, Identifiable {
-        case icloud = "iCloud", googleDrive = "Drive", oneDrive = "OneDrive", server = "Server", webdav = "WebDAV", s3 = "S3", git = "Git", folder = "Folder"
+        case icloud = "iCloud", googleDrive = "Drive", oneDrive = "OneDrive", dropbox = "Dropbox", server = "Server", webdav = "WebDAV", s3 = "S3", git = "Git", folder = "Folder"
         var id: String { rawValue }
     }
 
@@ -256,6 +256,8 @@ private struct SetUpSyncView: View {
     @State private var anotherAccount: GoogleSignedIn?
     /// Signed in to another Microsoft account than this vault's before: to confirm.
     @State private var anotherMicrosoft: MicrosoftSignedIn?
+    /// Signed in to another Dropbox account than this vault's before: to confirm.
+    @State private var anotherDropbox: DropboxSignedIn?
     @State private var url = ""
     /// A shellwing server's address.
     @State private var server = ""
@@ -355,6 +357,23 @@ private struct SetUpSyncView: View {
                 ["account": signed.account.email]
             ))
         }
+        .confirmationDialog(
+            tr("This vault synced with another Dropbox account here"),
+            isPresented: Binding(
+                get: { anotherDropbox != nil },
+                set: { if !$0 { anotherDropbox = nil } }
+            ),
+            titleVisibility: .visible,
+            presenting: anotherDropbox
+        ) { signed in
+            Button(tr("Use {account}", ["account": signed.account.email])) { connect(signed) }
+            Button(tr("Cancel"), role: .cancel) {}
+        } message: { signed in
+            Text(tr(
+                "Your devices sync through one Dropbox account. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.",
+                ["account": signed.account.email]
+            ))
+        }
         .fileImporter(isPresented: $picking, allowedContentTypes: [.folder]) { result in
             switch result {
             case .success(let url):
@@ -400,7 +419,7 @@ private struct SetUpSyncView: View {
                 if let folder {
                     Text(folder).font(.system(size: 12, design: .monospaced)).foregroundStyle(Dusk.muted)
                 }
-            case .googleDrive, .oneDrive, .icloud:
+            case .googleDrive, .oneDrive, .dropbox, .icloud:
                 EmptyView()
             }
             if kind == .icloud {
@@ -409,6 +428,8 @@ private struct SetUpSyncView: View {
                 Button(tr("Sign in with Google")) { signInWithGoogle() }
             } else if kind == .oneDrive {
                 Button(tr("Sign in with Microsoft")) { signInWithMicrosoft() }
+            } else if kind == .dropbox {
+                Button(tr("Sign in with Dropbox")) { signInWithDropbox() }
             } else if kind == .server {
                 Button(tr("Sign in")) { signInToServer() }
                     .disabled(!ready)
@@ -461,8 +482,9 @@ private struct SetUpSyncView: View {
             .listRowBackground(Dusk.surface)
         }
         // Not wanted: what is there removed, for every device. Drive's
-        // folder and iCloud's zone are hidden, so the app does it; elsewhere
-        // it is said how.
+        // folder and iCloud's zone are hidden, OneDrive's and Dropbox's
+        // folders are the app's own, and a server's files are reached only
+        // through the app, so the app does it; elsewhere it is said how.
         Section {
             if Self.hidden(place) {
                 Text(tr("Delete the vault there, for every device, and sync this one instead."))
@@ -483,7 +505,7 @@ private struct SetUpSyncView: View {
     private static func hidden(_ place: Place) -> Bool {
         switch place {
         // A server's files are reached only through the app.
-        case .googleDrive, .iCloud, .oneDrive, .server: return true
+        case .googleDrive, .iCloud, .oneDrive, .dropbox, .server: return true
         default: return false
         }
     }
@@ -494,6 +516,7 @@ private struct SetUpSyncView: View {
         case .icloud: return "iCloud"
         case .googleDrive: return "Google Drive"
         case .oneDrive: return "OneDrive"
+        case .dropbox: return "Dropbox"
         case .server: return tr("shellwing server")
         case .webdav: return "WebDAV"
         case .s3: return tr("S3-compatible")
@@ -553,6 +576,8 @@ private struct SetUpSyncView: View {
         case .oneDrive:
             return tr("A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.")
                 + "\n\n" + tr("A personal Microsoft account; work and school accounts are not supported yet.")
+        case .dropbox:
+            return tr("A folder of shellwing's own in your Dropbox, Apps › shellwing: you sign in in the browser, on each device with the same Dropbox account. shellwing sees nothing else in your Dropbox, and what it keeps there is encrypted.")
         case .folder: return tr("A folder another device syncs in too, such as shellwing's in iCloud Drive.")
         case .git:
             return tr("A private repository on GitHub, GitLab, Gitea or your own server, by its https:// address, with a token that may push there (on GitHub, a fine-grained token with Contents: read and write). Each change is a commit. The token is kept in this phone's vault.")
@@ -562,7 +587,7 @@ private struct SetUpSyncView: View {
 
     private var ready: Bool {
         switch kind {
-        case .googleDrive, .oneDrive, .icloud: return true
+        case .googleDrive, .oneDrive, .dropbox, .icloud: return true
         case .server: return !server.trimmingCharacters(in: .whitespaces).isEmpty
         case .webdav: return !url.isEmpty
         case .git: return repository.hasPrefix("https://") && !token.isEmpty
@@ -588,6 +613,9 @@ private struct SetUpSyncView: View {
         case .oneDrive:
             // Whose OneDrive is known once signed in.
             return (.oneDrive(account: "", accountId: ""), nil)
+        case .dropbox:
+            // Whose Dropbox is known once signed in.
+            return (.dropbox(account: "", accountId: ""), nil)
         case .icloud:
             // Whose iCloud is asked when connecting.
             return (.iCloud(accountId: ""), nil)
@@ -723,6 +751,49 @@ private struct SetUpSyncView: View {
                 problem = "\(error)"
             }
         }
+    }
+
+    /// Signs in to Dropbox in the browser sheet, then connects to the
+    /// account's app folder (asked first if it is not this vault's of
+    /// before). Dropbox asks to allow the app at every sign-in.
+    private func signInWithDropbox() {
+        problem = nil
+        let signIn: DropboxSignIn
+        do {
+            signIn = try DropboxSignIn()
+        } catch {
+            problem = "\(error)"
+            return
+        }
+        guard let url = URL(string: signIn.url()) else { return }
+        busy = true
+        let core = app.core
+        Task {
+            do {
+                let back = try await webAuthenticationSession.authenticate(
+                    using: url,
+                    callbackURLScheme: signIn.scheme(),
+                    preferredBrowserSession: .shared
+                )
+                let signed = try await Task.detached { try signIn.finish(address: back.absoluteString) }.value
+                let before = core?.dropboxAccountBefore()
+                busy = false
+                if let before, before != signed.account.id {
+                    anotherDropbox = signed
+                } else {
+                    connect(signed)
+                }
+            } catch let e as ASWebAuthenticationSessionError where e.code == .canceledLogin {
+                busy = false
+            } catch {
+                busy = false
+                problem = "\(error)"
+            }
+        }
+    }
+
+    private func connect(_ signed: DropboxSignedIn) {
+        connect(.dropbox(account: signed.account.email, accountId: signed.account.id), secret: signed.refreshToken)
     }
 
     private func connect(_ signed: MicrosoftSignedIn) {
