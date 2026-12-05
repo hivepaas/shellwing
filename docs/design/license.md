@@ -98,7 +98,10 @@ server's the app.
 both reach it. It is packwing's `crates/license`, with shellwing's context:
 the portal's two signatures (Ed25519 and ML-DSA-65), the public keys built in,
 the development keys in debug builds only. It never asks a server whether a key
-is valid.
+is valid. A key is the same signed envelope as the list of releases, which
+`crates/signed` opens for both; its tests read keys the portal's own signer
+made (`crates/core/testdata/license`). A debug build can ask another portal,
+one signing with the development keys, with `SHELLWING_PORTAL`.
 
 **The refresh.** A monthly key ends with its month, so the app asks the portal
 for a newer one (`POST /api/licenses/refresh`, with the key) once a day and when

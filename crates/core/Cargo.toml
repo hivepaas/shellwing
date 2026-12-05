@@ -38,6 +38,11 @@ chrono = { version = "0.4", default-features = false, features = ["clock", "std"
 # Images for notes: read, scaled and written again (images.rs). GPUI takes in
 # the same crate with these formats and more, so the app grows by nothing.
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp", "tiff"] }
+# License keys (license.rs): their signatures, and asking the portal for a
+# newer one, on reqwest with rustls and ring as crates/remote has them.
+shellwing-signed.workspace = true
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
 
 # The free space where an AI's download goes (ai/transfers.rs).
 [target.'cfg(unix)'.dependencies]
@@ -48,7 +53,6 @@ nix = { version = "0.31", default-features = false, features = ["fs", "signal"] 
 russh.workspace = true
 # The tests against a real server (tests/shellwing_server.rs) play the browser.
 reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "json"] }
-rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
 
 [lints]
 workspace = true

@@ -5419,6 +5419,9 @@ tad4e4b8f = Bastión
 # Test
 t2ffcbe05 = Pruebas
 
+# This is not a valid shellwing license key.
+tb120175c = Esta no es una clave de licencia válida de shellwing.
+
 # this device syncs with no shellwing server: connect one in Settings › Sync
 t10561845 = este dispositivo no se sincroniza con ningún servidor shellwing: conecta uno en Ajustes › Sincronización
 

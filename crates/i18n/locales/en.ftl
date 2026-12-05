@@ -1967,6 +1967,7 @@ t53707c4e = Mail
 t64215c53 = Desktop
 tad4e4b8f = Bastion
 t2ffcbe05 = Test
+tb120175c = This is not a valid shellwing license key.
 t10561845 = this device syncs with no shellwing server: connect one in Settings › Sync
 t0ce953a7 = this device is not signed in to the server: connect again in Settings › Sync
 t444612de = every host

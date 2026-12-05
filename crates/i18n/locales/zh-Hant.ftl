@@ -5359,6 +5359,9 @@ tad4e4b8f = 跳板機
 # Test
 t2ffcbe05 = 測試
 
+# This is not a valid shellwing license key.
+tb120175c = 這不是有效的 shellwing 授權金鑰。
+
 # this device syncs with no shellwing server: connect one in Settings › Sync
 t10561845 = 此裝置未與任何 shellwing 伺服器同步：請在「設定 › 同步」中連線一個
 

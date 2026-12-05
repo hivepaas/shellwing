@@ -5419,6 +5419,9 @@ tad4e4b8f = Bastion
 # Test
 t2ffcbe05 = Test
 
+# This is not a valid shellwing license key.
+tb120175c = Ce n'est pas une clé de licence shellwing valide.
+
 # this device syncs with no shellwing server: connect one in Settings › Sync
 t10561845 = cet appareil ne se synchronise avec aucun serveur shellwing : connectez-en un dans Réglages › Synchronisation
 

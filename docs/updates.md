@@ -150,5 +150,7 @@ date.
 
 - `cd tools/releasesign && go test` checks the tool: what it signs verifies, one
   algorithm alone is refused, a key is never written over.
-- `cargo test -p shellwing-update` checks the app's side against a list the tool
-  signed (`crates/update/testdata/make.sh` makes it, with test keys thrown away).
+- `cargo test -p shellwing-signed -p shellwing-update` checks the app's side
+  against a list the tool signed (`crates/signed/testdata/make.sh` makes it, with
+  test keys thrown away). `crates/signed` opens the envelope, as it opens a
+  license key ([design/license.md](design/license.md)).
