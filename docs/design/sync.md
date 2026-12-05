@@ -760,14 +760,23 @@ every request.
     callback set as `localhost:8765/icloud` was sent to
     `http://localhost/icloud`, twice. Port 80 needs root on Linux.
   - `cloudkit-icloud.com.hivepaas.shellwing://`, a scheme of the app's own:
-    **used**.
+    **used**, as `cloudkit-icloud.com.hivepaas.shellwing://signed-in` (the
+    CloudKit Console refuses the scheme with nothing after it). Measured on
+    Linux (Chrome, 2026-12-05): Apple sends the browser there with
+    `?ckWebAuthToken=…&ckSession=…`; Chrome asks once whether to open
+    `xdg-open`, and the app on the right config has the token a moment
+    later.
     - Android: the sign-in opens in a Custom Tab, and an intent filter on
       the scheme brings the token back.
     - The desktop registers the scheme for the person when they sign in:
       on Windows under `HKCU\Software\Classes`; on Linux a `.desktop` file
       in `~/.local/share/applications` and `xdg-mime default`. The browser
       starts `shellwing <address>`, which hands it to the open app as any
-      second start does (one app per config, #299).
+      second start does (one app per config, #299). A directory
+      `$SHELLWING_CONFIG_DIR` chose goes in the Linux command
+      (`env SHELLWING_CONFIG_DIR=…`), as `shellwing mcp` is told it; not on
+      Windows, where setting it goes through `cmd` and the address's `&`
+      would break it: pasted there.
     - Where nothing answers the scheme (a browser that will not open it),
       the address the browser shows can be pasted into the app.
 - **Whose iCloud**: `public/users/caller` gives the user record name, the
@@ -775,7 +784,13 @@ every request.
 - **The API token** goes in every request's address and is no secret (web
   pages carry theirs); each environment has its own, in the source. The
   spike's, *shellwing spike (web services)* in Development, has its
-  callback on `localhost`: the scheme's replaces it.
+  callback on the scheme since the desktop's sign-in was built.
+- **Signed in again**: Apple ends a web sign-in now and then (421).
+  Settings › Sync then has *Sign in to iCloud again*, which replaces the
+  place's secret only (the same Apple ID, else refused) and syncs.
+- **Starting over**: the zone is the app's own and cannot be deleted by
+  hand off Apple devices, so joining offers *Start over here*, as for
+  Google Drive and OneDrive (on the Mac too).
 
 **What it costs, said when picking iCloud there:**
 
@@ -820,9 +835,11 @@ key or certificate of ours.
    1. A spike against CloudKit Web Services (done, 2026-12-05): measured as
       above; how long a token lasts, being measured.
    2. `WebStore`, with a fake CloudKit in the tests (a stale tag, a create
-      that exists, `TRY_AGAIN_LATER`, the token changing, 421, an asset);
-      the desktop's sign-in and the scheme on Linux and Windows; Settings ›
-      Sync › iCloud there, with what it costs.
+      that exists, `TRY_AGAIN_LATER`, the token changing, 421, an asset)
+      (built, #362); the desktop's sign-in and the scheme on Linux and
+      Windows; Settings › Sync › iCloud there, with what it costs (built;
+      run end to end on Linux: sign-in, starting over, a restart syncing
+      with the kept token).
    3. Android: the Custom Tab and the intent filter.
    4. Batched writes, for a first sync.
 

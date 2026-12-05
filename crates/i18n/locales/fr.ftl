@@ -2796,6 +2796,9 @@ td432914f = Coffre
 # AI
 t23d5135f = AI
 
+# Off Apple devices, iCloud asks more: you sign in to your Apple ID in the browser, with its password and code, and again whenever Apple ends the sign-in. It syncs slower than on a Mac or iPhone, and a first sync of a big vault takes minutes.
+t607f81d5 = Hors des appareils Apple, iCloud demande davantage : vous vous connectez à votre identifiant Apple dans le navigateur, avec son mot de passe et son code, puis à nouveau chaque fois qu'Apple met fin à la connexion. La synchronisation est plus lente que sur un Mac ou un iPhone, et la première d'un gros coffre prend plusieurs minutes.
+
 # Its password (an app password, where it has them)
 t22e462e2 = Son mot de passe (un mot de passe d'application, s'il en propose)
 
@@ -2816,6 +2819,9 @@ ta76cffea = aucun : git s'authentifie comme il le fait pour vous
 
 # any (Gitea: yours)
 t97f35ca8 = n'importe lequel (Gitea : le vôtre)
+
+# The address the browser shows
+te5cbb3fd = L'adresse qu'affiche le navigateur
 
 # choose a folder
 tcaf5dc69 = choisissez un dossier
@@ -2849,6 +2855,18 @@ t18df5c77 = Conserver les journaux ici
 
 # Cannot sign in: {e}
 tf98212fb = Connexion impossible : { $e }
+
+# That is another Apple ID than the one this vault syncs with: sign in with that one.
+t313429f3 = C'est un autre identifiant Apple que celui avec lequel ce coffre se synchronise : connectez-vous avec celui-là.
+
+# No iCloud sign-in in that: paste the whole address the browser shows after signing in.
+tbe35dd99 = Aucune connexion iCloud là-dedans : collez l'adresse complète qu'affiche le navigateur après la connexion.
+
+# If the browser did not come back to shellwing after you signed in, copy the address it shows and paste it here.
+t7822a154 = Si le navigateur n'est pas revenu à shellwing après votre connexion, copiez l'adresse qu'il affiche et collez-la ici.
+
+# Use it
+t1e77da81 = L'utiliser
 
 # git {version} is installed: Connect again.
 t92082827 = git { $version } est installé : cliquez de nouveau sur Se connecter.
@@ -3150,6 +3168,9 @@ t4849994e = Pendant la synchronisation
 # With {shown}
 tabf6bc68 = Avec { $shown }
 
+# Sign in to iCloud again
+t1bb0a9e4 = Se reconnecter à iCloud
+
 # Show the recovery key
 t16f62979 = Afficher la clé de récupération
 
@@ -3167,6 +3188,9 @@ tdfb04144 = Compatible S3
 
 # shellwing server
 t5fee1d8d = Serveur shellwing
+
+# Sign in to iCloud
+tdce120f8 = Se connecter à iCloud
 
 # Use iCloud
 tffdd46ac = Utiliser iCloud
@@ -3219,8 +3243,11 @@ t0b6ce2b1 = Un dossier propre à shellwing dans votre OneDrive, Apps › shellwi
 # A personal Microsoft account; work and school accounts are not supported yet. Not on the iPhone and iPad yet.
 t6236dbfc = Un compte Microsoft personnel ; les comptes professionnels et scolaires ne sont pas encore pris en charge. Pas encore sur iPhone et iPad.
 
-# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
-t0b506582 = Un espace propre à shellwing dans votre iCloud : vos Mac, iPhone et iPad connectés au même identifiant Apple s'y synchronisent. shellwing ne voit rien d'autre dans votre iCloud, et ce qu'il y garde est chiffré. Sous Windows, Linux et Android, utilisez Google Drive.
+# shellwing's own storage in your iCloud, reached through Apple's web service: your Macs, iPhones and iPads signed in to the same Apple ID sync there too. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted.
+t7bc8c95e = Un espace propre à shellwing dans votre iCloud, atteint par le service web d'Apple : vos Mac, iPhone et iPad connectés au même identifiant Apple s'y synchronisent aussi. shellwing ne voit rien d'autre dans votre iCloud, et ce qu'il y garde est chiffré.
+
+# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. Windows and Linux reach it too, signing in in the browser.
+t2589344a = Un espace propre à shellwing dans votre iCloud : vos Mac, iPhone et iPad connectés au même identifiant Apple s'y synchronisent. shellwing ne voit rien d'autre dans votre iCloud, et ce qu'il y garde est chiffré. Windows et Linux l'atteignent aussi, avec une connexion dans le navigateur.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Un serveur shellwing géré par vous ou votre entreprise : vous vous connectez dans le navigateur. Il garde vos données chiffrées et n’a jamais vos clés.
@@ -4851,14 +4878,14 @@ ted2b04ee = Ouvrez shellwing sur un appareil qui synchronise ce dossier : il dem
 # Sync with this folder
 t8eb0599a = Synchroniser avec ce dossier
 
+# Cannot keep the password: {e}
+tcf7fa2ce = Impossible de conserver le mot de passe : { $e }
+
 # it is still opening
 tdc19bf2a = il est encore en cours d'ouverture
 
 # Cannot sync: the vault: {why}.
 tad5847da = Synchronisation impossible : le coffre : { $why }.
-
-# Cannot keep the password: {e}
-tcf7fa2ce = Impossible de conserver le mot de passe : { $e }
 
 # This vault synced with another Microsoft account here
 t2a5f6a77 = Ce coffre se synchronisait ici avec un autre compte Microsoft
@@ -6112,6 +6139,9 @@ t97bef16c = Rejoindre avec la phrase secrète
 
 # shellwing did not start.
 td364ab30 = shellwing n'a pas démarré.
+
+# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
+t0b506582 = Un espace propre à shellwing dans votre iCloud : vos Mac, iPhone et iPad connectés au même identifiant Apple s'y synchronisent. shellwing ne voit rien d'autre dans votre iCloud, et ce qu'il y garde est chiffré. Sous Windows, Linux et Android, utilisez Google Drive.
 
 # A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t6ffb5a15 = Un dossier caché propre à shellwing dans le Drive de votre compte Google : chaque appareil se connecte avec le même compte. shellwing ne voit rien d’autre dans votre Drive, et ce qu’il y garde est chiffré.

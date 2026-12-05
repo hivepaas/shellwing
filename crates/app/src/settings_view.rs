@@ -193,6 +193,9 @@ struct SyncForm {
     server: [Entity<TextInput>; 1],
     /// Waiting for the browser to sign in to the server: setting it calls that off.
     signing_in: Option<Arc<AtomicBool>>,
+    /// The address iCloud's sign-in came back to, pasted where the browser
+    /// did not open the app with it.
+    icloud_address: Entity<TextInput>,
     /// What is missing, after Connect.
     problem: Option<String>,
     /// Why git cannot be used here, after Connect, with how to install it.
@@ -214,9 +217,33 @@ enum SyncKind {
 }
 
 /// Whether iCloud is offered: a Mac build signed with the container's
-/// entitlement.
+/// entitlement, or Windows and Linux, through the web.
 fn icloud_offered() -> bool {
-    shellwing_remote::icloud::offered()
+    shellwing_remote::icloud::offered() || icloud_through_the_web()
+}
+
+/// Whether iCloud is reached through the web here, signing in in the
+/// browser (docs/design/sync.md): where the system does not reach it, and
+/// the address the sign-in comes back to opens this app.
+fn icloud_through_the_web() -> bool {
+    !shellwing_remote::icloud::offered()
+        && cfg!(any(
+            target_os = "linux",
+            target_os = "windows",
+            target_os = "freebsd"
+        ))
+        && shellwing_remote::icloud::web::offered()
+}
+
+/// What iCloud asks off Apple devices, said where it is picked.
+fn icloud_costs() -> gpui::Div {
+    div()
+        .debug_selector(|| "sync-icloud-costs".into())
+        .text_size(ui(12.5))
+        .text_color(rgb(colors().warn_text))
+        .child(tr!(
+            "Off Apple devices, iCloud asks more: you sign in to your Apple ID in the browser, with its password and code, and again whenever Apple ends the sign-in. It syncs slower than on a Mac or iPhone, and a first sync of a big vault takes minutes."
+        ))
 }
 
 /// Whether Google Drive is offered: a build that can sign in to Google (UI
@@ -316,6 +343,7 @@ impl SyncForm {
                 cx,
             )],
             signing_in: None,
+            icloud_address: field(|| tr!("The address the browser shows"), "", true, cx),
             problem: None,
             no_git: None,
             installing: false,
@@ -646,6 +674,10 @@ impl SettingsView {
                 self.sync_form.problem = None;
                 self.sign_in_to_microsoft(window, cx);
             }
+            Ok((SyncPlace::ICloud(_), _)) if icloud_through_the_web() => {
+                self.sync_form.problem = None;
+                self.sign_in_to_icloud(None, window, cx);
+            }
             Ok((SyncPlace::ICloud(_), _)) => {
                 self.sync_form.problem = None;
                 self.use_icloud(window, cx);
@@ -846,6 +878,127 @@ impl SettingsView {
             });
         })
         .detach();
+    }
+
+    /// Signs in to iCloud in the browser, which comes back to this app
+    /// through its scheme (or the address is pasted), then starts syncing
+    /// with the app's zone there. The token it gives this device is the
+    /// place's secret. `again`: the account this vault syncs with already,
+    /// whose sign-in Apple ended: only its secret is replaced.
+    fn sign_in_to_icloud(
+        &mut self,
+        again: Option<String>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let cancel = Arc::new(AtomicBool::new(false));
+        self.sync_form.signing_in = Some(cancel.clone());
+        self.sync_form.problem = None;
+        self.sync_form
+            .icloud_address
+            .update(cx, |i, cx| i.set_text("", 0..0, cx));
+        cx.notify();
+        // A thread of its own: it may wait for minutes, on a person.
+        let (to_open, opening) = async_channel::bounded(1);
+        let (answer, answered) = async_channel::bounded(1);
+        std::thread::spawn(move || {
+            // Unregistered, the address is pasted all the same.
+            if let Err(e) = crate::url_scheme::register() {
+                eprintln!("iCloud's sign-in cannot come back by itself: {e}");
+            }
+            let done = shellwing_remote::icloud::web::SignIn::begin().and_then(|sign_in| {
+                let _ = to_open.send_blocking(sign_in.browser_url().to_string());
+                sign_in.wait(&cancel)
+            });
+            let _ = answer.send_blocking(done);
+        });
+        cx.spawn_in(window, async move |this, cx| {
+            if let Ok(url) = opening.recv().await {
+                let _ = this.update(cx, |_, cx| cx.open_url(&url));
+            }
+            let Ok(done) = answered.recv().await else {
+                return;
+            };
+            let _ = this.update_in(cx, |v, window, cx| {
+                v.sync_form.signing_in = None;
+                match done {
+                    Ok((_, account_id)) if again.as_ref().is_some_and(|a| *a != account_id) => {
+                        v.sync_form.problem = Some(tr!(
+                            "That is another Apple ID than the one this vault syncs with: sign in with that one."
+                        ));
+                    }
+                    Ok((token, _)) if again.is_some() => {
+                        let _ = v
+                            .workspace
+                            .update(cx, |ws, cx| ws.signed_in_again(&token, cx));
+                    }
+                    Ok((token, account_id)) => {
+                        let place = SyncPlace::ICloud(ICloudSync { account_id });
+                        let _ = v
+                            .workspace
+                            .update(cx, |ws, cx| ws.connect_sync(place, Some(token), window, cx));
+                    }
+                    Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
+                    Err(e) => {
+                        v.sync_form.problem = Some(tr!("Cannot sign in: {e}", e = e.to_string()));
+                    }
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    /// The address iCloud's sign-in came back to, pasted: to the sign-in
+    /// waiting for it.
+    fn use_icloud_address(&mut self, cx: &mut Context<Self>) {
+        let pasted = self.sync_form.icloud_address.read(cx).text().to_string();
+        if shellwing_remote::icloud::web::deliver(&pasted) {
+            self.sync_form.problem = None;
+        } else {
+            self.sync_form.problem = Some(tr!(
+                "No iCloud sign-in in that: paste the whole address the browser shows after signing in."
+            ));
+        }
+        cx.notify();
+    }
+
+    /// While signing in to iCloud through the web: where the address the
+    /// browser came back to can be pasted.
+    fn icloud_paste(&self, cx: &mut Context<Self>) -> gpui::Div {
+        let input = self.sync_form.icloud_address.clone();
+        div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .child(label(&tr!(
+                "If the browser did not come back to shellwing after you signed in, copy the address it shows and paste it here."
+            )))
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    .child(
+                        div()
+                            .debug_selector(|| "sync-icloud-address".into())
+                            .w(px(380.))
+                            .h(px(30.))
+                            .px(px(10.))
+                            .flex()
+                            .items_center()
+                            .rounded(px(6.))
+                            .border_1()
+                            .border_color(rgb(colors().field_edge))
+                            .bg(rgb(colors().page))
+                            .text_size(ui(13.))
+                            .child(input),
+                    )
+                    .child(
+                        small_button("sync-icloud-use-address", &tr!("Use it"))
+                            .on_click(cx.listener(|v, _, _, cx| v.use_icloud_address(cx))),
+                    ),
+            )
     }
 
     /// Stops waiting for the browser.
@@ -2244,6 +2397,12 @@ impl SettingsView {
             Box::new(cx.listener(|v, _, w, cx| v.run(Action::SyncNow, w, cx))),
             Box::new(cx.listener(|v, _, w, cx| v.run(Action::UnlockVault, w, cx))),
         );
+        // Apple ends a sign-in from the web now and then: a new one, here.
+        let icloud_again = match p {
+            SyncPlace::ICloud(c) if icloud_through_the_web() => Some(c.account_id.clone()),
+            _ => None,
+        };
+        let signing_in = self.sync_form.signing_in.is_some();
         let place = div()
             .flex()
             .flex_wrap()
@@ -2259,6 +2418,18 @@ impl SettingsView {
                     .text_size(ui(13.))
                     .child(tr!("With {shown}", shown = shown)),
             )
+            .when_some(icloud_again.clone(), |d, account_id| {
+                d.child(if signing_in {
+                    small_button("sync-cancel-sign-in", &tr!("Cancel"))
+                        .on_click(cx.listener(|v, _, _, cx| v.cancel_sign_in(cx)))
+                } else {
+                    small_button("sync-icloud-again", &tr!("Sign in to iCloud again")).on_click(
+                        cx.listener(move |v, _, w, cx| {
+                            v.sign_in_to_icloud(Some(account_id.clone()), w, cx)
+                        }),
+                    )
+                })
+            })
             .child(
                 small_button("sync-key", &tr!("Show the recovery key"))
                     .on_click(cx.listener(|v, _, w, cx| v.run(Action::ShowRecoveryKey, w, cx))),
@@ -2287,6 +2458,24 @@ impl SettingsView {
                     .flex()
                     .flex_col()
                     .child(place)
+                    .when(icloud_again.is_some() && signing_in, |d| {
+                        d.child(div().pt(px(8.)).child(self.icloud_paste(cx)))
+                    })
+                    .when_some(
+                        self.sync_form
+                            .problem
+                            .clone()
+                            .filter(|_| icloud_again.is_some()),
+                        |d, p| {
+                            d.child(
+                                div()
+                                    .pt(px(8.))
+                                    .text_size(ui(12.5))
+                                    .text_color(rgb(colors().bad))
+                                    .child(p),
+                            )
+                        },
+                    )
                     .child(div().pt(px(8.)).child(local)),
             )
             .child(heading(&tr!("Options")).pt(px(6.)))
@@ -2316,7 +2505,10 @@ impl SettingsView {
             .position(|(k, _)| *k != SyncKind::GoogleDrive)
             .unwrap_or(0);
         kinds.insert(at, (SyncKind::OneDrive, "OneDrive".to_string()));
-        if icloud_offered() {
+        if icloud_through_the_web() {
+            // Last: off Apple devices it asks the most, and most often.
+            kinds.push((SyncKind::ICloud, "iCloud".to_string()));
+        } else if icloud_offered() {
             // On a Mac, iCloud asks even less: nothing at all.
             kinds.insert(0, (SyncKind::ICloud, "iCloud".to_string()));
         }
@@ -2353,6 +2545,10 @@ impl SettingsView {
         let connect = match form.signing_in {
             Some(_) => small_button("sync-cancel-sign-in", &tr!("Cancel"))
                 .on_click(cx.listener(|v, _, _, cx| v.cancel_sign_in(cx))),
+            None if form.kind == SyncKind::ICloud && icloud_through_the_web() => {
+                small_button("sync-connect", &tr!("Sign in to iCloud"))
+                    .on_click(cx.listener(|v, _, w, cx| v.connect_sync(w, cx)))
+            }
             None if form.kind == SyncKind::ICloud => {
                 small_button("sync-connect", &tr!("Use iCloud"))
                     .on_click(cx.listener(|v, _, w, cx| v.connect_sync(w, cx)))
@@ -2412,11 +2608,17 @@ impl SettingsView {
                 .gap(px(10.))
                 .child(label(&tr!("A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.")))
                 .child(label(&tr!("A personal Microsoft account; work and school accounts are not supported yet. Not on the iPhone and iPad yet."))),
+            SyncKind::ICloud if icloud_through_the_web() => div()
+                .flex()
+                .flex_col()
+                .gap(px(10.))
+                .child(label(&tr!("shellwing's own storage in your iCloud, reached through Apple's web service: your Macs, iPhones and iPads signed in to the same Apple ID sync there too. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted.")))
+                .child(icloud_costs()),
             SyncKind::ICloud => div()
                 .flex()
                 .flex_col()
                 .gap(px(10.))
-                .child(label(&tr!("shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive."))),
+                .child(label(&tr!("shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. Windows and Linux reach it too, signing in in the browser."))),
             SyncKind::Server => div()
                 .flex()
                 .flex_col()
@@ -2471,6 +2673,10 @@ impl SettingsView {
                         .when_some(form.problem.clone(), |d, p| {
                             d.child(div().text_size(ui(12.5)).text_color(rgb(colors().bad)).child(p))
                         }),
+                )
+                .when(
+                    form.signing_in.is_some() && form.kind == SyncKind::ICloud && icloud_through_the_web(),
+                    |d| d.child(self.icloud_paste(cx)),
                 )
             })
     }

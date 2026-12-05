@@ -2796,6 +2796,9 @@ td432914f = Kasa
 # AI
 t23d5135f = AI
 
+# Off Apple devices, iCloud asks more: you sign in to your Apple ID in the browser, with its password and code, and again whenever Apple ends the sign-in. It syncs slower than on a Mac or iPhone, and a first sync of a big vault takes minutes.
+t607f81d5 = Apple aygıtları dışında iCloud daha fazlasını ister: tarayıcıda Apple Kimliğinizle, parolası ve koduyla oturum açarsınız; Apple oturumu her sonlandırdığında yeniden. Mac veya iPhone'dakinden daha yavaş eşitler ve büyük bir kasanın ilk eşitlemesi dakikalar sürer.
+
 # Its password (an app password, where it has them)
 t22e462e2 = Parolası (varsa bir uygulama parolası)
 
@@ -2816,6 +2819,9 @@ ta76cffea = yok: git, sizin için yaptığı gibi giriş yapar
 
 # any (Gitea: yours)
 t97f35ca8 = herhangi biri (Gitea: sizinki)
+
+# The address the browser shows
+te5cbb3fd = Tarayıcının gösterdiği adres
 
 # choose a folder
 tcaf5dc69 = bir klasör seçin
@@ -2849,6 +2855,18 @@ t18df5c77 = Günlükleri burada tut
 
 # Cannot sign in: {e}
 tf98212fb = Oturum açılamıyor: { $e }
+
+# That is another Apple ID than the one this vault syncs with: sign in with that one.
+t313429f3 = Bu, bu kasanın eşitlendiği Apple Kimliğinden farklı bir kimlik: o kimlikle oturum açın.
+
+# No iCloud sign-in in that: paste the whole address the browser shows after signing in.
+tbe35dd99 = Bunda bir iCloud oturumu yok: oturum açtıktan sonra tarayıcının gösterdiği adresin tamamını yapıştırın.
+
+# If the browser did not come back to shellwing after you signed in, copy the address it shows and paste it here.
+t7822a154 = Oturum açtıktan sonra tarayıcı shellwing'e dönmediyse, gösterdiği adresi kopyalayıp buraya yapıştırın.
+
+# Use it
+t1e77da81 = Kullan
 
 # git {version} is installed: Connect again.
 t92082827 = git { $version } kuruldu: tekrar Bağlan'a tıklayın.
@@ -3150,6 +3168,9 @@ t4849994e = Ne zaman eşitlenir
 # With {shown}
 tabf6bc68 = { $shown } ile
 
+# Sign in to iCloud again
+t1bb0a9e4 = iCloud'da yeniden oturum aç
+
 # Show the recovery key
 t16f62979 = Kurtarma anahtarını göster
 
@@ -3167,6 +3188,9 @@ tdfb04144 = S3 uyumlu
 
 # shellwing server
 t5fee1d8d = shellwing sunucusu
+
+# Sign in to iCloud
+tdce120f8 = iCloud'da oturum aç
 
 # Use iCloud
 tffdd46ac = iCloud'u kullan
@@ -3219,8 +3243,11 @@ t0b6ce2b1 = OneDrive'ınızda yalnızca shellwing'e ait bir klasör, Apps › sh
 # A personal Microsoft account; work and school accounts are not supported yet. Not on the iPhone and iPad yet.
 t6236dbfc = Kişisel bir Microsoft hesabı; iş ve okul hesapları henüz desteklenmiyor. iPhone ve iPad'de henüz yok.
 
-# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
-t0b506582 = iCloud'unuzda shellwing'e ait bir alan: aynı Apple Kimliği ile oturum açmış Mac, iPhone ve iPad'leriniz orada eşitlenir. shellwing iCloud'unuzda başka bir şey görmez ve orada tuttukları şifrelidir. Windows, Linux ve Android'de Google Drive kullanın.
+# shellwing's own storage in your iCloud, reached through Apple's web service: your Macs, iPhones and iPads signed in to the same Apple ID sync there too. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted.
+t7bc8c95e = iCloud'unuzda shellwing'e ait bir alan, Apple'ın web hizmeti üzerinden erişilir: aynı Apple Kimliği ile oturum açmış Mac, iPhone ve iPad'leriniz de orada eşitlenir. shellwing iCloud'unuzda başka bir şey görmez ve orada tuttukları şifrelidir.
+
+# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. Windows and Linux reach it too, signing in in the browser.
+t2589344a = iCloud'unuzda shellwing'e ait bir alan: aynı Apple Kimliği ile oturum açmış Mac, iPhone ve iPad'leriniz orada eşitlenir. shellwing iCloud'unuzda başka bir şey görmez ve orada tuttukları şifrelidir. Windows ve Linux da tarayıcıda oturum açarak ona erişebilir.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Sizin veya şirketinizin çalıştırdığı bir shellwing sunucusu: tarayıcıda oturum açarsınız. Verilerinizi şifreli tutar ve anahtarlarınıza asla sahip olmaz.
@@ -4851,14 +4878,14 @@ ted2b04ee = Bu klasörü eşitleyen bir cihazda shellwing'i açın: bu cihazın 
 # Sync with this folder
 t8eb0599a = Bu klasörle eşitle
 
+# Cannot keep the password: {e}
+tcf7fa2ce = Parola saklanamıyor: { $e }
+
 # it is still opening
 tdc19bf2a = hâlâ açılıyor
 
 # Cannot sync: the vault: {why}.
 tad5847da = Eşitlenemiyor: kasa: { $why }.
-
-# Cannot keep the password: {e}
-tcf7fa2ce = Parola saklanamıyor: { $e }
 
 # This vault synced with another Microsoft account here
 t2a5f6a77 = Bu kasa burada başka bir Microsoft hesabıyla eşitleniyordu
@@ -6112,6 +6139,9 @@ t97bef16c = Parola ifadesiyle katıl
 
 # shellwing did not start.
 td364ab30 = shellwing başlamadı.
+
+# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
+t0b506582 = iCloud'unuzda shellwing'e ait bir alan: aynı Apple Kimliği ile oturum açmış Mac, iPhone ve iPad'leriniz orada eşitlenir. shellwing iCloud'unuzda başka bir şey görmez ve orada tuttukları şifrelidir. Windows, Linux ve Android'de Google Drive kullanın.
 
 # A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t6ffb5a15 = Google hesabınızın Drive'ında yalnızca shellwing'e ait gizli bir klasör: her cihaz aynı hesapla oturum açar. shellwing Drive'ınızdaki başka hiçbir şeyi görmez ve orada tuttukları şifrelidir.

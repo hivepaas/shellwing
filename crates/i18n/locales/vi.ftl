@@ -2743,6 +2743,9 @@ td432914f = Kho
 # AI
 t23d5135f = AI
 
+# Off Apple devices, iCloud asks more: you sign in to your Apple ID in the browser, with its password and code, and again whenever Apple ends the sign-in. It syncs slower than on a Mac or iPhone, and a first sync of a big vault takes minutes.
+t607f81d5 = Ngoài thiết bị Apple, iCloud đòi hỏi nhiều hơn: bạn đăng nhập Apple ID trong trình duyệt, với mật khẩu và mã, và đăng nhập lại mỗi khi Apple kết thúc phiên đăng nhập. Đồng bộ chậm hơn trên Mac hay iPhone, và lần đồng bộ đầu tiên của một kho lớn mất vài phút.
+
 # Its password (an app password, where it has them)
 t22e462e2 = Mật khẩu của nó (mật khẩu ứng dụng, nếu dịch vụ có)
 
@@ -2763,6 +2766,9 @@ ta76cffea = để trống: git đăng nhập như với bạn
 
 # any (Gitea: yours)
 t97f35ca8 = tuỳ ý (Gitea: tên của bạn)
+
+# The address the browser shows
+te5cbb3fd = Địa chỉ trình duyệt đang hiện
 
 # choose a folder
 tcaf5dc69 = chọn một thư mục
@@ -2796,6 +2802,18 @@ t18df5c77 = Lưu nhật ký ở đây
 
 # Cannot sign in: {e}
 tf98212fb = Không thể đăng nhập: { $e }
+
+# That is another Apple ID than the one this vault syncs with: sign in with that one.
+t313429f3 = Đó là một Apple ID khác với Apple ID mà kho này đang đồng bộ: hãy đăng nhập bằng Apple ID đó.
+
+# No iCloud sign-in in that: paste the whole address the browser shows after signing in.
+tbe35dd99 = Không có phiên đăng nhập iCloud nào trong đó: hãy dán toàn bộ địa chỉ trình duyệt hiện sau khi đăng nhập.
+
+# If the browser did not come back to shellwing after you signed in, copy the address it shows and paste it here.
+t7822a154 = Nếu trình duyệt không quay lại shellwing sau khi bạn đăng nhập, hãy chép địa chỉ nó đang hiện và dán vào đây.
+
+# Use it
+t1e77da81 = Dùng
 
 # git {version} is installed: Connect again.
 t92082827 = Đã cài git { $version }: hãy Kết nối lại.
@@ -3097,6 +3115,9 @@ t4849994e = Khi đồng bộ
 # With {shown}
 tabf6bc68 = Với { $shown }
 
+# Sign in to iCloud again
+t1bb0a9e4 = Đăng nhập lại iCloud
+
 # Show the recovery key
 t16f62979 = Hiện khoá khôi phục
 
@@ -3114,6 +3135,9 @@ tdfb04144 = Tương thích S3
 
 # shellwing server
 t5fee1d8d = Máy chủ shellwing
+
+# Sign in to iCloud
+tdce120f8 = Đăng nhập iCloud
 
 # Use iCloud
 tffdd46ac = Dùng iCloud
@@ -3166,8 +3190,11 @@ t0b6ce2b1 = Một thư mục riêng của shellwing trong OneDrive của bạn, 
 # A personal Microsoft account; work and school accounts are not supported yet. Not on the iPhone and iPad yet.
 t6236dbfc = Một tài khoản Microsoft cá nhân; tài khoản công việc và trường học chưa được hỗ trợ. Chưa có trên iPhone và iPad.
 
-# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
-t0b506582 = Một vùng lưu trữ riêng của shellwing trong iCloud của bạn: các máy Mac, iPhone và iPad đăng nhập cùng một Apple ID sẽ sync ở đó. shellwing không thấy gì khác trong iCloud của bạn, và những gì nó giữ ở đó đều được mã hoá. Trên Windows, Linux và Android, hãy dùng Google Drive.
+# shellwing's own storage in your iCloud, reached through Apple's web service: your Macs, iPhones and iPads signed in to the same Apple ID sync there too. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted.
+t7bc8c95e = Một vùng lưu trữ riêng của shellwing trong iCloud của bạn, truy cập qua dịch vụ web của Apple: các máy Mac, iPhone và iPad đăng nhập cùng một Apple ID cũng đồng bộ ở đó. shellwing không thấy gì khác trong iCloud của bạn, và những gì nó giữ ở đó đều được mã hoá.
+
+# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. Windows and Linux reach it too, signing in in the browser.
+t2589344a = Một vùng lưu trữ riêng của shellwing trong iCloud của bạn: các máy Mac, iPhone và iPad đăng nhập cùng một Apple ID sẽ đồng bộ ở đó. shellwing không thấy gì khác trong iCloud của bạn, và những gì nó giữ ở đó đều được mã hoá. Windows và Linux cũng truy cập được, bằng cách đăng nhập trong trình duyệt.
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Máy chủ shellwing do bạn hoặc công ty bạn vận hành: bạn đăng nhập trong trình duyệt. Máy chủ giữ dữ liệu của bạn ở dạng mã hóa và không bao giờ có khóa của bạn.
@@ -4720,14 +4747,14 @@ ted2b04ee = Mở shellwing trên một thiết bị đồng bộ thư mục này
 # Sync with this folder
 t8eb0599a = Đồng bộ với thư mục này
 
+# Cannot keep the password: {e}
+tcf7fa2ce = Không giữ được mật khẩu: { $e }
+
 # it is still opening
 tdc19bf2a = nó vẫn đang mở
 
 # Cannot sync: the vault: {why}.
 tad5847da = Không đồng bộ được: kho: { $why }.
-
-# Cannot keep the password: {e}
-tcf7fa2ce = Không giữ được mật khẩu: { $e }
 
 # This vault synced with another Microsoft account here
 t2a5f6a77 = Kho này từng đồng bộ ở đây với một tài khoản Microsoft khác
@@ -5958,6 +5985,9 @@ t97bef16c = Tham gia bằng cụm mật khẩu
 
 # shellwing did not start.
 td364ab30 = shellwing không khởi động được.
+
+# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
+t0b506582 = Một vùng lưu trữ riêng của shellwing trong iCloud của bạn: các máy Mac, iPhone và iPad đăng nhập cùng một Apple ID sẽ sync ở đó. shellwing không thấy gì khác trong iCloud của bạn, và những gì nó giữ ở đó đều được mã hoá. Trên Windows, Linux và Android, hãy dùng Google Drive.
 
 # A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t6ffb5a15 = Một thư mục ẩn riêng của shellwing trong Drive của tài khoản Google của bạn: mọi thiết bị đều đăng nhập bằng cùng một tài khoản. shellwing không thấy gì khác trong Drive của bạn, và những gì nó giữ ở đó đều được mã hoá.

@@ -2743,6 +2743,9 @@ td432914f = 保管庫
 # AI
 t23d5135f = AI
 
+# Off Apple devices, iCloud asks more: you sign in to your Apple ID in the browser, with its password and code, and again whenever Apple ends the sign-in. It syncs slower than on a Mac or iPhone, and a first sync of a big vault takes minutes.
+t607f81d5 = Apple デバイス以外では、iCloud の手間が増えます。ブラウザで Apple アカウントにパスワードとコードでサインインし、Apple がサインインを終了するたびにもう一度サインインします。Mac や iPhone より同期が遅く、大きな保管庫の最初の同期には数分かかります。
+
 # Its password (an app password, where it has them)
 t22e462e2 = パスワード（アプリパスワードがある場合はそちら）
 
@@ -2763,6 +2766,9 @@ ta76cffea = なし：git は通常どおりサインインします
 
 # any (Gitea: yours)
 t97f35ca8 = 任意（Gitea：自分のユーザー名）
+
+# The address the browser shows
+te5cbb3fd = ブラウザに表示されているアドレス
 
 # choose a folder
 tcaf5dc69 = フォルダを選択
@@ -2796,6 +2802,18 @@ t18df5c77 = ログの保存先
 
 # Cannot sign in: {e}
 tf98212fb = サインインできません: { $e }
+
+# That is another Apple ID than the one this vault syncs with: sign in with that one.
+t313429f3 = この保管庫が同期している Apple アカウントとは別のアカウントです。そちらでサインインしてください。
+
+# No iCloud sign-in in that: paste the whole address the browser shows after signing in.
+tbe35dd99 = iCloud のサインイン情報が含まれていません。サインイン後にブラウザに表示されるアドレスをすべて貼り付けてください。
+
+# If the browser did not come back to shellwing after you signed in, copy the address it shows and paste it here.
+t7822a154 = サインイン後にブラウザが shellwing に戻らなかった場合は、表示されているアドレスをコピーしてここに貼り付けてください。
+
+# Use it
+t1e77da81 = 使う
 
 # git {version} is installed: Connect again.
 t92082827 = git { $version } がインストールされました。もう一度接続してください。
@@ -3097,6 +3115,9 @@ t4849994e = 同期するとき
 # With {shown}
 tabf6bc68 = 同期先：{ $shown }
 
+# Sign in to iCloud again
+t1bb0a9e4 = iCloud にもう一度サインイン
+
 # Show the recovery key
 t16f62979 = 復旧キーを表示
 
@@ -3114,6 +3135,9 @@ tdfb04144 = S3 互換
 
 # shellwing server
 t5fee1d8d = shellwing サーバー
+
+# Sign in to iCloud
+tdce120f8 = iCloud にサインイン
 
 # Use iCloud
 tffdd46ac = iCloud を使う
@@ -3166,8 +3190,11 @@ t0b6ce2b1 = OneDrive にある shellwing 専用のフォルダ（Apps › shellw
 # A personal Microsoft account; work and school accounts are not supported yet. Not on the iPhone and iPad yet.
 t6236dbfc = 個人用 Microsoft アカウントです。職場・学校アカウントにはまだ対応していません。iPhone と iPad ではまだ使えません。
 
-# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
-t0b506582 = iCloud 内の shellwing 専用の保存領域です。同じ Apple アカウントでサインインした Mac、iPhone、iPad がここで同期します。shellwing が iCloud のほかの内容を見ることはなく、そこに保管するものは暗号化されています。Windows、Linux、Android では Google Drive を使ってください。
+# shellwing's own storage in your iCloud, reached through Apple's web service: your Macs, iPhones and iPads signed in to the same Apple ID sync there too. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted.
+t7bc8c95e = iCloud 内の shellwing 専用の保存領域で、Apple の Web サービス経由で使います。同じ Apple アカウントでサインインした Mac、iPhone、iPad もここで同期します。shellwing が iCloud のほかの内容を見ることはなく、そこに保管するものは暗号化されています。
+
+# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. Windows and Linux reach it too, signing in in the browser.
+t2589344a = iCloud 内の shellwing 専用の保存領域です。同じ Apple アカウントでサインインした Mac、iPhone、iPad がここで同期します。shellwing が iCloud のほかの内容を見ることはなく、そこに保管するものは暗号化されています。Windows と Linux からも、ブラウザでサインインして使えます。
 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = あなたまたは会社が運用する shellwing サーバーです。ブラウザでサインインします。データは暗号化して保管され、サーバーが鍵を持つことはありません。
@@ -4720,14 +4747,14 @@ ted2b04ee = このフォルダと同期しているデバイスで shellwing を
 # Sync with this folder
 t8eb0599a = このフォルダと同期
 
+# Cannot keep the password: {e}
+tcf7fa2ce = パスワードを保存できません：{ $e }
+
 # it is still opening
 tdc19bf2a = まだ開いている途中です
 
 # Cannot sync: the vault: {why}.
 tad5847da = 同期できません。保管庫：{ $why }。
-
-# Cannot keep the password: {e}
-tcf7fa2ce = パスワードを保存できません：{ $e }
 
 # This vault synced with another Microsoft account here
 t2a5f6a77 = この保管庫はここで別の Microsoft アカウントと同期していました
@@ -5958,6 +5985,9 @@ t97bef16c = パスフレーズで参加
 
 # shellwing did not start.
 td364ab30 = shellwing を起動できませんでした。
+
+# shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
+t0b506582 = iCloud 内の shellwing 専用の保存領域です。同じ Apple アカウントでサインインした Mac、iPhone、iPad がここで同期します。shellwing が iCloud のほかの内容を見ることはなく、そこに保管するものは暗号化されています。Windows、Linux、Android では Google Drive を使ってください。
 
 # A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.
 t6ffb5a15 = Google アカウントのドライブにある shellwing 専用の非表示フォルダです。どのデバイスも同じアカウントでサインインします。shellwing はドライブのほかの内容を見ることはなく、そこに保管するものは暗号化されています。

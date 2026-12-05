@@ -257,6 +257,28 @@ scenario!(
 );
 
 scenario!(
+    /// iCloud off Apple devices, through the web: offered last, with what
+    /// it asks said where it is picked, and a sign-in in the browser;
+    /// nothing to type. (Signing in reaches Apple: not from a test.)
+    icloud_through_the_web_says_what_it_asks,
+    |ui: &mut Ui| {
+        if !cfg!(any(target_os = "linux", target_os = "windows")) {
+            return;
+        }
+        ui.open();
+        ui.wait_until("the vault to open", |ui| ui.vault().is_some());
+        sync_page(ui);
+        // After the server: Google Drive, OneDrive, a folder, WebDAV, S3,
+        // Git, a shellwing server.
+        ui.click("sync-kind:7");
+        assert!(ui.find("sync-field:Address").is_none(), "nothing to type");
+        assert!(ui.find("sync-connect").is_some());
+        assert!(ui.find("sync-icloud-costs").is_some(), "what it asks, said");
+        assert!(ui.find("sync-icloud-address").is_none(), "not until signing in");
+    }
+);
+
+scenario!(
     /// Signed in to another Microsoft account than the one this vault
     /// synced with here through OneDrive: asked first, as for Google; Cancel
     /// connects nothing and forgets the token.
@@ -489,6 +511,25 @@ scenario!(
         let (listed, _) = ui.palette_list().expect("the join step");
         let titles: Vec<&str> = listed.iter().map(|(_, t)| t.as_str()).collect();
         assert!(titles.contains(&"Start over here"), "{titles:?}");
+    }
+);
+
+scenario!(
+    /// iCloud's zone is the app's own too, and no one can delete it by hand
+    /// off Apple devices: the join step offers to start over there.
+    icloud_offers_to_start_over,
+    |ui| {
+        use shellwing_config::{ICloudSync, SyncPlace};
+        ui.open();
+        ui.wait_until("the vault to open", |ui| ui.vault().is_some());
+        let place = SyncPlace::ICloud(ICloudSync {
+            account_id: "_me".into(),
+        });
+        ui.ws(|ws, window, cx| ws.show_join_how(place, window, cx));
+        let (listed, _) = ui.palette_list().expect("the join step");
+        let titles: Vec<&str> = listed.iter().map(|(_, t)| t.as_str()).collect();
+        assert!(titles.contains(&"Start over here"), "{titles:?}");
+        assert!(!titles.contains(&"To start over instead"), "{titles:?}");
     }
 );
 
