@@ -3187,8 +3187,8 @@ t1edf3b7f = 휴대폰에서도 사용할 수 있습니다: Android와 iPhone.
 # A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.
 t0b6ce2b1 = OneDrive에 있는 shellwing 전용 폴더(Apps › shellwing)입니다. 브라우저에서 로그인하며, 모든 기기에서 같은 Microsoft 계정을 사용합니다. shellwing은 OneDrive의 다른 내용을 보지 않으며, 그곳에 보관하는 것은 암호화되어 있습니다.
 
-# A personal Microsoft account; work and school accounts are not supported yet. Not on the iPhone and iPad yet.
-t6236dbfc = 개인 Microsoft 계정입니다. 회사 및 학교 계정은 아직 지원되지 않습니다. iPhone과 iPad에서는 아직 사용할 수 없습니다.
+# A personal Microsoft account; work and school accounts are not supported yet.
+t494d4ea3 = 개인 Microsoft 계정입니다. 회사 및 학교 계정은 아직 지원되지 않습니다.
 
 # shellwing's own storage in your iCloud, reached through Apple's web service: your Macs, iPhones and iPads signed in to the same Apple ID sync there too. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted.
 t7bc8c95e = iCloud 안의 shellwing 전용 저장 공간으로, Apple의 웹 서비스를 통해 연결합니다. 같은 Apple 계정으로 로그인한 Mac, iPhone, iPad도 여기서 동기화됩니다. shellwing은 iCloud의 다른 내용은 보지 않으며, 그곳에 보관하는 것은 암호화됩니다.
@@ -6165,9 +6165,6 @@ tfabc103e = 최적화됨: Android가 백그라운드에서 세션을 닫을 수 
 
 # Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
 te5bb2bfe = 다른 기기가 동기화하는 위치를 고르세요. 다른 위치를 고르면 그곳에 별도의 보관함이 만들어지고, 다른 기기에서는 보이지 않습니다.
-
-# A personal Microsoft account; work and school accounts are not supported yet.
-t494d4ea3 = 개인 Microsoft 계정입니다. 회사 및 학교 계정은 아직 지원되지 않습니다.
 
 # A folder another app keeps in step with your other devices, such as Syncthing or Nextcloud: shellwing keeps its files in a shellwing folder in it, encrypted.
 tc61cfef5 = 다른 앱(Syncthing, Nextcloud 등)이 다른 기기와 맞춰 두는 폴더입니다. shellwing은 그 안의 shellwing 폴더에 파일을 암호화해 둡니다.

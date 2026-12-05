@@ -3214,8 +3214,8 @@ t1edf3b7f = Juga di ponsel: Android dan iPhone.
 # A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.
 t0b6ce2b1 = Folder milik shellwing sendiri di OneDrive Anda, Apps › shellwing: Anda masuk di browser, di setiap perangkat dengan akun Microsoft yang sama. shellwing tidak melihat apa pun lainnya di OneDrive Anda, dan yang disimpannya di sana terenkripsi.
 
-# A personal Microsoft account; work and school accounts are not supported yet. Not on the iPhone and iPad yet.
-t6236dbfc = Akun Microsoft pribadi; akun kerja dan sekolah belum didukung. Belum tersedia di iPhone dan iPad.
+# A personal Microsoft account; work and school accounts are not supported yet.
+t494d4ea3 = Akun Microsoft pribadi; akun kerja dan sekolah belum didukung.
 
 # shellwing's own storage in your iCloud, reached through Apple's web service: your Macs, iPhones and iPads signed in to the same Apple ID sync there too. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted.
 t7bc8c95e = Penyimpanan milik shellwing sendiri di iCloud Anda, dijangkau melalui layanan web Apple: Mac, iPhone, dan iPad Anda yang masuk dengan Apple ID yang sama juga disinkronkan di sana. shellwing tidak melihat apa pun lainnya di iCloud Anda, dan apa yang disimpannya di sana dienkripsi.
@@ -6252,9 +6252,6 @@ tfabc103e = Dioptimalkan: Android dapat menutup sesi di latar belakang. Ketuk un
 
 # Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
 te5bb2bfe = Pilih tempat yang dipakai perangkat Anda yang lain untuk sinkron. Tempat lain akan membuat brankas tersendiri di sana, yang tidak mereka lihat.
-
-# A personal Microsoft account; work and school accounts are not supported yet.
-t494d4ea3 = Akun Microsoft pribadi; akun kerja dan sekolah belum didukung.
 
 # A folder another app keeps in step with your other devices, such as Syncthing or Nextcloud: shellwing keeps its files in a shellwing folder in it, encrypted.
 tc61cfef5 = Folder yang diselaraskan aplikasi lain dengan perangkat Anda yang lain, seperti Syncthing atau Nextcloud: shellwing menyimpan berkasnya di folder shellwing di dalamnya, terenkripsi.

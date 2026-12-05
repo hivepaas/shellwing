@@ -83,7 +83,8 @@ impl GoogleSignIn {
     }
 }
 
-/// Signing in to Microsoft in a browser tab (Android's Custom Tab): open
+/// Signing in to Microsoft in a browser tab (Android's Custom Tab, iOS's
+/// browser sheet): open
 /// `url`; the tab comes back to the app's scheme (`com.hivepaas.shellwing://auth`),
 /// and that address goes to `finish`.
 #[derive(uniffi::Object)]
@@ -117,6 +118,12 @@ impl MicrosoftSignIn {
     /// What to open in the browser tab.
     pub fn url(&self) -> String {
         self.0.browser_url().to_string()
+    }
+
+    /// The scheme the tab comes back to (iOS's browser sheet waits for it).
+    pub fn scheme(&self) -> String {
+        let redirect = shellwing_remote::onedrive::APP_REDIRECT;
+        redirect.split("://").next().unwrap_or(redirect).to_string()
     }
 
     /// The address the tab came back to: its code, exchanged. Blocks on the

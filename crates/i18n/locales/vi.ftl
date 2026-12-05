@@ -3187,8 +3187,8 @@ t1edf3b7f = Có cả trên điện thoại: Android và iPhone.
 # A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.
 t0b6ce2b1 = Một thư mục riêng của shellwing trong OneDrive của bạn, Apps › shellwing: bạn đăng nhập trong trình duyệt, trên mỗi thiết bị bằng cùng một tài khoản Microsoft. shellwing không thấy gì khác trong OneDrive của bạn, và những gì nó giữ ở đó đều được mã hoá.
 
-# A personal Microsoft account; work and school accounts are not supported yet. Not on the iPhone and iPad yet.
-t6236dbfc = Một tài khoản Microsoft cá nhân; tài khoản công việc và trường học chưa được hỗ trợ. Chưa có trên iPhone và iPad.
+# A personal Microsoft account; work and school accounts are not supported yet.
+t494d4ea3 = Một tài khoản Microsoft cá nhân; tài khoản công việc và trường học chưa được hỗ trợ.
 
 # shellwing's own storage in your iCloud, reached through Apple's web service: your Macs, iPhones and iPads signed in to the same Apple ID sync there too. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted.
 t7bc8c95e = Một vùng lưu trữ riêng của shellwing trong iCloud của bạn, truy cập qua dịch vụ web của Apple: các máy Mac, iPhone và iPad đăng nhập cùng một Apple ID cũng đồng bộ ở đó. shellwing không thấy gì khác trong iCloud của bạn, và những gì nó giữ ở đó đều được mã hoá.
@@ -6165,9 +6165,6 @@ tfabc103e = Tối ưu hoá: Android có thể đóng các phiên khi chạy nề
 
 # Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
 te5bb2bfe = Hãy chọn đúng chỗ đồng bộ mà các thiết bị khác của bạn đang dùng. Chọn chỗ khác sẽ tạo ở đó một kho riêng, các thiết bị kia không thấy.
-
-# A personal Microsoft account; work and school accounts are not supported yet.
-t494d4ea3 = Một tài khoản Microsoft cá nhân; tài khoản công việc và trường học chưa được hỗ trợ.
 
 # A folder another app keeps in step with your other devices, such as Syncthing or Nextcloud: shellwing keeps its files in a shellwing folder in it, encrypted.
 tc61cfef5 = Một thư mục mà ứng dụng khác giữ khớp với các thiết bị khác của bạn, như Syncthing hay Nextcloud: shellwing để tệp của mình trong thư mục shellwing bên trong, đã mã hoá.

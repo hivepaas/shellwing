@@ -3240,8 +3240,8 @@ t1edf3b7f = Telefonlarda da var: Android ve iPhone.
 # A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.
 t0b6ce2b1 = OneDrive'ınızda yalnızca shellwing'e ait bir klasör, Apps › shellwing: tarayıcıda oturum açarsınız, her cihazda aynı Microsoft hesabıyla. shellwing OneDrive'ınızdaki başka hiçbir şeyi görmez ve orada tuttukları şifrelidir.
 
-# A personal Microsoft account; work and school accounts are not supported yet. Not on the iPhone and iPad yet.
-t6236dbfc = Kişisel bir Microsoft hesabı; iş ve okul hesapları henüz desteklenmiyor. iPhone ve iPad'de henüz yok.
+# A personal Microsoft account; work and school accounts are not supported yet.
+t494d4ea3 = Kişisel bir Microsoft hesabı; iş ve okul hesapları henüz desteklenmiyor.
 
 # shellwing's own storage in your iCloud, reached through Apple's web service: your Macs, iPhones and iPads signed in to the same Apple ID sync there too. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted.
 t7bc8c95e = iCloud'unuzda shellwing'e ait bir alan, Apple'ın web hizmeti üzerinden erişilir: aynı Apple Kimliği ile oturum açmış Mac, iPhone ve iPad'leriniz de orada eşitlenir. shellwing iCloud'unuzda başka bir şey görmez ve orada tuttukları şifrelidir.
@@ -6320,9 +6320,6 @@ tfabc103e = Optimize edilmiş: Android arka plandaki oturumları kapatabilir. K�
 
 # Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
 te5bb2bfe = Diğer cihazlarınızın eşitlendiği konumu seçin. Başka bir konum orada ayrı bir kasa oluşturur ve diğer cihazlar onu görmez.
-
-# A personal Microsoft account; work and school accounts are not supported yet.
-t494d4ea3 = Kişisel bir Microsoft hesabı; iş ve okul hesapları henüz desteklenmiyor.
 
 # A folder another app keeps in step with your other devices, such as Syncthing or Nextcloud: shellwing keeps its files in a shellwing folder in it, encrypted.
 tc61cfef5 = Başka bir uygulamanın diğer cihazlarınızla eşit tuttuğu bir klasör, örneğin Syncthing veya Nextcloud: shellwing dosyalarını içindeki shellwing klasöründe şifreli olarak tutar.

@@ -3292,8 +3292,8 @@ t1edf3b7f = Також на телефонах: Android та iPhone.
 # A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.
 t0b6ce2b1 = Тека лише для shellwing у вашому OneDrive, Apps › shellwing: вхід виконується в браузері, на кожному пристрої з тим самим обліковим записом Microsoft. shellwing більше нічого не бачить у вашому OneDrive, а те, що він там зберігає, зашифровано.
 
-# A personal Microsoft account; work and school accounts are not supported yet. Not on the iPhone and iPad yet.
-t6236dbfc = Особистий обліковий запис Microsoft; робочі та навчальні облікові записи поки не підтримуються. На iPhone та iPad поки немає.
+# A personal Microsoft account; work and school accounts are not supported yet.
+t494d4ea3 = Особистий обліковий запис Microsoft; робочі та навчальні облікові записи поки не підтримуються.
 
 # shellwing's own storage in your iCloud, reached through Apple's web service: your Macs, iPhones and iPads signed in to the same Apple ID sync there too. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted.
 t7bc8c95e = Власне сховище shellwing у вашому iCloud, доступне через вебсервіс Apple: ваші Mac, iPhone та iPad з тим самим Apple ID теж синхронізуються там. shellwing не бачить нічого іншого у вашому iCloud, а те, що він там зберігає, зашифровано.
@@ -6456,9 +6456,6 @@ tfabc103e = Оптимізовано: Android може закривати сеа
 
 # Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
 te5bb2bfe = Виберіть місце, з яким синхронізуються ваші інші пристрої. В іншому місці буде створено окреме сховище, якого вони не бачитимуть.
-
-# A personal Microsoft account; work and school accounts are not supported yet.
-t494d4ea3 = Особистий обліковий запис Microsoft; робочі та навчальні облікові записи поки не підтримуються.
 
 # A folder another app keeps in step with your other devices, such as Syncthing or Nextcloud: shellwing keeps its files in a shellwing folder in it, encrypted.
 tc61cfef5 = Папка, яку інший застосунок синхронізує з іншими вашими пристроями, як-от Syncthing чи Nextcloud: shellwing зберігає в ній свої файли в папці shellwing, у зашифрованому вигляді.
