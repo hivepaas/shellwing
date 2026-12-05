@@ -838,11 +838,92 @@ fn signing_in_takes_the_next_port_when_one_is_taken() {
             .contains(&query_encoded(&format!("http://localhost:{free}/")))
     );
     drop(sign_in);
-    let e = SignIn::begin_with(endpoints, "client", &[busy])
+    let e = SignIn::begin_with(endpoints.clone(), "client", &[busy])
         .err()
         .expect("all taken");
     assert_eq!(e.kind(), io::ErrorKind::AddrInUse, "{e}");
-    assert!(e.to_string().contains(&busy.to_string()), "{e}");
+    assert!(e.to_string().contains(&format!("port {busy} ")), "{e}");
+    let other = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("bind");
+    let also = other.local_addr().expect("addr").port();
+    let e = SignIn::begin_with(endpoints, "client", &[busy, also])
+        .err()
+        .expect("both taken");
+    assert!(
+        e.to_string().contains(&format!(
+            "ports {busy} and {also} on this computer are taken"
+        )),
+        "{e}"
+    );
+}
+
+/// Whether this machine has IPv6's loopback.
+fn has_ipv6() -> bool {
+    TcpListener::bind((std::net::Ipv6Addr::LOCALHOST, 0)).is_ok()
+}
+
+#[test]
+fn a_port_another_program_holds_on_ipv6_is_passed_over() {
+    if !has_ipv6() {
+        return;
+    }
+    let (endpoints, _) = fake();
+    // Held on [::1] alone: 127.0.0.1's is free, but a browser going to
+    // `localhost` may reach the other program.
+    let theirs = TcpListener::bind((std::net::Ipv6Addr::LOCALHOST, 0)).expect("bind");
+    let held = theirs.local_addr().expect("addr").port();
+    let free = free_port();
+    let sign_in = SignIn::begin_with(endpoints.clone(), "client", &[held, free]).expect("begin");
+    assert!(
+        sign_in
+            .browser_url()
+            .contains(&query_encoded(&format!("http://localhost:{free}/"))),
+        "{}",
+        sign_in.browser_url()
+    );
+    drop(sign_in);
+    let e = SignIn::begin_with(endpoints, "client", &[held])
+        .err()
+        .expect("taken on IPv6");
+    assert_eq!(e.kind(), io::ErrorKind::AddrInUse, "{e}");
+}
+
+#[test]
+fn a_browser_coming_back_over_ipv6_is_answered() {
+    if !has_ipv6() {
+        return;
+    }
+    let (endpoints, _) = fake();
+    let sign_in = SignIn::begin_with(endpoints, "client", &[free_port()]).expect("begin");
+    let url = sign_in.browser_url().to_string();
+    std::thread::spawn(move || {
+        let params = url.split_once('?').expect("query").1;
+        let value = |name: &str| {
+            params
+                .split('&')
+                .find_map(|p| p.strip_prefix(&format!("{name}=")))
+                .map(crate::server::query_decoded)
+                .expect(name)
+        };
+        let port: u16 = value("redirect_uri")
+            .trim_start_matches("http://localhost:")
+            .trim_end_matches('/')
+            .parse()
+            .expect("port");
+        let mut stream =
+            TcpStream::connect((std::net::Ipv6Addr::LOCALHOST, port)).expect("connect over IPv6");
+        write!(
+            stream,
+            "GET /?code=the-code&state={} HTTP/1.1\r\nHost: localhost\r\n\r\n",
+            value("state")
+        )
+        .expect("write");
+        let mut answer = String::new();
+        let _ = stream.read_to_string(&mut answer);
+    });
+    let (token, _) = sign_in
+        .wait(&AtomicBool::new(false))
+        .expect("signed in over IPv6");
+    assert_eq!(token, "refresh-1");
 }
 
 #[test]

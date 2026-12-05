@@ -1858,8 +1858,9 @@ dropbox = { account = "me@example.com", account_id = "dbid:AAAA0123456789abcdef"
 - **Every device signs in with the same Dropbox account**: that account's
   folder is where they meet. Signing in to another account than the one this
   vault synced with here is asked about first.
-- Signing in comes back to this computer on port 52819, the one the app has
-  registered with Dropbox: if something else uses it, close that and try
+- Signing in comes back to this computer on port 52819, or 52820 or 52821
+  when it is taken: the ports the app has registered with Dropbox. If
+  something else uses all three, signing in says so: close it and try
   again. Dropbox asks you to allow shellwing each time you sign in.
 - The token Dropbox gives this device is kept in the vault as its own.
   *Stop syncing* tells Dropbox it no longer works, then forgets it.

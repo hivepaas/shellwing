@@ -763,9 +763,12 @@ Dropbox; there is no secret (PKCE).
   sharing `server::Loopback` with the other sign-ins. **Dropbox matches the
   redirect exactly, port and path**: a random port is refused
   (`invalid_redirect_uri`, measured). So the app registers
-  `http://localhost:52819/` and the loopback listens there; when something
-  else holds the port, signing in says so. More ports can be registered and
-  listed (`PORTS`), each tried in turn. The
+  `http://localhost:52819/`, `…:52820/` and `…:52821/` (2026-12-05), and the
+  loopback listens on the first free one (`PORTS`). `localhost` is `[::1]`
+  too on macOS and Windows, and a browser may try it first: so the port is
+  taken on `[::1]` as well, and one another program holds on either is
+  passed over, its code never sent there. When all three are taken,
+  signing in says so beside the button. The
   listener ignores a request whose `state` is not the one it sent (a
   browser reloading an old page sent one in the spike) and keeps waiting.
 - **Every sign-in asks the person to allow the app** (measured: twice in a

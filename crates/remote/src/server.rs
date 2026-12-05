@@ -19,7 +19,7 @@
 
 use std::collections::HashMap;
 use std::io::{self, BufRead, BufReader, Read, Write};
-use std::net::{Ipv4Addr, TcpListener};
+use std::net::{Ipv4Addr, Ipv6Addr, TcpListener};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -148,7 +148,8 @@ pub(crate) fn client(runtime: &tokio::runtime::Runtime) -> io::Result<Client> {
 /// A port on this machine the browser comes back to with a code (RFC 8252),
 /// and the PKCE verifier and state that go with it.
 pub(crate) struct Loopback {
-    listener: TcpListener,
+    /// 127.0.0.1's port, and for a registered port [::1]'s too.
+    listeners: Vec<TcpListener>,
     /// What the browser is sent back to.
     pub(crate) redirect: String,
     /// The path of `redirect`, before its query.
@@ -176,20 +177,42 @@ impl Loopback {
     /// As [`Loopback::bind_localhost`], on the first of `ports` that is free,
     /// the browser sent back to `http://localhost:<port>/`: Dropbox takes
     /// only a redirect registered as it is, port and path.
+    ///
+    /// A fixed port may be another program's. `localhost` is [::1] too
+    /// (macOS, Windows), and a browser may try it first: so the port is
+    /// taken there as well where the machine has IPv6, and a port another
+    /// program holds on either is passed over, its code never sent there.
     pub(crate) fn bind_registered(ports: &[u16]) -> io::Result<Loopback> {
         for &port in ports {
-            match Loopback::bind_at("localhost", port, "/", "/") {
+            let mut bound = match Loopback::bind_at("localhost", port, "/", "/") {
                 Err(e) if e.kind() == io::ErrorKind::AddrInUse => continue,
-                bound => return bound,
+                bound => bound?,
+            };
+            match TcpListener::bind((Ipv6Addr::LOCALHOST, port)) {
+                Ok(v6) => {
+                    v6.set_nonblocking(true)?;
+                    bound.listeners.push(v6);
+                }
+                Err(e) if e.kind() == io::ErrorKind::AddrInUse => continue,
+                // No IPv6 here: `localhost` is 127.0.0.1 alone.
+                Err(_) => {}
             }
+            return Ok(bound);
         }
-        let ports: Vec<String> = ports.iter().map(u16::to_string).collect();
+        let said = match ports {
+            [one] => format!("port {one} on this computer is taken"),
+            [first @ .., last] => {
+                let first: Vec<String> = first.iter().map(u16::to_string).collect();
+                format!(
+                    "ports {} and {last} on this computer are taken",
+                    first.join(", ")
+                )
+            }
+            [] => "no port was given".to_string(),
+        };
         Err(io::Error::new(
             io::ErrorKind::AddrInUse,
-            format!(
-                "port {} on this computer is taken, which signing in comes back to: close what uses it, then try again",
-                ports.join(", ")
-            ),
+            format!("{said}, which signing in comes back to: close what uses them, then try again"),
         ))
     }
 
@@ -211,7 +234,7 @@ impl Loopback {
         let state = random_text(16)?;
         let challenge = URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()));
         Ok(Loopback {
-            listener,
+            listeners: vec![listener],
             redirect,
             path,
             verifier,
@@ -236,13 +259,20 @@ impl Loopback {
                     "signing in took too long: try again",
                 ));
             }
-            let stream = match self.listener.accept() {
-                Ok((stream, _)) => stream,
-                Err(e) if e.kind() == io::ErrorKind::WouldBlock => {
-                    std::thread::sleep(SIGN_IN_POLL);
-                    continue;
+            let mut knocked = None;
+            for listener in &self.listeners {
+                match listener.accept() {
+                    Ok((stream, _)) => {
+                        knocked = Some(stream);
+                        break;
+                    }
+                    Err(e) if e.kind() == io::ErrorKind::WouldBlock => {}
+                    Err(e) => return Err(e),
                 }
-                Err(e) => return Err(e),
+            }
+            let Some(stream) = knocked else {
+                std::thread::sleep(SIGN_IN_POLL);
+                continue;
             };
             // Anything on this machine can knock: only the state lets one in.
             if let Some(code) = self.answer_browser(stream) {

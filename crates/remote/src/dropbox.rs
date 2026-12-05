@@ -45,9 +45,9 @@ use crate::{kept_read, poisoned, short};
 /// access, a public client (PKCE, no secret).
 const APP_KEY: &str = "7d21bd39oqieqpw";
 /// The loopback ports registered as redirects on the app
-/// (`http://localhost:<port>/`): Dropbox takes no other, not even another
-/// port of `localhost`.
-const PORTS: &[u16] = &[52819];
+/// (`http://localhost:<port>/`), tried in turn: Dropbox takes no other,
+/// not even another port of `localhost`.
+const PORTS: &[u16] = &[52819, 52820, 52821];
 /// The scope without which there is nothing to sync.
 const WRITE_SCOPE: &str = "files.content.write";
 

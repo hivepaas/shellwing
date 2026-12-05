@@ -274,8 +274,11 @@ scenario!(
             url.starts_with("https://www.dropbox.com/oauth2/authorize?"),
             "{url}"
         );
+        // The first registered port free: another scenario may hold one.
         assert!(
-            url.contains("redirect_uri=http%3A%2F%2Flocalhost%3A52819%2F"),
+            ["52819", "52820", "52821"]
+                .iter()
+                .any(|p| url.contains(&format!("redirect_uri=http%3A%2F%2Flocalhost%3A{p}%2F"))),
             "as registered: {url}"
         );
         assert!(url.contains("token_access_type=offline"), "{url}");
@@ -284,6 +287,31 @@ scenario!(
         let config = std::fs::read_to_string(ui.config_dir().join("config.toml"))
             .unwrap_or_default();
         assert!(!config.contains("[sync]"), "{config}");
+    }
+);
+
+scenario!(
+    /// Every port registered with Dropbox held by another program: signing
+    /// in says so beside the button, and no browser opens.
+    dropbox_says_when_its_ports_are_taken,
+    |ui: &mut Ui| {
+        // Held here; one already held elsewhere is taken all the same.
+        let _held: Vec<_> = [52819, 52820, 52821]
+            .into_iter()
+            .filter_map(|p| std::net::TcpListener::bind(("127.0.0.1", p)).ok())
+            .collect();
+        ui.open();
+        ui.wait_until("the vault to open", |ui| ui.vault().is_some());
+        sync_page(ui);
+        ui.click("sync-kind:2");
+        ui.click("sync-connect");
+        ui.wait_until("the reason beside the button", |ui| {
+            ui.sync_problem().is_some_and(|p| {
+                p.contains("ports 52819, 52820 and 52821 on this computer are taken")
+            })
+        });
+        assert_eq!(ui.opened_url(), None, "no browser");
+        assert!(ui.find("sync-cancel-sign-in").is_none(), "not waiting");
     }
 );
 
