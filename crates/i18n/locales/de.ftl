@@ -3216,8 +3216,8 @@ t1edf3b7f = Auch auf den Smartphones: Android und iPhone.
 # A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.
 t0b6ce2b1 = Ein Ordner nur für shellwing in deinem OneDrive, Apps › shellwing: Du meldest dich im Browser an, auf jedem Gerät mit demselben Microsoft-Konto. shellwing sieht sonst nichts in deinem OneDrive, und was es dort speichert, ist verschlüsselt.
 
-# A personal Microsoft account; work and school accounts are not supported yet. Not on the phones yet.
-td97bced7 = Ein privates Microsoft-Konto; Geschäfts- und Schulkonten werden noch nicht unterstützt. Noch nicht auf den Handys.
+# A personal Microsoft account; work and school accounts are not supported yet. Not on the iPhone and iPad yet.
+t6236dbfc = Ein privates Microsoft-Konto; Geschäfts- und Schulkonten werden noch nicht unterstützt. Noch nicht auf iPhone und iPad.
 
 # shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
 t0b506582 = Ein eigener Speicher für shellwing in deiner iCloud: Deine Macs, iPhones und iPads, angemeldet mit derselben Apple-ID, synchronisieren dort. shellwing sieht sonst nichts in deiner iCloud, und was es dort speichert, ist verschlüsselt. Unter Windows, Linux und Android verwende Google Drive.
@@ -6287,3 +6287,9 @@ tbc0972ef = Uneingeschränkt: Android lässt die Sitzungen in Ruhe.
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = Optimiert: Android kann die Sitzungen im Hintergrund schließen. Tippen, um uneingeschränkte Nutzung zu erlauben.
+
+# Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
+te5bb2bfe = Wähle den Ort, mit dem deine anderen Geräte synchronisieren. Ein anderer Ort legt dort einen eigenen Tresor an, den sie nicht sehen.
+
+# A personal Microsoft account; work and school accounts are not supported yet.
+t494d4ea3 = Ein privates Microsoft-Konto; Geschäfts- und Schulkonten werden noch nicht unterstützt.

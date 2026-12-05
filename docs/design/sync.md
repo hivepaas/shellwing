@@ -161,7 +161,7 @@ counter and the device id.
 | WebDAV (Nextcloud, Synology, Koofr) | Self-hosters | URL, user, password | ETag | Low (OpenDAL) |
 | iCloud (CloudKit private database) | Apple devices | None: the system's Apple ID | Change tag (`ifServerRecordUnchanged`) | Low: designed below; iOS and macOS built |
 | Google Drive | Everyone | Sign in with Google | `If-Match` (Drive API v2); a new name is not guarded | Medium: OAuth app registered (Testing), backend designed below |
-| OneDrive | Everyone | Sign in with Microsoft | `If-Match` on the file's id; a new name is guarded too (`conflictBehavior=fail`) | Medium: built on the desktop (personal accounts), below |
+| OneDrive | Everyone | Sign in with Microsoft | `If-Match` on the file's id; a new name is guarded too (`conflictBehavior=fail`) | Medium: built on the desktop and Android (personal accounts), below |
 | Dropbox | Everyone | OAuth sign-in | Not measured | Medium: shellwing must register an app |
 | shellwing cloud | Paying users | Wing account sign-in | Full | High (server + portal) |
 | shellwing-server, self-hosted | Teams, self-hosters | URL + sign-in | Full | Shared with the cloud ([teams.md](teams.md)) |
@@ -222,7 +222,7 @@ Build order:
    the cloud: no server of ours is needed.
 3. Git, through the system's `git` (built: `crates/remote/src/git.rs`).
 4. A shellwing server (built, on the desktop). Then shellwing cloud and the portal.
-5. Google Drive (built, below), then OneDrive (built on the desktop, below),
+5. Google Drive (built, below), then OneDrive (built on the desktop and Android, below),
    then Dropbox.
 
 **S3 and WebDAV as built.**
@@ -470,8 +470,9 @@ not have, so it is not used.
 
 ## OneDrive
 
-Built on the desktop, for personal accounts (`crates/remote/src/onedrive.rs`);
-the phones and organizations' accounts are still to come. A person picks *OneDrive*, signs in with Microsoft once
+Built on the desktop and Android, for personal accounts
+(`crates/remote/src/onedrive.rs`); iOS and organizations' accounts are still
+to come. A person picks *OneDrive*, signs in with Microsoft once
 on each device, and the vault syncs with nothing else to set up, as with
 Google Drive. It is the place for people on Windows, and the first one that
 reaches an Android phone for them: Android has no folder backend, so there
@@ -569,11 +570,16 @@ its client id is in the source and every build can offer OneDrive.
   `msauth.com.hivepaas.shellwing://auth` (an iOS platform on the
   registration), PKCE; the core keeps and refreshes the token as on the
   desktop. Not tried yet.
-- **Android:** a Custom Tab, coming back to a redirect of the app's own
-  (an Android platform on the registration: the package and its signing
-  key's hash). Entra, unlike Google, gives Android clients a redirect, so the
-  core keeps the refresh token there too and no foreign token source is
-  needed; no Google Play services either. Not tried yet.
+- **Android** (built: `onedrive::AppSignIn`, `OneDrive.kt`): a Custom Tab,
+  coming back to `com.hivepaas.shellwing://auth`, a redirect added to the
+  registration's *Mobile and desktop applications* platform (2026-12-04).
+  `MainActivity` takes it (singleTask, so the tab closes) and the core
+  exchanges the code, PKCE as on the desktop: another app claiming the
+  scheme could catch a code but not use it. A custom scheme rather than
+  Entra's Android platform (`msauth://<package>/<key hash>`), which would
+  need each signing key registered: every developer's debug key, the release
+  key, Play App Signing's. The core keeps the refresh token as on the
+  desktop: no foreign token source, no Google Play services.
 - **Stopping sync** forgets the token: Microsoft has no endpoint for an app
   to revoke its own refresh token. The person can take the app's access
   back in their Microsoft account's settings, among the apps given access.
@@ -604,7 +610,8 @@ Not measured: the spike had a personal account only. Before offering them:
    a download host that refuses a token. A test against the real OneDrive
    runs when `SHELLWING_ONEDRIVE_REFRESH` holds a refresh token. Still to
    do: a first sync of a real vault, timed.
-3. Android sign-in, which can be tried on this machine; then iOS.
+3. Android sign-in (built: the Custom Tab above, Settings › Sync ›
+   OneDrive on the phone); then iOS, which can take the same redirect.
 4. An account of an organization: measure, then publisher verification.
 
 ## iCloud

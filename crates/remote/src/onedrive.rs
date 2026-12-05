@@ -17,8 +17,9 @@
 //! last read or wrote: never by path, where an `If-Match` over a file
 //! another device deleted makes a new one.
 //!
-//! **Signing in** (desktop) is the authorization code flow with PKCE, the
-//! browser coming back to `localhost`. The app is a public client: no
+//! **Signing in** is the authorization code flow with PKCE: on the desktop
+//! the browser comes back to `localhost` ([`SignIn`]); on a phone, to the
+//! app's own scheme ([`AppSignIn`]). The app is a public client: no
 //! secret. Microsoft gives a new refresh token at each refresh; the one the
 //! backend holds is in a [`Token`] the app keeps in place of the old.
 //! Accounts of an organization are refused until measured.
@@ -29,11 +30,14 @@ use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
+use base64::Engine;
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use reqwest::{Client, Method, RequestBuilder, Response, StatusCode};
 use serde::Deserialize;
+use sha2::{Digest, Sha256};
 use shellwing_vault::Backend;
 
-use crate::server::{Loopback, client, query_encoded, runtime};
+use crate::server::{Loopback, client, query_decoded, query_encoded, random_text, runtime};
 use crate::{kept_read, poisoned, short};
 
 /// The scopes asked for: the app folder, a refresh token, and the account's
@@ -43,8 +47,12 @@ pub const SCOPES: &str = "Files.ReadWrite.AppFolder offline_access User.Read";
 const FOLDER_SCOPE: &str = "Files.ReadWrite.AppFolder";
 
 /// The app registration `shellwing` in Microsoft Entra: any Microsoft
-/// account, a public client (no secret), redirect `http://localhost`.
+/// account, a public client (no secret), redirects `http://localhost` and
+/// [`APP_REDIRECT`].
 const CLIENT: &str = "e95ed146-2e13-4755-8162-a3df6fddd956";
+/// Where the phones' browser comes back to: the app's own scheme, which
+/// Android's manifest and iOS's sign-in sheet take.
+pub const APP_REDIRECT: &str = "com.hivepaas.shellwing://auth";
 
 /// How long before an access token runs out a new one is asked for.
 const ACCESS_MARGIN: Duration = Duration::from_secs(60);
@@ -266,6 +274,89 @@ impl SignIn {
             &self.loopback.redirect,
         )
     }
+}
+
+/// A sign-in under way on a phone: open [`AppSignIn::browser_url`] in a
+/// browser tab, and give the address it came back to ([`APP_REDIRECT`]) to
+/// [`AppSignIn::finish`]. Another app could claim the scheme too, but not
+/// use a code it caught: the verifier stays here.
+pub struct AppSignIn {
+    endpoints: Endpoints,
+    client: String,
+    verifier: String,
+    state: String,
+    browser_url: String,
+}
+
+impl AppSignIn {
+    /// Nothing has reached Microsoft yet.
+    pub fn begin() -> io::Result<AppSignIn> {
+        AppSignIn::begin_with(Endpoints::microsoft(), CLIENT)
+    }
+
+    fn begin_with(endpoints: Endpoints, client: &str) -> io::Result<AppSignIn> {
+        // 32 bytes: 43 characters, the least RFC 7636 takes.
+        let verifier = random_text(32)?;
+        let state = random_text(16)?;
+        let challenge = URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()));
+        let browser_url = format!(
+            "{}?client_id={}&response_type=code&redirect_uri={}&response_mode=query&scope={}&code_challenge={challenge}&code_challenge_method=S256&state={state}&prompt=select_account",
+            endpoints.auth,
+            query_encoded(client),
+            query_encoded(APP_REDIRECT),
+            query_encoded(SCOPES),
+        );
+        Ok(AppSignIn {
+            endpoints,
+            client: client.to_string(),
+            verifier,
+            state,
+            browser_url,
+        })
+    }
+
+    /// What to open in the browser tab.
+    pub fn browser_url(&self) -> &str {
+        &self.browser_url
+    }
+
+    /// Takes the address the browser came back to: exchanges its code, and
+    /// asks whose account it is. Gives the refresh token, the place's
+    /// secret. Blocks: not for the UI thread.
+    pub fn finish(&self, address: &str) -> io::Result<(String, Account)> {
+        let query = address
+            .strip_prefix(APP_REDIRECT)
+            .and_then(|rest| rest.strip_prefix('?'))
+            .ok_or_else(|| io::Error::other("signing in came back somewhere else"))?;
+        if query_value(query, "state").as_deref() != Some(self.state.as_str()) {
+            return Err(io::Error::other(
+                "signing in came back from another request",
+            ));
+        }
+        if let Some(error) = query_value(query, "error") {
+            return Err(match error.as_str() {
+                "access_denied" | "consent_required" => not_allowed(),
+                _ => io::Error::other(format!("Microsoft said {error}")),
+            });
+        }
+        let code =
+            query_value(query, "code").ok_or_else(|| io::Error::other("Microsoft gave no code"))?;
+        exchange(
+            &self.endpoints,
+            &self.client,
+            &code,
+            &self.verifier,
+            APP_REDIRECT,
+        )
+    }
+}
+
+/// A value of a query (`a=1&b=2`), decoded.
+fn query_value(query: &str, name: &str) -> Option<String> {
+    query.split('&').find_map(|pair| {
+        let (k, v) = pair.split_once('=')?;
+        (k == name).then(|| query_decoded(v))
+    })
 }
 
 /// Whether `scope` (as a token answer gives it) has the app folder.

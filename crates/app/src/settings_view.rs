@@ -2411,7 +2411,7 @@ impl SettingsView {
                 .flex_col()
                 .gap(px(10.))
                 .child(label(&tr!("A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.")))
-                .child(label(&tr!("A personal Microsoft account; work and school accounts are not supported yet. Not on the phones yet."))),
+                .child(label(&tr!("A personal Microsoft account; work and school accounts are not supported yet. Not on the iPhone and iPad yet."))),
             SyncKind::ICloud => div()
                 .flex()
                 .flex_col()

@@ -1802,7 +1802,8 @@ icloud = { account_id = "_0123456789abcdef0123456789abcdef" }
   do not reach iCloud: use Google Drive there.
 
 **OneDrive:** *Settings › Sync › OneDrive* signs in with Microsoft, in the
-browser. It is on the desktop only for now: the phones do not offer it yet.
+browser: on Android, in a browser tab that comes back to the app. The iPhone
+and iPad do not offer it yet.
 
 ```toml
 [sync]

@@ -3216,8 +3216,8 @@ t1edf3b7f = Também nos telemóveis: Android e iPhone.
 # A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.
 t0b6ce2b1 = Uma pasta própria do shellwing no seu OneDrive, Apps › shellwing: inicia sessão no navegador, em cada dispositivo com a mesma conta Microsoft. O shellwing não vê mais nada no seu OneDrive, e o que guarda lá está encriptado.
 
-# A personal Microsoft account; work and school accounts are not supported yet. Not on the phones yet.
-td97bced7 = Uma conta Microsoft pessoal; as contas escolares e profissionais ainda não são suportadas. Ainda não está nos telemóveis.
+# A personal Microsoft account; work and school accounts are not supported yet. Not on the iPhone and iPad yet.
+t6236dbfc = Uma conta Microsoft pessoal; as contas escolares e profissionais ainda não são suportadas. Ainda não está no iPhone e no iPad.
 
 # shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
 t0b506582 = Um espaço próprio do shellwing no seu iCloud: seus Macs, iPhones e iPads com o mesmo ID Apple sincronizam lá. O shellwing não vê mais nada no seu iCloud, e o que ele guarda lá é criptografado. No Windows, Linux e Android, use o Google Drive.
@@ -6287,3 +6287,9 @@ tbc0972ef = Sem restrições: o Android deixa as sessões em paz.
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = Otimizado: o Android pode fechar as sessões em segundo plano. Toque para permitir o uso sem restrições.
+
+# Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
+te5bb2bfe = Escolha o local com que seus outros dispositivos sincronizam. Outro local cria lá um cofre à parte, que eles não veem.
+
+# A personal Microsoft account; work and school accounts are not supported yet.
+t494d4ea3 = Uma conta Microsoft pessoal; as contas escolares e profissionais ainda não são suportadas.

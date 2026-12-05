@@ -6,6 +6,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.CloudDone
@@ -35,13 +37,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -67,10 +68,16 @@ import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.hivepaas.shellwing.AppModel
 import com.hivepaas.shellwing.GoogleDrive
+import com.hivepaas.shellwing.OneDrive
 import com.hivepaas.shellwing.core.Connected
 import com.hivepaas.shellwing.core.GoogleAccount
+import com.hivepaas.shellwing.core.MicrosoftSignIn
+import com.hivepaas.shellwing.core.MicrosoftSignedIn
 import com.hivepaas.shellwing.core.Pairing
 import com.hivepaas.shellwing.core.Place
 import com.hivepaas.shellwing.core.Shellwing
@@ -270,9 +277,10 @@ private fun Pairing(model: AppModel, pairing: Pairing) {
     }
 }
 
-/** How a place is named in a question: the Google account, or its address. */
+/** How a place is named in a question: the account, or its address. */
 private fun placeName(p: Place): String = when (p) {
     is Place.GoogleDrive -> "${p.account} (Google Drive)"
+    is Place.OneDrive -> "${p.account} (OneDrive)"
     is Place.WebDav -> p.url
     is Place.S3 -> p.bucket
     is Place.Git -> p.url
@@ -282,7 +290,12 @@ private fun placeName(p: Place): String = when (p) {
     is Place.ICloud -> "iCloud"
 }
 
-private enum class Kind(val label: String) { GoogleDrive("Google Drive"), WebDav("WebDAV"), S3("S3"), Git("Git") }
+private enum class Kind(val label: String) {
+    GoogleDrive("Google Drive"), OneDrive("OneDrive"), WebDav("WebDAV"), S3("S3"), Git("Git");
+
+    /** Signed in to in the browser: nothing to type. */
+    val signsIn get() = this == GoogleDrive || this == OneDrive
+}
 
 /** Choosing a place, connecting, and joining what is there; while this phone asks to join, how that goes. */
 @Composable
@@ -313,6 +326,10 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
     var anotherAccount by remember { mutableStateOf<GoogleAccount?>(null) }
     /** Starting over where another device's vault is: to confirm. */
     var startingOver by remember { mutableStateOf<Place?>(null) }
+    /** Signing in to Microsoft, while its tab is open. */
+    var microsoft by remember { mutableStateOf<MicrosoftSignIn?>(null) }
+    /** Signed in to another Microsoft account than this vault's before: to confirm. */
+    var anotherMicrosoft by remember { mutableStateOf<MicrosoftSignedIn?>(null) }
     if (pairing != null) {
         Pairing(model, pairing)
         return
@@ -406,6 +423,86 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
         )
     }
 
+    /** Signed in to Microsoft: its OneDrive, the refresh token kept as the place's secret. */
+    fun connectToOneDrive(s: MicrosoftSignedIn) = connectTo(Place.OneDrive(s.account.email, s.account.id), s.refreshToken)
+
+    fun signInWithMicrosoft() {
+        problem = null
+        try {
+            microsoft = OneDrive.open(context)
+            busy = true
+        } catch (e: Exception) {
+            problem = e.said()
+        }
+    }
+
+    // The tab came back: its code exchanged, then connected (asked first if
+    // it is another account than this vault's of before).
+    val back = OneDrive.cameBack
+    LaunchedEffect(back) {
+        val signIn = microsoft ?: return@LaunchedEffect
+        val address = back ?: return@LaunchedEffect
+        OneDrive.cameBack = null
+        microsoft = null
+        val core = model.core ?: run { busy = false; return@LaunchedEffect }
+        try {
+            val signed = withContext(Dispatchers.IO) { signIn.finish(address) }
+            val before = core.microsoftAccountBefore()
+            busy = false
+            if (before != null && before != signed.account.id) {
+                anotherMicrosoft = signed
+            } else {
+                connectToOneDrive(signed)
+            }
+        } catch (e: Exception) {
+            problem = e.said()
+            busy = false
+        }
+    }
+    // The tab closed without coming back: nothing to wait for. (Coming back
+    // hands the address over before the app resumes.)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        var away = false
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_STOP -> away = true
+                Lifecycle.Event.ON_RESUME -> {
+                    if (away && microsoft != null && OneDrive.cameBack == null) {
+                        microsoft = null
+                        busy = false
+                    }
+                    away = false
+                }
+                else -> {}
+            }
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+
+    anotherMicrosoft?.let { signed ->
+        AlertDialog(
+            onDismissRequest = { anotherMicrosoft = null },
+            title = { Text(tr("This vault synced with another Microsoft account here")) },
+            text = {
+                Text(
+                    tr(
+                        "Your devices sync through one Microsoft account's OneDrive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.",
+                        "account" to signed.account.email,
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    anotherMicrosoft = null
+                    connectToOneDrive(signed)
+                }) { Text(tr("Use {account}", "account" to signed.account.email)) }
+            },
+            dismissButton = { TextButton(onClick = { anotherMicrosoft = null }) { Text(tr("Cancel")) } },
+        )
+    }
+
     startingOver?.let { p ->
         AlertDialog(
             onDismissRequest = { startingOver = null },
@@ -460,12 +557,13 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
 
     val place: Pair<Place, String?> = when (kind) {
         Kind.GoogleDrive -> Place.GoogleDrive("", "") to null
+        Kind.OneDrive -> Place.OneDrive("", "") to null
         Kind.WebDav -> Place.WebDav(url.trim(), user) to password.ifEmpty { null }
         Kind.S3 -> Place.S3(endpoint.trim(), region.trim(), bucket.trim(), prefix.trim(), accessKey.trim()) to secretKey
         Kind.Git -> Place.Git(repository.trim(), branch.trim(), tokenUser.trim()) to token
     }
     val ready = when (kind) {
-        Kind.GoogleDrive -> false
+        Kind.GoogleDrive, Kind.OneDrive -> false
         Kind.WebDav -> url.isNotBlank()
         Kind.S3 -> endpoint.isNotBlank() && bucket.isNotBlank() && accessKey.isNotBlank() && secretKey.isNotBlank()
         Kind.Git -> repository.trim().startsWith("https://") && token.isNotEmpty()
@@ -497,10 +595,11 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
                     }
                 }
                 // Not wanted: what is there removed, for every device. Drive's
-                // folder is hidden, so the app does it; elsewhere it is said how.
+                // folder is hidden, so the app does it, and for OneDrive as on
+                // the desktop; elsewhere it is said how.
                 HorizontalDivider(color = Dusk.line)
                 Heading(tr("To start over instead"))
-                if (p is Place.GoogleDrive) {
+                if (p is Place.GoogleDrive || p is Place.OneDrive) {
                     Hint(tr("Delete the vault there, for every device, and sync this one instead."))
                     OutlinedButton(onClick = { startingOver = p }, enabled = !busy) {
                         Text(tr("Start over here"), color = Dusk.bad)
@@ -511,17 +610,25 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
             }
             else -> {
                 Heading(tr("Sync the vault"))
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    Kind.entries.forEachIndexed { i, k ->
-                        SegmentedButton(
-                            selected = kind == k, onClick = { kind = k },
-                            shape = SegmentedButtonDefaults.itemShape(i, Kind.entries.size),
-                        ) { Text(k.label) }
+                // Nothing tells a phone where the others sync: picking another
+                // place starts a second vault, silently.
+                Hint(tr("Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see."))
+                // Chips, which wrap: five names do not fit a phone's width side by side.
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (k in Kind.entries) {
+                        FilterChip(
+                            selected = kind == k, onClick = { kind = k }, label = { Text(k.label, maxLines = 1) },
+                            leadingIcon = if (kind == k) ({ Icon(Icons.Filled.Check, null, Modifier.size(18.dp)) }) else null,
+                        )
                     }
                 }
                 when (kind) {
                     Kind.GoogleDrive -> {
                         Hint(tr("A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted."))
+                    }
+                    Kind.OneDrive -> {
+                        Hint(tr("A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted."))
+                        Hint(tr("A personal Microsoft account; work and school accounts are not supported yet."))
                     }
                     Kind.WebDav -> {
                         PlainField(tr("Where"), url, type = KeyboardType.Uri, placeholder = "https://cloud.example.com/remote.php/dav/files/me/shellwing") { url = it }
@@ -545,13 +652,15 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
                 }
                 if (kind == Kind.GoogleDrive) {
                     Button(onClick = ::signInWithGoogle, enabled = !busy) { Text(tr("Sign in with Google")) }
+                } else if (kind == Kind.OneDrive) {
+                    Button(onClick = ::signInWithMicrosoft, enabled = !busy) { Text(tr("Sign in with Microsoft")) }
                 } else {
                     Button(onClick = {
                         val (p, secret) = place
                         connectTo(p, secret)
                     }, enabled = ready && !busy) { Text(tr("Connect")) }
                 }
-                if (kind != Kind.GoogleDrive) Hint(
+                if (!kind.signsIn) Hint(
                     if (kind == Kind.Git) {
                         tr("A private repository on GitHub, GitLab, Gitea or your own server, by its https:// address, with a token that may push there (on GitHub, a fine-grained token with Contents: read and write). Each change is a commit. The token is kept in this phone's vault.")
                     } else {

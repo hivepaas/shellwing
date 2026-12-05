@@ -3163,8 +3163,8 @@ t1edf3b7f = Có cả trên điện thoại: Android và iPhone.
 # A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.
 t0b6ce2b1 = Một thư mục riêng của shellwing trong OneDrive của bạn, Apps › shellwing: bạn đăng nhập trong trình duyệt, trên mỗi thiết bị bằng cùng một tài khoản Microsoft. shellwing không thấy gì khác trong OneDrive của bạn, và những gì nó giữ ở đó đều được mã hoá.
 
-# A personal Microsoft account; work and school accounts are not supported yet. Not on the phones yet.
-td97bced7 = Một tài khoản Microsoft cá nhân; tài khoản công việc và trường học chưa được hỗ trợ. Chưa có trên điện thoại.
+# A personal Microsoft account; work and school accounts are not supported yet. Not on the iPhone and iPad yet.
+t6236dbfc = Một tài khoản Microsoft cá nhân; tài khoản công việc và trường học chưa được hỗ trợ. Chưa có trên iPhone và iPad.
 
 # shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
 t0b506582 = Một vùng lưu trữ riêng của shellwing trong iCloud của bạn: các máy Mac, iPhone và iPad đăng nhập cùng một Apple ID sẽ sync ở đó. shellwing không thấy gì khác trong iCloud của bạn, và những gì nó giữ ở đó đều được mã hoá. Trên Windows, Linux và Android, hãy dùng Google Drive.
@@ -6132,3 +6132,9 @@ tbc0972ef = Không hạn chế: Android không đóng các phiên.
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = Tối ưu hoá: Android có thể đóng các phiên khi chạy nền. Chạm để cho phép không hạn chế.
+
+# Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
+te5bb2bfe = Hãy chọn đúng chỗ đồng bộ mà các thiết bị khác của bạn đang dùng. Chọn chỗ khác sẽ tạo ở đó một kho riêng, các thiết bị kia không thấy.
+
+# A personal Microsoft account; work and school accounts are not supported yet.
+t494d4ea3 = Một tài khoản Microsoft cá nhân; tài khoản công việc và trường học chưa được hỗ trợ.

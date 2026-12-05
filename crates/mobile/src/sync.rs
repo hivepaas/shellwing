@@ -9,7 +9,8 @@ use std::sync::{Arc, Mutex};
 use std::time::SystemTime;
 
 use shellwing_config::{
-    GitSync, GoogleDriveSync, ICloudSync, S3Sync, ServerSync, SyncPlace, SyncPlaceText, WebDavSync,
+    GitSync, GoogleDriveSync, ICloudSync, OneDriveSync, S3Sync, ServerSync, SyncPlace,
+    SyncPlaceText, WebDavSync,
 };
 use shellwing_core::sync::{self as worker, SyncEvent, SyncWorker};
 use shellwing_i18n::tr;
@@ -75,6 +76,56 @@ impl GoogleSignIn {
         Ok(GoogleSignedIn {
             refresh_token,
             account: GoogleAccount {
+                email: a.email,
+                id: a.id,
+            },
+        })
+    }
+}
+
+/// Signing in to Microsoft in a browser tab (Android's Custom Tab): open
+/// `url`; the tab comes back to the app's scheme (`com.hivepaas.shellwing://auth`),
+/// and that address goes to `finish`.
+#[derive(uniffi::Object)]
+pub struct MicrosoftSignIn(shellwing_remote::onedrive::AppSignIn);
+
+/// What signing in to Microsoft gave: the refresh token (the place's
+/// secret) and whose account it is.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct MicrosoftSignedIn {
+    pub refresh_token: String,
+    pub account: MicrosoftAccount,
+}
+
+/// A Microsoft account, as Graph names it.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct MicrosoftAccount {
+    /// Its address, to show.
+    pub email: String,
+    /// Its id, which the place keeps: another account is refused.
+    pub id: String,
+}
+
+#[uniffi::export]
+impl MicrosoftSignIn {
+    #[uniffi::constructor]
+    pub fn new() -> Result<Arc<Self>, MobileError> {
+        let sign_in = shellwing_remote::onedrive::AppSignIn::begin().map_err(MobileError::of)?;
+        Ok(Arc::new(MicrosoftSignIn(sign_in)))
+    }
+
+    /// What to open in the browser tab.
+    pub fn url(&self) -> String {
+        self.0.browser_url().to_string()
+    }
+
+    /// The address the tab came back to: its code, exchanged. Blocks on the
+    /// network: off the main thread.
+    pub fn finish(&self, address: String) -> Result<MicrosoftSignedIn, MobileError> {
+        let (refresh_token, a) = self.0.finish(&address).map_err(MobileError::of)?;
+        Ok(MicrosoftSignedIn {
+            refresh_token,
+            account: MicrosoftAccount {
                 email: a.email,
                 id: a.id,
             },
@@ -301,6 +352,9 @@ pub enum Place {
     /// The app's zone in the person's iCloud ([`ICloudStore`]), the account
     /// it was connected with: no secret is kept.
     ICloud { account_id: String },
+    /// The app folder in a Microsoft account's OneDrive
+    /// ([`MicrosoftSignIn`]): its refresh token is the place's secret.
+    OneDrive { account: String, account_id: String },
 }
 
 impl Place {
@@ -331,6 +385,13 @@ impl Place {
                 account_id,
             }),
             Place::ICloud { account_id } => SyncPlace::ICloud(ICloudSync { account_id }),
+            Place::OneDrive {
+                account,
+                account_id,
+            } => SyncPlace::OneDrive(OneDriveSync {
+                account,
+                account_id,
+            }),
         }
     }
 
@@ -364,8 +425,10 @@ impl Place {
             SyncPlace::ICloud(c) => Place::ICloud {
                 account_id: c.account_id,
             },
-            // The phones do not sign in to Microsoft yet.
-            SyncPlace::OneDrive(_) => return None,
+            SyncPlace::OneDrive(o) => Place::OneDrive {
+                account: o.account,
+                account_id: o.account_id,
+            },
         })
     }
 }
@@ -606,9 +669,15 @@ impl Shellwing {
         vault
             .set_device_secret(worker::PLACE_SECRET, secret.as_deref())
             .map_err(MobileError::of)?;
-        if let Place::GoogleDrive { account_id, .. } = &place {
+        // Whose account: another, signed in to later, is asked about first.
+        let account = match &place {
+            Place::GoogleDrive { account_id, .. } => Some((worker::GOOGLE_ACCOUNT, account_id)),
+            Place::OneDrive { account_id, .. } => Some((worker::MICROSOFT_ACCOUNT, account_id)),
+            _ => None,
+        };
+        if let Some((name, id)) = account {
             vault
-                .set_device_secret(worker::GOOGLE_ACCOUNT, Some(account_id))
+                .set_device_secret(name, Some(id))
                 .map_err(MobileError::of)?;
         }
         let config = place.config();
@@ -741,6 +810,17 @@ impl Shellwing {
         let vault = self.vault.get()?;
         vault
             .device_secret(worker::GOOGLE_ACCOUNT)
+            .ok()
+            .flatten()
+            .map(|s| s.to_string())
+    }
+
+    /// The id of the Microsoft account this vault last synced with here, if
+    /// any: another one is asked about first, as for Google.
+    pub fn microsoft_account_before(&self) -> Option<String> {
+        let vault = self.vault.get()?;
+        vault
+            .device_secret(worker::MICROSOFT_ACCOUNT)
             .ok()
             .flatten()
             .map(|s| s.to_string())

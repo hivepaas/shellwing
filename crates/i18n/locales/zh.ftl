@@ -3163,8 +3163,8 @@ t1edf3b7f = 手机上也可使用:Android 和 iPhone。
 # A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.
 t0b6ce2b1 = 位于你 OneDrive 中、shellwing 专用的文件夹(Apps › shellwing):在浏览器中登录,每台设备都使用同一个 Microsoft 账户。shellwing 看不到你 OneDrive 中的其他内容,它在那里保存的内容都经过加密。
 
-# A personal Microsoft account; work and school accounts are not supported yet. Not on the phones yet.
-td97bced7 = 个人 Microsoft 账户;暂不支持工作或学校账户。手机上暂不可用。
+# A personal Microsoft account; work and school accounts are not supported yet. Not on the iPhone and iPad yet.
+t6236dbfc = 个人 Microsoft 账户;暂不支持工作或学校账户。iPhone 和 iPad 上暂不可用。
 
 # shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
 t0b506582 = 你的 iCloud 中专属 shellwing 的存储空间：用同一个 Apple 账户登录的 Mac、iPhone 和 iPad 会在这里同步。shellwing 看不到你 iCloud 中的其他内容，存放在这里的内容都经过加密。在 Windows、Linux 和 Android 上，请使用 Google Drive。
@@ -6132,3 +6132,9 @@ tbc0972ef = 不受限制：Android 不会关闭会话。
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = 已优化：Android 可能会在后台关闭会话。点按以允许不受限制地使用。
+
+# Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
+te5bb2bfe = 请选择你其他设备同步的位置。选择其他位置会在那里创建一个独立的保险库，其他设备看不到。
+
+# A personal Microsoft account; work and school accounts are not supported yet.
+t494d4ea3 = 个人 Microsoft 账户;暂不支持工作或学校账户。
