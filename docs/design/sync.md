@@ -172,7 +172,7 @@ counter and the device id.
 | iCloud (CloudKit private database) | Apple devices | None: the system's Apple ID | Change tag (`ifServerRecordUnchanged`) | Low: designed below; iOS and macOS built |
 | Google Drive | Everyone | Sign in with Google | `If-Match` (Drive API v2); a new name is not guarded | Medium: OAuth app registered (Testing), backend designed below |
 | OneDrive | Everyone | Sign in with Microsoft | `If-Match` on the file's id; a new name is guarded too (`conflictBehavior=fail`) | Medium: built on the desktop and Android (personal accounts), below |
-| Dropbox | Everyone | OAuth sign-in | Not measured | Medium: shellwing must register an app |
+| Dropbox | Everyone | Sign in with Dropbox | `update` by rev; a new name is guarded too (`mode: add`); a deleted file comes back | Medium: app registered (Development), designed below |
 | shellwing cloud | Paying users | Wing account sign-in | Full | High (server + portal) |
 | shellwing-server, self-hosted | Teams, self-hosters | URL + sign-in | Full | Shared with the cloud ([teams.md](teams.md)) |
 
@@ -245,7 +245,7 @@ Build order:
 3. Git, through the system's `git` (built: `crates/remote/src/git.rs`).
 4. A shellwing server (built, on the desktop). Then shellwing cloud and the portal.
 5. Google Drive (built, below), then OneDrive (built on the desktop and Android, below),
-   then Dropbox.
+   then Dropbox (designed, below).
 
 **S3 and WebDAV as built.**
 
@@ -640,6 +640,177 @@ Not measured: the spike had a personal account only. Before offering them:
    OneDrive on the phone); then iOS (built: the browser sheet, the same
    redirect).
 4. An account of an organization: measure, then publisher verification.
+
+## Dropbox
+
+Designed, not built. A person picks *Dropbox*, signs in once on each device,
+and the vault syncs with nothing else to set up, as with Google Drive and
+OneDrive. It reaches people who keep their files in Dropbox on every system,
+the Android phone included, without its app or a folder picker.
+
+The spike (2026-12-05, a personal Basic account) measured what is marked
+measured below; its script calls the Dropbox API v2 directly.
+
+### Where the files go
+
+- **The app folder**: the app is registered with *App folder* access, so
+  its token reaches `Apps/shellwing/` and nothing else, and paths are given
+  from there (`/records/<id>.sw`). Measured: a new app's folder lists empty.
+- **Not hidden**, as OneDrive's: the person sees `Apps/shellwing/` in their
+  Dropbox and can delete or move its files. Everything in it is encrypted; a
+  file removed there comes back from the devices, as with a folder.
+- **One folder per app, per account.** Every client of the one app key
+  (desktop, iOS, Android) sees the same folder.
+- **Real folders.** The engine's names are paths in it. Measured: a write to
+  a path makes its folders. Names are not case-sensitive (the API gives
+  `path_lower` too); the engine's are lower case.
+
+### The backend
+
+Our own client of the API over `reqwest`, as for Drive and OneDrive. Every
+call is a `POST`: on `api.dropboxapi.com` with a JSON body, or on
+`content.dropboxapi.com` with the arguments in the `Dropbox-API-Arg` header
+and the file as the body.
+
+- **Every call takes 0.5 to 1.7 s** (measured), about Drive's, quicker than
+  OneDrive's.
+- **Listing: `files/list_folder`, recursive, on the app folder.** It gives
+  each file's `rev` and `content_hash`, and a `cursor`; `list_folder/continue`
+  with it gives what changed since. Measured: 200 files in one page (1.0 s);
+  a removal comes as a `deleted` entry with its path. The backend keeps the
+  cursor and each name's rev, as OneDrive's keeps its ids.
+- **Waiting for a change: `files/list_folder/longpoll`**, which takes the
+  cursor and no token, and answers when something changed (or after its
+  timeout, up to 480 s). Measured: it answered 1.75 s after a write. A
+  device that is open waits there between rounds instead of asking every
+  so often.
+- **Reading** is `files/download`: the content as the body, its metadata
+  (with its `rev`) in the `Dropbox-API-Result` header. A missing file is 409
+  `path/not_found` (measured), which is `Ok(None)`.
+- **A new file** is `files/upload` with `mode: add` and `autorename: false`.
+  Measured: 200 and its `rev`; a name that exists, 409 `path/conflict/file`,
+  so a new name is guarded as on OneDrive, and the engine merges as after a
+  refused `replace`. The same bytes as the file there are a 200 that changes
+  nothing (the file's rev stays).
+- **`replace` over a known file** is `files/upload` with `mode: update` and
+  the rev this device last read or wrote, never the newest the feed listed.
+  Measured: the current rev, 200 and the new rev; a stale one, 409
+  `path/conflict/file`, the file as it was, and no "conflicted copy" made
+  (with `autorename: false`; `strict_conflict` changes nothing here). A 409
+  makes the backend answer `Ok(false)`.
+- **A deleted file comes back.** Measured: `update` with the last rev of a
+  file another device deleted makes it again (200), where OneDrive's id
+  answers 404. The engine deletes a record only when a vault starts over in
+  the place (`start_over_at`), and a record another device writes there
+  afterwards is already left alone as not this vault's; so this is allowed
+  for. Still, the backend forgets the rev of a name the feed lists as
+  deleted, so that its next write is an `add`, which is guarded.
+- **`write`** (`format.json`, which is not guarded) is `mode: overwrite`.
+- **A removal** is `files/delete_v2` with `parent_rev`. Measured: a stale
+  rev, 409 `path_write/conflict/file`; a name already gone, 409
+  `path_lookup/not_found`, which is success. `delete_batch` answers with a
+  job to poll: not used, as removals are rare.
+
+### Writing many files
+
+The one place Dropbox differs from the stores before it.
+
+- **Writes at once are refused.** Measured: 24 new files one after another
+  took 41.3 s; 4 or 8 at a time took 14 s, but Dropbox answered 429
+  `too_many_write_operations` 3 and 12 times on the way (each waited out by
+  its `Retry-After`). Dropbox documents writes to one account's space as
+  taken one at a time.
+- **Upload sessions, committed together.** Each file goes up on its own as
+  `upload_session/start` with `close: true` (content only, no path), several
+  at once; then one `upload_session/finish_batch_v2` commits them all, each
+  entry with its own path and mode. Measured, with no 429 at all:
+
+  | Files | Sessions at once | Sent | Commit |
+  | --- | --- | --- | --- |
+  | 24 | 8 | 3.6 s | 1.5 s |
+  | 200 | 8 | 27.8 s | 5.8 s |
+  | 200 | 16 | 15.0 s | 7.4 s |
+
+- **Each entry keeps its guard.** Measured in one batch: a stale `update`
+  and an `add` over an existing name failed (`path`), the other entries
+  were written. So it is the engine's existing batching hook:
+  `Backend::batch` gives how many records a sync hands
+  `Backend::replace_all` (as CloudKit's), whose answers are one each, in
+  order. Dropbox's `batch` is 1000 (`finish_batch_v2`'s limit), its sessions
+  go up 16 at a time, and a lone write is a plain `files/upload`.
+- **`parallel` is 16 for reads.** Measured: 189 files read 8 at a time took
+  29.3 s, 16 at a time 15.9 s, 32 at a time 8.8 s, with no 429. Writes keep
+  out of it: they go through `replace_all`.
+- **A first sync of a joined vault** could read the whole folder as one zip
+  (`files/download_zip`: measured, 189 files in 3.5 s), then check each
+  file's `content_hash` against the listing. Kept for later, if reading
+  many at once is too slow on a real vault.
+
+### Signing in
+
+The app `shellwing` on the Dropbox App Console (2026-12-05): *Scoped
+access*, *App folder*, with `files.content.read`, `files.content.write`,
+`files.metadata.read` and `account_info.read` (measured: the scopes the
+token came with). Its app key is in the source, so every build can offer
+Dropbox; there is no secret (PKCE).
+
+- **Desktop:** the authorization code flow with PKCE and
+  `token_access_type=offline`, through the browser and a loopback port,
+  sharing `server::Loopback` with the other sign-ins. **Dropbox matches the
+  redirect exactly, port and path**: a random port is refused
+  (`invalid_redirect_uri`, measured). So the app registers
+  `http://localhost:52819/` (registered) and the loopback listens there; a
+  few more ports, to be registered too, are tried if that one is taken. The
+  listener ignores a request whose `state` is not the one it sent (a
+  browser reloading an old page sent one in the spike) and keeps waiting.
+- **Every sign-in asks the person to allow the app** (measured: twice in a
+  row), unlike Google and Microsoft once they have. While the app is in
+  development, Dropbox shows a warning that it is used by few people.
+- **Tokens.** Measured: an access token for 14400 s (4 hours); **the refresh
+  token does not change** at a refresh (0.8 to 1.5 s), unlike OneDrive's.
+- **iOS and Android:** the browser sheet and the Custom Tab, coming back to
+  `com.hivepaas.shellwing://auth`, as for OneDrive (`onedrive::AppSignIn`'s
+  redirect): registered on the app, and accepted by the authorize page
+  (measured: no redirect error). PKCE as on the desktop.
+- **Which account.** `users/get_current_account` (`account_info.read`)
+  gives the `account_id`, which the place keeps, and the address to show.
+  Signing in to another than this vault's last asks first, as for Drive.
+- **Stopping sync** revokes the token (`auth/token/revoke`), then forgets it.
+- **Errors.** 401 `expired_access_token` refreshes the token once and tries
+  again; `invalid_grant` asks to connect again. 429 waits its `Retry-After`,
+  then ends the round. 409 `insufficient_space` says the account is full.
+
+### Before people can use it
+
+- **Development** (now): up to 500 accounts can sign in, but Dropbox asks for
+  production approval within two weeks of the app's 50th. Enough to build
+  and try it.
+- **Production** is Dropbox's review of the app: a description of it,
+  screenshots, the privacy policy on shellwing.app, saying that shellwing
+  reads and writes only its own folder in Dropbox and that what it puts
+  there is encrypted on the device.
+
+### Accounts of a team
+
+Not measured: the spike had a personal account only. A Dropbox Business
+member's app folder is in their own space, and the API documents the
+`Dropbox-API-Path-Root` header for team spaces, which an app folder does not
+need. Until measured, a team account is let in and its first sync watched.
+
+### Building it
+
+1. A spike against the real API (done, 2026-12-05, a personal account): the
+   findings above.
+2. The backend and desktop sign-in, with a fake Dropbox in the tests, as
+   for OneDrive: two devices, a stale rev, an `add` race, a deleted file
+   written again, 429 `too_many_write_operations` with `Retry-After`, a
+   batch with one entry refused, an expired access token, a redirect on the
+   wrong port. A test against the real Dropbox runs when
+   `SHELLWING_DROPBOX_REFRESH` holds a refresh token. Then a first sync of a
+   real vault, timed.
+3. The longpoll, so an open device takes a change in seconds.
+4. Android, then iOS sign-in: the same redirect as OneDrive.
+5. Production approval, before Dropbox is offered beyond the developers.
 
 ## iCloud
 
