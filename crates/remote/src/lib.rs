@@ -85,10 +85,13 @@ pub enum Place {
         refresh_token: String,
     },
     /// The app's zone in the person's iCloud, reached through the platform
-    /// ([`icloud::set_platform_store`]); `account_id` the account it was
-    /// connected with (another is refused).
+    /// on Apple devices ([`icloud::set_platform_store`]), elsewhere through
+    /// the web with `web_token` ([`icloud::web`]), this device's from signing
+    /// in; `account_id` the account it was connected with (another is
+    /// refused).
     ICloud {
         account_id: String,
+        web_token: String,
     },
     /// The app folder in a Microsoft account's OneDrive. `refresh_token` is
     /// this device's, from signing in ([`onedrive::SignIn`]); `account_id`
@@ -145,9 +148,10 @@ impl Place {
         self.open_tracking().map(|(backend, _)| backend)
     }
 
-    /// As [`Place::open`], with the refresh token OneDrive's backend holds:
-    /// Microsoft gives a new one at each refresh, for the app to keep.
-    pub fn open_tracking(&self) -> io::Result<(Arc<dyn Backend>, Option<onedrive::Token>)> {
+    /// As [`Place::open`], with the secret the backend renews, for the app
+    /// to keep: OneDrive's refresh token, new at each refresh; iCloud's web
+    /// auth token, new at every answer, where iCloud is reached by the web.
+    pub fn open_tracking(&self) -> io::Result<(Arc<dyn Backend>, Option<Token>)> {
         if let Place::OneDrive {
             account_id,
             refresh_token,
@@ -156,6 +160,18 @@ impl Place {
         {
             let token = onedrive::Token::new(refresh_token);
             let backend = onedrive::OneDrive::open(token.clone(), account_id)?;
+            return Ok((Arc::new(backend), Some(token)));
+        }
+        // Through the web where the system does not reach iCloud.
+        if let Place::ICloud {
+            account_id,
+            web_token,
+        } = self
+            && icloud::platform_store().is_none()
+        {
+            let token = Token::new(web_token);
+            let store = icloud::web::WebStore::open(token.clone())?;
+            let backend = icloud::ICloud::with(Arc::new(store), account_id);
             return Ok((Arc::new(backend), Some(token)));
         }
         Ok((self.open_untracked()?, None))
@@ -173,7 +189,10 @@ impl Place {
                 refresh_token,
                 ..
             } => Ok(Arc::new(gdrive::Drive::open(refresh_token, account_id)?)),
-            Place::ICloud { account_id } => Ok(Arc::new(icloud::ICloud::open(account_id)?)),
+            Place::ICloud { .. } if icloud::platform_store().is_none() => {
+                Ok(self.open_tracking()?.0)
+            }
+            Place::ICloud { account_id, .. } => Ok(Arc::new(icloud::ICloud::open(account_id)?)),
             Place::WebDav {
                 url,
                 user,
@@ -704,6 +723,30 @@ fn kept_read(name: &str) -> bool {
 
 fn poisoned<T>(_: T) -> io::Error {
     io::Error::other("a sync thread panicked")
+}
+
+/// A secret a backend renews as it uses it: OneDrive's refresh token, at
+/// each refresh; iCloud's web auth token, at every answer. The app keeps
+/// the one it holds now as the place's secret, in place of the one it gave.
+#[derive(Clone, Debug, Default)]
+pub struct Token(std::sync::Arc<std::sync::Mutex<String>>);
+
+impl Token {
+    pub fn new(secret: &str) -> Token {
+        Token(std::sync::Arc::new(std::sync::Mutex::new(
+            secret.to_string(),
+        )))
+    }
+
+    pub fn current(&self) -> String {
+        self.0.lock().map(|t| t.clone()).unwrap_or_default()
+    }
+
+    pub(crate) fn set(&self, secret: &str) {
+        if let Ok(mut t) = self.0.lock() {
+            *t = secret.to_string();
+        }
+    }
 }
 
 #[cfg(test)]

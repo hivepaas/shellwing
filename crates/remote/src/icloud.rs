@@ -344,5 +344,7 @@ impl Backend for ICloud {
     }
 }
 
+pub mod web;
+
 #[cfg(test)]
 mod tests;
