@@ -51,38 +51,8 @@ no hosts or secrets.
 
 ## Host limits
 
-Individual plans limit how many hosts sync through **shellwing cloud**. Draft
-numbers:
-
-| Plan | Hosts synced |
-| --- | --- |
-| Free | None |
-| Pro 1 | 10 |
-| Pro 2 | 20 |
-| Pro 3 | Unlimited |
-
-**Open:** plan names and prices.
-
-What counts toward the limit:
-
-- **Only hosts count.** Groups, snippets, themes and settings sync free. So do
-  secrets used by synced hosts. A fair-use storage cap applies, tens of MB.
-- **A jump host counts.** Syncing `api-1` through `bastion` uses two slots, and
-  the app says so before enabling it.
-- **Hosts that never count:**
-  - `local_only` hosts.
-  - Hosts from `~/.ssh/config`.
-  - Hosts synced through any other backend (Git, S3, folder…), which is
-    unlimited and free.
-- **Team plans** have unlimited hosts ([teams.md](teams.md)).
-- **When over the limit** (for example after a downgrade), nothing is deleted:
-  1. The user picks which hosts keep syncing.
-  2. The rest become local-only on the devices that have them.
-  3. Their server copies stay read-only for a grace period, then are removed.
-- **Counting without reading.** The server counts by the record's clear `kind`
-  field. It learns how many hosts there are, not which.
-
-The sidebar shows a cloud mark on synced hosts and a "Synced 8/10" counter.
+Dropped (2026-12-05): no plan limits hosts or devices. What each plan gives,
+shellwing cloud included, is in [license.md](license.md).
 
 ## Engine
 

@@ -17,7 +17,8 @@ it is implemented yet. Questions still to settle are marked **Open**.
 | [import.md](import.md) | Hosts read from other SSH clients into `hosts.toml` |
 | [note-conflicts.md](note-conflicts.md) | A note changed on two devices: both texts kept |
 | [note-images.md](note-images.md) | Images in notes: attachments, their sync and removal |
-| [sync.md](sync.md) | Accounts, the sync engine, backends, host limits |
+| [license.md](license.md) | Free, Plus, Pro and Business: what each gives, the key, Settings › License |
+| [sync.md](sync.md) | Accounts, the sync engine, backends |
 | [teams.md](teams.md) | Organizations, sharing, the self-hosted server |
 | [vault.md](vault.md) | Secrets, the key hierarchy, encryption, local storage |
 
