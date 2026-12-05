@@ -3130,14 +3130,17 @@ t637858c5 = Perangkat baru yang menyinkronkan tempat yang sama mengetikkannya, a
 # Hosts kept on this device only (in their editor) stay out of it.
 t06079f7b = Host yang disimpan hanya di perangkat ini (di editornya) tidak disertakan.
 
+# Where to sync
+taa6d7944 = Tempat sinkronisasi
+
+# When it syncs
+t4849994e = Kapan sinkronisasi berjalan
+
 # Or a place of your own
 t7b88a644 = Atau tempat milik Anda sendiri
 
 # Hosts, saved passwords, keys and snippets travel through a folder another app syncs (iCloud Drive, Syncthing, Dropbox), a WebDAV server, S3-compatible storage or Git. Everything there is encrypted with your recovery key; the server never sees a secret.
 t99dee6c8 = Host, kata sandi tersimpan, kunci, dan snippet berpindah melalui folder yang disinkronkan aplikasi lain (iCloud Drive, Syncthing, Dropbox), server WebDAV, penyimpanan yang kompatibel dengan S3, atau Git. Semua yang ada di sana dienkripsi dengan kunci pemulihan Anda; server tidak pernah melihat rahasia.
-
-# When it syncs
-t4849994e = Kapan sinkronisasi berjalan
 
 # With {shown}
 tabf6bc68 = Dengan { $shown }
@@ -3828,6 +3831,18 @@ td7f6c093 = Buat akun
 
 # or continue with
 t2f60c9bf = atau lanjutkan dengan
+
+# Your hosts on every device, through a place you choose.
+t4c93dc54 = Host Anda di semua perangkat, melalui tempat yang Anda pilih.
+
+# Hosts, saved passwords, keys and snippets follow you to every device.
+t692b2012 = Host, kata sandi tersimpan, kunci, dan snippet mengikuti Anda ke setiap perangkat.
+
+# End-to-end encrypted: everything is encrypted on your device, with your vault's key, before it leaves.
+t8c0f4059 = Terenkripsi ujung ke ujung: semuanya dienkripsi di perangkat Anda, dengan kunci brankas, sebelum keluar darinya.
+
+# The place keeps only encrypted files: neither it nor whoever runs it sees a host, a password or a key.
+tfb9f74c2 = Tempat itu hanya menyimpan file terenkripsi: baik tempat itu maupun pengelolanya tidak melihat host, kata sandi, atau kunci.
 
 # Rather not keep it yourself?
 t616f184a = Tidak ingin menyimpannya sendiri?

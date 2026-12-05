@@ -3103,14 +3103,17 @@ t637858c5 = 같은 위치를 동기화하는 새 기기에서 복구 키를 입�
 # Hosts kept on this device only (in their editor) stay out of it.
 t06079f7b = 호스트 편집기에서 이 기기에만 보관하도록 설정한 호스트는 제외됩니다.
 
+# Where to sync
+taa6d7944 = 동기화할 곳
+
+# When it syncs
+t4849994e = 동기화할 때
+
 # Or a place of your own
 t7b88a644 = 또는 내 저장소
 
 # Hosts, saved passwords, keys and snippets travel through a folder another app syncs (iCloud Drive, Syncthing, Dropbox), a WebDAV server, S3-compatible storage or Git. Everything there is encrypted with your recovery key; the server never sees a secret.
 t99dee6c8 = 호스트, 저장된 비밀번호, 키, 스니펫을 다른 앱이 동기화하는 폴더(iCloud Drive, Syncthing, Dropbox), WebDAV 서버, S3 호환 스토리지 또는 Git을 통해 주고받습니다. 그곳의 모든 내용은 복구 키로 암호화되며, 서버는 비밀 정보를 볼 수 없습니다.
-
-# When it syncs
-t4849994e = 동기화할 때
 
 # With {shown}
 tabf6bc68 = { $shown }과(와) 동기화
@@ -3792,6 +3795,18 @@ td7f6c093 = 계정 만들기
 
 # or continue with
 t2f60c9bf = 또는 다음으로 계속
+
+# Your hosts on every device, through a place you choose.
+t4c93dc54 = 내가 고른 곳을 통해 모든 기기에서 내 호스트를 사용하세요.
+
+# Hosts, saved passwords, keys and snippets follow you to every device.
+t692b2012 = 호스트, 저장된 비밀번호, 키, 스니펫을 모든 기기에서 사용할 수 있습니다.
+
+# End-to-end encrypted: everything is encrypted on your device, with your vault's key, before it leaves.
+t8c0f4059 = 종단 간 암호화: 모든 것은 기기를 떠나기 전에 보관함 키로 기기에서 암호화됩니다.
+
+# The place keeps only encrypted files: neither it nor whoever runs it sees a host, a password or a key.
+tfb9f74c2 = 그곳에는 암호화된 파일만 보관됩니다. 그곳도, 그곳을 운영하는 사람도 호스트, 비밀번호, 키를 볼 수 없습니다.
 
 # Rather not keep it yourself?
 t616f184a = 직접 관리하고 싶지 않으신가요?

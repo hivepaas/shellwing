@@ -3208,14 +3208,17 @@ t637858c5 = Новое устройство, синхронизирующеес�
 # Hosts kept on this device only (in their editor) stay out of it.
 t06079f7b = Хосты, оставленные только на этом устройстве (в их редакторе), сюда не попадают.
 
+# Where to sync
+taa6d7944 = Куда синхронизировать
+
+# When it syncs
+t4849994e = При синхронизации
+
 # Or a place of your own
 t7b88a644 = Или своё место
 
 # Hosts, saved passwords, keys and snippets travel through a folder another app syncs (iCloud Drive, Syncthing, Dropbox), a WebDAV server, S3-compatible storage or Git. Everything there is encrypted with your recovery key; the server never sees a secret.
 t99dee6c8 = Хосты, сохранённые пароли, ключи и сниппеты передаются через папку, которую синхронизирует другое приложение (iCloud Drive, Syncthing, Dropbox), сервер WebDAV, S3-совместимое хранилище или Git. Всё там зашифровано вашим ключом восстановления; сервер никогда не видит секретов.
-
-# When it syncs
-t4849994e = При синхронизации
 
 # With {shown}
 tabf6bc68 = С { $shown }
@@ -3942,6 +3945,18 @@ td7f6c093 = Создать аккаунт
 
 # or continue with
 t2f60c9bf = или продолжить с
+
+# Your hosts on every device, through a place you choose.
+t4c93dc54 = Ваши хосты на всех устройствах, через место, которое вы выберете.
+
+# Hosts, saved passwords, keys and snippets follow you to every device.
+t692b2012 = Хосты, сохранённые пароли, ключи и сниппеты следуют за вами на любое устройство.
+
+# End-to-end encrypted: everything is encrypted on your device, with your vault's key, before it leaves.
+t8c0f4059 = Сквозное шифрование: всё шифруется на вашем устройстве ключом хранилища, прежде чем покинуть его.
+
+# The place keeps only encrypted files: neither it nor whoever runs it sees a host, a password or a key.
+tfb9f74c2 = Место хранит только зашифрованные файлы: ни оно, ни тот, кто им управляет, не видит ни хоста, ни пароля, ни ключа.
 
 # Rather not keep it yourself?
 t616f184a = Не хотите хранить сами?

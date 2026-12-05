@@ -3208,14 +3208,17 @@ t637858c5 = Новий пристрій, що синхронізується з 
 # Hosts kept on this device only (in their editor) stay out of it.
 t06079f7b = Хости, які зберігаються лише на цьому пристрої (у їхньому редакторі), сюди не потрапляють.
 
+# Where to sync
+taa6d7944 = Куди синхронізувати
+
+# When it syncs
+t4849994e = Коли синхронізується
+
 # Or a place of your own
 t7b88a644 = Або власне місце
 
 # Hosts, saved passwords, keys and snippets travel through a folder another app syncs (iCloud Drive, Syncthing, Dropbox), a WebDAV server, S3-compatible storage or Git. Everything there is encrypted with your recovery key; the server never sees a secret.
 t99dee6c8 = Хости, збережені паролі, ключі й сніпети передаються через папку, яку синхронізує інший застосунок (iCloud Drive, Syncthing, Dropbox), сервер WebDAV, S3-сумісне сховище або Git. Усе там зашифровано вашим ключем відновлення; сервер ніколи не бачить секретів.
-
-# When it syncs
-t4849994e = Коли синхронізується
 
 # With {shown}
 tabf6bc68 = З { $shown }
@@ -3942,6 +3945,18 @@ td7f6c093 = Створити обліковий запис
 
 # or continue with
 t2f60c9bf = або продовжити через
+
+# Your hosts on every device, through a place you choose.
+t4c93dc54 = Ваші хости на всіх пристроях, через місце, яке ви оберете.
+
+# Hosts, saved passwords, keys and snippets follow you to every device.
+t692b2012 = Хости, збережені паролі, ключі та сніпети будуть із вами на кожному пристрої.
+
+# End-to-end encrypted: everything is encrypted on your device, with your vault's key, before it leaves.
+t8c0f4059 = Наскрізне шифрування: усе шифрується на вашому пристрої ключем сховища, перш ніж залишити його.
+
+# The place keeps only encrypted files: neither it nor whoever runs it sees a host, a password or a key.
+tfb9f74c2 = Місце зберігає лише зашифровані файли: ні воно, ні той, хто ним керує, не бачить ні хоста, ні пароля, ні ключа.
 
 # Rather not keep it yourself?
 t616f184a = Не хочете зберігати самі?

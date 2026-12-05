@@ -1681,9 +1681,12 @@ settings = true             # sync the settings that are not this device's own
 
 *Settings › Sync* is where sync is set up and followed: how it stands (when it
 last synced, or why not, with Sync now or Try again), what travels, the place
-and its recovery key, and the options; shellwing cloud beside them. The cloud
-in the header says the same in brief, in its color (green synced, orange
-failed, a light orange not set up), and opens Settings › Sync.
+and its recovery key, and the options. Whatever the place, what goes there is
+encrypted on the device first, with the vault's key: the place, and whoever
+runs it, sees no host, password or key. The cloud in the header says how sync
+stands in its color (green synced, orange failed, a light orange not set up);
+a click shows it in brief, with a way to Settings › Sync, or, before sync is
+set up, opens Settings › Sync.
 
 Choose *Sync passwords with a folder…* in the palette, or set the folder here.
 Any folder another tool keeps in sync works: iCloud Drive, Syncthing, a Dropbox

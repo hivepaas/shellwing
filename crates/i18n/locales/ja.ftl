@@ -3103,14 +3103,17 @@ t637858c5 = 同じ場所と同期する新しいデバイスでは、復旧キ�
 # Hosts kept on this device only (in their editor) stay out of it.
 t06079f7b = このデバイスのみに保存するホスト（ホストのエディタで設定）は含まれません。
 
+# Where to sync
+taa6d7944 = 同期先
+
+# When it syncs
+t4849994e = 同期するとき
+
 # Or a place of your own
 t7b88a644 = または自分の場所で
 
 # Hosts, saved passwords, keys and snippets travel through a folder another app syncs (iCloud Drive, Syncthing, Dropbox), a WebDAV server, S3-compatible storage or Git. Everything there is encrypted with your recovery key; the server never sees a secret.
 t99dee6c8 = ホスト、保存済みパスワード、鍵、スニペットは、他のアプリが同期するフォルダ（iCloud Drive、Syncthing、Dropbox）、WebDAV サーバー、S3 互換ストレージ、または Git を介して共有されます。保存される内容はすべて復旧キーで暗号化され、サーバーがシークレットを見ることはありません。
-
-# When it syncs
-t4849994e = 同期するとき
 
 # With {shown}
 tabf6bc68 = 同期先：{ $shown }
@@ -3792,6 +3795,18 @@ td7f6c093 = アカウントを作成
 
 # or continue with
 t2f60c9bf = または次の方法で続行
+
+# Your hosts on every device, through a place you choose.
+t4c93dc54 = 選んだ場所を通じて、すべてのデバイスであなたのホストを。
+
+# Hosts, saved passwords, keys and snippets follow you to every device.
+t692b2012 = ホスト、保存済みパスワード、鍵、スニペットを、どのデバイスでも使えます。
+
+# End-to-end encrypted: everything is encrypted on your device, with your vault's key, before it leaves.
+t8c0f4059 = エンドツーエンドで暗号化：すべてはデバイスを離れる前に、保管庫の鍵でデバイス上で暗号化されます。
+
+# The place keeps only encrypted files: neither it nor whoever runs it sees a host, a password or a key.
+tfb9f74c2 = 同期先には暗号化されたファイルしか置かれません。同期先もその運営者も、ホスト、パスワード、鍵を見ることはできません。
 
 # Rather not keep it yourself?
 t616f184a = 自分で保管したくない場合は

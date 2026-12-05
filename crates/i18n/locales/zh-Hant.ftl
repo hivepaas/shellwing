@@ -3130,14 +3130,17 @@ t637858c5 = 同步到同一位置的新裝置可輸入此密碼片語，而不�
 # Hosts kept on this device only (in their editor) stay out of it.
 t06079f7b = 設為僅保留在此裝置上的主機（在其編輯器中設定）不包含在內。
 
+# Where to sync
+taa6d7944 = 同步到哪裡
+
+# When it syncs
+t4849994e = 同步時
+
 # Or a place of your own
 t7b88a644 = 或使用你自己的位置
 
 # Hosts, saved passwords, keys and snippets travel through a folder another app syncs (iCloud Drive, Syncthing, Dropbox), a WebDAV server, S3-compatible storage or Git. Everything there is encrypted with your recovery key; the server never sees a secret.
 t99dee6c8 = 主機、已儲存的密碼、金鑰和程式碼片段會透過其他應用程式同步的資料夾（iCloud Drive、Syncthing、Dropbox）、WebDAV 伺服器、S3 相容儲存空間或 Git 傳輸。其中的所有內容都以你的復原金鑰加密；伺服器永遠看不到任何機密資訊。
-
-# When it syncs
-t4849994e = 同步時
 
 # With {shown}
 tabf6bc68 = 與 { $shown } 同步
@@ -3828,6 +3831,18 @@ td7f6c093 = 建立帳號
 
 # or continue with
 t2f60c9bf = 或使用以下方式繼續
+
+# Your hosts on every device, through a place you choose.
+t4c93dc54 = 透過你選擇的位置，讓你的主機出現在每台裝置上。
+
+# Hosts, saved passwords, keys and snippets follow you to every device.
+t692b2012 = 主機、已儲存的密碼、金鑰和程式碼片段會跟著你到每台裝置。
+
+# End-to-end encrypted: everything is encrypted on your device, with your vault's key, before it leaves.
+t8c0f4059 = 端對端加密：所有內容在離開你的裝置之前，都會用保險庫的金鑰在裝置上加密。
+
+# The place keeps only encrypted files: neither it nor whoever runs it sees a host, a password or a key.
+tfb9f74c2 = 那個位置只保存加密後的檔案：無論它還是營運它的人，都看不到任何主機、密碼或金鑰。
 
 # Rather not keep it yourself?
 t616f184a = 不想自己保管？
