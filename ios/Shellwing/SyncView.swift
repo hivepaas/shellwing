@@ -245,7 +245,7 @@ private struct SetUpSyncView: View {
     let onStarted: (String) -> Void
 
     enum Kind: String, CaseIterable, Identifiable {
-        case icloud = "iCloud", googleDrive = "Drive", oneDrive = "OneDrive", webdav = "WebDAV", s3 = "S3", git = "Git", folder = "Folder"
+        case icloud = "iCloud", googleDrive = "Drive", oneDrive = "OneDrive", server = "Server", webdav = "WebDAV", s3 = "S3", git = "Git", folder = "Folder"
         var id: String { rawValue }
     }
 
@@ -257,6 +257,8 @@ private struct SetUpSyncView: View {
     /// Signed in to another Microsoft account than this vault's before: to confirm.
     @State private var anotherMicrosoft: MicrosoftSignedIn?
     @State private var url = ""
+    /// A shellwing server's address.
+    @State private var server = ""
     @State private var user = ""
     @State private var password = ""
     @State private var endpoint = ""
@@ -366,11 +368,15 @@ private struct SetUpSyncView: View {
     @ViewBuilder
     private var placeSection: some View {
         Section {
+            // A menu: eight places do not fit a phone's width side by side.
             Picker(tr("Where"), selection: $kind) {
-                ForEach(Kind.allCases) { Text($0 == .folder ? tr("Folder") : $0.rawValue).tag($0) }
+                ForEach(Kind.allCases) { Text(Self.label($0)).tag($0) }
             }
-            .pickerStyle(.segmented)
+            .pickerStyle(.menu)
             switch kind {
+            case .server:
+                TextField("https://shellwing.example.com", text: $server)
+                    .keyboardType(.URL)
             case .webdav:
                 TextField("https://cloud.example.com/remote.php/dav/files/me/shellwing", text: $url)
                     .keyboardType(.URL)
@@ -403,6 +409,9 @@ private struct SetUpSyncView: View {
                 Button(tr("Sign in with Google")) { signInWithGoogle() }
             } else if kind == .oneDrive {
                 Button(tr("Sign in with Microsoft")) { signInWithMicrosoft() }
+            } else if kind == .server {
+                Button(tr("Sign in")) { signInToServer() }
+                    .disabled(!ready)
             } else {
                 Button(tr("Connect")) { connect() }
                     .disabled(!ready)
@@ -473,8 +482,23 @@ private struct SetUpSyncView: View {
     /// there.
     private static func hidden(_ place: Place) -> Bool {
         switch place {
-        case .googleDrive, .iCloud, .oneDrive: return true
+        // A server's files are reached only through the app.
+        case .googleDrive, .iCloud, .oneDrive, .server: return true
         default: return false
+        }
+    }
+
+    /// A kind's name in the picker, as the desktop names it.
+    private static func label(_ kind: Kind) -> String {
+        switch kind {
+        case .icloud: return "iCloud"
+        case .googleDrive: return "Google Drive"
+        case .oneDrive: return "OneDrive"
+        case .server: return tr("shellwing server")
+        case .webdav: return "WebDAV"
+        case .s3: return tr("S3-compatible")
+        case .git: return "Git"
+        case .folder: return tr("A folder")
         }
     }
 
@@ -483,7 +507,6 @@ private struct SetUpSyncView: View {
         switch place {
         case .iCloud: return "iCloud"
         case .googleDrive(let account, _): return "\(account) (Google Drive)"
-        // Set up on a desktop or an Android phone: not offered here yet.
         case .oneDrive(let account, _): return "\(account) (OneDrive)"
         case .dropbox(let account, _): return "\(account) (Dropbox)"
         case .webDav(let url, _): return url
@@ -525,6 +548,8 @@ private struct SetUpSyncView: View {
             return tr("shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.")
         case .googleDrive:
             return tr("A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.")
+        case .server:
+            return tr("A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.")
         case .oneDrive:
             return tr("A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.")
                 + "\n\n" + tr("A personal Microsoft account; work and school accounts are not supported yet.")
@@ -538,6 +563,7 @@ private struct SetUpSyncView: View {
     private var ready: Bool {
         switch kind {
         case .googleDrive, .oneDrive, .icloud: return true
+        case .server: return !server.trimmingCharacters(in: .whitespaces).isEmpty
         case .webdav: return !url.isEmpty
         case .git: return repository.hasPrefix("https://") && !token.isEmpty
         case .s3: return !endpoint.isEmpty && !bucket.isEmpty && !accessKey.isEmpty && !secretKey.isEmpty
@@ -565,6 +591,9 @@ private struct SetUpSyncView: View {
         case .icloud:
             // Whose iCloud is asked when connecting.
             return (.iCloud(accountId: ""), nil)
+        case .server:
+            // Signed in to first: the address as checked, and the token.
+            return (.server(url: server.trimmingCharacters(in: .whitespaces)), nil)
         }
     }
 
@@ -654,6 +683,39 @@ private struct SetUpSyncView: View {
                 } else {
                     connect(signed)
                 }
+            } catch let e as ASWebAuthenticationSessionError where e.code == .canceledLogin {
+                busy = false
+            } catch {
+                busy = false
+                problem = "\(error)"
+            }
+        }
+    }
+
+    /// Signs in to a shellwing server in the browser sheet, where the server
+    /// signs the person in its own way and they allow this phone; then
+    /// syncs there, the phone's token the place's secret.
+    private func signInToServer() {
+        problem = nil
+        let signIn: ServerSignIn
+        do {
+            signIn = try ServerSignIn(address: server, device: UIDevice.current.name)
+        } catch {
+            problem = "\(error)"
+            return
+        }
+        guard let url = URL(string: signIn.url()) else { return }
+        busy = true
+        Task {
+            do {
+                let back = try await webAuthenticationSession.authenticate(
+                    using: url,
+                    callbackURLScheme: signIn.scheme(),
+                    preferredBrowserSession: .shared
+                )
+                let signed = try await Task.detached { try signIn.finish(address: back.absoluteString) }.value
+                busy = false
+                connect(.server(url: signed.url), secret: signed.refreshToken)
             } catch let e as ASWebAuthenticationSessionError where e.code == .canceledLogin {
                 busy = false
             } catch {

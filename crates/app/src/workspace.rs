@@ -3414,6 +3414,7 @@ impl Workspace {
                         | SyncPlace::OneDrive(_)
                         | SyncPlace::Dropbox(_)
                         | SyncPlace::ICloud(_)
+                        | SyncPlace::Server(_)
                 ),
             ),
             _ => return,
@@ -3444,9 +3445,9 @@ impl Workspace {
             );
         }
         // Not wanted: what is there removed, for every device. Drive's
-        // folder is hidden, and OneDrive's and Dropbox's folders and
-        // iCloud's zone are the app's own, so the app does it; elsewhere it
-        // is said how.
+        // folder is hidden, OneDrive's and Dropbox's folders and iCloud's
+        // zone are the app's own, and a server's files are reached only
+        // through the app, so the app does it; elsewhere it is said how.
         if drive {
             entries.push(
                 Entry::new(

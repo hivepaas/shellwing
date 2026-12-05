@@ -83,6 +83,72 @@ impl GoogleSignIn {
     }
 }
 
+/// Signing in to a shellwing server in the browser sheet (iOS) or a tab
+/// (Android): open `url`; it comes back to the app's scheme
+/// (`com.hivepaas.shellwing://server`), and that address goes to `finish`.
+/// The server signs the person in its own way, and they approve this phone.
+#[derive(uniffi::Object)]
+pub struct ServerSignIn(shellwing_remote::server::AppSignIn);
+
+/// What signing in to a server gave: its address as checked (the place's)
+/// and the refresh token (the place's secret).
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct ServerSignedIn {
+    pub url: String,
+    pub refresh_token: String,
+}
+
+#[uniffi::export]
+impl ServerSignIn {
+    /// `address` as typed; `device`, how the server lists this phone (empty:
+    /// the system's name for it).
+    #[uniffi::constructor]
+    pub fn new(address: String, device: String) -> Result<Arc<Self>, MobileError> {
+        if address.trim().is_empty() {
+            return Err(MobileError::Failed(tr!("Fill in the server's address.")));
+        }
+        if shellwing_remote::server::check_address(&address).is_err() {
+            return Err(MobileError::Failed(tr!(
+                "The address starts with https://."
+            )));
+        }
+        let device = match device.trim() {
+            "" => worker::device_name(),
+            d => d.to_string(),
+        };
+        let sign_in =
+            shellwing_remote::server::AppSignIn::begin(&address, &device, std::env::consts::OS)
+                .map_err(MobileError::of)?;
+        Ok(Arc::new(ServerSignIn(sign_in)))
+    }
+
+    /// What to open in the browser.
+    pub fn url(&self) -> String {
+        self.0.browser_url().to_string()
+    }
+
+    /// The scheme the browser comes back to (iOS's browser sheet waits for
+    /// it).
+    pub fn scheme(&self) -> String {
+        scheme_of(shellwing_remote::server::APP_REDIRECT)
+    }
+
+    /// The address the browser came back to: its code, exchanged. Blocks on
+    /// the network: off the main thread.
+    pub fn finish(&self, address: String) -> Result<ServerSignedIn, MobileError> {
+        let refresh_token = self.0.finish(&address).map_err(MobileError::of)?;
+        Ok(ServerSignedIn {
+            url: self.0.server().to_string(),
+            refresh_token,
+        })
+    }
+}
+
+/// The scheme of an app's redirect (`scheme://host`).
+fn scheme_of(redirect: &str) -> String {
+    redirect.split("://").next().unwrap_or(redirect).to_string()
+}
+
 /// Signing in to Microsoft in a browser tab (Android's Custom Tab, iOS's
 /// browser sheet): open
 /// `url`; the tab comes back to the app's scheme (`com.hivepaas.shellwing://auth`),
@@ -122,8 +188,7 @@ impl MicrosoftSignIn {
 
     /// The scheme the tab comes back to (iOS's browser sheet waits for it).
     pub fn scheme(&self) -> String {
-        let redirect = shellwing_remote::onedrive::APP_REDIRECT;
-        redirect.split("://").next().unwrap_or(redirect).to_string()
+        scheme_of(shellwing_remote::onedrive::APP_REDIRECT)
     }
 
     /// The address the tab came back to: its code, exchanged. Blocks on the
@@ -544,8 +609,8 @@ pub enum Place {
         prefix: String,
         access_key: String,
     },
-    /// A shellwing server. A phone cannot sign in to one yet: it is here for
-    /// a place set up by hand.
+    /// A shellwing server, signed in to in the browser ([`ServerSignIn`]):
+    /// the device's refresh token is the place's secret.
     Server { url: String },
     /// A folder on the phone the app may use: on iOS a path (one in iCloud
     /// Drive, chosen in Files); on Android the address the folder picker
@@ -1093,26 +1158,29 @@ impl Shellwing {
     /// stays, and so do the copies elsewhere.
     pub fn stop_sync(&self) -> Result<(), MobileError> {
         let place = self.sync.worker.place();
-        let drive = matches!(place, Some(SyncPlace::GoogleDrive(_)));
-        let dropbox = matches!(place, Some(SyncPlace::Dropbox(_)));
         keep_place(&self.store, None).map_err(MobileError::Failed)?;
         self.sync.worker.set_place(None);
         if let Some(v) = self.vault.get() {
             // Google is told (iOS: the refresh token kept here; Android
-            // keeps none, and takes the access back itself). Off this thread,
-            // which may be the main one; unreachable, syncing stops all the
-            // same.
-            // Dropbox too: its refresh token is kept here on every phone.
-            if (drive || dropbox)
+            // keeps none, and takes the access back itself), and so are
+            // Dropbox (its refresh token is kept here on every phone) and a
+            // server: what this phone signed in with stops working. Off this
+            // thread, which may be the main one; unreachable, syncing stops
+            // all the same.
+            if let Some(
+                place @ (SyncPlace::GoogleDrive(_) | SyncPlace::Dropbox(_) | SyncPlace::Server(_)),
+            ) = place
                 && let Ok(Some(token)) = v.device_secret(worker::PLACE_SECRET)
                 && !token.is_empty()
             {
                 let token = token.to_string();
                 std::thread::spawn(move || {
-                    let _ = if dropbox {
-                        shellwing_remote::dropbox::revoke(&token)
-                    } else {
-                        shellwing_remote::gdrive::revoke(&token)
+                    let _ = match place {
+                        SyncPlace::Server(server) => {
+                            shellwing_remote::server::sign_out(&server.url, &token)
+                        }
+                        SyncPlace::Dropbox(_) => shellwing_remote::dropbox::revoke(&token),
+                        _ => shellwing_remote::gdrive::revoke(&token),
                     };
                 });
             }

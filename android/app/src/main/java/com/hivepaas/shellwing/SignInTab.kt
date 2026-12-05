@@ -9,9 +9,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 /**
- * Signing in to Microsoft (OneDrive) or Dropbox in a Custom Tab, which comes
- * back to the app's own scheme (`com.hivepaas.shellwing://auth`, a redirect
- * registered with both; docs/design/sync.md). MainActivity is singleTask,
+ * Signing in to Microsoft (OneDrive), Dropbox or a shellwing server in a
+ * Custom Tab, which comes back to the app's own scheme
+ * (`com.hivepaas.shellwing://auth`, a redirect registered with Microsoft and
+ * Dropbox; `com.hivepaas.shellwing://server`, which servers take besides a
+ * loopback port; docs/design/sync.md). MainActivity is singleTask,
  * so coming back closes the tab and hands the address to [cameBack]. The
  * core checks it is its own sign-in's (its state), exchanges the code and
  * keeps the refresh token, as on the desktop: no Google Play services,
@@ -19,7 +21,8 @@ import androidx.compose.runtime.setValue
  */
 object SignInTab {
     private const val SCHEME = "com.hivepaas.shellwing"
-    private const val HOST = "auth"
+    /** Microsoft's and Dropbox's redirect, then a shellwing server's. */
+    private val HOSTS = setOf("auth", "server")
 
     /** Where the tab came back to, for the screen that opened it. */
     var cameBack by mutableStateOf<String?>(null)
@@ -33,7 +36,7 @@ object SignInTab {
     /** Takes `intent` if it is the tab coming back. */
     fun take(intent: Intent?): Boolean {
         val data = intent?.data ?: return false
-        if (intent.action != Intent.ACTION_VIEW || data.scheme != SCHEME || data.host != HOST) return false
+        if (intent.action != Intent.ACTION_VIEW || data.scheme != SCHEME || data.host !in HOSTS) return false
         cameBack = data.toString()
         return true
     }
