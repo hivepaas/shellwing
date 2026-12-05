@@ -119,9 +119,11 @@ pub fn resolve(place: &SyncPlace, vault: &Vault) -> shellwing_vault::Result<Plac
             account_id: g.account_id.clone(),
             refresh_token: token()?,
         },
-        // No secret: the system signs in.
+        // On Apple devices no secret: the system signs in. Elsewhere the
+        // web auth token from signing in (none: signed out).
         SyncPlace::ICloud(c) => Place::ICloud {
             account_id: c.account_id.clone(),
+            web_token: token()?,
         },
         SyncPlace::OneDrive(o) => Place::OneDrive {
             account: o.account.clone(),
@@ -166,6 +168,7 @@ pub fn describe(place: &SyncPlace) -> String {
         },
         SyncPlace::ICloud(c) => Place::ICloud {
             account_id: c.account_id.clone(),
+            web_token: String::new(),
         },
         SyncPlace::OneDrive(o) => Place::OneDrive {
             account: o.account.clone(),
@@ -190,8 +193,9 @@ struct OpenedPlace {
     /// As opened, with the secret kept since.
     place: Place,
     backend: Arc<dyn Backend>,
-    /// OneDrive's refresh token, which changes as the backend uses it.
-    token: Option<shellwing_remote::onedrive::Token>,
+    /// A secret the backend renews as it uses it (OneDrive's refresh
+    /// token, iCloud's web auth token).
+    token: Option<shellwing_remote::Token>,
 }
 
 impl Opened {
@@ -216,12 +220,18 @@ impl Opened {
         Ok(backend)
     }
 
-    /// Keeps the refresh token OneDrive gave in place of the one used, as
-    /// the place's secret, so the backend stays open. Not when the secret
-    /// changed meanwhile (signed in again): that one opens anew.
+    /// Keeps the secret the backend renewed (OneDrive's refresh token,
+    /// iCloud's web auth token) in place of the one used, as the place's
+    /// secret, so the backend stays open. Not when the secret changed
+    /// meanwhile (signed in again): that one opens anew.
     fn keep_renewed(&mut self, vault: &Vault) {
         let Some(OpenedPlace {
-            place: Place::OneDrive { refresh_token, .. },
+            place:
+                Place::OneDrive { refresh_token, .. }
+                | Place::ICloud {
+                    web_token: refresh_token,
+                    ..
+                },
             token: Some(token),
             ..
         }) = &mut self.0
@@ -437,7 +447,7 @@ impl SyncWorker {
                     }
                     let now_held = holding.lock().map(|h| h.clone()).unwrap_or_default();
                     let event = sync_once(&vault, &place, store, config.as_ref(), &now_held);
-                    // A refresh token OneDrive renewed meanwhile, kept.
+                    // A secret the backend renewed meanwhile (OneDrive, iCloud), kept.
                     opened.keep_renewed(&vault);
                     let event = match event {
                         SyncEvent::Done(r) => {
@@ -845,7 +855,7 @@ mod tests {
             Opened(Some(OpenedPlace {
                 place: place(token),
                 backend: Arc::new(Folder::new(&dir.join("shared"))),
-                token: Some(shellwing_remote::onedrive::Token::new(now)),
+                token: Some(shellwing_remote::Token::new(now)),
             }))
         };
         let secret = |v: &Vault| {

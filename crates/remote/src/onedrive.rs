@@ -26,7 +26,7 @@
 use std::collections::HashMap;
 use std::io;
 use std::sync::atomic::AtomicBool;
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
 use reqwest::{Client, Method, RequestBuilder, Response, StatusCode};
@@ -95,26 +95,7 @@ pub struct Account {
     pub id: String,
 }
 
-/// The refresh token a backend holds now. Microsoft gives a new one at each
-/// refresh: the app keeps it in place of the one it gave.
-#[derive(Clone, Debug, Default)]
-pub struct Token(Arc<Mutex<String>>);
-
-impl Token {
-    pub fn new(refresh_token: &str) -> Token {
-        Token(Arc::new(Mutex::new(refresh_token.to_string())))
-    }
-
-    pub fn current(&self) -> String {
-        self.0.lock().map(|t| t.clone()).unwrap_or_default()
-    }
-
-    fn set(&self, refresh_token: &str) {
-        if let Ok(mut t) = self.0.lock() {
-            *t = refresh_token.to_string();
-        }
-    }
-}
+pub use crate::Token;
 
 #[derive(Deserialize)]
 struct Tokens {
