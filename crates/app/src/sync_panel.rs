@@ -3,7 +3,9 @@
 //! a line on shellwing cloud. Settings › Sync tells the rest, with the parts
 //! here: the status card, shellwing cloud in full (sign in, and every device
 //! has it) and beside a place set up by hand. shellwing cloud itself is not
-//! there yet: its buttons wait for it.
+//! there yet: its buttons wait for it, and while [`CLOUD_SHOWN`] is off
+//! nothing says it. Settings › Sync then opens with [`intro`], and the cloud
+//! of a vault that does not sync opens Settings › Sync.
 
 use std::time::SystemTime;
 
@@ -16,6 +18,9 @@ use shellwing_i18n::{tr, tr_n};
 
 use crate::colors::colors;
 use crate::look::ui;
+
+/// Whether shellwing cloud is shown: hidden until it opens.
+pub const CLOUD_SHOWN: bool = false;
 
 /// How sync stands.
 #[derive(Clone, Debug, PartialEq)]
@@ -305,27 +310,6 @@ pub fn status_card(standing: &Standing, place: &str, sync: Click, unlock: Click)
 /// shellwing cloud, told in full: what it does, signing in, the plans.
 pub fn invitation() -> gpui::Div {
     let c = colors();
-    let point = |text: &str| {
-        div()
-            .flex()
-            .gap(px(10.))
-            .child(
-                svg()
-                    .path("icons/check.svg")
-                    .flex_shrink_0()
-                    .mt(px(2.))
-                    .size(px(15.))
-                    .text_color(rgb(c.sync_ok)),
-            )
-            // Its own width, so a long line wraps rather than runs out.
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .text_color(rgb(c.soft))
-                    .child(text.to_string()),
-            )
-    };
     div()
         .flex()
         .flex_col()
@@ -376,6 +360,66 @@ pub fn invitation() -> gpui::Div {
         .child(sso_row())
         .child(coming())
         .child(plans())
+}
+
+/// Sync, before a place is chosen: what it does, and that it is end-to-end
+/// encrypted, whichever place keeps it.
+pub fn intro() -> gpui::Div {
+    let c = colors();
+    div()
+        .debug_selector(|| "sync-intro".into())
+        .flex()
+        .flex_col()
+        .gap(px(14.))
+        .child(header(c.sync_off, &tr!("NOT SYNCING")))
+        .child(
+            div()
+                .text_size(ui(19.))
+                .font_weight(FontWeight::SEMIBOLD)
+                .line_height(gpui::relative(1.25))
+                .child(tr!("Your hosts on every device, through a place you choose.")),
+        )
+        .child(
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(8.))
+                .text_size(ui(13.))
+                .line_height(gpui::relative(1.45))
+                .child(point(&tr!(
+                    "Hosts, saved passwords, keys and snippets follow you to every device."
+                )))
+                .child(point(&tr!(
+                    "End-to-end encrypted: everything is encrypted on your device, with your vault's key, before it leaves."
+                )))
+                .child(point(&tr!(
+                    "The place keeps only encrypted files: neither it nor whoever runs it sees a host, a password or a key."
+                ))),
+        )
+}
+
+/// A line with a check before it.
+fn point(text: &str) -> gpui::Div {
+    let c = colors();
+    div()
+        .flex()
+        .gap(px(10.))
+        .child(
+            svg()
+                .path("icons/check.svg")
+                .flex_shrink_0()
+                .mt(px(2.))
+                .size(px(15.))
+                .text_color(rgb(c.sync_ok)),
+        )
+        // Its own width, so a long line wraps rather than runs out.
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .text_color(rgb(c.soft))
+                .child(text.to_string()),
+        )
 }
 
 /// shellwing cloud beside a place set up by hand.
@@ -451,6 +495,7 @@ fn waiting(id: &'static str, main: bool) -> gpui::Stateful<gpui::Div> {
     let c = colors();
     let b = div()
         .id(id)
+        .debug_selector(move || id.into())
         .h(px(36.))
         .px(px(14.))
         .flex()
@@ -624,6 +669,7 @@ impl Render for SyncPanel {
         };
         div()
             .id("sync-panel")
+            .debug_selector(|| "sync-panel".into())
             .track_focus(&self.focus)
             .on_key_down(cx.listener(Self::on_key))
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())

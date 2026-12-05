@@ -3156,14 +3156,17 @@ t637858c5 = Un dispositivo nuevo que sincroniza el mismo lugar la escribe en lug
 # Hosts kept on this device only (in their editor) stay out of it.
 t06079f7b = Los servidores que se conservan solo en este dispositivo (en su editor) quedan fuera.
 
+# Where to sync
+taa6d7944 = Dónde sincronizar
+
+# When it syncs
+t4849994e = Al sincronizar
+
 # Or a place of your own
 t7b88a644 = O un lugar propio
 
 # Hosts, saved passwords, keys and snippets travel through a folder another app syncs (iCloud Drive, Syncthing, Dropbox), a WebDAV server, S3-compatible storage or Git. Everything there is encrypted with your recovery key; the server never sees a secret.
 t99dee6c8 = Los servidores, las contraseñas guardadas, las claves y los fragmentos viajan a través de una carpeta que sincroniza otra app (iCloud Drive, Syncthing, Dropbox), un servidor WebDAV, un almacenamiento compatible con S3 o Git. Todo lo que hay allí se cifra con tu clave de recuperación; el servidor nunca ve un secreto.
-
-# When it syncs
-t4849994e = Al sincronizar
 
 # With {shown}
 tabf6bc68 = Con { $shown }
@@ -3866,6 +3869,18 @@ td7f6c093 = Crear una cuenta
 
 # or continue with
 t2f60c9bf = o continúa con
+
+# Your hosts on every device, through a place you choose.
+t4c93dc54 = Tus servidores en todos tus dispositivos, a través de un lugar que tú eliges.
+
+# Hosts, saved passwords, keys and snippets follow you to every device.
+t692b2012 = Los servidores, las contraseñas guardadas, las claves y los fragmentos te acompañan en cada dispositivo.
+
+# End-to-end encrypted: everything is encrypted on your device, with your vault's key, before it leaves.
+t8c0f4059 = Cifrado de extremo a extremo: todo se cifra en tu dispositivo, con la clave de la bóveda, antes de salir de él.
+
+# The place keeps only encrypted files: neither it nor whoever runs it sees a host, a password or a key.
+tfb9f74c2 = El lugar solo guarda archivos cifrados: ni él ni quien lo gestiona ve un servidor, una contraseña o una clave.
 
 # Rather not keep it yourself?
 t616f184a = ¿Prefieres no encargarte tú?

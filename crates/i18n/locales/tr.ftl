@@ -3156,14 +3156,17 @@ t637858c5 = Aynı yerle eşitlenen yeni bir cihaz, kurtarma anahtarı ya da bura
 # Hosts kept on this device only (in their editor) stay out of it.
 t06079f7b = Yalnızca bu cihazda tutulan ana makineler (düzenleyicilerinde) bunun dışında kalır.
 
+# Where to sync
+taa6d7944 = Nereye eşitlensin
+
+# When it syncs
+t4849994e = Ne zaman eşitlenir
+
 # Or a place of your own
 t7b88a644 = Ya da size ait bir yer
 
 # Hosts, saved passwords, keys and snippets travel through a folder another app syncs (iCloud Drive, Syncthing, Dropbox), a WebDAV server, S3-compatible storage or Git. Everything there is encrypted with your recovery key; the server never sees a secret.
 t99dee6c8 = Ana makineler, kayıtlı parolalar, anahtarlar ve kod parçacıkları; başka bir uygulamanın eşitlediği bir klasör (iCloud Drive, Syncthing, Dropbox), bir WebDAV sunucusu, S3 uyumlu depolama veya Git üzerinden taşınır. Oradaki her şey kurtarma anahtarınızla şifrelenir; sunucu hiçbir gizli bilgiyi görmez.
-
-# When it syncs
-t4849994e = Ne zaman eşitlenir
 
 # With {shown}
 tabf6bc68 = { $shown } ile
@@ -3866,6 +3869,18 @@ td7f6c093 = Hesap oluştur
 
 # or continue with
 t2f60c9bf = ya da şununla devam et
+
+# Your hosts on every device, through a place you choose.
+t4c93dc54 = Ana makineleriniz her cihazda, seçtiğiniz bir yer aracılığıyla.
+
+# Hosts, saved passwords, keys and snippets follow you to every device.
+t692b2012 = Ana makineler, kayıtlı parolalar, anahtarlar ve kod parçacıkları her cihazda sizinle.
+
+# End-to-end encrypted: everything is encrypted on your device, with your vault's key, before it leaves.
+t8c0f4059 = Uçtan uca şifreli: her şey cihazınızdan çıkmadan önce, kasanın anahtarıyla cihazınızda şifrelenir.
+
+# The place keeps only encrypted files: neither it nor whoever runs it sees a host, a password or a key.
+tfb9f74c2 = O yer yalnızca şifreli dosyalar tutar: ne o yer ne de onu işleten kişi bir ana makineyi, parolayı ya da anahtarı görebilir.
 
 # Rather not keep it yourself?
 t616f184a = Kendiniz saklamak istemiyor musunuz?

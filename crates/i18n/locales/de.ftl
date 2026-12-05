@@ -3156,14 +3156,17 @@ t637858c5 = Ein neues Gerät, das mit demselben Ort synchronisiert, gibt sie ein
 # Hosts kept on this device only (in their editor) stay out of it.
 t06079f7b = Hosts, die nur auf diesem Gerät bleiben (in ihrem Editor), sind davon ausgenommen.
 
+# Where to sync
+taa6d7944 = Wohin synchronisieren
+
+# When it syncs
+t4849994e = Beim Synchronisieren
+
 # Or a place of your own
 t7b88a644 = Oder ein eigener Ort
 
 # Hosts, saved passwords, keys and snippets travel through a folder another app syncs (iCloud Drive, Syncthing, Dropbox), a WebDAV server, S3-compatible storage or Git. Everything there is encrypted with your recovery key; the server never sees a secret.
 t99dee6c8 = Hosts, gespeicherte Passwörter, Schlüssel und Snippets laufen über einen Ordner, den eine andere App synchronisiert (iCloud Drive, Syncthing, Dropbox), einen WebDAV-Server, S3-kompatiblen Speicher oder Git. Alles dort ist mit deinem Wiederherstellungsschlüssel verschlüsselt; der Server sieht nie ein Geheimnis.
-
-# When it syncs
-t4849994e = Beim Synchronisieren
 
 # With {shown}
 tabf6bc68 = Mit { $shown }
@@ -3866,6 +3869,18 @@ td7f6c093 = Konto erstellen
 
 # or continue with
 t2f60c9bf = oder weiter mit
+
+# Your hosts on every device, through a place you choose.
+t4c93dc54 = Deine Hosts auf jedem Gerät, über einen Ort deiner Wahl.
+
+# Hosts, saved passwords, keys and snippets follow you to every device.
+t692b2012 = Hosts, gespeicherte Passwörter, Schlüssel und Snippets folgen dir auf jedes Gerät.
+
+# End-to-end encrypted: everything is encrypted on your device, with your vault's key, before it leaves.
+t8c0f4059 = Ende-zu-Ende-verschlüsselt: Alles wird auf deinem Gerät mit dem Schlüssel des Tresors verschlüsselt, bevor es es verlässt.
+
+# The place keeps only encrypted files: neither it nor whoever runs it sees a host, a password or a key.
+tfb9f74c2 = Der Ort bewahrt nur verschlüsselte Dateien auf: Weder er noch wer ihn betreibt sieht einen Host, ein Passwort oder einen Schlüssel.
 
 # Rather not keep it yourself?
 t616f184a = Lieber nicht selbst verwalten?

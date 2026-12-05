@@ -3103,14 +3103,17 @@ t637858c5 = Thiết bị mới đồng bộ cùng nơi sẽ nhập cụm mật k
 # Hosts kept on this device only (in their editor) stay out of it.
 t06079f7b = Các máy chủ chỉ giữ trên thiết bị này (trong trình sửa của chúng) không được đồng bộ.
 
+# Where to sync
+taa6d7944 = Nơi đồng bộ
+
+# When it syncs
+t4849994e = Khi đồng bộ
+
 # Or a place of your own
 t7b88a644 = Hoặc một chỗ của riêng bạn
 
 # Hosts, saved passwords, keys and snippets travel through a folder another app syncs (iCloud Drive, Syncthing, Dropbox), a WebDAV server, S3-compatible storage or Git. Everything there is encrypted with your recovery key; the server never sees a secret.
 t99dee6c8 = Máy chủ, mật khẩu đã lưu, khoá và đoạn lệnh được chuyển qua một thư mục mà ứng dụng khác đồng bộ (iCloud Drive, Syncthing, Dropbox), một máy chủ WebDAV, kho lưu trữ tương thích S3 hoặc Git. Mọi thứ ở đó đều được mã hoá bằng khoá khôi phục của bạn; máy chủ không bao giờ thấy được bí mật nào.
-
-# When it syncs
-t4849994e = Khi đồng bộ
 
 # With {shown}
 tabf6bc68 = Với { $shown }
@@ -3792,6 +3795,18 @@ td7f6c093 = Tạo tài khoản
 
 # or continue with
 t2f60c9bf = hoặc tiếp tục với
+
+# Your hosts on every device, through a place you choose.
+t4c93dc54 = Máy chủ của bạn trên mọi thiết bị, qua một nơi bạn chọn.
+
+# Hosts, saved passwords, keys and snippets follow you to every device.
+t692b2012 = Máy chủ, mật khẩu đã lưu, khoá và đoạn lệnh theo bạn sang mọi thiết bị.
+
+# End-to-end encrypted: everything is encrypted on your device, with your vault's key, before it leaves.
+t8c0f4059 = Mã hoá đầu cuối: mọi thứ được mã hoá trên thiết bị của bạn, bằng khoá của kho, trước khi rời khỏi nó.
+
+# The place keeps only encrypted files: neither it nor whoever runs it sees a host, a password or a key.
+tfb9f74c2 = Nơi đó chỉ giữ các tệp đã mã hoá: cả nơi đó lẫn người vận hành nó đều không thấy được máy chủ, mật khẩu hay khoá nào.
 
 # Rather not keep it yourself?
 t616f184a = Không muốn tự giữ?

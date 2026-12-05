@@ -6448,10 +6448,15 @@ impl Workspace {
         }
     }
 
-    /// Shows how sync stands, hanging from the cloud, or hides it.
+    /// Shows how sync stands, hanging from the cloud, or hides it. Without
+    /// sync, while shellwing cloud is hidden, there is nothing to show but
+    /// Settings › Sync: it opens.
     fn toggle_sync_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.sync_panel.is_some() {
             return self.close_sync_panel(window, cx);
+        }
+        if !crate::sync_panel::CLOUD_SHOWN && self.sync.place().is_none() {
+            return self.open_settings(Page::Sync, window, cx);
         }
         if self.palette.is_some() {
             self.close_palette(window, cx);
@@ -7034,13 +7039,15 @@ impl Workspace {
             .child(self.sync_button(cx))
     }
 
-    /// The cloud: its color says how sync stands; it opens the sync panel.
+    /// The cloud: its color says how sync stands; it opens the sync panel
+    /// (Settings › Sync, without sync while shellwing cloud is hidden).
     fn sync_button(&self, cx: &mut Context<Self>) -> gpui::Stateful<Div> {
         let standing = self.sync_standing();
         let showing = self.sync_panel.is_some();
         let bounds = self.sync_button.clone();
         div()
             .id("sync-button")
+            .debug_selector(|| "sync-button".into())
             .relative()
             .flex_shrink_0()
             .size(px(30.))

@@ -1328,3 +1328,59 @@ scenario!(
         assert_ne!(ui.notice().as_deref(), Some("Syncing…"), "it goes");
     }
 );
+
+scenario!(
+    /// Without sync, Settings › Sync says what sync does and that it is end
+    /// to end encrypted, then where it may go: shellwing cloud is hidden.
+    the_sync_page_says_it_is_encrypted_without_the_cloud,
+    |ui| {
+        ui.open();
+        sync_page(ui);
+        ui.wait_until("the Sync page", |ui| ui.find("sync-intro").is_some());
+        assert!(ui.find("sync-kind:0").is_some(), "the places, below it");
+        assert!(ui.find("cloud-create").is_none(), "no shellwing cloud");
+        assert!(ui.find("sso-google").is_none(), "no signing in to it");
+    }
+);
+
+scenario!(
+    /// Without sync, the cloud in the title bar opens Settings › Sync, not a
+    /// panel about shellwing cloud.
+    the_cloud_without_sync_opens_settings,
+    |ui| {
+        ui.open();
+        ui.wait_until("the vault to open", |ui| ui.vault().is_some());
+        ui.click("sync-button");
+        ui.wait_until("Settings › Sync", |ui| {
+            ui.settings_page() == Some(crate::settings_view::Page::Sync)
+        });
+        assert!(ui.find("sync-panel").is_none(), "no panel");
+        assert!(ui.find("sync-intro").is_some(), "the Sync page");
+    }
+);
+
+scenario!(
+    /// Syncing with a folder: the cloud opens how sync stands, and Settings
+    /// › Sync has nothing about shellwing cloud beside the place.
+    syncing_says_nothing_of_the_cloud,
+    |ui| {
+        ui.open();
+        ui.wait_until("the vault to open", |ui| ui.vault().is_some());
+        let shared = ui.dir.join("cloud-drive");
+        std::fs::create_dir_all(&shared).expect("folder");
+        ui.palette("Sync passwords with a folder");
+        ui.wait_until("the folder dialog", |ui| ui.cx.did_prompt_for_paths());
+        let chosen = shared.clone();
+        ui.cx.simulate_path_prompt_response(move |_| Some(vec![chosen]));
+        ui.wait_until("the folder set up", |_| {
+            shared.join("shellwing/format.json").exists()
+        });
+        ui.keys("escape");
+        ui.click("sync-button");
+        ui.wait_until("the panel", |ui| ui.find("sync-panel").is_some());
+        ui.keys("escape");
+        sync_page(ui);
+        ui.wait_until("the place", |ui| ui.find("sync-stop").is_some());
+        assert!(ui.find("sso-google").is_none(), "no shellwing cloud aside");
+    }
+);

@@ -3156,14 +3156,17 @@ t637858c5 = Un nuovo dispositivo che si sincronizza con lo stesso posto la digit
 # Hosts kept on this device only (in their editor) stay out of it.
 t06079f7b = Gli host tenuti solo su questo dispositivo (nel loro editor) ne restano fuori.
 
+# Where to sync
+taa6d7944 = Dove sincronizzare
+
+# When it syncs
+t4849994e = Quando si sincronizza
+
 # Or a place of your own
 t7b88a644 = Oppure un posto tuo
 
 # Hosts, saved passwords, keys and snippets travel through a folder another app syncs (iCloud Drive, Syncthing, Dropbox), a WebDAV server, S3-compatible storage or Git. Everything there is encrypted with your recovery key; the server never sees a secret.
 t99dee6c8 = Host, password salvate, chiavi e snippet passano per una cartella sincronizzata da un'altra app (iCloud Drive, Syncthing, Dropbox), un server WebDAV, uno storage compatibile S3 o Git. Lì tutto è cifrato con la tua chiave di recupero; il server non vede mai un segreto.
-
-# When it syncs
-t4849994e = Quando si sincronizza
 
 # With {shown}
 tabf6bc68 = Con { $shown }
@@ -3866,6 +3869,18 @@ td7f6c093 = Crea un account
 
 # or continue with
 t2f60c9bf = o continua con
+
+# Your hosts on every device, through a place you choose.
+t4c93dc54 = I tuoi host su ogni dispositivo, attraverso un posto che scegli tu.
+
+# Hosts, saved passwords, keys and snippets follow you to every device.
+t692b2012 = Host, password salvate, chiavi e snippet ti seguono su ogni dispositivo.
+
+# End-to-end encrypted: everything is encrypted on your device, with your vault's key, before it leaves.
+t8c0f4059 = Cifrato end-to-end: tutto viene cifrato sul tuo dispositivo, con la chiave della cassaforte, prima di uscirne.
+
+# The place keeps only encrypted files: neither it nor whoever runs it sees a host, a password or a key.
+tfb9f74c2 = Il posto conserva solo file cifrati: né lui né chi lo gestisce vede un host, una password o una chiave.
 
 # Rather not keep it yourself?
 t616f184a = Preferisci non custodirla tu?

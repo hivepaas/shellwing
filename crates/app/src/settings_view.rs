@@ -2426,16 +2426,24 @@ impl SettingsView {
             "Hosts kept on this device only (in their editor) stay out of it."
         ));
         let Some(p) = &self.snap.sync_place else {
+            let card = div()
+                .p(px(22.))
+                .rounded(px(12.))
+                .border_1()
+                .border_color(rgb(colors().line))
+                .bg(rgb(colors().surface));
+            if !crate::sync_panel::CLOUD_SHOWN {
+                // shellwing cloud hidden: sync, and where it may go.
+                return page(&tr!("Sync"))
+                    .child(card.child(crate::sync_panel::intro()))
+                    .child(heading(&tr!("Where to sync")).pt(px(6.)))
+                    .child(self.sync_choice(cx))
+                    .child(heading(&tr!("When it syncs")).pt(px(6.)))
+                    .child(options)
+                    .child(local);
+            }
             return page(&tr!("Sync"))
-                .child(
-                    div()
-                        .p(px(22.))
-                        .rounded(px(12.))
-                        .border_1()
-                        .border_color(rgb(colors().line))
-                        .bg(rgb(colors().surface))
-                        .child(crate::sync_panel::invitation()),
-                )
+                .child(card.child(crate::sync_panel::invitation()))
                 .child(heading(&tr!("Or a place of your own")).pt(px(6.)))
                 .child(label(&tr!("Hosts, saved passwords, keys and snippets travel through a folder another app syncs (iCloud Drive, Syncthing, Dropbox), a WebDAV server, S3-compatible storage or Git. Everything there is encrypted with your recovery key; the server never sees a secret.")))
                 .child(self.sync_choice(cx))
@@ -2537,7 +2545,9 @@ impl SettingsView {
             )
             .child(heading(&tr!("Options")).pt(px(6.)))
             .child(options)
-            .child(div().pt(px(8.)).child(crate::sync_panel::aside()))
+            .when(crate::sync_panel::CLOUD_SHOWN, |d| {
+                d.child(div().pt(px(8.)).child(crate::sync_panel::aside()))
+            })
     }
 
     /// Where to sync, while not syncing: a folder, or a server's address
