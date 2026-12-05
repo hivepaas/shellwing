@@ -95,7 +95,7 @@ scenario!(
         ui.palette("Settings");
         ui.wait_until("Settings", |ui| ui.settings_page().is_some());
         ui.click("settings-page:Sync");
-        ui.click("sync-kind:5");
+        ui.click(&git_kind());
         ui.click("sync-field:Repository");
         // A file URL as git takes it everywhere: file:///C:/… on Windows
         // (file://C:\… names a host "C:", which git looks for on the network).
@@ -182,7 +182,7 @@ scenario!(
         ui.open();
         ui.wait_until("the vault to open", |ui| ui.vault().is_some());
         sync_page(ui);
-        ui.click("sync-kind:5");
+        ui.click(&git_kind());
         ui.click("sync-field:Repository");
         ui.type_text(&url);
         ui.click("sync-connect");
@@ -268,9 +268,8 @@ scenario!(
         ui.open();
         ui.wait_until("the vault to open", |ui| ui.vault().is_some());
         sync_page(ui);
-        // After the server: Google Drive, OneDrive, a folder, WebDAV, S3,
-        // Git, a shellwing server.
-        ui.click("sync-kind:7");
+        // After OneDrive: Google Drive, OneDrive, iCloud.
+        ui.click("sync-kind:2");
         assert!(ui.find("sync-field:Address").is_none(), "nothing to type");
         assert!(ui.find("sync-connect").is_some());
         assert!(ui.find("sync-icloud-costs").is_some(), "what it asks, said");
@@ -946,6 +945,23 @@ scenario!(
     }
 );
 
+/// Git's pill on the Sync page: after Google Drive, OneDrive, iCloud where
+/// it goes through the web (Linux, Windows), a folder, WebDAV and S3.
+fn git_kind() -> String {
+    format!(
+        "sync-kind:{}",
+        5 + usize::from(crate::settings_view::icloud_through_the_web())
+    )
+}
+
+/// A shellwing server's pill on the Sync page: after Git.
+fn server_kind() -> String {
+    format!(
+        "sync-kind:{}",
+        6 + usize::from(crate::settings_view::icloud_through_the_web())
+    )
+}
+
 /// Settings › Sync, shown.
 fn sync_page(ui: &mut Ui) {
     ui.palette("Settings");
@@ -1116,7 +1132,7 @@ scenario!(
         ui.palette("Settings");
         ui.wait_until("Settings", |ui| ui.settings_page().is_some());
         ui.click("settings-page:Sync");
-        ui.click("sync-kind:6");
+        ui.click(&server_kind());
 
         ui.click("sync-connect");
         ui.wait_until("what is missing", |ui| {

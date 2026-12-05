@@ -225,7 +225,7 @@ fn icloud_offered() -> bool {
 /// Whether iCloud is reached through the web here, signing in in the
 /// browser (docs/design/sync.md): where the system does not reach it, and
 /// the address the sign-in comes back to opens this app.
-fn icloud_through_the_web() -> bool {
+pub(crate) fn icloud_through_the_web() -> bool {
     !shellwing_remote::icloud::offered()
         && cfg!(any(
             target_os = "linux",
@@ -2506,8 +2506,9 @@ impl SettingsView {
             .unwrap_or(0);
         kinds.insert(at, (SyncKind::OneDrive, "OneDrive".to_string()));
         if icloud_through_the_web() {
-            // Last: off Apple devices it asks the most, and most often.
-            kinds.push((SyncKind::ICloud, "iCloud".to_string()));
+            // With the other clouds, after OneDrive: off Apple devices it
+            // asks more, which its own text says.
+            kinds.insert(at + 1, (SyncKind::ICloud, "iCloud".to_string()));
         } else if icloud_offered() {
             // On a Mac, iCloud asks even less: nothing at all.
             kinds.insert(0, (SyncKind::ICloud, "iCloud".to_string()));
