@@ -6138,3 +6138,6 @@ te5bb2bfe = 请选择你其他设备同步的位置。选择其他位置会在�
 
 # A personal Microsoft account; work and school accounts are not supported yet.
 t494d4ea3 = 个人 Microsoft 账户;暂不支持工作或学校账户。
+
+# A folder another app keeps in step with your other devices, such as Syncthing or Nextcloud: shellwing keeps its files in a shellwing folder in it, encrypted.
+tc61cfef5 = 由其他应用（例如 Syncthing 或 Nextcloud）与你其他设备保持同步的文件夹：shellwing 会把文件加密后放在其中的 shellwing 文件夹。

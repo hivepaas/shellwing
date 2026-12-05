@@ -17,6 +17,7 @@ import com.hivepaas.shellwing.core.HostEdit
 import com.hivepaas.shellwing.core.HostSection
 import com.hivepaas.shellwing.core.KeyChecklist
 import com.hivepaas.shellwing.core.MobileException
+import com.hivepaas.shellwing.core.setDocumentTrees
 import com.hivepaas.shellwing.core.OnDisconnectWay
 import com.hivepaas.shellwing.core.SessionStatus
 import com.hivepaas.shellwing.core.Shellwing
@@ -67,6 +68,9 @@ class AppModel(private val app: ShellwingApp) {
     init {
         var made: Shellwing? = null
         var why: String? = null
+        // Before the core: its sync worker opens the place at once, and a
+        // folder the system lent is reached through the app.
+        setDocumentTrees(Folders(app))
         try {
             made = Shellwing(app.configDir().path, KeystoreKeys(app))
         } catch (e: Exception) {

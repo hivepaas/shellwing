@@ -6138,3 +6138,6 @@ te5bb2bfe = ほかのデバイスと同じ同期先を選んでください。�
 
 # A personal Microsoft account; work and school accounts are not supported yet.
 t494d4ea3 = 個人用 Microsoft アカウントです。職場・学校アカウントにはまだ対応していません。
+
+# A folder another app keeps in step with your other devices, such as Syncthing or Nextcloud: shellwing keeps its files in a shellwing folder in it, encrypted.
+tc61cfef5 = 別のアプリ（Syncthing や Nextcloud など）がほかのデバイスと同期しているフォルダ。shellwing はその中の shellwing フォルダにファイルを暗号化して置きます。

@@ -155,7 +155,7 @@ counter and the device id.
 
 | Backend | For | Setup | Conflict guard | Build cost |
 | --- | --- | --- | --- | --- |
-| Local folder (iCloud Drive, Syncthing, Dropbox/OneDrive desktop apps, NAS) | Everyone | Pick a folder | None. The merge also reads "conflicted copy" files the sync tool leaves. | Very low |
+| Local folder (iCloud Drive, Syncthing, Dropbox/OneDrive desktop apps, NAS) | Everyone | Pick a folder | None. The merge also reads "conflicted copy" files the sync tool leaves. | Very low; on Android, through the Storage Access Framework (below) |
 | Git (GitHub, GitLab, Gitea, any host) | Developers | Private repo URL; git signs in (token optional) | Rejected push | Medium (the system's `git`) |
 | S3-compatible (AWS, R2, B2, MinIO, Wasabi) | Self-hosters | Endpoint, bucket, keys | `If-Match` | Low ([OpenDAL](https://opendal.apache.org)) |
 | WebDAV (Nextcloud, Synology, Koofr) | Self-hosters | URL, user, password | ETag | Low (OpenDAL) |
@@ -182,6 +182,18 @@ Notes:
 - **Git history.** Encrypted records do not delta-compress, so history grows by
   roughly a record per change. Records are small (under 2 KB), so this is fine
   for years.
+- **A folder on Android.** Android gives an app no folder of the user's by its
+  path. The person picks one in the system's folder picker (Syncthing's, say),
+  and the app keeps its `content://…/tree/…` address as the folder
+  (`[sync] folder`) with the access the picker gave. The core reaches it
+  through a foreign trait the Kotlin side implements over the content
+  resolver (`documents::DocumentTrees`, `Folders.kt`), with the files of a
+  folder on disk: written aside, then renamed into place. A provider finds
+  a file only among its folder's children, so the app keeps what each folder
+  held when last listed. Measured on the emulator with the device's own
+  storage: start, sync, overwrite, join with the recovery key. Cloud
+  providers' folders (Drive, Dropbox) are as their apps offer them in the
+  picker, not measured.
 
 **The server's storage.** To a client, shellwing cloud and a self-hosted server
 are one more backend: it does not know where the server keeps files.
@@ -475,8 +487,9 @@ Built on the desktop and Android, for personal accounts
 to come. A person picks *OneDrive*, signs in with Microsoft once
 on each device, and the vault syncs with nothing else to set up, as with
 Google Drive. It is the place for people on Windows, and the first one that
-reaches an Android phone for them: Android has no folder backend, so there
-only Google Drive did.
+reaches an Android phone for them without another app: there, a folder needs
+one (Syncthing, Nextcloud) to keep it in step, and before that only Google
+Drive did.
 
 The spike (2026-12-04, a personal Microsoft account) measured what is marked
 measured below; its script calls Microsoft Graph v1.0 directly.

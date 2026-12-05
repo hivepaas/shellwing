@@ -1,7 +1,7 @@
 //! Syncing on a phone: the desktop's own worker (`shellwing_core::sync`),
 //! with a place set up here (a WebDAV folder, S3-compatible storage, a Git
 //! repository over HTTPS, or a folder the app was given, such as one in
-//! iCloud Drive), or joined from the desktop with the recovery key, a
+//! iCloud Drive or, on Android, one another app syncs), or joined from the desktop with the recovery key, a
 //! passphrase, or pairing. iOS runs no `git`: there, libgit2 does
 //! (`shellwing_remote::LibGitRepo`), the desktop's repository as it is.
 
@@ -14,7 +14,7 @@ use shellwing_config::{
 };
 use shellwing_core::sync::{self as worker, SyncEvent, SyncWorker};
 use shellwing_i18n::tr;
-use shellwing_remote::icloud;
+use shellwing_remote::{documents, icloud};
 use shellwing_vault::{AskState, FolderState, Request};
 
 use crate::{MobileError, Shellwing};
@@ -314,6 +314,50 @@ pub fn set_icloud_store(store: Arc<dyn ICloudStore>) {
     icloud::set_platform_store(Some(Arc::new(PlatformCloud(store))));
 }
 
+/// Folders Android lends the app by their address (`content://…/tree/…`,
+/// from the system's folder picker), as the app reaches them through its
+/// content resolver. `path` is a file's under the folder, `/`-separated.
+/// The core calls it off the main thread and waits.
+#[uniffi::export(with_foreign)]
+pub trait DocumentTrees: Send + Sync {
+    /// The names in the folder `path`; none when it is not there.
+    fn list(&self, tree: String, path: String) -> Result<Vec<String>, MobileError>;
+    /// The file at `path`; None when it is not there.
+    fn read(&self, tree: String, path: String) -> Result<Option<Vec<u8>>, MobileError>;
+    /// Writes the file at `path` whole, making its folders.
+    fn write(&self, tree: String, path: String, data: Vec<u8>) -> Result<(), MobileError>;
+    /// Removes the file at `path`; one already gone is fine.
+    fn remove(&self, tree: String, path: String) -> Result<(), MobileError>;
+}
+
+/// [`DocumentTrees`] as the core's backend asks it.
+struct PlatformTrees(Arc<dyn DocumentTrees>);
+
+impl documents::DocumentTrees for PlatformTrees {
+    fn list(&self, tree: &str, path: &str) -> std::io::Result<Vec<String>> {
+        self.0.list(tree.into(), path.into()).map_err(cloud_err)
+    }
+    fn read(&self, tree: &str, path: &str) -> std::io::Result<Option<Vec<u8>>> {
+        self.0.read(tree.into(), path.into()).map_err(cloud_err)
+    }
+    fn write(&self, tree: &str, path: &str, data: &[u8]) -> std::io::Result<()> {
+        self.0
+            .write(tree.into(), path.into(), data.to_vec())
+            .map_err(cloud_err)
+    }
+    fn remove(&self, tree: &str, path: &str) -> std::io::Result<()> {
+        self.0.remove(tree.into(), path.into()).map_err(cloud_err)
+    }
+}
+
+/// Where the core reaches a folder given by its address ([`Place::Folder`]
+/// with a `content://` path): Android's content resolver. Set before the
+/// core is made ([`Shellwing::new`]): its sync worker opens the place at once.
+#[uniffi::export]
+pub fn set_document_trees(trees: Arc<dyn DocumentTrees>) {
+    documents::set_platform(Some(Arc::new(PlatformTrees(trees))));
+}
+
 /// Where the vault syncs.
 #[derive(Clone, Debug, PartialEq, uniffi::Enum)]
 pub enum Place {
@@ -334,8 +378,9 @@ pub enum Place {
     /// A shellwing server. A phone cannot sign in to one yet: it is here for
     /// a place set up by hand.
     Server { url: String },
-    /// A folder on the phone the app may use (one in iCloud Drive, chosen
-    /// in Files).
+    /// A folder on the phone the app may use: on iOS a path (one in iCloud
+    /// Drive, chosen in Files); on Android the address the folder picker
+    /// gave (`content://…`), reached through [`DocumentTrees`].
     Folder { path: String },
     /// A Git repository, by its `https://` address, signed in to with a
     /// token (the place's secret).

@@ -2157,6 +2157,76 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    /// Android's document trees as the app's content resolver gives them:
+    /// files by their path under a tree's address.
+    #[derive(Default)]
+    struct MemTrees(std::sync::Mutex<std::collections::BTreeMap<String, Vec<u8>>>);
+
+    impl MemTrees {
+        fn key(tree: &str, path: &str) -> String {
+            format!("{tree}|{path}")
+        }
+    }
+
+    impl sync::DocumentTrees for MemTrees {
+        fn list(&self, tree: String, path: String) -> Result<Vec<String>, MobileError> {
+            let files = self.0.lock().map_err(MobileError::of)?;
+            let dir = Self::key(&tree, &format!("{path}/"));
+            Ok(files
+                .keys()
+                .filter_map(|k| k.strip_prefix(&dir))
+                .filter(|rest| !rest.contains('/'))
+                .map(str::to_string)
+                .collect())
+        }
+        fn read(&self, tree: String, path: String) -> Result<Option<Vec<u8>>, MobileError> {
+            let files = self.0.lock().map_err(MobileError::of)?;
+            Ok(files.get(&Self::key(&tree, &path)).cloned())
+        }
+        fn write(&self, tree: String, path: String, data: Vec<u8>) -> Result<(), MobileError> {
+            let mut files = self.0.lock().map_err(MobileError::of)?;
+            files.insert(Self::key(&tree, &path), data);
+            Ok(())
+        }
+        fn remove(&self, tree: String, path: String) -> Result<(), MobileError> {
+            let mut files = self.0.lock().map_err(MobileError::of)?;
+            files.remove(&Self::key(&tree, &path));
+            Ok(())
+        }
+    }
+
+    /// A folder Android lent the app by its address: connecting starts the
+    /// vault in it, as in a folder on disk, named by its folder.
+    #[test]
+    fn a_phone_syncs_through_a_folder_it_was_lent() {
+        let trees = Arc::new(MemTrees::default());
+        sync::set_document_trees(trees.clone());
+        let (dir, app) = store_with("[[host]]\nname = \"web-1\"\naddress = \"10.0.1.11\"\n");
+        let tree = "content://com.android.externalstorage.documents/tree/primary%3ASync";
+        let place = Place::Folder { path: tree.into() };
+        let Connected::Started { .. } = app.connect_sync(place.clone(), None).expect("connected")
+        else {
+            panic!("the empty folder was not started");
+        };
+        within("the first sync", || app.sync_status().last.is_some());
+        let status = app.sync_status();
+        assert_eq!(status.place, Some(place));
+        assert_eq!(status.said.as_deref(), Some("Sync"));
+        assert_eq!(status.error, None);
+        let names: Vec<String> = trees.0.lock().expect("trees").keys().cloned().collect();
+        assert!(
+            names.contains(&format!("{tree}|shellwing/format.json")),
+            "{names:?}"
+        );
+        assert!(
+            names
+                .iter()
+                .any(|n| n.starts_with(&format!("{tree}|shellwing/records/"))),
+            "{names:?}"
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     #[test]
     fn snippets_environments_and_notes_from_the_vault() {
         let (dir, app) = store_with(

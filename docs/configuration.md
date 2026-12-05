@@ -1687,7 +1687,9 @@ failed, a light orange not set up), and opens Settings › Sync.
 
 Choose *Sync passwords with a folder…* in the palette, or set the folder here.
 Any folder another tool keeps in sync works: iCloud Drive, Syncthing, a Dropbox
-or OneDrive folder, a network share. shellwing writes `shellwing/format.json` and
+or OneDrive folder, a network share. On Android, *Settings › Sync › Folder*
+takes one chosen in the system's folder picker, such as the one Syncthing or
+Nextcloud keeps there; stopping sync gives the access back. shellwing writes `shellwing/format.json` and
 one encrypted file per saved secret in `shellwing/records/`; nothing in them is
 readable without the key.
 
