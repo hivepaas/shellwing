@@ -3175,6 +3175,9 @@ t5f146018 = 使用 Google 登入
 # Sign in with Microsoft
 t6f1ccc7d = 使用 Microsoft 登入
 
+# Sign in with Dropbox
+t3d35f56b = 使用 Dropbox 登入
+
 # iCloud Drive, Syncthing, a Dropbox or OneDrive folder, a network share.
 tc7eed334 = iCloud Drive、Syncthing、Dropbox 或 OneDrive 資料夾、網路共用資料夾。
 
@@ -3216,6 +3219,9 @@ t0b6ce2b1 = 位於你 OneDrive 中、shellwing 專用的資料夾(Apps › shell
 
 # A personal Microsoft account; work and school accounts are not supported yet.
 t494d4ea3 = 個人 Microsoft 帳戶;尚不支援公司或學校帳戶。
+
+# A folder of shellwing's own in your Dropbox, Apps › shellwing: you sign in in the browser, on each device with the same Dropbox account. shellwing sees nothing else in your Dropbox, and what it keeps there is encrypted.
+tb2cb90fd = 位於你 Dropbox 中、shellwing 專用的資料夾(Apps › shellwing):在瀏覽器中登入,每部裝置都使用同一個 Dropbox 帳戶。shellwing 看不到你 Dropbox 中的其他內容,它在那裡保存的內容都經過加密。
 
 # shellwing's own storage in your iCloud, reached through Apple's web service: your Macs, iPhones and iPads signed in to the same Apple ID sync there too. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted.
 t7bc8c95e = 你的 iCloud 中專屬 shellwing 的儲存空間，透過 Apple 的網路服務存取：以相同 Apple 帳號登入的 Mac、iPhone 和 iPad 也會在此同步。shellwing 看不到你 iCloud 中的其他內容，存放在這裡的內容都經過加密。
@@ -4837,20 +4843,29 @@ t2a5f6a77 = 此保險庫曾在這裡與另一個 Microsoft 帳戶同步
 # Your devices sync through one Microsoft account's OneDrive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
 t09c91085 = 你的裝置透過同一個 Microsoft 帳戶的 OneDrive 同步。如果你指的是先前使用的帳戶,請改用該帳戶登入;{ $account } 是另一個帳戶,你的其他裝置不在那裡。
 
+# Not connected: another Microsoft account.
+teaa1105d = 未連線：另一個 Microsoft 帳戶。
+
+# This vault synced with another Dropbox account here
+t6eac4fcd = 此保險庫曾在這裡與另一個 Dropbox 帳戶同步
+
+# Your devices sync through one Dropbox account. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
+t6eefe9fd = 你的裝置透過同一個 Dropbox 帳戶同步。如果你指的是先前使用的帳戶,請改用該帳戶登入;{ $account } 是另一個帳戶,你的其他裝置不在那裡。
+
+# Not connected: another Dropbox account.
+t50118333 = 未連線：另一個 Dropbox 帳戶。
+
 # This vault synced with another Google account here
 t034ab2ca = 此保險庫曾在這裡與另一個 Google 帳戶同步
 
 # Your devices sync through one Google account's Drive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
 t081948c0 = 你的裝置透過同一個 Google 帳戶的雲端硬碟同步。如果你指的是先前使用的帳戶,請改用該帳戶登入;{ $account } 是另一個帳戶,你的其他裝置不在那裡。
 
-# Use {account}
-t6031bd93 = 使用 { $account }
-
-# Not connected: another Microsoft account.
-teaa1105d = 未連線：另一個 Microsoft 帳戶。
-
 # Not connected: another Google account.
 t49ca10e8 = 未連線：另一個 Google 帳戶。
+
+# Use {account}
+t6031bd93 = 使用 { $account }
 
 # Connecting to {place}…
 tea99befd = 正在連線到 { $place }…

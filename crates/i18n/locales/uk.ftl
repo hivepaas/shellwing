@@ -3253,6 +3253,9 @@ t5f146018 = Увійти через Google
 # Sign in with Microsoft
 t6f1ccc7d = Увійти через Microsoft
 
+# Sign in with Dropbox
+t3d35f56b = Увійти через Dropbox
+
 # iCloud Drive, Syncthing, a Dropbox or OneDrive folder, a network share.
 tc7eed334 = iCloud Drive, Syncthing, папка Dropbox або OneDrive, мережева папка.
 
@@ -3294,6 +3297,9 @@ t0b6ce2b1 = Тека лише для shellwing у вашому OneDrive, Apps �
 
 # A personal Microsoft account; work and school accounts are not supported yet.
 t494d4ea3 = Особистий обліковий запис Microsoft; робочі та навчальні облікові записи поки не підтримуються.
+
+# A folder of shellwing's own in your Dropbox, Apps › shellwing: you sign in in the browser, on each device with the same Dropbox account. shellwing sees nothing else in your Dropbox, and what it keeps there is encrypted.
+tb2cb90fd = Тека лише для shellwing у вашому Dropbox, Apps › shellwing: вхід виконується в браузері, на кожному пристрої з тим самим обліковим записом Dropbox. shellwing більше нічого не бачить у вашому Dropbox, а те, що він там зберігає, зашифровано.
 
 # shellwing's own storage in your iCloud, reached through Apple's web service: your Macs, iPhones and iPads signed in to the same Apple ID sync there too. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted.
 t7bc8c95e = Власне сховище shellwing у вашому iCloud, доступне через вебсервіс Apple: ваші Mac, iPhone та iPad з тим самим Apple ID теж синхронізуються там. shellwing не бачить нічого іншого у вашому iCloud, а те, що він там зберігає, зашифровано.
@@ -5005,20 +5011,29 @@ t2a5f6a77 = Це сховище синхронізувалося тут з ін�
 # Your devices sync through one Microsoft account's OneDrive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
 t09c91085 = Ваші пристрої синхронізуються через OneDrive одного облікового запису Microsoft. Якщо ви мали на увазі попередній, увійдіть із ним; { $account } — інший обліковий запис, і ваших інших пристроїв там немає.
 
+# Not connected: another Microsoft account.
+teaa1105d = Не підключено: інший обліковий запис Microsoft.
+
+# This vault synced with another Dropbox account here
+t6eac4fcd = Це сховище синхронізувалося тут з іншим обліковим записом Dropbox
+
+# Your devices sync through one Dropbox account. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
+t6eefe9fd = Ваші пристрої синхронізуються через один обліковий запис Dropbox. Якщо ви мали на увазі попередній, увійдіть із ним; { $account } — інший обліковий запис, і ваших інших пристроїв там немає.
+
+# Not connected: another Dropbox account.
+t50118333 = Не підключено: інший обліковий запис Dropbox.
+
 # This vault synced with another Google account here
 t034ab2ca = Це сховище синхронізувалося тут з іншим обліковим записом Google
 
 # Your devices sync through one Google account's Drive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
 t081948c0 = Ваші пристрої синхронізуються через Диск одного облікового запису Google. Якщо ви мали на увазі попередній, увійдіть із ним; { $account } — інший обліковий запис, і ваших інших пристроїв там немає.
 
-# Use {account}
-t6031bd93 = Використати { $account }
-
-# Not connected: another Microsoft account.
-teaa1105d = Не підключено: інший обліковий запис Microsoft.
-
 # Not connected: another Google account.
 t49ca10e8 = Не підключено: інший обліковий запис Google.
+
+# Use {account}
+t6031bd93 = Використати { $account }
 
 # Connecting to {place}…
 tea99befd = Підключення до { $place }…

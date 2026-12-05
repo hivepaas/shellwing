@@ -173,14 +173,39 @@ impl Loopback {
         Loopback::bind_as("localhost", path)
     }
 
+    /// As [`Loopback::bind_localhost`], on the first of `ports` that is free,
+    /// the browser sent back to `http://localhost:<port>/`: Dropbox takes
+    /// only a redirect registered as it is, port and path.
+    pub(crate) fn bind_registered(ports: &[u16]) -> io::Result<Loopback> {
+        for &port in ports {
+            match Loopback::bind_at("localhost", port, "/", "/") {
+                Err(e) if e.kind() == io::ErrorKind::AddrInUse => continue,
+                bound => return bound,
+            }
+        }
+        let ports: Vec<String> = ports.iter().map(u16::to_string).collect();
+        Err(io::Error::new(
+            io::ErrorKind::AddrInUse,
+            format!(
+                "port {} on this computer is taken, which signing in comes back to: close what uses it, then try again",
+                ports.join(", ")
+            ),
+        ))
+    }
+
     fn bind_as(host: &str, path: &'static str) -> io::Result<Loopback> {
-        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0))?;
+        // `/` is written as no path at all, as Google takes it.
+        let shown = if path == "/" { "" } else { path };
+        Loopback::bind_at(host, 0, path, shown)
+    }
+
+    /// Listens on `port` (0: any free one); the browser is sent back to
+    /// `shown` there and asks for `path`.
+    fn bind_at(host: &str, port: u16, path: &'static str, shown: &str) -> io::Result<Loopback> {
+        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, port))?;
         listener.set_nonblocking(true)?;
         let port = listener.local_addr()?.port();
-        let redirect = match path {
-            "/" => format!("http://{host}:{port}"),
-            p => format!("http://{host}:{port}{p}"),
-        };
+        let redirect = format!("http://{host}:{port}{shown}");
         // 32 bytes: 43 characters, the least RFC 7636 takes.
         let verifier = random_text(32)?;
         let state = random_text(16)?;

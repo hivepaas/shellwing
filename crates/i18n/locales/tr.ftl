@@ -3201,6 +3201,9 @@ t5f146018 = Google ile oturum aç
 # Sign in with Microsoft
 t6f1ccc7d = Microsoft ile oturum aç
 
+# Sign in with Dropbox
+t3d35f56b = Dropbox ile oturum aç
+
 # iCloud Drive, Syncthing, a Dropbox or OneDrive folder, a network share.
 tc7eed334 = iCloud Drive, Syncthing, bir Dropbox veya OneDrive klasörü, bir ağ paylaşımı.
 
@@ -3242,6 +3245,9 @@ t0b6ce2b1 = OneDrive'ınızda yalnızca shellwing'e ait bir klasör, Apps › sh
 
 # A personal Microsoft account; work and school accounts are not supported yet.
 t494d4ea3 = Kişisel bir Microsoft hesabı; iş ve okul hesapları henüz desteklenmiyor.
+
+# A folder of shellwing's own in your Dropbox, Apps › shellwing: you sign in in the browser, on each device with the same Dropbox account. shellwing sees nothing else in your Dropbox, and what it keeps there is encrypted.
+tb2cb90fd = Dropbox'ınızda yalnızca shellwing'e ait bir klasör, Apps › shellwing: tarayıcıda oturum açarsınız, her cihazda aynı Dropbox hesabıyla. shellwing Dropbox'ınızdaki başka hiçbir şeyi görmez ve orada tuttukları şifrelidir.
 
 # shellwing's own storage in your iCloud, reached through Apple's web service: your Macs, iPhones and iPads signed in to the same Apple ID sync there too. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted.
 t7bc8c95e = iCloud'unuzda shellwing'e ait bir alan, Apple'ın web hizmeti üzerinden erişilir: aynı Apple Kimliği ile oturum açmış Mac, iPhone ve iPad'leriniz de orada eşitlenir. shellwing iCloud'unuzda başka bir şey görmez ve orada tuttukları şifrelidir.
@@ -4893,20 +4899,29 @@ t2a5f6a77 = Bu kasa burada başka bir Microsoft hesabıyla eşitleniyordu
 # Your devices sync through one Microsoft account's OneDrive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
 t09c91085 = Cihazlarınız tek bir Microsoft hesabının OneDrive'ı üzerinden eşitlenir. Daha önce kullandığınız hesabı kastettiyseniz onunla oturum açın; { $account } başka bir hesap ve diğer cihazlarınız orada değil.
 
+# Not connected: another Microsoft account.
+teaa1105d = Bağlanılmadı: başka bir Microsoft hesabı.
+
+# This vault synced with another Dropbox account here
+t6eac4fcd = Bu kasa burada başka bir Dropbox hesabıyla eşitleniyordu
+
+# Your devices sync through one Dropbox account. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
+t6eefe9fd = Cihazlarınız tek bir Dropbox hesabı üzerinden eşitlenir. Daha önce kullandığınız hesabı kastettiyseniz onunla oturum açın; { $account } başka bir hesap ve diğer cihazlarınız orada değil.
+
+# Not connected: another Dropbox account.
+t50118333 = Bağlanılmadı: başka bir Dropbox hesabı.
+
 # This vault synced with another Google account here
 t034ab2ca = Bu kasa burada başka bir Google hesabıyla eşitleniyordu
 
 # Your devices sync through one Google account's Drive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
 t081948c0 = Cihazlarınız tek bir Google hesabının Drive'ı üzerinden eşitlenir. Daha önce kullandığınız hesabı kastettiyseniz onunla oturum açın; { $account } başka bir hesap ve diğer cihazlarınız orada değil.
 
-# Use {account}
-t6031bd93 = { $account } kullan
-
-# Not connected: another Microsoft account.
-teaa1105d = Bağlanılmadı: başka bir Microsoft hesabı.
-
 # Not connected: another Google account.
 t49ca10e8 = Bağlanılmadı: başka bir Google hesabı.
+
+# Use {account}
+t6031bd93 = { $account } kullan
 
 # Connecting to {place}…
 tea99befd = { $place } ile bağlantı kuruluyor…

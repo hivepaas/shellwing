@@ -22,6 +22,7 @@ pub enum SyncPlaceText {
     GoogleDrive(crate::GoogleDriveSync),
     ICloud(crate::ICloudSync),
     OneDrive(crate::OneDriveSync),
+    Dropbox(crate::DropboxSync),
 }
 
 const SETTINGS: &str = "config.toml";
@@ -395,6 +396,7 @@ impl Store {
                 "google_drive",
                 "icloud",
                 "onedrive",
+                "dropbox",
             ] {
                 sync.remove(key);
             }
@@ -437,6 +439,12 @@ impl Store {
                     sync.insert(
                         "onedrive",
                         inline(&[("account", &o.account), ("account_id", &o.account_id)]),
+                    );
+                }
+                Some(SyncPlaceText::Dropbox(d)) => {
+                    sync.insert(
+                        "dropbox",
+                        inline(&[("account", &d.account), ("account_id", &d.account_id)]),
                     );
                 }
                 Some(SyncPlaceText::S3(s3)) => {
@@ -1070,6 +1078,15 @@ mod tests {
         let sync = s.settings().expect("load").sync;
         assert!(sync.icloud.is_none(), "icloud gave way");
         assert_eq!(sync.place(), Some(crate::SyncPlace::OneDrive(onedrive)));
+        let dropbox = crate::DropboxSync {
+            account: "me@example.com".into(),
+            account_id: "dbid:AAAA0123".into(),
+        };
+        s.set_sync_place(Some(&SyncPlaceText::Dropbox(dropbox.clone())))
+            .expect("dropbox");
+        let sync = s.settings().expect("load").sync;
+        assert!(sync.onedrive.is_none(), "onedrive gave way");
+        assert_eq!(sync.place(), Some(crate::SyncPlace::Dropbox(dropbox)));
         s.set_sync_place(None).expect("remove");
         assert_eq!(s.settings().expect("load").sync.place(), None);
     }

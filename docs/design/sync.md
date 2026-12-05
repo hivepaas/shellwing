@@ -172,7 +172,7 @@ counter and the device id.
 | iCloud (CloudKit private database) | Apple devices | None: the system's Apple ID | Change tag (`ifServerRecordUnchanged`) | Low: designed below; iOS and macOS built |
 | Google Drive | Everyone | Sign in with Google | `If-Match` (Drive API v2); a new name is not guarded | Medium: OAuth app registered (Testing), backend designed below |
 | OneDrive | Everyone | Sign in with Microsoft | `If-Match` on the file's id; a new name is guarded too (`conflictBehavior=fail`) | Medium: built on the desktop and Android (personal accounts), below |
-| Dropbox | Everyone | Sign in with Dropbox | `update` by rev; a new name is guarded too (`mode: add`); a deleted file comes back | Medium: app registered (Development), designed below |
+| Dropbox | Everyone | Sign in with Dropbox | `update` by rev; a new name is guarded too (`mode: add`); a deleted file comes back | Medium: built on the desktop (app in Development), below |
 | shellwing cloud | Paying users | Wing account sign-in | Full | High (server + portal) |
 | shellwing-server, self-hosted | Teams, self-hosters | URL + sign-in | Full | Shared with the cloud ([teams.md](teams.md)) |
 
@@ -245,7 +245,7 @@ Build order:
 3. Git, through the system's `git` (built: `crates/remote/src/git.rs`).
 4. A shellwing server (built, on the desktop). Then shellwing cloud and the portal.
 5. Google Drive (built, below), then OneDrive (built on the desktop and Android, below),
-   then Dropbox (designed, below).
+   then Dropbox (built on the desktop, below).
 
 **S3 and WebDAV as built.**
 
@@ -643,7 +643,8 @@ Not measured: the spike had a personal account only. Before offering them:
 
 ## Dropbox
 
-Designed, not built. A person picks *Dropbox*, signs in once on each device,
+Built on the desktop (`crates/remote/src/dropbox.rs`); the phones are still
+to come. A person picks *Dropbox*, signs in once on each device,
 and the vault syncs with nothing else to set up, as with Google Drive and
 OneDrive. It reaches people who keep their files in Dropbox on every system,
 the Android phone included, without its app or a folder picker.
@@ -706,10 +707,13 @@ and the file as the body.
   for. Still, the backend forgets the rev of a name the feed lists as
   deleted, so that its next write is an `add`, which is guarded.
 - **`write`** (`format.json`, which is not guarded) is `mode: overwrite`.
-- **A removal** is `files/delete_v2` with `parent_rev`. Measured: a stale
-  rev, 409 `path_write/conflict/file`; a name already gone, 409
-  `path_lookup/not_found`, which is success. `delete_batch` answers with a
-  job to poll: not used, as removals are rare.
+- **A removal** is `files/delete_v2`, without a condition, as
+  `Backend::remove` has none (with `parent_rev`, measured: a stale rev, 409
+  `path_write/conflict/file`). A name already gone, 409
+  `path_lookup/not_found`, is success. `delete_batch` answers with a job to
+  poll: not used, as removals are rare.
+- **One write at a time.** Uploads, commits and removals of one backend wait
+  for each other, as Dropbox would make them; reads do not.
 
 ### Writing many files
 
@@ -759,8 +763,9 @@ Dropbox; there is no secret (PKCE).
   sharing `server::Loopback` with the other sign-ins. **Dropbox matches the
   redirect exactly, port and path**: a random port is refused
   (`invalid_redirect_uri`, measured). So the app registers
-  `http://localhost:52819/` (registered) and the loopback listens there; a
-  few more ports, to be registered too, are tried if that one is taken. The
+  `http://localhost:52819/` and the loopback listens there; when something
+  else holds the port, signing in says so. More ports can be registered and
+  listed (`PORTS`), each tried in turn. The
   listener ignores a request whose `state` is not the one it sent (a
   browser reloading an old page sent one in the spike) and keeps waiting.
 - **Every sign-in asks the person to allow the app** (measured: twice in a
@@ -806,8 +811,10 @@ need. Until measured, a team account is let in and its first sync watched.
    written again, 429 `too_many_write_operations` with `Retry-After`, a
    batch with one entry refused, an expired access token, a redirect on the
    wrong port. A test against the real Dropbox runs when
-   `SHELLWING_DROPBOX_REFRESH` holds a refresh token. Then a first sync of a
-   real vault, timed.
+   `SHELLWING_DROPBOX_REFRESH` holds a refresh token (built: Settings ›
+   Sync › Dropbox; against the real Dropbox, a vault of 21 hosts started in
+   6.6 s, and a second device joined and synced in 7.3 s). Still to do: a
+   first sync of a large vault, timed.
 3. The longpoll, so an open device takes a change in seconds.
 4. Android, then iOS sign-in: the same redirect as OneDrive.
 5. Production approval, before Dropbox is offered beyond the developers.

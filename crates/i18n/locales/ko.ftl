@@ -3148,6 +3148,9 @@ t5f146018 = Google로 로그인
 # Sign in with Microsoft
 t6f1ccc7d = Microsoft로 로그인
 
+# Sign in with Dropbox
+t3d35f56b = Dropbox로 로그인
+
 # iCloud Drive, Syncthing, a Dropbox or OneDrive folder, a network share.
 tc7eed334 = iCloud Drive, Syncthing, Dropbox 또는 OneDrive 폴더, 네트워크 공유.
 
@@ -3189,6 +3192,9 @@ t0b6ce2b1 = OneDrive에 있는 shellwing 전용 폴더(Apps › shellwing)입니
 
 # A personal Microsoft account; work and school accounts are not supported yet.
 t494d4ea3 = 개인 Microsoft 계정입니다. 회사 및 학교 계정은 아직 지원되지 않습니다.
+
+# A folder of shellwing's own in your Dropbox, Apps › shellwing: you sign in in the browser, on each device with the same Dropbox account. shellwing sees nothing else in your Dropbox, and what it keeps there is encrypted.
+tb2cb90fd = Dropbox에 있는 shellwing 전용 폴더(Apps › shellwing)입니다. 브라우저에서 로그인하며, 모든 기기에서 같은 Dropbox 계정을 사용합니다. shellwing은 Dropbox의 다른 내용을 보지 않으며, 그곳에 보관하는 것은 암호화되어 있습니다.
 
 # shellwing's own storage in your iCloud, reached through Apple's web service: your Macs, iPhones and iPads signed in to the same Apple ID sync there too. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted.
 t7bc8c95e = iCloud 안의 shellwing 전용 저장 공간으로, Apple의 웹 서비스를 통해 연결합니다. 같은 Apple 계정으로 로그인한 Mac, iPhone, iPad도 여기서 동기화됩니다. shellwing은 iCloud의 다른 내용은 보지 않으며, 그곳에 보관하는 것은 암호화됩니다.
@@ -4762,20 +4768,29 @@ t2a5f6a77 = 이 보관함은 여기서 다른 Microsoft 계정과 동기화되�
 # Your devices sync through one Microsoft account's OneDrive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
 t09c91085 = 기기들은 하나의 Microsoft 계정 OneDrive를 통해 동기화됩니다. 이전에 사용한 계정을 의도했다면 그 계정으로 로그인하세요. { $account }은(는) 다른 계정이며, 다른 기기들은 그곳에 없습니다.
 
+# Not connected: another Microsoft account.
+teaa1105d = 연결되지 않음: 다른 Microsoft 계정입니다.
+
+# This vault synced with another Dropbox account here
+t6eac4fcd = 이 보관함은 여기서 다른 Dropbox 계정과 동기화되었습니다
+
+# Your devices sync through one Dropbox account. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
+t6eefe9fd = 기기들은 하나의 Dropbox 계정을 통해 동기화됩니다. 이전에 사용한 계정을 의도했다면 그 계정으로 로그인하세요. { $account }은(는) 다른 계정이며, 다른 기기들은 그곳에 없습니다.
+
+# Not connected: another Dropbox account.
+t50118333 = 연결되지 않음: 다른 Dropbox 계정입니다.
+
 # This vault synced with another Google account here
 t034ab2ca = 이 보관함은 여기서 다른 Google 계정과 동기화되었습니다
 
 # Your devices sync through one Google account's Drive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
 t081948c0 = 기기들은 하나의 Google 계정 드라이브를 통해 동기화됩니다. 이전에 사용한 계정을 의도했다면 그 계정으로 로그인하세요. { $account }은(는) 다른 계정이며, 다른 기기들은 그곳에 없습니다.
 
-# Use {account}
-t6031bd93 = { $account } 사용
-
-# Not connected: another Microsoft account.
-teaa1105d = 연결되지 않음: 다른 Microsoft 계정입니다.
-
 # Not connected: another Google account.
 t49ca10e8 = 연결되지 않음: 다른 Google 계정입니다.
+
+# Use {account}
+t6031bd93 = { $account } 사용
 
 # Connecting to {place}…
 tea99befd = { $place }에 연결하는 중…

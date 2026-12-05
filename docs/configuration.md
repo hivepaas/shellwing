@@ -1843,6 +1843,31 @@ onedrive = { account = "me@outlook.com", account_id = "0123456789abcdef" }
   name. OneDrive takes about 2 s to answer each request, so shellwing sends up
   to eight at once.
 
+**Dropbox:** *Settings › Sync › Dropbox* signs in with Dropbox, in the
+browser. The phones do not offer it yet.
+
+```toml
+[sync]
+dropbox = { account = "me@example.com", account_id = "dbid:AAAA0123456789abcdef" }
+```
+
+- shellwing gets **a folder of its own** in that Dropbox, *Apps › shellwing*,
+  and nothing else: it does not see your files. As with OneDrive, the folder
+  is not hidden; what it keeps there is the vault's files, encrypted, and a
+  file removed there is written again by the devices.
+- **Every device signs in with the same Dropbox account**: that account's
+  folder is where they meet. Signing in to another account than the one this
+  vault synced with here is asked about first.
+- Signing in comes back to this computer on port 52819, the one the app has
+  registered with Dropbox: if something else uses it, close that and try
+  again. Dropbox asks you to allow shellwing each time you sign in.
+- The token Dropbox gives this device is kept in the vault as its own.
+  *Stop syncing* tells Dropbox it no longer works, then forgets it.
+- A record another device wrote a moment ago is not written over, and neither
+  is a new file another device made under the same name. Dropbox takes one
+  write at a time in an account, so shellwing sends the records of a sync
+  together, in one request.
+
 - **The first device** creates a **recovery key** (13 groups of 4 characters) and
   shows it: write it down. *Show the recovery key* shows it again.
 - **Another device** choosing the same folder joins the vault one of two ways;

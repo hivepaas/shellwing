@@ -68,6 +68,10 @@ pub const GOOGLE_ACCOUNT: &str = "sync-google-account";
 /// this device, as [`GOOGLE_ACCOUNT`] is Google's.
 pub const MICROSOFT_ACCOUNT: &str = "sync-microsoft-account";
 
+/// The Dropbox account this vault last synced with on this device, as
+/// [`GOOGLE_ACCOUNT`] is Google's.
+pub const DROPBOX_ACCOUNT: &str = "sync-dropbox-account";
+
 /// The place with its secret from the vault, ready to open.
 pub fn resolve(place: &SyncPlace, vault: &Vault) -> shellwing_vault::Result<Place> {
     // A token for Git is not needed: git signs in as it does for the user.
@@ -130,6 +134,11 @@ pub fn resolve(place: &SyncPlace, vault: &Vault) -> shellwing_vault::Result<Plac
             account_id: o.account_id.clone(),
             refresh_token: secret()?,
         },
+        SyncPlace::Dropbox(d) => Place::Dropbox {
+            account: d.account.clone(),
+            account_id: d.account_id.clone(),
+            refresh_token: secret()?,
+        },
     })
 }
 
@@ -173,6 +182,11 @@ pub fn describe(place: &SyncPlace) -> String {
         SyncPlace::OneDrive(o) => Place::OneDrive {
             account: o.account.clone(),
             account_id: o.account_id.clone(),
+            refresh_token: String::new(),
+        },
+        SyncPlace::Dropbox(d) => Place::Dropbox {
+            account: d.account.clone(),
+            account_id: d.account_id.clone(),
             refresh_token: String::new(),
         },
     };

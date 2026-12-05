@@ -168,6 +168,9 @@ pub struct Sync {
     /// The app folder in a Microsoft account's OneDrive instead. What this
     /// device signed in with is in the vault, this device's own.
     pub onedrive: Option<OneDriveSync>,
+    /// The app folder in a Dropbox account instead. What this device
+    /// signed in with is in the vault, this device's own.
+    pub dropbox: Option<DropboxSync>,
     /// The settings that are not this device's own sync too
     /// ([`crate::settings_sync::SYNCED`]).
     pub settings: bool,
@@ -184,6 +187,7 @@ impl Default for Sync {
             google_drive: None,
             icloud: None,
             onedrive: None,
+            dropbox: None,
             settings: true,
         }
     }
@@ -218,6 +222,9 @@ impl Sync {
         }
         if let Some(o) = &self.onedrive {
             return Some(SyncPlace::OneDrive(o.clone()));
+        }
+        if let Some(d) = &self.dropbox {
+            return Some(SyncPlace::Dropbox(d.clone()));
         }
         self.icloud.clone().map(SyncPlace::ICloud)
     }
@@ -301,6 +308,18 @@ pub struct OneDriveSync {
     pub account_id: String,
 }
 
+/// `[sync] dropbox`: whose Dropbox, as Dropbox named the account when this
+/// device signed in.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default)]
+pub struct DropboxSync {
+    /// The account's address, to show.
+    pub account: String,
+    /// The account's id (`dbid:…`), which an address change leaves as it
+    /// is: signing in again must come back to it.
+    pub account_id: String,
+}
+
 /// Where the vault syncs, as `[sync]` says; secrets are not in it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SyncPlace {
@@ -312,6 +331,7 @@ pub enum SyncPlace {
     GoogleDrive(GoogleDriveSync),
     ICloud(ICloudSync),
     OneDrive(OneDriveSync),
+    Dropbox(DropboxSync),
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize)]
