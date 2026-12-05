@@ -173,6 +173,12 @@ Notes:
   security assessment the full `drive` scope requires.
 - **Backend credentials** (Git token, S3 secret) stay on each device: as built
   for S3 and WebDAV, a device secret in the local vault, never synced.
+- **iCloud Drive keeps files elsewhere.** On iOS (and macOS before 14) a file
+  iCloud Drive keeps only in iCloud is a placeholder here, `.name.icloud`. The
+  folder backend lists it as `name`, and reading it asks iCloud Drive for it
+  (`startDownloadingUbiquitousItemAtURL`) and waits up to a minute; longer is a
+  failed sync, read at the next. Taken as absent, a missing `format.json` would
+  start a new vault over the old one. Removing a file removes its placeholder.
 - **Git history.** Encrypted records do not delta-compress, so history grows by
   roughly a record per change. Records are small (under 2 KB), so this is fine
   for years.

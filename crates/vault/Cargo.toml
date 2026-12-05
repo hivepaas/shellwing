@@ -33,5 +33,9 @@ zeroize = "1"
 [target.'cfg(not(any(target_os = "ios", target_os = "android")))'.dependencies]
 keyring = "4"
 
+# Asking iCloud Drive for a file it keeps only in iCloud (a Folder place).
+[target.'cfg(target_vendor = "apple")'.dependencies]
+objc2-foundation = "0.3"
+
 [lints]
 workspace = true

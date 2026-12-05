@@ -11,6 +11,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
 
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as B64;
@@ -145,35 +146,136 @@ const REPLACE_TRIES: usize = 3;
 /// network share. Files go in `<folder>/shellwing/`.
 pub struct Folder {
     root: PathBuf,
+    /// Asks for a file kept only in iCloud Drive (a placeholder here).
+    download: fn(&Path) -> io::Result<()>,
+    /// How long a read waits for that download.
+    wait: Duration,
 }
+
+/// How long a read waits for iCloud Drive to bring a file down; a longer
+/// one is read at the next sync.
+const DOWNLOAD_WAIT: Duration = Duration::from_secs(60);
+
+/// How often a read waiting for a download looks again.
+const DOWNLOAD_LOOK: Duration = Duration::from_millis(100);
 
 impl Folder {
     pub fn new(folder: &Path) -> Self {
         Folder {
             root: folder.join("shellwing"),
+            download: download_from_icloud,
+            wait: DOWNLOAD_WAIT,
         }
     }
+
+    /// Reads `path`, which iCloud Drive keeps elsewhere for now (`stand_in`
+    /// is here instead): asks for it, then waits until it is here.
+    fn read_downloaded(&self, path: &Path, stand_in: &Path) -> io::Result<Option<Vec<u8>>> {
+        (self.download)(path)?;
+        let until = Instant::now() + self.wait;
+        loop {
+            match std::fs::read(path) {
+                Ok(b) => return Ok(Some(b)),
+                Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(e),
+                Err(_) => {}
+            }
+            if !stand_in.exists() {
+                // Gone meanwhile, or brought down just after the read above.
+                return match std::fs::read(path) {
+                    Ok(b) => Ok(Some(b)),
+                    Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
+                    Err(e) => Err(e),
+                };
+            }
+            if Instant::now() >= until {
+                return Err(io::Error::new(
+                    io::ErrorKind::TimedOut,
+                    format!(
+                        "iCloud Drive has not brought {} to this device yet; the next sync reads it",
+                        path.display()
+                    ),
+                ));
+            }
+            std::thread::sleep(DOWNLOAD_LOOK);
+        }
+    }
+}
+
+/// What iCloud Drive leaves in place of a file it keeps only in iCloud (on
+/// iOS, and on macOS before 14): `.name.icloud` beside where `name` was.
+fn placeholder(path: &Path) -> Option<PathBuf> {
+    let name = path.file_name()?.to_str()?;
+    Some(path.with_file_name(format!(".{name}.icloud")))
+}
+
+/// The name of the file a placeholder named `name` stands in for.
+fn stands_for(name: &str) -> Option<&str> {
+    name.strip_prefix('.')?
+        .strip_suffix(".icloud")
+        .filter(|n| !n.is_empty())
+}
+
+/// Asks iCloud Drive to bring `path` to this device; it comes a while
+/// later.
+#[cfg(target_vendor = "apple")]
+fn download_from_icloud(path: &Path) -> io::Result<()> {
+    use objc2_foundation::{NSFileManager, NSString, NSURL};
+    let url = NSURL::fileURLWithPath(&NSString::from_str(&path.to_string_lossy()));
+    NSFileManager::defaultManager()
+        .startDownloadingUbiquitousItemAtURL_error(&url)
+        .map_err(|e| {
+            io::Error::other(format!(
+                "iCloud Drive would not bring {} to this device: {}",
+                path.display(),
+                e.localizedDescription()
+            ))
+        })
+}
+
+#[cfg(not(target_vendor = "apple"))]
+fn download_from_icloud(path: &Path) -> io::Result<()> {
+    Err(io::Error::other(format!(
+        "{} is kept only in iCloud: open it once on an Apple device, or keep the folder downloaded",
+        path.display()
+    )))
 }
 
 impl Backend for Folder {
     fn list(&self, dir: &str) -> io::Result<Vec<String>> {
         let dir = self.root.join(dir);
         match std::fs::read_dir(&dir) {
-            Ok(entries) => Ok(entries
-                .flatten()
-                .filter_map(|e| e.file_name().into_string().ok())
-                // Our own half-written files.
-                .filter(|n| !n.starts_with('.'))
-                .collect()),
+            Ok(entries) => {
+                let mut names: Vec<String> = entries
+                    .flatten()
+                    .filter_map(|e| e.file_name().into_string().ok())
+                    .filter_map(|n| match n.strip_prefix('.') {
+                        // Our own half-written files are hidden; iCloud
+                        // Drive's placeholders stand for files that are there.
+                        Some(_) => stands_for(&n).map(str::to_string),
+                        None => Some(n),
+                    })
+                    .collect();
+                names.sort_unstable();
+                names.dedup();
+                Ok(names)
+            }
             Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(vec![]),
             Err(e) => Err(e),
         }
     }
 
     fn read(&self, name: &str) -> io::Result<Option<Vec<u8>>> {
-        match std::fs::read(self.root.join(name)) {
+        let path = self.root.join(name);
+        match std::fs::read(&path) {
             Ok(b) => Ok(Some(b)),
-            Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
+            Err(e) if e.kind() == io::ErrorKind::NotFound => {
+                // Absent here is not absent: iCloud Drive may keep it only in
+                // iCloud, and a vault taken as missing would be started over.
+                match placeholder(&path).filter(|p| p.exists()) {
+                    Some(stand_in) => self.read_downloaded(&path, &stand_in),
+                    None => Ok(None),
+                }
+            }
             Err(e) => Err(e),
         }
     }
@@ -193,10 +295,15 @@ impl Backend for Folder {
     }
 
     fn remove(&self, name: &str) -> io::Result<()> {
-        match std::fs::remove_file(self.root.join(name)) {
-            Err(e) if e.kind() != io::ErrorKind::NotFound => Err(e),
-            _ => Ok(()),
+        let path = self.root.join(name);
+        // A file kept only in iCloud goes with its placeholder.
+        for p in std::iter::once(path.clone()).chain(placeholder(&path)) {
+            match std::fs::remove_file(&p) {
+                Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(e),
+                _ => {}
+            }
         }
+        Ok(())
     }
 }
 
@@ -1355,6 +1462,92 @@ mod tests {
         a.sync(&folder).expect("sync a");
         b.sync(&folder).expect("sync b");
         assert_eq!(text(&b).as_deref(), Some("v2"));
+    }
+
+    /// iCloud Drive, for a test: puts the file back where its placeholder
+    /// (holding its bytes here) was.
+    fn bring_down(path: &Path) -> io::Result<()> {
+        let stand_in = placeholder(path).expect("placeholder");
+        std::fs::rename(stand_in, path)
+    }
+
+    /// iCloud Drive that never brings anything down.
+    fn never(_: &Path) -> io::Result<()> {
+        Ok(())
+    }
+
+    /// Leaves every file under `dir` only in iCloud: a placeholder instead.
+    fn evict_all(dir: &Path) {
+        for entry in std::fs::read_dir(dir).expect("list").flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                evict_all(&path);
+            } else if let Some(stand_in) = placeholder(&path) {
+                std::fs::rename(&path, stand_in).expect("evict");
+            }
+        }
+    }
+
+    #[test]
+    fn a_vault_kept_only_in_icloud_is_not_taken_for_missing() {
+        let dir = temp("evicted");
+        let shared = dir.join("shared");
+        let folder = Folder::new(&shared);
+        let (keys_a, keys_b) = (MemoryKeys::default(), MemoryKeys::default());
+        let a = Vault::open(&dir.join("a.db"), &keys_a).expect("a");
+        let b = Vault::open(&dir.join("b.db"), &keys_b).expect("b");
+        a.set_password("deploy@web", "from-a").expect("save");
+        let rk = a.start_sync(&folder).expect("start").to_string();
+        a.sync(&folder).expect("sync a");
+
+        // On another iPhone, iCloud Drive has none of it here yet.
+        evict_all(&shared);
+        let fetching = Folder {
+            download: bring_down,
+            ..Folder::new(&shared)
+        };
+        assert!(!fetching.list("records").expect("list").is_empty());
+        assert_eq!(
+            b.folder_state(&fetching).expect("state"),
+            FolderState::Other
+        );
+        b.join(&fetching, &rk).expect("join");
+        b.sync(&fetching).expect("sync b");
+        let pw = b
+            .password("deploy@web")
+            .expect("read")
+            .map(|p| p.to_string());
+        assert_eq!(pw.as_deref(), Some("from-a"));
+
+        // What iCloud does not bring down is a failed sync, not an empty
+        // folder to start a vault in.
+        evict_all(&shared);
+        let stuck = Folder {
+            download: never,
+            wait: Duration::from_millis(50),
+            ..Folder::new(&shared)
+        };
+        let e = stuck.read(FORMAT).expect_err("not here yet");
+        assert_eq!(e.kind(), io::ErrorKind::TimedOut);
+        assert!(b.folder_state(&stuck).is_err());
+    }
+
+    #[test]
+    fn a_file_kept_only_in_icloud_is_listed_once_and_removed_with_its_placeholder() {
+        let dir = temp("placeholders");
+        let folder = Folder::new(&dir);
+        folder.write("records/a", b"a").expect("write");
+        folder.write("records/b", b"b").expect("write");
+        let records = dir.join("shellwing/records");
+        std::fs::rename(records.join("b"), records.join(".b.icloud")).expect("evict");
+        // Both there for a moment, as while iCloud Drive brings it down.
+        std::fs::write(records.join(".a.icloud"), b"a").expect("stand-in");
+        std::fs::write(records.join(".c.tmp"), b"half").expect("ours");
+        assert_eq!(folder.list("records").expect("list"), ["a", "b"]);
+
+        folder.remove("records/b").expect("remove");
+        assert!(!records.join(".b.icloud").exists());
+        assert_eq!(folder.list("records").expect("list"), ["a"]);
     }
 
     #[test]
