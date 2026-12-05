@@ -18,7 +18,7 @@ use std::sync::atomic::AtomicBool;
 use reqwest::Method;
 use serde_json::{Value, json};
 use shellwing_remote::Place;
-use shellwing_remote::server::{self, Server, SignIn};
+use shellwing_remote::server::{self, AppSignIn, Server, SignIn};
 use shellwing_vault::{
     Backend, CollectionMember, CollectionState, Collections, FolderState, MemoryKeys, Space, Vault,
 };
@@ -130,6 +130,39 @@ impl Browser {
         let token = sign_in.wait(&AtomicBool::new(false)).expect("tokens");
         assert!(browser.join().expect("browser").starts_with("HTTP/1.1 200"));
         token
+    }
+}
+
+impl Browser {
+    /// Approves a phone, as the connect-device page does in its browser
+    /// sheet, which comes back to the app's scheme; gives its refresh token.
+    fn connect_phone(&self, device: &str) -> String {
+        let sign_in = AppSignIn::begin(&self.address, device, "ios").expect("begin");
+        let url = sign_in.browser_url().to_string();
+        let query = |name: &str| {
+            let (_, query) = url.split_once('?').expect("a query");
+            query
+                .split('&')
+                .find_map(|pair| pair.strip_prefix(&format!("{name}=")))
+                .map(decoded)
+                .unwrap_or_else(|| panic!("{name} is not in {url}"))
+        };
+        let answer = self.call(
+            Method::POST,
+            "/devices/authorize",
+            Some(json!({
+                "redirectUri": query("redirect_uri"),
+                "codeChallenge": query("code_challenge"),
+                "state": query("state"),
+                "deviceName": query("device_name"),
+                "platform": query("platform"),
+            })),
+        );
+        let back = answer["data"]["redirectUrl"]
+            .as_str()
+            .expect("where the browser goes");
+        assert!(back.starts_with(server::APP_REDIRECT), "{back}");
+        sign_in.finish(back).expect("tokens")
     }
 }
 
@@ -630,4 +663,65 @@ fn three_people_share_a_collection_and_one_loses_access() {
     for p in [&alice, &bob, &carol] {
         admin.call(Method::DELETE, &format!("/users/{}", p.id), None);
     }
+}
+
+#[test]
+fn a_phone_signs_in_through_the_apps_scheme() {
+    let Some(s) = settings() else {
+        eprintln!("skipped: SHELLWING_TEST_SERVER, _USER and _PASSWORD are not set");
+        return;
+    };
+    let _one = SERVER.lock().unwrap_or_else(|e| e.into_inner());
+    let browser = Browser::sign_in(&s);
+
+    // A web page's address is not where a code goes.
+    let refused = browser.runtime.block_on(async {
+        browser
+            .client
+            .post(format!("{}/api/devices/authorize", s.address))
+            .bearer_auth(&browser.token)
+            .json(&json!({
+                "redirectUri": "https://evil.example.com/callback",
+                "codeChallenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+                "state": "s",
+                "deviceName": "e2e evil",
+                "platform": "ios",
+            }))
+            .send()
+            .await
+            .expect("the server answers")
+            .status()
+    });
+    assert_eq!(refused, reqwest::StatusCode::BAD_REQUEST);
+
+    let token = browser.connect_phone("e2e phone");
+    let phone = Place::Server {
+        url: s.address.clone(),
+        refresh_token: token.clone(),
+    }
+    .open()
+    .expect("the phone's place");
+    phone.write("format.json", b"{}").expect("the phone writes");
+    assert_eq!(
+        phone.read("format.json").expect("read").as_deref(),
+        Some(&b"{}"[..])
+    );
+    let devices = browser.call(Method::GET, "/devices", None);
+    assert!(
+        devices["data"]
+            .as_array()
+            .expect("devices")
+            .iter()
+            .any(|d| d["name"] == "e2e phone" && d["platform"] == "ios"),
+        "{devices}"
+    );
+
+    server::sign_out(&s.address, &token).expect("sign out");
+    let after = Place::Server {
+        url: s.address.clone(),
+        refresh_token: token,
+    }
+    .open()
+    .expect("the phone's place");
+    assert!(after.read("format.json").is_err());
 }

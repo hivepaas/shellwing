@@ -17,13 +17,18 @@ multi-product design in the `hivepaas-portal` repository.
 2. The server does the sign-in: its own users, or SSO. For shellwing cloud, that
    is the Wing account. The app never sees those tokens.
 3. The person approves this device: a link alone signs nothing in.
-4. The server sends the browser to `http://127.0.0.1:<port>/callback` with a code.
-   It sends a code nowhere but a literal loopback address.
+4. The server sends the browser to `http://127.0.0.1:<port>/callback` with a code,
+   or, from a phone, to the app's own scheme, `com.hivepaas.shellwing://server`
+   (RFC 8252, 7.1). It sends a code nowhere but a literal loopback address or
+   exactly that redirect. Another app that claimed the scheme could catch a code,
+   but not use it: the verifier stays on the phone.
 5. The app exchanges the code, with its PKCE verifier, for the server's tokens. A
    code works once and lasts two minutes.
 
-Built on the desktop. The device-code flow, for when no browser can open, and
-signing in on a phone are not built yet.
+Built on the desktop, and on the phones: iOS's browser sheet
+(`ASWebAuthenticationSession`) and Android's Custom Tab, as for OneDrive
+(`server::AppSignIn`; Settings › Sync › Server). The device-code flow, for when
+no browser can open, is not built yet.
 
 The refresh token is the place's device secret, in the vault, as other places'
 secrets are, and is known to the server only by its hash. It is not rotated: a
@@ -171,7 +176,7 @@ counter and the device id.
 | WebDAV (Nextcloud, Synology, Koofr) | Self-hosters | URL, user, password | ETag | Low (OpenDAL) |
 | iCloud (CloudKit private database) | Apple devices | None: the system's Apple ID | Change tag (`ifServerRecordUnchanged`) | Low: designed below; iOS and macOS built |
 | Google Drive | Everyone | Sign in with Google | `If-Match` (Drive API v2); a new name is not guarded | Medium: OAuth app registered (Testing), backend designed below |
-| OneDrive | Everyone | Sign in with Microsoft | `If-Match` on the file's id; a new name is guarded too (`conflictBehavior=fail`) | Medium: built on the desktop and Android (personal accounts), below |
+| OneDrive | Everyone | Sign in with Microsoft | `If-Match` on the file's id; a new name is guarded too (`conflictBehavior=fail`) | Medium: built on the desktop, iOS and Android (personal accounts), below |
 | Dropbox | Everyone | Sign in with Dropbox | `update` by rev; a new name is guarded too (`mode: add`); a deleted file comes back | Medium: built on the desktop and Android (app in Development), below |
 | shellwing cloud | Paying users | Wing account sign-in | Full | High (server + portal) |
 | shellwing-server, self-hosted | Teams, self-hosters | URL + sign-in | Full | Shared with the cloud ([teams.md](teams.md)) |
@@ -244,7 +249,7 @@ Build order:
    the cloud: no server of ours is needed.
 3. Git, through the system's `git` (built: `crates/remote/src/git.rs`).
 4. A shellwing server (built, on the desktop). Then shellwing cloud and the portal.
-5. Google Drive (built, below), then OneDrive (built on the desktop and Android, below),
+5. Google Drive (built, below), then OneDrive (built on the desktop, iOS and Android, below),
    then Dropbox (built on the desktop and Android, below).
 
 **S3 and WebDAV as built.**

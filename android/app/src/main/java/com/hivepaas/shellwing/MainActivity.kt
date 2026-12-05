@@ -56,7 +56,7 @@ class MainActivity : FragmentActivity() {
         }
     }
 
-    // Signing in to Microsoft, Dropbox or Apple coming back from its tab.
+    // Signing in to Microsoft, Dropbox, a shellwing server or Apple coming back from its tab.
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)

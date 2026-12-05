@@ -2242,6 +2242,29 @@ mod tests {
     }
 
     #[test]
+    fn a_phone_signs_in_to_a_server_through_the_apps_scheme() {
+        let sign_in =
+            sync::ServerSignIn::new("https://sync.example.com/".into(), " ".into()).expect("begin");
+        assert_eq!(sign_in.scheme(), "com.hivepaas.shellwing");
+        let url = sign_in.url();
+        assert!(
+            url.starts_with("https://sync.example.com/connect-device/?"),
+            "{url}"
+        );
+        assert!(
+            url.contains("redirect_uri=com.hivepaas.shellwing%3A%2F%2Fserver"),
+            "{url}"
+        );
+        assert!(
+            url.contains(&format!("platform={}", std::env::consts::OS)),
+            "{url}"
+        );
+        // No name given: the system's.
+        assert!(!url.contains("device_name=&"), "{url}");
+        assert!(sync::ServerSignIn::new("http://sync.example.com".into(), "p".into()).is_err());
+    }
+
+    #[test]
     fn snippets_environments_and_notes_from_the_vault() {
         let (dir, app) = store_with(
             "[[group]]\nname = \"Production\"\n\n\

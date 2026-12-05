@@ -7,7 +7,8 @@
 //! sign-in and the person approves this device. The browser comes back to the
 //! port with a code, which is exchanged with a PKCE verifier for a refresh
 //! token: the place's secret, kept in the vault. The app never sees a
-//! password or an identity provider's token.
+//! password or an identity provider's token. On a phone, [`AppSignIn`] has
+//! the browser come back to the app's own scheme instead ([`APP_REDIRECT`]).
 //!
 //! **Syncing.** The server numbers every change to a space, so a listing asks
 //! only for what changed since the last one, and costs one small request. It
@@ -32,6 +33,11 @@ use sha2::{Digest, Sha256};
 use shellwing_vault::Backend;
 
 use crate::{TIMEOUT, bare, kept_read, poisoned, quoted, short};
+
+/// Where a phone's browser sheet (iOS) or tab (Android) comes back to, with
+/// the code: the app's own scheme, which the server takes besides a loopback
+/// port (RFC 8252, 7.1). Exactly this, or the server refuses it.
+pub const APP_REDIRECT: &str = "com.hivepaas.shellwing://server";
 
 /// How long a person has to sign in, in the browser.
 const SIGN_IN_TIME: Duration = Duration::from_secs(5 * 60);
@@ -362,29 +368,108 @@ impl SignIn {
     /// token, the place's secret. Blocks: not for the UI thread.
     pub fn wait(self, cancel: &AtomicBool) -> io::Result<String> {
         let code = self.loopback.wait_for_code(cancel)?;
-        let runtime = runtime()?;
-        let client = client(&runtime)?;
-        let request = client
-            .post(format!("{}/api/devices/token", self.server))
-            .json(&serde_json::json!({
-                "code": code,
-                "codeVerifier": self.loopback.verifier,
-                "redirectUri": self.loopback.redirect,
-            }));
-        let answer = runtime
-            .block_on(async move { request.send().await })
-            .map_err(|e| io::Error::other(short(&e.to_string())))?;
-        if !answer.status().is_success() {
-            return Err(refused(&runtime, answer));
-        }
-        let tokens: Answer<Tokens> = runtime
-            .block_on(async move { answer.json().await })
-            .map_err(|e| io::Error::other(short(&e.to_string())))?;
-        tokens
-            .data
-            .refresh_token
-            .ok_or_else(|| io::Error::other("the server gave no token"))
+        exchange(
+            &self.server,
+            &code,
+            &self.loopback.verifier,
+            &self.loopback.redirect,
+        )
     }
+}
+
+/// A sign-in under way on a phone: open [`AppSignIn::browser_url`] in the
+/// browser sheet or a tab, and give the address it came back to
+/// ([`APP_REDIRECT`]) to [`AppSignIn::finish`]. Another app could claim the
+/// scheme too, but not use a code it caught: the verifier stays here.
+pub struct AppSignIn {
+    server: String,
+    verifier: String,
+    state: String,
+    browser_url: String,
+}
+
+impl AppSignIn {
+    /// Nothing has reached the server yet.
+    pub fn begin(address: &str, device: &str, platform: &str) -> io::Result<AppSignIn> {
+        let server =
+            check_address(address).map_err(|e| io::Error::new(io::ErrorKind::InvalidInput, e))?;
+        // 32 bytes: 43 characters, the least RFC 7636 takes.
+        let verifier = random_text(32)?;
+        let state = random_text(16)?;
+        let challenge = URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()));
+        let browser_url = format!(
+            "{server}/connect-device/?redirect_uri={}&code_challenge={challenge}&state={state}&device_name={}&platform={}",
+            query_encoded(APP_REDIRECT),
+            query_encoded(device),
+            query_encoded(platform),
+        );
+        Ok(AppSignIn {
+            server,
+            verifier,
+            state,
+            browser_url,
+        })
+    }
+
+    /// What to open in the browser.
+    pub fn browser_url(&self) -> &str {
+        &self.browser_url
+    }
+
+    /// The server's address, as checked: the place's.
+    pub fn server(&self) -> &str {
+        &self.server
+    }
+
+    /// Takes the address the browser came back to, and exchanges its code.
+    /// Gives the refresh token, the place's secret. Blocks: not for the UI
+    /// thread.
+    pub fn finish(&self, address: &str) -> io::Result<String> {
+        let query = address
+            .strip_prefix(APP_REDIRECT)
+            .and_then(|rest| rest.strip_prefix('?'))
+            .ok_or_else(|| io::Error::other("signing in came back somewhere else"))?;
+        let value = |name: &str| {
+            query.split('&').find_map(|pair| {
+                let (k, v) = pair.split_once('=')?;
+                (k == name).then(|| query_decoded(v))
+            })
+        };
+        if value("state").as_deref() != Some(self.state.as_str()) {
+            return Err(io::Error::other(
+                "signing in came back from another request",
+            ));
+        }
+        let code = value("code").ok_or_else(|| io::Error::other("the server gave no code"))?;
+        exchange(&self.server, &code, &self.verifier, APP_REDIRECT)
+    }
+}
+
+/// Exchanges the code the browser came back with for the device's refresh
+/// token, with the verifier only this device has.
+fn exchange(server: &str, code: &str, verifier: &str, redirect: &str) -> io::Result<String> {
+    let runtime = runtime()?;
+    let client = client(&runtime)?;
+    let request = client
+        .post(format!("{server}/api/devices/token"))
+        .json(&serde_json::json!({
+            "code": code,
+            "codeVerifier": verifier,
+            "redirectUri": redirect,
+        }));
+    let answer = runtime
+        .block_on(async move { request.send().await })
+        .map_err(|e| io::Error::other(short(&e.to_string())))?;
+    if !answer.status().is_success() {
+        return Err(refused(&runtime, answer));
+    }
+    let tokens: Answer<Tokens> = runtime
+        .block_on(async move { answer.json().await })
+        .map_err(|e| io::Error::other(short(&e.to_string())))?;
+    tokens
+        .data
+        .refresh_token
+        .ok_or_else(|| io::Error::other("the server gave no token"))
 }
 
 /// Tells the server this device is signing out: its token stops working.
@@ -1254,6 +1339,8 @@ mod tests {
         requests: Vec<String>,
         /// The identity published, as sent.
         identity: Option<serde_json::Value>,
+        /// The last code exchanged, as sent.
+        exchanged: Option<serde_json::Value>,
     }
 
     struct Http {
@@ -1335,6 +1422,7 @@ mod tests {
             .unwrap_or_default()
             .to_string();
         if request.method == "POST" && path == "/api/devices/token" {
+            f.exchanged = serde_json::from_slice(&request.body).ok();
             let body = serde_json::json!({ "data": { "accessToken": "unused", "refreshToken": "refresh-1" } });
             return reply(stream, 200, &[], body.to_string().as_bytes());
         }
@@ -1773,6 +1861,44 @@ mod tests {
     }
 
     #[test]
+    fn a_phone_signs_in_through_the_apps_scheme() {
+        let (address, state) = fake();
+        let sign_in = AppSignIn::begin(&format!("{address}/"), "my phone", "ios").expect("begin");
+        assert_eq!(sign_in.server(), address, "the address as checked");
+        let url = sign_in.browser_url().to_string();
+        assert!(
+            url.starts_with(&format!("{address}/connect-device/?")),
+            "{url}"
+        );
+        assert_eq!(value_in(&url, "redirect_uri"), APP_REDIRECT);
+        assert_eq!(value_in(&url, "device_name"), "my phone");
+        assert_eq!(value_in(&url, "platform"), "ios");
+        assert_eq!(value_in(&url, "code_challenge").len(), 43);
+        assert!(!url.contains(&sign_in.verifier), "the verifier stays here");
+        let good = value_in(&url, "state");
+
+        // Not where it was sent, or from another sign-in: nothing is exchanged.
+        for wrong in [
+            format!("com.hivepaas.shellwing://auth?code=c&state={good}"),
+            format!("{APP_REDIRECT}?code=c&state=another"),
+            format!("{APP_REDIRECT}?code=c"),
+            format!("{APP_REDIRECT}?state={good}"),
+        ] {
+            assert!(sign_in.finish(&wrong).is_err(), "{wrong}");
+        }
+        assert!(state.lock().expect("fake").exchanged.is_none());
+
+        let token = sign_in
+            .finish(&format!("{APP_REDIRECT}?code=the%20code&state={good}"))
+            .expect("signed in");
+        assert_eq!(token, "refresh-1");
+        let sent = state.lock().expect("fake").exchanged.clone().expect("sent");
+        assert_eq!(sent["code"], "the code");
+        assert_eq!(sent["redirectUri"], APP_REDIRECT);
+        assert_eq!(sent["codeVerifier"], sign_in.verifier.as_str());
+    }
+
+    #[test]
     fn signing_in_can_be_called_off() {
         let (address, _) = fake();
         let sign_in = SignIn::begin(&address, "d", "linux").expect("begin");
@@ -1819,6 +1945,7 @@ mod tests {
     #[test]
     fn signing_in_refuses_an_address_in_the_clear() {
         assert!(SignIn::begin("http://s.example.com", "d", "linux").is_err());
+        assert!(AppSignIn::begin("http://s.example.com", "d", "ios").is_err());
         assert!(Server::open("http://s.example.com", "r").is_err());
         assert!(sign_out("http://s.example.com", "r").is_err());
     }
