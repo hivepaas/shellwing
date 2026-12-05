@@ -4807,12 +4807,6 @@ taae11fcb = Mulai ulang di sini
 # Delete the vault there, for every device, and sync this one instead.
 t2f052f15 = Hapus brankas di sana, untuk setiap perangkat, dan sinkronkan brankas ini sebagai gantinya.
 
-# To start over instead
-tbeb79b84 = Untuk mulai ulang
-
-# Stop syncing on the devices that sync there, delete the shellwing folder there, then connect again.
-t5164c9f1 = Hentikan sinkronisasi di perangkat yang menyinkronkan ke sana, hapus folder shellwing di sana, lalu hubungkan lagi.
-
 # {folder} holds a vault from another device: join it
 t3ef84906 = { $folder } berisi brankas dari perangkat lain: bergabunglah
 
@@ -6102,6 +6096,9 @@ t71d27652 = Frasa sandi yang diatur di perangkat lain
 
 # Join with the passphrase
 t97bef16c = Bergabung dengan frasa sandi
+
+# To start over instead
+tbeb79b84 = Untuk mulai ulang
 
 # shellwing did not start.
 td364ab30 = shellwing tidak dapat dimulai.

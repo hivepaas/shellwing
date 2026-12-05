@@ -789,8 +789,7 @@ Dropbox; there is no secret (PKCE).
   mobile crate's `DropboxSignIn`; on Android the Custom Tab of `SignInTab.kt`,
   shared with OneDrive and a server (one sign-in waits at a time); on iOS
   `SyncView.swift`, through SwiftUI's `webAuthenticationSession`. Joining a
-  vault there offers *Start over here* on every device, as Dropbox's app
-  folder is the app's own.
+  vault there offers *Start over here* on every device, as at every place.
 - **Which account.** `users/get_current_account` (`account_info.read`)
   gives the `account_id`, which the place keeps, and the address to show.
   Signing in to another than this vault's last asks first, as for Drive.
@@ -1003,8 +1002,8 @@ every request.
   Settings › Sync then has *Sign in to iCloud again*, which replaces the
   place's secret only (the same Apple ID, else refused) and syncs.
 - **Starting over**: the zone is the app's own and cannot be deleted by
-  hand off Apple devices, so joining offers *Start over here*, as for
-  Google Drive and OneDrive (on the Mac too).
+  hand off Apple devices; joining offers *Start over here*, as at every
+  place (on the Mac too).
 
 **What it costs, said when picking iCloud there:**
 

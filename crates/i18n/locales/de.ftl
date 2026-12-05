@@ -4863,12 +4863,6 @@ taae11fcb = Hier neu beginnen
 # Delete the vault there, for every device, and sync this one instead.
 t2f052f15 = Den Tresor dort löschen, für jedes Gerät, und stattdessen diesen synchronisieren.
 
-# To start over instead
-tbeb79b84 = Um stattdessen neu zu beginnen
-
-# Stop syncing on the devices that sync there, delete the shellwing folder there, then connect again.
-t5164c9f1 = Beende die Synchronisierung auf den Geräten, die dort synchronisieren, lösche dort den Ordner shellwing und verbinde dich dann erneut.
-
 # {folder} holds a vault from another device: join it
 t3ef84906 = { $folder } enthält einen Tresor von einem anderen Gerät: beitreten
 
@@ -6169,6 +6163,9 @@ t71d27652 = Die auf dem anderen Gerät festgelegte Passphrase
 
 # Join with the passphrase
 t97bef16c = Mit der Passphrase beitreten
+
+# To start over instead
+tbeb79b84 = Um stattdessen neu zu beginnen
 
 # shellwing did not start.
 td364ab30 = shellwing ist nicht gestartet.

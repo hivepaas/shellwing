@@ -1887,6 +1887,11 @@ dropbox = { account = "me@example.com", account_id = "dbid:AAAA0123456789abcdef"
     the folder, sealed by itself, so anyone who can read the folder can guess
     at it: it must be hard to guess (several unrelated words; shellwing
     refuses easy ones). Turning the option off removes it.
+  - Or **Start over here**, when the vault there is not wanted: after asking,
+    it deletes that vault, for every device, and syncs this one there instead.
+    Only shellwing's own files go (its `shellwing` folder). This vault's
+    `format.json` goes first, so the devices still syncing the old one stop
+    and say so; they join this one again. What each device holds stays on it.
 - Syncing runs every minute, right after a secret is saved or forgotten, and on
   *Sync now*. Edits merge field by field, so two devices offline never lose
   each other's changes; a forgotten secret is forgotten everywhere.

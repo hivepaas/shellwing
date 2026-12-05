@@ -4807,12 +4807,6 @@ taae11fcb = 在這裡重新開始
 # Delete the vault there, for every device, and sync this one instead.
 t2f052f15 = 刪除那裡的保險庫(對所有裝置),改為同步這個保險庫。
 
-# To start over instead
-tbeb79b84 = 若要改為重新開始
-
-# Stop syncing on the devices that sync there, delete the shellwing folder there, then connect again.
-t5164c9f1 = 請在同步到那裡的裝置上停止同步,刪除那裡的 shellwing 資料夾,然後重新連線。
-
 # {folder} holds a vault from another device: join it
 t3ef84906 = { $folder } 中有另一台裝置的保險庫：加入它
 
@@ -6102,6 +6096,9 @@ t71d27652 = 在另一台裝置上設定的密碼片語
 
 # Join with the passphrase
 t97bef16c = 用密碼片語加入
+
+# To start over instead
+tbeb79b84 = 若要改為重新開始
 
 # shellwing did not start.
 td364ab30 = shellwing 未能啟動。

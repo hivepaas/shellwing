@@ -4863,12 +4863,6 @@ taae11fcb = Recommencer ici
 # Delete the vault there, for every device, and sync this one instead.
 t2f052f15 = Supprimer le coffre là-bas, pour chaque appareil, et synchroniser celui-ci à la place.
 
-# To start over instead
-tbeb79b84 = Pour recommencer à la place
-
-# Stop syncing on the devices that sync there, delete the shellwing folder there, then connect again.
-t5164c9f1 = Arrêtez la synchronisation sur les appareils qui y synchronisent, supprimez-y le dossier shellwing, puis reconnectez-vous.
-
 # {folder} holds a vault from another device: join it
 t3ef84906 = { $folder } contient un coffre d'un autre appareil : le rejoindre
 
@@ -6169,6 +6163,9 @@ t71d27652 = La phrase secrète définie sur l'autre appareil
 
 # Join with the passphrase
 t97bef16c = Rejoindre avec la phrase secrète
+
+# To start over instead
+tbeb79b84 = Pour recommencer à la place
 
 # shellwing did not start.
 td364ab30 = shellwing n'a pas démarré.

@@ -4732,12 +4732,6 @@ taae11fcb = ここで最初からやり直す
 # Delete the vault there, for every device, and sync this one instead.
 t2f052f15 = そこにある保管庫をすべてのデバイスについて削除し、代わりにこの保管庫を同期します。
 
-# To start over instead
-tbeb79b84 = 代わりに最初からやり直すには
-
-# Stop syncing on the devices that sync there, delete the shellwing folder there, then connect again.
-t5164c9f1 = そこへ同期しているデバイスで同期を止め、そこにある shellwing フォルダを削除してから、もう一度接続してください。
-
 # {folder} holds a vault from another device: join it
 t3ef84906 = { $folder } には別のデバイスの保管庫があります：参加する
 
@@ -6015,6 +6009,9 @@ t71d27652 = もう一方のデバイスで設定したパスフレーズ
 
 # Join with the passphrase
 t97bef16c = パスフレーズで参加
+
+# To start over instead
+tbeb79b84 = 代わりに最初からやり直すには
 
 # shellwing did not start.
 td364ab30 = shellwing を起動できませんでした。

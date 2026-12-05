@@ -4732,12 +4732,6 @@ taae11fcb = Bắt đầu lại ở đây
 # Delete the vault there, for every device, and sync this one instead.
 t2f052f15 = Xoá kho ở đó, cho mọi thiết bị, và đồng bộ kho này thay vào.
 
-# To start over instead
-tbeb79b84 = Để bắt đầu lại
-
-# Stop syncing on the devices that sync there, delete the shellwing folder there, then connect again.
-t5164c9f1 = Hãy dừng đồng bộ trên các thiết bị đang đồng bộ ở đó, xoá thư mục shellwing ở đó, rồi kết nối lại.
-
 # {folder} holds a vault from another device: join it
 t3ef84906 = { $folder } chứa kho của một thiết bị khác: hãy tham gia
 
@@ -6015,6 +6009,9 @@ t71d27652 = Cụm mật khẩu đã đặt trên thiết bị kia
 
 # Join with the passphrase
 t97bef16c = Tham gia bằng cụm mật khẩu
+
+# To start over instead
+tbeb79b84 = Để bắt đầu lại
 
 # shellwing did not start.
 td364ab30 = shellwing không khởi động được.
