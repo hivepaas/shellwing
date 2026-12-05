@@ -3268,8 +3268,8 @@ t1edf3b7f = Також на телефонах: Android та iPhone.
 # A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.
 t0b6ce2b1 = Тека лише для shellwing у вашому OneDrive, Apps › shellwing: вхід виконується в браузері, на кожному пристрої з тим самим обліковим записом Microsoft. shellwing більше нічого не бачить у вашому OneDrive, а те, що він там зберігає, зашифровано.
 
-# A personal Microsoft account; work and school accounts are not supported yet. Not on the phones yet.
-td97bced7 = Особистий обліковий запис Microsoft; робочі та навчальні облікові записи поки не підтримуються. На телефонах поки немає.
+# A personal Microsoft account; work and school accounts are not supported yet. Not on the iPhone and iPad yet.
+t6236dbfc = Особистий обліковий запис Microsoft; робочі та навчальні облікові записи поки не підтримуються. На iPhone та iPad поки немає.
 
 # shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
 t0b506582 = Власне сховище shellwing у вашому iCloud: ваші Mac, iPhone та iPad з тим самим Apple ID синхронізуються там. shellwing не бачить нічого іншого у вашому iCloud, а те, що він там зберігає, зашифровано. У Windows, Linux та Android використовуйте Google Drive.
@@ -6423,3 +6423,9 @@ tbc0972ef = Без обмежень: Android не чіпає сеанси.
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = Оптимізовано: Android може закривати сеанси у фоні. Торкніться, щоб дозволити використання без обмежень.
+
+# Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
+te5bb2bfe = Виберіть місце, з яким синхронізуються ваші інші пристрої. В іншому місці буде створено окреме сховище, якого вони не бачитимуть.
+
+# A personal Microsoft account; work and school accounts are not supported yet.
+t494d4ea3 = Особистий обліковий запис Microsoft; робочі та навчальні облікові записи поки не підтримуються.

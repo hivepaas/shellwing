@@ -48,8 +48,11 @@ context once, so certificates are checked with Android's trust store.
 Every string goes through the desktop's catalogs (`I18n.kt`);
 `scripts/i18n.py` scans the Kotlin as it does the Swift.
 
-Sync offers WebDAV, S3 and Git, not a folder: Android gives an app no folder
-of the user's to write in by its path.
+Sync offers Google Drive, OneDrive, WebDAV, S3 and Git, not a folder: Android
+gives an app no folder of the user's to write in by its path. Google Drive
+signs in through Google Play services (`GoogleDrive.kt`); OneDrive in a Custom
+Tab that comes back to `com.hivepaas.shellwing://auth`, a redirect of the
+Entra app registration (`OneDrive.kt`), the core keeping the refresh token.
 
 A session's files (SFTP) go to and from the phone through Android's pickers:
 the core reads and writes paths, the pickers hand content URIs, so each

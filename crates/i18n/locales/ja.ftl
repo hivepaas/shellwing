@@ -3163,8 +3163,8 @@ t1edf3b7f = スマートフォンでも使えます(Android と iPhone)。
 # A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.
 t0b6ce2b1 = OneDrive にある shellwing 専用のフォルダ（Apps › shellwing）です。ブラウザでサインインし、どのデバイスでも同じ Microsoft アカウントを使います。shellwing は OneDrive のほかの内容を見ることはなく、そこに保管するものは暗号化されています。
 
-# A personal Microsoft account; work and school accounts are not supported yet. Not on the phones yet.
-td97bced7 = 個人用 Microsoft アカウントです。職場・学校アカウントにはまだ対応していません。スマートフォンではまだ使えません。
+# A personal Microsoft account; work and school accounts are not supported yet. Not on the iPhone and iPad yet.
+t6236dbfc = 個人用 Microsoft アカウントです。職場・学校アカウントにはまだ対応していません。iPhone と iPad ではまだ使えません。
 
 # shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
 t0b506582 = iCloud 内の shellwing 専用の保存領域です。同じ Apple アカウントでサインインした Mac、iPhone、iPad がここで同期します。shellwing が iCloud のほかの内容を見ることはなく、そこに保管するものは暗号化されています。Windows、Linux、Android では Google Drive を使ってください。
@@ -6132,3 +6132,9 @@ tbc0972ef = 制限なし：Android はセッションを閉じません。
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = 最適化：Android がバックグラウンドでセッションを閉じることがあります。タップして制限なしを許可します。
+
+# Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
+te5bb2bfe = ほかのデバイスと同じ同期先を選んでください。別の同期先を選ぶと、そこに別の保管庫が作られ、ほかのデバイスからは見えません。
+
+# A personal Microsoft account; work and school accounts are not supported yet.
+t494d4ea3 = 個人用 Microsoft アカウントです。職場・学校アカウントにはまだ対応していません。

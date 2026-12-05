@@ -452,7 +452,7 @@ private struct SetUpSyncView: View {
     /// there.
     private static func hidden(_ place: Place) -> Bool {
         switch place {
-        case .googleDrive, .iCloud: return true
+        case .googleDrive, .iCloud, .oneDrive: return true
         default: return false
         }
     }
@@ -462,6 +462,8 @@ private struct SetUpSyncView: View {
         switch place {
         case .iCloud: return "iCloud"
         case .googleDrive(let account, _): return "\(account) (Google Drive)"
+        // Set up on a desktop or an Android phone: not offered here yet.
+        case .oneDrive(let account, _): return "\(account) (OneDrive)"
         case .webDav(let url, _): return url
         case .s3(_, _, let bucket, _, _): return bucket
         case .git(let url, _, _): return url

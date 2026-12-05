@@ -736,6 +736,50 @@ fn signing_in_without_the_folder_or_with_an_organization_is_refused() {
     assert_eq!(e.kind(), io::ErrorKind::Unsupported, "{e}");
 }
 
+/// Where the browser tab comes back to on a phone, from `url`: `query` with
+/// the state the sign-in sent.
+fn came_back_to_the_app(url: &str, query: &str) -> String {
+    let state = url
+        .split_once('?')
+        .expect("query")
+        .1
+        .split('&')
+        .find_map(|p| p.strip_prefix("state="))
+        .expect("state");
+    format!("{APP_REDIRECT}?{query}&state={state}")
+}
+
+#[test]
+fn signing_in_on_a_phone_comes_back_to_the_app() {
+    let (endpoints, _) = fake();
+    let sign_in = AppSignIn::begin_with(endpoints.clone(), "client").expect("begin");
+    let url = sign_in.browser_url().to_string();
+    assert!(url.contains(&format!("redirect_uri={}", query_encoded(APP_REDIRECT))));
+    assert!(url.contains("code_challenge_method=S256"));
+
+    // Another request's answer, or one from elsewhere: not taken.
+    let other = AppSignIn::begin_with(endpoints.clone(), "client").expect("begin");
+    let theirs = came_back_to_the_app(other.browser_url(), "code=the-code");
+    assert!(sign_in.finish(&theirs).is_err(), "another request");
+    assert!(
+        sign_in
+            .finish(&theirs.replace(APP_REDIRECT, "evil://auth"))
+            .is_err(),
+        "somewhere else"
+    );
+    // Refused in the browser.
+    let e = sign_in
+        .finish(&came_back_to_the_app(&url, "error=access_denied"))
+        .expect_err("refused");
+    assert_eq!(e.kind(), io::ErrorKind::PermissionDenied, "{e}");
+
+    let (token, account) = sign_in
+        .finish(&came_back_to_the_app(&url, "code=the-code"))
+        .expect("signed in");
+    assert_eq!(token, "refresh-1");
+    assert_eq!(account.id, ACCOUNT);
+}
+
 /// Against the real OneDrive, with a refresh token of a test account
 /// (`SHELLWING_ONEDRIVE_REFRESH`): two devices share a vault, a stale write
 /// is refused, and a name taken is refused. Leaves the app folder empty.

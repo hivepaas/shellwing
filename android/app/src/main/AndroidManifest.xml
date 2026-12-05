@@ -33,6 +33,14 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Where signing in to Microsoft comes back to (OneDrive.kt): the
+                 redirect the app registration has. singleTask closes the tab. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="com.hivepaas.shellwing" android:host="auth" />
+            </intent-filter>
         </activity>
 
         <!-- Keeps the process, and so its SSH connections, alive while

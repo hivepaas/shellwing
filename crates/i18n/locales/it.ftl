@@ -3216,8 +3216,8 @@ t1edf3b7f = Anche sui telefoni: Android e iPhone.
 # A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.
 t0b6ce2b1 = Una cartella solo di shellwing nel tuo OneDrive, Apps › shellwing: accedi nel browser, su ogni dispositivo con lo stesso account Microsoft. shellwing non vede nient’altro nel tuo OneDrive, e ciò che vi conserva è cifrato.
 
-# A personal Microsoft account; work and school accounts are not supported yet. Not on the phones yet.
-td97bced7 = Un account Microsoft personale; gli account aziendali e dell’istituto di istruzione non sono ancora supportati. Non ancora sui telefoni.
+# A personal Microsoft account; work and school accounts are not supported yet. Not on the iPhone and iPad yet.
+t6236dbfc = Un account Microsoft personale; gli account aziendali e dell’istituto di istruzione non sono ancora supportati. Non ancora su iPhone e iPad.
 
 # shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
 t0b506582 = Uno spazio tutto di shellwing nel tuo iCloud: i tuoi Mac, iPhone e iPad con lo stesso ID Apple si sincronizzano lì. shellwing non vede nient'altro nel tuo iCloud, e ciò che vi conserva è cifrato. Su Windows, Linux e Android, usa Google Drive.
@@ -6287,3 +6287,9 @@ tbc0972ef = Senza restrizioni: Android lascia stare le sessioni.
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = Ottimizzato: Android può chiudere le sessioni in background. Tocca per consentire l'uso senza restrizioni.
+
+# Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
+te5bb2bfe = Scegli il posto con cui si sincronizzano gli altri tuoi dispositivi. Un altro posto crea lì una cassaforte a sé, che loro non vedono.
+
+# A personal Microsoft account; work and school accounts are not supported yet.
+t494d4ea3 = Un account Microsoft personale; gli account aziendali e dell’istituto di istruzione non sono ancora supportati.

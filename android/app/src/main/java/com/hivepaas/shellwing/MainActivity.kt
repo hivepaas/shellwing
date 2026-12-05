@@ -1,6 +1,7 @@
 package com.hivepaas.shellwing
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.graphics.Color
@@ -35,6 +36,7 @@ class MainActivity : FragmentActivity() {
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
         val model = (application as ShellwingApp).model
         lock = AppLock(model.prefs)
+        OneDrive.take(intent)
         setContent {
             ShellwingTheme {
                 // The first session opened asks to show the notification that keeps sessions connected.
@@ -52,6 +54,13 @@ class MainActivity : FragmentActivity() {
                 }
             }
         }
+    }
+
+    // Signing in to Microsoft coming back from its tab.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        OneDrive.take(intent)
     }
 
     override fun onStart() {

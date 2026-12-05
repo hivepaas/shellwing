@@ -3190,8 +3190,8 @@ t1edf3b7f = Juga di ponsel: Android dan iPhone.
 # A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.
 t0b6ce2b1 = Folder milik shellwing sendiri di OneDrive Anda, Apps › shellwing: Anda masuk di browser, di setiap perangkat dengan akun Microsoft yang sama. shellwing tidak melihat apa pun lainnya di OneDrive Anda, dan yang disimpannya di sana terenkripsi.
 
-# A personal Microsoft account; work and school accounts are not supported yet. Not on the phones yet.
-td97bced7 = Akun Microsoft pribadi; akun kerja dan sekolah belum didukung. Belum tersedia di ponsel.
+# A personal Microsoft account; work and school accounts are not supported yet. Not on the iPhone and iPad yet.
+t6236dbfc = Akun Microsoft pribadi; akun kerja dan sekolah belum didukung. Belum tersedia di iPhone dan iPad.
 
 # shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.
 t0b506582 = Penyimpanan milik shellwing sendiri di iCloud Anda: Mac, iPhone, dan iPad Anda yang masuk dengan Apple ID yang sama disinkronkan di sana. shellwing tidak melihat apa pun lainnya di iCloud Anda, dan apa yang disimpannya di sana dienkripsi. Di Windows, Linux, dan Android, gunakan Google Drive.
@@ -6219,3 +6219,9 @@ tbc0972ef = Tidak dibatasi: Android membiarkan sesi apa adanya.
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = Dioptimalkan: Android dapat menutup sesi di latar belakang. Ketuk untuk mengizinkan penggunaan tanpa batasan.
+
+# Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
+te5bb2bfe = Pilih tempat yang dipakai perangkat Anda yang lain untuk sinkron. Tempat lain akan membuat brankas tersendiri di sana, yang tidak mereka lihat.
+
+# A personal Microsoft account; work and school accounts are not supported yet.
+t494d4ea3 = Akun Microsoft pribadi; akun kerja dan sekolah belum didukung.

@@ -14,6 +14,8 @@ jna = "5.19.1"
 rustlsPlatformVerifier = "0.2.0"
 # Google Drive: signing in through Google Play services (AuthorizationClient).
 playServicesAuth = "22.0.0"
+# OneDrive: signing in to Microsoft in a Custom Tab.
+browser = "1.10.0"
 
 [libraries]
 compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
@@ -31,6 +33,7 @@ coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutin
 jna = { group = "net.java.dev.jna", name = "jna", version.ref = "jna" }
 rustls-platform-verifier = { group = "org.rustls", name = "rustls-platform-verifier", version.ref = "rustlsPlatformVerifier" }
 play-services-auth = { group = "com.google.android.gms", name = "play-services-auth", version.ref = "playServicesAuth" }
+browser = { group = "androidx.browser", name = "browser", version.ref = "browser" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
