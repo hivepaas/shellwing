@@ -3,7 +3,7 @@
 <!-- What shellwing.app is entitled to when signed with a Developer ID and its
      provisioning profile (scripts/package_macos.sh puts the team in): the
      data protection keychain, which keeps the item that Touch ID opens the
-     vault with, and iCloud. Restricted entitlements: the profile must allow
+     vault with, iCloud, and its pushes. Restricted entitlements: the profile must allow
      them. -->
 <plist version="1.0">
 <dict>
@@ -27,5 +27,9 @@
 	</array>
 	<key>com.apple.developer.icloud-container-environment</key>
 	<string>Production</string>
+	<!-- The pushes of the CloudKit subscription: the vault changed on
+	     another device. -->
+	<key>com.apple.developer.aps-environment</key>
+	<string>production</string>
 </dict>
 </plist>

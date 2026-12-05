@@ -181,6 +181,10 @@ pub trait ICloudStore: Send + Sync {
     ) -> Result<CloudSaved, MobileError>;
     /// Removes the record; one already gone is fine.
     fn delete(&self, name: String) -> Result<(), MobileError>;
+    /// Has iCloud push this device a silent notice when the database
+    /// changes (a database subscription), and registers for it; the app
+    /// hands each to [`icloud_changed`].
+    fn watch(&self) -> Result<(), MobileError>;
 }
 
 /// A record of the zone: a file of the engine's.
@@ -305,6 +309,10 @@ impl icloud::CloudStore for PlatformCloud {
     fn delete(&self, name: &str) -> std::io::Result<()> {
         self.0.delete(name.to_string()).map_err(cloud_err)
     }
+
+    fn watch(&self) -> std::io::Result<()> {
+        self.0.watch().map_err(cloud_err)
+    }
 }
 
 /// Where the core reaches iCloud: the phone's CloudKit. Set before the core
@@ -356,6 +364,13 @@ impl documents::DocumentTrees for PlatformTrees {
 #[uniffi::export]
 pub fn set_document_trees(trees: Arc<dyn DocumentTrees>) {
     documents::set_platform(Some(Arc::new(PlatformTrees(trees))));
+}
+
+/// iCloud pushed a notice that the database changed: the sync asks it
+/// again, at once.
+#[uniffi::export]
+pub fn icloud_changed() {
+    icloud::changed();
 }
 
 /// Where the vault syncs.
@@ -818,6 +833,14 @@ impl Shellwing {
 
     pub fn sync_now(&self) {
         self.sync.worker.now();
+    }
+
+    /// Syncs now and waits for it, `seconds` at the longest (a push woke the
+    /// app in the background, for a while). False when it took longer.
+    pub fn sync_and_wait(&self, seconds: u32) -> bool {
+        self.sync
+            .worker
+            .sync_and_wait(std::time::Duration::from_secs(u64::from(seconds)))
     }
 
     /// Where the core gets Google Drive's tokens: the phone's sign-in.

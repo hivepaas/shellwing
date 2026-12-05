@@ -11,14 +11,15 @@ use std::time::Duration;
 
 use block2::RcBlock;
 use objc2::rc::Retained;
-use objc2::runtime::{AnyObject, Bool, ProtocolObject};
-use objc2::{AnyThread, ClassType, Message};
+use objc2::runtime::{AnyClass, AnyObject, Bool, Imp, ProtocolObject, Sel};
+use objc2::{AnyThread, ClassType, Message, msg_send, sel};
 use objc2_cloud_kit::{
-    CKAccountStatus, CKAsset, CKContainer, CKCurrentUserDefaultName, CKDatabase, CKErrorCode,
-    CKErrorRetryAfterKey, CKFetchRecordZoneChangesConfiguration, CKFetchRecordZoneChangesOperation,
-    CKModifyRecordsOperation, CKPartialErrorsByItemIDKey, CKRecord,
+    CKAccountStatus, CKAsset, CKContainer, CKCurrentUserDefaultName, CKDatabase,
+    CKDatabaseSubscription, CKErrorCode, CKErrorRetryAfterKey,
+    CKFetchRecordZoneChangesConfiguration, CKFetchRecordZoneChangesOperation,
+    CKModifyRecordsOperation, CKNotificationInfo, CKPartialErrorsByItemIDKey, CKRecord,
     CKRecordChangedErrorServerRecordKey, CKRecordID, CKRecordSavePolicy, CKRecordType,
-    CKRecordZone, CKRecordZoneID, CKServerChangeToken,
+    CKRecordZone, CKRecordZoneID, CKServerChangeToken, CKSubscription,
 };
 use objc2_core_foundation::CFString;
 use objc2_foundation::{
@@ -36,6 +37,9 @@ const RECORD_TYPE: &str = "File";
 const INLINE_LIMIT: usize = 700_000;
 /// CloudKit answers within this, or the call fails.
 const WAIT: Duration = Duration::from_secs(120);
+/// The private database's subscription: a silent push when anything in it
+/// changes. The iPhone's has the same id: one per database.
+const SUBSCRIPTION: &str = "shellwing-changes";
 
 /// Whether this process carries the iCloud container entitlement: only then
 /// may it ask CloudKit anything.
@@ -45,6 +49,52 @@ pub fn entitled() -> bool {
     };
     let key = CFString::from_static_str("com.apple.developer.icloud-container-identifiers");
     unsafe { task.value_for_entitlement(&key, std::ptr::null_mut()) }.is_some()
+}
+
+/// Has the app hand iCloud's pushes to [`shellwing_remote::icloud::changed`]:
+/// GPUI's application delegate, made when the program starts, gets the method
+/// AppKit calls with them. Before the app runs, so that AppKit finds it.
+pub(crate) fn hear_pushes() {
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    ONCE.call_once(|| {
+        let Some(delegate) = AnyClass::get(c"GPUIApplicationDelegate") else {
+            return;
+        };
+        let received: extern "C-unwind" fn(&AnyObject, Sel, *mut AnyObject, *mut AnyObject) =
+            received;
+        // SAFETY: the function takes what the method's types say (nothing
+        // back; self, _cmd, the application, the notice's dictionary), and
+        // only adds a method GPUI's class does not have.
+        unsafe {
+            let imp = std::mem::transmute::<
+                extern "C-unwind" fn(&AnyObject, Sel, *mut AnyObject, *mut AnyObject),
+                Imp,
+            >(received);
+            objc2::ffi::class_addMethod(
+                (delegate as *const AnyClass).cast_mut(),
+                sel!(application:didReceiveRemoteNotification:),
+                imp,
+                c"v@:@@".as_ptr(),
+            );
+        }
+    });
+}
+
+/// `-application:didReceiveRemoteNotification:`: only CloudKit pushes this
+/// app, and only for its subscription.
+extern "C-unwind" fn received(_: &AnyObject, _: Sel, _: *mut AnyObject, _: *mut AnyObject) {
+    shellwing_remote::icloud::changed();
+}
+
+/// Registers the app for pushes, on the main thread as AppKit wants.
+fn register_for_pushes() {
+    dispatch2::DispatchQueue::main().exec_async(|| {
+        let app: *mut AnyObject =
+            unsafe { msg_send![objc2::class!(NSApplication), sharedApplication] };
+        if !app.is_null() {
+            let _: () = unsafe { msg_send![app, registerForRemoteNotifications] };
+        }
+    });
 }
 
 /// The person's CloudKit private database, from this Mac.
@@ -580,5 +630,34 @@ impl CloudStore for MacCloudKit {
             Err(e) if e.is(CKErrorCode::UnknownItem) || e.is(CKErrorCode::ZoneNotFound) => Ok(()),
             done => done.map_err(CkError::io),
         }
+    }
+
+    fn watch(&self) -> io::Result<()> {
+        let subscription = unsafe {
+            CKDatabaseSubscription::initWithSubscriptionID(
+                CKDatabaseSubscription::alloc(),
+                &NSString::from_str(SUBSCRIPTION),
+            )
+        };
+        let info = unsafe { CKNotificationInfo::new() };
+        // Silent: it wakes the app, and shows nothing.
+        unsafe {
+            info.setShouldSendContentAvailable(true);
+            subscription.setNotificationInfo(Some(&info));
+        }
+        retrying(|| {
+            wait(|tx| {
+                let done = RcBlock::new(move |_: *mut CKSubscription, error: *mut NSError| {
+                    let _ = tx.try_send(match held(error) {
+                        Some(e) => Err(ck_error(&e)),
+                        None => Ok(()),
+                    });
+                });
+                unsafe { database().saveSubscription_completionHandler(&subscription, &done) };
+            })
+        })
+        .map_err(CkError::io)?;
+        register_for_pushes();
+        Ok(())
     }
 }

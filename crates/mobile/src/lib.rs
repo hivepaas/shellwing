@@ -2122,6 +2122,10 @@ mod tests {
             }
             Ok(())
         }
+
+        fn watch(&self) -> Result<(), MobileError> {
+            Ok(())
+        }
     }
 
     /// The phone's CloudKit given to the core: the place is the account

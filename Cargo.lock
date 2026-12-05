@@ -2138,6 +2138,7 @@ checksum = "1e0e367e4e7da84520dedcac1901e4da967309406d1e51017ae1abfb97adbd38"
 dependencies = [
  "bitflags 2.13.2",
  "block2 0.6.2",
+ "libc",
  "objc2 0.6.5",
 ]
 
@@ -7984,6 +7985,7 @@ name = "shellwing-cloudkit"
 version = "0.5.0"
 dependencies = [
  "block2 0.6.2",
+ "dispatch2",
  "objc2 0.6.5",
  "objc2-cloud-kit",
  "objc2-core-foundation",

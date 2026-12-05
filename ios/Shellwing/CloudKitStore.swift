@@ -1,5 +1,6 @@
 import CloudKit
 import Foundation
+import UIKit
 
 /// The vault's place in the person's iCloud: the app's zone in its CloudKit
 /// private database, as the core asks for it (crates/remote/src/icloud.rs).
@@ -13,6 +14,9 @@ import Foundation
 /// `serverRecordChanged` when another device saved first.
 final class CloudKitStore: ICloudStore, @unchecked Sendable {
     static let containerId = "iCloud.com.hivepaas.shellwing"
+    /// The private database's subscription: a silent push when anything in
+    /// it changes (CloudNotices).
+    static let subscriptionId = "shellwing-changes"
     private static let recordType = "File"
     /// A record holds about 1 MB in all: past this, the file is an asset.
     private static let inlineLimit = 700_000
@@ -96,6 +100,18 @@ final class CloudKitStore: ICloudStore, @unchecked Sendable {
                 // Gone already.
             }
         }
+    }
+
+    func watch() throws {
+        try wait {
+            let subscription = CKDatabaseSubscription(subscriptionID: Self.subscriptionId)
+            let info = CKSubscription.NotificationInfo()
+            // Silent: it wakes the app, and shows nothing.
+            info.shouldSendContentAvailable = true
+            subscription.notificationInfo = info
+            _ = try await self.retrying { try await self.db.save(subscription) }
+        }
+        DispatchQueue.main.async { UIApplication.shared.registerForRemoteNotifications() }
     }
 
     // MARK: CloudKit

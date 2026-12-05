@@ -11,6 +11,7 @@ publish.workspace = true
 shellwing-remote.workspace = true
 objc2 = "0.6"
 block2 = "0.6"
+dispatch2 = "0.3"
 objc2-foundation = "0.3"
 objc2-cloud-kit = "0.3"
 objc2-core-foundation = "0.3"

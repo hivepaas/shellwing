@@ -673,6 +673,19 @@ through the web, below).
 - **Whose iCloud.** `[sync] icloud = { account_id = "…" }`: the account's
   user record name in the container, taken when connecting. Another Apple ID
   signed in later is refused, not synced with.
+- **Told of changes.** Once the account is checked, the place asks the
+  platform to `watch`: it saves the private database's subscription
+  `shellwing-changes` (`CKDatabaseSubscription`, a silent push:
+  `shouldSendContentAvailable`) and registers the app for pushes. The app
+  hands each push to `icloud::changed`, which counts it and wakes the sync
+  worker: a feed asked before the last notice is not trusted as fresh, so
+  the sync asks again, at once. iOS: `CloudNotices.swift`, the app's
+  delegate, also waits for that sync in the background (`sync_and_wait`, 25
+  of the 30 s iOS gives). macOS: GPUI owns the application delegate, so
+  `crates/cloudkit` adds `application:didReceiveRemoteNotification:` to its
+  class before the app runs. A `watch` that fails is asked again at the
+  next round; until then, and where pushes do not come, the minute's sync
+  finds the changes.
 - **Several at once.** A save takes about half a second, so a sync reads
   and writes up to eight files together (`Backend::parallel`); the reads
   wait for one ask of the feed. A first sync of a big vault still makes a
@@ -775,12 +788,21 @@ every request.
 ### Environments
 
 CloudKit has a Development and a Production environment, each with its own
-data. Debug builds on iOS use Development; App Store builds, and any
-Developer ID-signed Mac app (its profile allows Production only), use
-Production. Linux, Windows and Android use Development in debug builds and
-Production in release ones, each with its API token. The schema (`File`:
-`data` bytes, `asset` asset) is made by the first saves in Development and
-must be deployed to Production in the CloudKit Console before a release.
+data. A Developer ID-signed Mac app may use Production only (its profile
+allows nothing else), so every build on an Apple device uses Production, iOS
+debug builds too (`com.apple.developer.icloud-container-environment`): the
+devices meet there. Linux, Windows and Android use Development in debug
+builds and Production in release ones, each with its API token. The schema
+(`File`: `data` bytes, `asset` asset) was made by saves in Development and
+deployed to Production in the CloudKit Console; a new field must be
+deployed the same way before a build saves it.
+
+Pushes have environments of their own (`aps-environment`): iOS builds Xcode
+signs ask for development, which an App Store export turns to production;
+the Mac's Developer ID build asks for production
+(`com.apple.developer.aps-environment`), which its profile must allow: the
+App ID has Push Notifications on. CloudKit sends its pushes itself: no APNs
+key or certificate of ours.
 
 ### Building it
 
@@ -791,9 +813,9 @@ must be deployed to Production in the CloudKit Console before a release.
    `objc2-cloud-kit`, offered only to a build signed with the container's
    entitlement, as CloudKit stops a process that asks for a container it is
    not entitled to). Its Developer ID profile allows Production only.
-4. Changes pushed at once (`CKDatabaseSubscription` and silent pushes):
-   later; until then, as other backends, a sync on focus and every few
-   minutes.
+4. Changes pushed at once (built: `CKDatabaseSubscription` and silent
+   pushes, above). The subscription and the push registration are measured
+   on the iOS Simulator; a push from another device's save is not yet.
 5. Linux, Windows, Android, through the web:
    1. A spike against CloudKit Web Services (done, 2026-12-05): measured as
       above; how long a token lasts, being measured.

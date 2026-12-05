@@ -18,6 +18,9 @@ struct Fake {
     /// The feed gives at most this many changes a call.
     page: usize,
     calls: usize,
+    /// Asks for notices: (made, refused).
+    watches: (usize, usize),
+    refuse_watch: bool,
 }
 
 impl Fake {
@@ -118,6 +121,16 @@ impl CloudStore for Store {
         }
         Ok(())
     }
+
+    fn watch(&self) -> io::Result<()> {
+        let mut f = self.0.lock().expect("fake");
+        if f.refuse_watch {
+            f.watches.1 += 1;
+            return Err(io::Error::other("network down"));
+        }
+        f.watches.0 += 1;
+        Ok(())
+    }
 }
 
 fn fake() -> Arc<Mutex<Fake>> {
@@ -140,7 +153,65 @@ fn later(c: &ICloud) {
 }
 
 fn icloud(fake: &Arc<Mutex<Fake>>) -> ICloud {
-    ICloud::with(Arc::new(Store(fake.clone())), "_me")
+    let mut c = ICloud::with(Arc::new(Store(fake.clone())), "_me");
+    // Notices of its own: other tests' do not reach it.
+    c.notices = Box::leak(Box::new(AtomicU64::new(0)));
+    c
+}
+
+fn sorted(mut names: Vec<String>) -> Vec<String> {
+    names.sort();
+    names
+}
+
+#[test]
+fn a_notice_from_icloud_has_the_feed_asked_again() {
+    let cloud = fake();
+    let (here, there) = (icloud(&cloud), icloud(&cloud));
+    here.write("records/a", b"1").expect("write");
+    assert_eq!(there.list("records").expect("list"), ["a"]);
+    here.write("records/b", b"2").expect("write");
+    // Just asked: the feed is trusted as it was.
+    assert_eq!(there.list("records").expect("list"), ["a"]);
+    there.notices.fetch_add(1, Ordering::SeqCst);
+    assert_eq!(sorted(there.list("records").expect("list")), ["a", "b"]);
+
+    // A round begun after a notice asks too, however soon.
+    here.write("records/c", b"3").expect("write");
+    there.notices.fetch_add(1, Ordering::SeqCst);
+    there.refresh().expect("refresh");
+    assert_eq!(
+        sorted(there.list("records").expect("list")),
+        ["a", "b", "c"]
+    );
+}
+
+#[test]
+fn the_place_asks_for_notices_until_icloud_takes_it() {
+    let cloud = fake();
+    cloud.lock().expect("fake").refuse_watch = true;
+    let c = icloud(&cloud);
+    c.list("records").expect("syncs without notices");
+    c.list("records").expect("list");
+    assert_eq!(cloud.lock().expect("fake").watches, (0, 2));
+    cloud.lock().expect("fake").refuse_watch = false;
+    c.list("records").expect("list");
+    c.list("records").expect("list");
+    assert_eq!(cloud.lock().expect("fake").watches, (1, 2));
+}
+
+#[test]
+fn a_notice_wakes_the_sync() {
+    let (tx, rx) = std::sync::mpsc::channel();
+    let tx = Mutex::new(tx);
+    on_change(Some(Arc::new(move || {
+        let _ = tx.lock().expect("sender").send(());
+    })));
+    changed();
+    assert!(rx.recv_timeout(Duration::from_secs(1)).is_ok());
+    on_change(None);
+    changed();
+    assert!(rx.recv_timeout(Duration::from_millis(50)).is_err());
 }
 
 #[test]
