@@ -3201,6 +3201,9 @@ t5f146018 = Iniciar sesión con Google
 # Sign in with Microsoft
 t6f1ccc7d = Iniciar sesión con Microsoft
 
+# Sign in with Dropbox
+t3d35f56b = Iniciar sesión con Dropbox
+
 # iCloud Drive, Syncthing, a Dropbox or OneDrive folder, a network share.
 tc7eed334 = iCloud Drive, Syncthing, una carpeta de Dropbox o OneDrive, una carpeta de red compartida.
 
@@ -3242,6 +3245,9 @@ t0b6ce2b1 = Una carpeta propia de shellwing en tu OneDrive, Apps › shellwing: 
 
 # A personal Microsoft account; work and school accounts are not supported yet.
 t494d4ea3 = Una cuenta Microsoft personal; las cuentas profesionales y educativas aún no son compatibles.
+
+# A folder of shellwing's own in your Dropbox, Apps › shellwing: you sign in in the browser, on each device with the same Dropbox account. shellwing sees nothing else in your Dropbox, and what it keeps there is encrypted.
+tb2cb90fd = Una carpeta propia de shellwing en tu Dropbox, Apps › shellwing: inicias sesión en el navegador, en cada dispositivo con la misma cuenta de Dropbox. shellwing no ve nada más de tu Dropbox, y lo que guarda allí está cifrado.
 
 # shellwing's own storage in your iCloud, reached through Apple's web service: your Macs, iPhones and iPads signed in to the same Apple ID sync there too. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted.
 t7bc8c95e = Un almacenamiento propio de shellwing en tu iCloud, al que se llega a través del servicio web de Apple: tus Mac, iPhone y iPad con el mismo Apple ID también se sincronizan allí. shellwing no ve nada más de tu iCloud, y lo que guarda allí está cifrado.
@@ -4893,20 +4899,29 @@ t2a5f6a77 = Esta bóveda se sincronizaba aquí con otra cuenta Microsoft
 # Your devices sync through one Microsoft account's OneDrive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
 t09c91085 = Tus dispositivos se sincronizan a través del OneDrive de una cuenta Microsoft. Si te referías a la que usaste antes, inicia sesión con ella; { $account } es otra, donde no están tus otros dispositivos.
 
+# Not connected: another Microsoft account.
+teaa1105d = Sin conexión: otra cuenta Microsoft.
+
+# This vault synced with another Dropbox account here
+t6eac4fcd = Esta bóveda se sincronizaba aquí con otra cuenta de Dropbox
+
+# Your devices sync through one Dropbox account. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
+t6eefe9fd = Tus dispositivos se sincronizan a través de una cuenta de Dropbox. Si te referías a la que usaste antes, inicia sesión con ella; { $account } es otra, donde no están tus otros dispositivos.
+
+# Not connected: another Dropbox account.
+t50118333 = Sin conexión: otra cuenta de Dropbox.
+
 # This vault synced with another Google account here
 t034ab2ca = Esta bóveda se sincronizaba aquí con otra cuenta de Google
 
 # Your devices sync through one Google account's Drive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
 t081948c0 = Tus dispositivos se sincronizan a través del Drive de una cuenta de Google. Si te referías a la que usaste antes, inicia sesión con ella; { $account } es otra, donde no están tus otros dispositivos.
 
-# Use {account}
-t6031bd93 = Usar { $account }
-
-# Not connected: another Microsoft account.
-teaa1105d = Sin conexión: otra cuenta Microsoft.
-
 # Not connected: another Google account.
 t49ca10e8 = Sin conexión: otra cuenta de Google.
+
+# Use {account}
+t6031bd93 = Usar { $account }
 
 # Connecting to {place}…
 tea99befd = Conectando con { $place }…

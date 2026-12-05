@@ -3148,6 +3148,9 @@ t5f146018 = Google でサインイン
 # Sign in with Microsoft
 t6f1ccc7d = Microsoft でサインイン
 
+# Sign in with Dropbox
+t3d35f56b = Dropbox でサインイン
+
 # iCloud Drive, Syncthing, a Dropbox or OneDrive folder, a network share.
 tc7eed334 = iCloud Drive、Syncthing、Dropbox や OneDrive のフォルダ、ネットワーク共有。
 
@@ -3189,6 +3192,9 @@ t0b6ce2b1 = OneDrive にある shellwing 専用のフォルダ（Apps › shellw
 
 # A personal Microsoft account; work and school accounts are not supported yet.
 t494d4ea3 = 個人用 Microsoft アカウントです。職場・学校アカウントにはまだ対応していません。
+
+# A folder of shellwing's own in your Dropbox, Apps › shellwing: you sign in in the browser, on each device with the same Dropbox account. shellwing sees nothing else in your Dropbox, and what it keeps there is encrypted.
+tb2cb90fd = Dropbox にある shellwing 専用のフォルダ（Apps › shellwing）です。ブラウザでサインインし、どのデバイスでも同じ Dropbox アカウントを使います。shellwing は Dropbox のほかの内容を見ることはなく、そこに保管するものは暗号化されています。
 
 # shellwing's own storage in your iCloud, reached through Apple's web service: your Macs, iPhones and iPads signed in to the same Apple ID sync there too. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted.
 t7bc8c95e = iCloud 内の shellwing 専用の保存領域で、Apple の Web サービス経由で使います。同じ Apple アカウントでサインインした Mac、iPhone、iPad もここで同期します。shellwing が iCloud のほかの内容を見ることはなく、そこに保管するものは暗号化されています。
@@ -4762,20 +4768,29 @@ t2a5f6a77 = この保管庫はここで別の Microsoft アカウントと同期
 # Your devices sync through one Microsoft account's OneDrive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
 t09c91085 = デバイスは 1 つの Microsoft アカウントの OneDrive を通じて同期します。以前使ったアカウントのつもりなら、そちらでサインインしてください。{ $account } は別のアカウントで、ほかのデバイスはそこにありません。
 
+# Not connected: another Microsoft account.
+teaa1105d = 接続されていません。別の Microsoft アカウントです。
+
+# This vault synced with another Dropbox account here
+t6eac4fcd = この保管庫はここで別の Dropbox アカウントと同期していました
+
+# Your devices sync through one Dropbox account. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
+t6eefe9fd = デバイスは 1 つの Dropbox アカウントを通じて同期します。以前使ったアカウントのつもりなら、そちらでサインインしてください。{ $account } は別のアカウントで、ほかのデバイスはそこにありません。
+
+# Not connected: another Dropbox account.
+t50118333 = 接続されていません。別の Dropbox アカウントです。
+
 # This vault synced with another Google account here
 t034ab2ca = この保管庫はここで別の Google アカウントと同期していました
 
 # Your devices sync through one Google account's Drive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
 t081948c0 = デバイスは 1 つの Google アカウントのドライブを通じて同期します。以前使ったアカウントのつもりなら、そちらでサインインしてください。{ $account } は別のアカウントで、ほかのデバイスはそこにありません。
 
-# Use {account}
-t6031bd93 = { $account } を使う
-
-# Not connected: another Microsoft account.
-teaa1105d = 接続されていません。別の Microsoft アカウントです。
-
 # Not connected: another Google account.
 t49ca10e8 = 接続されていません。別の Google アカウントです。
+
+# Use {account}
+t6031bd93 = { $account } を使う
 
 # Connecting to {place}…
 tea99befd = { $place } に接続中…

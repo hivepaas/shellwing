@@ -588,6 +588,8 @@ impl Place {
                 account: o.account,
                 account_id: o.account_id,
             },
+            // Not on the phones yet.
+            SyncPlace::Dropbox(_) => return None,
         })
     }
 }
@@ -776,6 +778,7 @@ fn keep_place(store: &shellwing_config::Store, place: Option<&SyncPlace>) -> Res
         SyncPlace::GoogleDrive(g) => SyncPlaceText::GoogleDrive(g.clone()),
         SyncPlace::ICloud(c) => SyncPlaceText::ICloud(c.clone()),
         SyncPlace::OneDrive(o) => SyncPlaceText::OneDrive(o.clone()),
+        SyncPlace::Dropbox(d) => SyncPlaceText::Dropbox(d.clone()),
     });
     store
         .set_sync_place(text.as_ref())

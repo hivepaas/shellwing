@@ -3175,6 +3175,9 @@ t5f146018 = Masuk dengan Google
 # Sign in with Microsoft
 t6f1ccc7d = Masuk dengan Microsoft
 
+# Sign in with Dropbox
+t3d35f56b = Masuk dengan Dropbox
+
 # iCloud Drive, Syncthing, a Dropbox or OneDrive folder, a network share.
 tc7eed334 = iCloud Drive, Syncthing, folder Dropbox atau OneDrive, folder berbagi jaringan.
 
@@ -3216,6 +3219,9 @@ t0b6ce2b1 = Folder milik shellwing sendiri di OneDrive Anda, Apps › shellwing:
 
 # A personal Microsoft account; work and school accounts are not supported yet.
 t494d4ea3 = Akun Microsoft pribadi; akun kerja dan sekolah belum didukung.
+
+# A folder of shellwing's own in your Dropbox, Apps › shellwing: you sign in in the browser, on each device with the same Dropbox account. shellwing sees nothing else in your Dropbox, and what it keeps there is encrypted.
+tb2cb90fd = Folder milik shellwing sendiri di Dropbox Anda, Apps › shellwing: Anda masuk di browser, di setiap perangkat dengan akun Dropbox yang sama. shellwing tidak melihat apa pun lainnya di Dropbox Anda, dan yang disimpannya di sana terenkripsi.
 
 # shellwing's own storage in your iCloud, reached through Apple's web service: your Macs, iPhones and iPads signed in to the same Apple ID sync there too. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted.
 t7bc8c95e = Penyimpanan milik shellwing sendiri di iCloud Anda, dijangkau melalui layanan web Apple: Mac, iPhone, dan iPad Anda yang masuk dengan Apple ID yang sama juga disinkronkan di sana. shellwing tidak melihat apa pun lainnya di iCloud Anda, dan apa yang disimpannya di sana dienkripsi.
@@ -4837,20 +4843,29 @@ t2a5f6a77 = Brankas ini sebelumnya disinkronkan di sini dengan akun Microsoft la
 # Your devices sync through one Microsoft account's OneDrive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
 t09c91085 = Perangkat Anda disinkronkan melalui OneDrive satu akun Microsoft. Jika maksud Anda akun yang dipakai sebelumnya, masuklah dengan akun itu; { $account } adalah akun lain, tempat perangkat Anda yang lain tidak ada.
 
+# Not connected: another Microsoft account.
+teaa1105d = Tidak terhubung: akun Microsoft lain.
+
+# This vault synced with another Dropbox account here
+t6eac4fcd = Brankas ini sebelumnya disinkronkan di sini dengan akun Dropbox lain
+
+# Your devices sync through one Dropbox account. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
+t6eefe9fd = Perangkat Anda disinkronkan melalui satu akun Dropbox. Jika maksud Anda akun yang dipakai sebelumnya, masuklah dengan akun itu; { $account } adalah akun lain, tempat perangkat Anda yang lain tidak ada.
+
+# Not connected: another Dropbox account.
+t50118333 = Tidak terhubung: akun Dropbox lain.
+
 # This vault synced with another Google account here
 t034ab2ca = Brankas ini sebelumnya disinkronkan di sini dengan akun Google lain
 
 # Your devices sync through one Google account's Drive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
 t081948c0 = Perangkat Anda disinkronkan melalui Drive satu akun Google. Jika maksud Anda akun yang dipakai sebelumnya, masuklah dengan akun itu; { $account } adalah akun lain, tempat perangkat Anda yang lain tidak ada.
 
-# Use {account}
-t6031bd93 = Pakai { $account }
-
-# Not connected: another Microsoft account.
-teaa1105d = Tidak terhubung: akun Microsoft lain.
-
 # Not connected: another Google account.
 t49ca10e8 = Tidak terhubung: akun Google lain.
+
+# Use {account}
+t6031bd93 = Pakai { $account }
 
 # Connecting to {place}…
 tea99befd = Menghubungkan ke { $place }…

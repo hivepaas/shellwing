@@ -257,6 +257,66 @@ scenario!(
 );
 
 scenario!(
+    /// Dropbox on the Sync page, after iCloud: a sign-in in the browser,
+    /// at Dropbox's, coming back to the port registered on the app; nothing
+    /// to type. Cancel stops waiting.
+    dropbox_signs_in_in_the_browser,
+    |ui: &mut Ui| {
+        ui.open();
+        ui.wait_until("the vault to open", |ui| ui.vault().is_some());
+        sync_page(ui);
+        let _mine = dropbox_ports_to_myself();
+        ui.click(&dropbox_kind());
+        assert!(ui.find("sync-field:Address").is_none(), "nothing to type");
+        ui.click("sync-connect");
+        let url = ui.opened_url().expect("the browser opened");
+        assert!(
+            url.starts_with("https://www.dropbox.com/oauth2/authorize?"),
+            "{url}"
+        );
+        // The first registered port free: another scenario may hold one.
+        assert!(
+            ["52819", "52820", "52821"]
+                .iter()
+                .any(|p| url.contains(&format!("redirect_uri=http%3A%2F%2Flocalhost%3A{p}%2F"))),
+            "as registered: {url}"
+        );
+        assert!(url.contains("token_access_type=offline"), "{url}");
+        ui.click("sync-cancel-sign-in");
+        ui.wait_until("the button back", |ui| ui.find("sync-cancel-sign-in").is_none());
+        let config = std::fs::read_to_string(ui.config_dir().join("config.toml"))
+            .unwrap_or_default();
+        assert!(!config.contains("[sync]"), "{config}");
+    }
+);
+
+scenario!(
+    /// Every port registered with Dropbox held by another program: signing
+    /// in says so beside the button, and no browser opens.
+    dropbox_says_when_its_ports_are_taken,
+    |ui: &mut Ui| {
+        let _mine = dropbox_ports_to_myself();
+        // Held here; one already held elsewhere is taken all the same.
+        let _held: Vec<_> = [52819, 52820, 52821]
+            .into_iter()
+            .filter_map(|p| std::net::TcpListener::bind(("127.0.0.1", p)).ok())
+            .collect();
+        ui.open();
+        ui.wait_until("the vault to open", |ui| ui.vault().is_some());
+        sync_page(ui);
+        ui.click(&dropbox_kind());
+        ui.click("sync-connect");
+        ui.wait_until("the reason beside the button", |ui| {
+            ui.sync_problem().is_some_and(|p| {
+                p.contains("ports 52819, 52820 and 52821 on this computer are taken")
+            })
+        });
+        assert_eq!(ui.opened_url(), None, "no browser");
+        assert!(ui.find("sync-cancel-sign-in").is_none(), "not waiting");
+    }
+);
+
+scenario!(
     /// iCloud off Apple devices, through the web: offered last, with what
     /// it asks said where it is picked, and a sign-in in the browser;
     /// nothing to type. (Signing in reaches Apple: not from a test.)
@@ -268,7 +328,7 @@ scenario!(
         ui.open();
         ui.wait_until("the vault to open", |ui| ui.vault().is_some());
         sync_page(ui);
-        // After OneDrive: Google Drive, OneDrive, iCloud.
+        // After OneDrive: Google Drive, OneDrive, iCloud, then Dropbox.
         ui.click("sync-kind:2");
         assert!(ui.find("sync-field:Address").is_none(), "nothing to type");
         assert!(ui.find("sync-connect").is_some());
@@ -313,6 +373,39 @@ scenario!(
         assert_eq!(secret(crate::syncing::GOOGLE_ACCOUNT), None);
         // (Use it would reach Microsoft with a token it never gave: not
         // from a test.)
+    }
+);
+
+scenario!(
+    /// Signed in to another Dropbox account than the one this vault synced
+    /// with here: asked first, as for Google; Cancel connects nothing and
+    /// forgets the token.
+    another_dropbox_account_is_asked_about,
+    |ui: &mut Ui| {
+        use shellwing_config::{DropboxSync, SyncPlace};
+        ui.open();
+        ui.wait_until("the vault to open", |ui| ui.vault().is_some());
+        let vault = ui.vault().expect("vault");
+        vault
+            .set_device_secret(crate::syncing::DROPBOX_ACCOUNT, Some("dbid:before"))
+            .expect("noted");
+        sync_page(ui);
+        ui.ws(|ws, window, cx| {
+            let place = SyncPlace::Dropbox(DropboxSync {
+                account: "other@example.com".into(),
+                account_id: "dbid:other".into(),
+            });
+            ws.connect_sync(place, Some("refresh".into()), window, cx)
+        });
+        ui.answer_prompt("Cancel");
+        ui.wait_until("the reason beside the button", |ui| {
+            ui.sync_problem()
+                .is_some_and(|p| p.contains("another Dropbox account"))
+        });
+        let secret = |name: &str| vault.device_secret(name).expect("read").map(|s| s.to_string());
+        assert_eq!(secret(crate::syncing::PLACE_SECRET), None, "its token forgotten");
+        assert_eq!(secret(crate::syncing::DROPBOX_ACCOUNT).as_deref(), Some("dbid:before"));
+        assert_eq!(secret(crate::syncing::MICROSOFT_ACCOUNT), None);
     }
 );
 
@@ -505,6 +598,25 @@ scenario!(
         let place = SyncPlace::OneDrive(OneDriveSync {
             account: "me@example.com".into(),
             account_id: "acct".into(),
+        });
+        ui.ws(|ws, window, cx| ws.show_join_how(place, window, cx));
+        let (listed, _) = ui.palette_list().expect("the join step");
+        let titles: Vec<&str> = listed.iter().map(|(_, t)| t.as_str()).collect();
+        assert!(titles.contains(&"Start over here"), "{titles:?}");
+    }
+);
+
+scenario!(
+    /// Dropbox's folder is the app's own too: the join step offers to start
+    /// over there.
+    dropbox_offers_to_start_over,
+    |ui| {
+        use shellwing_config::{DropboxSync, SyncPlace};
+        ui.open();
+        ui.wait_until("the vault to open", |ui| ui.vault().is_some());
+        let place = SyncPlace::Dropbox(DropboxSync {
+            account: "me@example.com".into(),
+            account_id: "dbid:me".into(),
         });
         ui.ws(|ws, window, cx| ws.show_join_how(place, window, cx));
         let (listed, _) = ui.palette_list().expect("the join step");
@@ -945,12 +1057,40 @@ scenario!(
     }
 );
 
+/// Dropbox's registered ports (52819 to 52821), to this scenario alone:
+/// scenarios run at once, each in a process of its own, and one holds
+/// them all. Port 52818 is the lock; held by something else for 30 s, the
+/// scenario goes on without it.
+fn dropbox_ports_to_myself() -> Option<std::net::TcpListener> {
+    let end = std::time::Instant::now() + std::time::Duration::from_secs(30);
+    loop {
+        if let Ok(lock) = std::net::TcpListener::bind(("127.0.0.1", 52818)) {
+            return Some(lock);
+        }
+        if std::time::Instant::now() > end {
+            return None;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+}
+
+/// Dropbox's pill on the Sync page: the last of the clouds, after Google
+/// Drive, OneDrive and iCloud where it goes through the web (Linux,
+/// Windows).
+fn dropbox_kind() -> String {
+    format!(
+        "sync-kind:{}",
+        2 + usize::from(crate::settings_view::icloud_through_the_web())
+    )
+}
+
 /// Git's pill on the Sync page: after Google Drive, OneDrive, iCloud where
-/// it goes through the web (Linux, Windows), a folder, WebDAV and S3.
+/// it goes through the web (Linux, Windows), Dropbox, a folder, WebDAV and
+/// S3.
 fn git_kind() -> String {
     format!(
         "sync-kind:{}",
-        5 + usize::from(crate::settings_view::icloud_through_the_web())
+        6 + usize::from(crate::settings_view::icloud_through_the_web())
     )
 }
 
@@ -958,7 +1098,7 @@ fn git_kind() -> String {
 fn server_kind() -> String {
     format!(
         "sync-kind:{}",
-        6 + usize::from(crate::settings_view::icloud_through_the_web())
+        7 + usize::from(crate::settings_view::icloud_through_the_web())
     )
 }
 

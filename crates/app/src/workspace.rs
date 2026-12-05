@@ -3410,7 +3410,10 @@ impl Workspace {
                 *passphrase,
                 matches!(
                     place,
-                    SyncPlace::GoogleDrive(_) | SyncPlace::OneDrive(_) | SyncPlace::ICloud(_)
+                    SyncPlace::GoogleDrive(_)
+                        | SyncPlace::OneDrive(_)
+                        | SyncPlace::Dropbox(_)
+                        | SyncPlace::ICloud(_)
                 ),
             ),
             _ => return,
@@ -3441,8 +3444,9 @@ impl Workspace {
             );
         }
         // Not wanted: what is there removed, for every device. Drive's
-        // folder is hidden, and OneDrive's folder and iCloud's zone are the
-        // app's own, so the app does it; elsewhere it is said how.
+        // folder is hidden, and OneDrive's and Dropbox's folders and
+        // iCloud's zone are the app's own, so the app does it; elsewhere it
+        // is said how.
         if drive {
             entries.push(
                 Entry::new(
@@ -3663,13 +3667,26 @@ impl Workspace {
                     _ => self.sync_with_account(place, window, cx),
                 }
             }
+            SyncPlace::Dropbox(d) => {
+                let before = vault
+                    .device_secret(crate::syncing::DROPBOX_ACCOUNT)
+                    .ok()
+                    .flatten()
+                    .map(|s| s.to_string());
+                match before {
+                    Some(id) if id != d.account_id => {
+                        self.ask_about_another_account(place, window, cx)
+                    }
+                    _ => self.sync_with_account(place, window, cx),
+                }
+            }
             _ => self.sync_with(place, window, cx),
         }
     }
 
     /// Asks before syncing with another Google account's Drive (or
-    /// Microsoft account's OneDrive) than the one this vault synced with
-    /// here: the devices meet in one account's.
+    /// Microsoft account's OneDrive, or Dropbox account's) than the one this
+    /// vault synced with here: the devices meet in one account's.
     fn ask_about_another_account(
         &mut self,
         place: SyncPlace,
@@ -3680,27 +3697,37 @@ impl Workspace {
             return;
         }
         self.prompting = true;
-        let (account, microsoft) = match &place {
-            SyncPlace::GoogleDrive(g) => (g.account.clone(), false),
-            SyncPlace::OneDrive(o) => (o.account.clone(), true),
-            _ => (String::new(), false),
+        let account = match &place {
+            SyncPlace::GoogleDrive(g) => g.account.clone(),
+            SyncPlace::OneDrive(o) => o.account.clone(),
+            SyncPlace::Dropbox(d) => d.account.clone(),
+            _ => String::new(),
         };
-        let (title, detail) = if microsoft {
-            (
+        let (title, detail, said) = match &place {
+            SyncPlace::OneDrive(_) => (
                 tr!("This vault synced with another Microsoft account here"),
                 tr!(
                     "Your devices sync through one Microsoft account's OneDrive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.",
                     account = account.clone()
                 ),
-            )
-        } else {
-            (
+                tr!("Not connected: another Microsoft account."),
+            ),
+            SyncPlace::Dropbox(_) => (
+                tr!("This vault synced with another Dropbox account here"),
+                tr!(
+                    "Your devices sync through one Dropbox account. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.",
+                    account = account.clone()
+                ),
+                tr!("Not connected: another Dropbox account."),
+            ),
+            _ => (
                 tr!("This vault synced with another Google account here"),
                 tr!(
                     "Your devices sync through one Google account's Drive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.",
                     account = account.clone()
                 ),
-            )
+                tr!("Not connected: another Google account."),
+            ),
         };
         let (cancel, anyway) = (tr!("Cancel"), tr!("Use {account}", account = account));
         let answer = window.prompt(
@@ -3720,11 +3747,6 @@ impl Workspace {
                     if let Some(v) = ws.vault.ready() {
                         let _ = v.set_device_secret(crate::syncing::PLACE_SECRET, None);
                     }
-                    let said = if microsoft {
-                        tr!("Not connected: another Microsoft account.")
-                    } else {
-                        tr!("Not connected: another Google account.")
-                    };
                     ws.sync_failed(said, cx)
                 }
             });
@@ -3733,7 +3755,7 @@ impl Workspace {
     }
 
     /// Starts syncing with a Google account's Drive (or a Microsoft
-    /// account's OneDrive), noting the account.
+    /// account's OneDrive, or a Dropbox account), noting the account.
     fn sync_with_account(&mut self, place: SyncPlace, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(v) = self.vault.ready() {
             let _ = match &place {
@@ -3742,6 +3764,9 @@ impl Workspace {
                 }
                 SyncPlace::OneDrive(o) => {
                     v.set_device_secret(crate::syncing::MICROSOFT_ACCOUNT, Some(&o.account_id))
+                }
+                SyncPlace::Dropbox(d) => {
+                    v.set_device_secret(crate::syncing::DROPBOX_ACCOUNT, Some(&d.account_id))
                 }
                 _ => Ok(()),
             };
@@ -5865,10 +5890,16 @@ impl Workspace {
                 self.refresh_settings(cx);
             }
             Action::StopSync => {
-                // A server, or Google, is told: what this device signed in
-                // with stops working.
-                if let (Some(place @ (SyncPlace::Server(_) | SyncPlace::GoogleDrive(_))), Some(v)) =
-                    (self.sync.place(), self.vault.ready())
+                // A server, Google or Dropbox is told: what this device
+                // signed in with stops working.
+                if let (
+                    Some(
+                        place @ (SyncPlace::Server(_)
+                        | SyncPlace::GoogleDrive(_)
+                        | SyncPlace::Dropbox(_)),
+                    ),
+                    Some(v),
+                ) = (self.sync.place(), self.vault.ready())
                     && let Ok(Some(token)) = v.device_secret(crate::syncing::PLACE_SECRET)
                 {
                     let token = token.to_string();
@@ -5879,6 +5910,7 @@ impl Workspace {
                             SyncPlace::Server(server) => {
                                 shellwing_remote::server::sign_out(&server.url, &token)
                             }
+                            SyncPlace::Dropbox(_) => shellwing_remote::dropbox::revoke(&token),
                             _ => shellwing_remote::gdrive::revoke(&token),
                         };
                     })

@@ -13,9 +13,9 @@ use gpui::{
     SharedString, WeakEntity, Window, div, prelude::*, px, rgb, uniform_list,
 };
 use shellwing_config::{
-    Color, ColorMode, CursorStyle, GitSync, GoogleDriveSync, HostKey, ICloudSync, LogFormat,
-    OnDisconnect, OneDriveSync, S3Sync, Scrollbar, ServerSync, SettingValue, Settings, SyncPlace,
-    Theme, WebDavSync,
+    Color, ColorMode, CursorStyle, DropboxSync, GitSync, GoogleDriveSync, HostKey, ICloudSync,
+    LogFormat, OnDisconnect, OneDriveSync, S3Sync, Scrollbar, ServerSync, SettingValue, Settings,
+    SyncPlace, Theme, WebDavSync,
 };
 
 use shellwing_i18n::{tr, tr_n};
@@ -213,6 +213,7 @@ enum SyncKind {
     Server,
     GoogleDrive,
     OneDrive,
+    Dropbox,
     ICloud,
 }
 
@@ -281,6 +282,8 @@ impl SyncForm {
                 SyncKind::GoogleDrive
             } else if sync.onedrive.is_some() {
                 SyncKind::OneDrive
+            } else if sync.dropbox.is_some() {
+                SyncKind::Dropbox
             } else if sync.server.is_some() {
                 SyncKind::Server
             } else if sync.git.is_some() {
@@ -358,7 +361,9 @@ impl SyncForm {
             SyncKind::S3 => &self.s3,
             SyncKind::Git => &self.git,
             SyncKind::Server => &self.server,
-            SyncKind::GoogleDrive | SyncKind::OneDrive | SyncKind::ICloud => &[],
+            SyncKind::GoogleDrive | SyncKind::OneDrive | SyncKind::Dropbox | SyncKind::ICloud => {
+                &[]
+            }
         }
     }
 
@@ -371,6 +376,7 @@ impl SyncForm {
             // Whose Drive is known once signed in.
             SyncKind::GoogleDrive => Ok((SyncPlace::GoogleDrive(Default::default()), None)),
             SyncKind::OneDrive => Ok((SyncPlace::OneDrive(Default::default()), None)),
+            SyncKind::Dropbox => Ok((SyncPlace::Dropbox(Default::default()), None)),
             // Whose iCloud is asked when connecting.
             SyncKind::ICloud => Ok((SyncPlace::ICloud(Default::default()), None)),
             SyncKind::Server => {
@@ -674,6 +680,10 @@ impl SettingsView {
                 self.sync_form.problem = None;
                 self.sign_in_to_microsoft(window, cx);
             }
+            Ok((SyncPlace::Dropbox(_), _)) => {
+                self.sync_form.problem = None;
+                self.sign_in_to_dropbox(window, cx);
+            }
             Ok((SyncPlace::ICloud(_), _)) if icloud_through_the_web() => {
                 self.sync_form.problem = None;
                 self.sign_in_to_icloud(None, window, cx);
@@ -837,6 +847,53 @@ impl SettingsView {
                 match done {
                     Ok((token, account)) => {
                         let place = SyncPlace::OneDrive(OneDriveSync {
+                            account: account.email,
+                            account_id: account.id,
+                        });
+                        let _ = v
+                            .workspace
+                            .update(cx, |ws, cx| ws.connect_sync(place, Some(token), window, cx));
+                    }
+                    Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
+                    Err(e) => {
+                        v.sync_form.problem = Some(tr!("Cannot sign in: {e}", e = e.to_string()));
+                    }
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    /// Signs in to Dropbox in the browser, then starts syncing with the
+    /// account's app folder. What that gives this device is the place's
+    /// secret.
+    fn sign_in_to_dropbox(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let sign_in = match shellwing_remote::dropbox::SignIn::begin() {
+            Ok(sign_in) => sign_in,
+            Err(e) => {
+                self.sync_form.problem = Some(tr!("Cannot sign in: {e}", e = e.to_string()));
+                return cx.notify();
+            }
+        };
+        cx.open_url(sign_in.browser_url());
+        let cancel = Arc::new(AtomicBool::new(false));
+        self.sync_form.signing_in = Some(cancel.clone());
+        cx.notify();
+        // A thread of its own: it may wait for minutes, on a person.
+        let (answer, answered) = async_channel::bounded(1);
+        std::thread::spawn(move || {
+            let _ = answer.send_blocking(sign_in.wait(&cancel));
+        });
+        cx.spawn_in(window, async move |this, cx| {
+            let Ok(done) = answered.recv().await else {
+                return;
+            };
+            let _ = this.update_in(cx, |v, window, cx| {
+                v.sync_form.signing_in = None;
+                match done {
+                    Ok((token, account)) => {
+                        let place = SyncPlace::Dropbox(DropboxSync {
                             account: account.email,
                             account_id: account.id,
                         });
@@ -2513,6 +2570,17 @@ impl SettingsView {
             // On a Mac, iCloud asks even less: nothing at all.
             kinds.insert(0, (SyncKind::ICloud, "iCloud".to_string()));
         }
+        // The last of the clouds, after iCloud.
+        let after = kinds
+            .iter()
+            .rposition(|(k, _)| {
+                matches!(
+                    k,
+                    SyncKind::GoogleDrive | SyncKind::OneDrive | SyncKind::ICloud
+                )
+            })
+            .map_or(0, |i| i + 1);
+        kinds.insert(after, (SyncKind::Dropbox, "Dropbox".to_string()));
         let pick = self.pills(
             "sync-kind",
             kinds,
@@ -2562,6 +2630,10 @@ impl SettingsView {
                 small_button("sync-connect", &tr!("Sign in with Microsoft"))
                     .on_click(cx.listener(|v, _, w, cx| v.connect_sync(w, cx)))
             }
+            None if form.kind == SyncKind::Dropbox => {
+                small_button("sync-connect", &tr!("Sign in with Dropbox"))
+                    .on_click(cx.listener(|v, _, w, cx| v.connect_sync(w, cx)))
+            }
             None => small_button("sync-connect", &tr!("Connect"))
                 .on_click(cx.listener(|v, _, w, cx| v.connect_sync(w, cx))),
         };
@@ -2609,6 +2681,11 @@ impl SettingsView {
                 .gap(px(10.))
                 .child(label(&tr!("A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.")))
                 .child(label(&tr!("A personal Microsoft account; work and school accounts are not supported yet."))),
+            SyncKind::Dropbox => div()
+                .flex()
+                .flex_col()
+                .gap(px(10.))
+                .child(label(&tr!("A folder of shellwing's own in your Dropbox, Apps › shellwing: you sign in in the browser, on each device with the same Dropbox account. shellwing sees nothing else in your Dropbox, and what it keeps there is encrypted."))),
             SyncKind::ICloud if icloud_through_the_web() => div()
                 .flex()
                 .flex_col()
@@ -2654,7 +2731,7 @@ impl SettingsView {
             .child(pick)
             .child(body)
             .when(remote, |d| {
-                d.when(!matches!(form.kind, SyncKind::Server | SyncKind::GoogleDrive | SyncKind::OneDrive | SyncKind::ICloud), |d| {
+                d.when(!matches!(form.kind, SyncKind::Server | SyncKind::GoogleDrive | SyncKind::OneDrive | SyncKind::Dropbox | SyncKind::ICloud), |d| {
                     d.child(label(&tr!(
                         "The password, secret key or token stays on this device, in the vault; other devices sign in with their own."
                     )))

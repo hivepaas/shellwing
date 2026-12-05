@@ -3148,6 +3148,9 @@ t5f146018 = Đăng nhập bằng Google
 # Sign in with Microsoft
 t6f1ccc7d = Đăng nhập bằng Microsoft
 
+# Sign in with Dropbox
+t3d35f56b = Đăng nhập bằng Dropbox
+
 # iCloud Drive, Syncthing, a Dropbox or OneDrive folder, a network share.
 tc7eed334 = iCloud Drive, Syncthing, thư mục Dropbox hoặc OneDrive, một ổ mạng chia sẻ.
 
@@ -3189,6 +3192,9 @@ t0b6ce2b1 = Một thư mục riêng của shellwing trong OneDrive của bạn, 
 
 # A personal Microsoft account; work and school accounts are not supported yet.
 t494d4ea3 = Một tài khoản Microsoft cá nhân; tài khoản công việc và trường học chưa được hỗ trợ.
+
+# A folder of shellwing's own in your Dropbox, Apps › shellwing: you sign in in the browser, on each device with the same Dropbox account. shellwing sees nothing else in your Dropbox, and what it keeps there is encrypted.
+tb2cb90fd = Một thư mục riêng của shellwing trong Dropbox của bạn, Apps › shellwing: bạn đăng nhập trong trình duyệt, trên mỗi thiết bị bằng cùng một tài khoản Dropbox. shellwing không thấy gì khác trong Dropbox của bạn, và những gì nó giữ ở đó đều được mã hoá.
 
 # shellwing's own storage in your iCloud, reached through Apple's web service: your Macs, iPhones and iPads signed in to the same Apple ID sync there too. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted.
 t7bc8c95e = Một vùng lưu trữ riêng của shellwing trong iCloud của bạn, truy cập qua dịch vụ web của Apple: các máy Mac, iPhone và iPad đăng nhập cùng một Apple ID cũng đồng bộ ở đó. shellwing không thấy gì khác trong iCloud của bạn, và những gì nó giữ ở đó đều được mã hoá.
@@ -4762,20 +4768,29 @@ t2a5f6a77 = Kho này từng đồng bộ ở đây với một tài khoản Micr
 # Your devices sync through one Microsoft account's OneDrive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
 t09c91085 = Các thiết bị của bạn đồng bộ qua OneDrive của một tài khoản Microsoft. Nếu ý bạn là tài khoản đã dùng trước đó, hãy đăng nhập bằng tài khoản đó; { $account } là tài khoản khác, nơi không có các thiết bị khác của bạn.
 
+# Not connected: another Microsoft account.
+teaa1105d = Chưa kết nối: tài khoản Microsoft khác.
+
+# This vault synced with another Dropbox account here
+t6eac4fcd = Kho này từng đồng bộ ở đây với một tài khoản Dropbox khác
+
+# Your devices sync through one Dropbox account. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
+t6eefe9fd = Các thiết bị của bạn đồng bộ qua một tài khoản Dropbox. Nếu ý bạn là tài khoản đã dùng trước đó, hãy đăng nhập bằng tài khoản đó; { $account } là tài khoản khác, nơi không có các thiết bị khác của bạn.
+
+# Not connected: another Dropbox account.
+t50118333 = Chưa kết nối: tài khoản Dropbox khác.
+
 # This vault synced with another Google account here
 t034ab2ca = Kho này từng đồng bộ ở đây với một tài khoản Google khác
 
 # Your devices sync through one Google account's Drive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.
 t081948c0 = Các thiết bị của bạn đồng bộ qua Drive của một tài khoản Google. Nếu ý bạn là tài khoản đã dùng trước đó, hãy đăng nhập bằng tài khoản đó; { $account } là tài khoản khác, nơi không có các thiết bị khác của bạn.
 
-# Use {account}
-t6031bd93 = Dùng { $account }
-
-# Not connected: another Microsoft account.
-teaa1105d = Chưa kết nối: tài khoản Microsoft khác.
-
 # Not connected: another Google account.
 t49ca10e8 = Chưa kết nối: tài khoản Google khác.
+
+# Use {account}
+t6031bd93 = Dùng { $account }
 
 # Connecting to {place}…
 tea99befd = Đang kết nối tới { $place }…

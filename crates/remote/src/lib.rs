@@ -24,6 +24,7 @@ use opendal::{ErrorKind, Operator, blocking, layers, services};
 use shellwing_vault::{Backend, Folder};
 
 pub mod documents;
+pub mod dropbox;
 pub mod gdrive;
 pub mod git;
 pub mod icloud;
@@ -102,6 +103,14 @@ pub enum Place {
         account_id: String,
         refresh_token: String,
     },
+    /// The app folder in a Dropbox account. `refresh_token` is this
+    /// device's, from signing in ([`dropbox::SignIn`]); `account_id` the
+    /// account it was (another is refused), `account` its address.
+    Dropbox {
+        account: String,
+        account_id: String,
+        refresh_token: String,
+    },
 }
 
 impl Place {
@@ -128,6 +137,7 @@ impl Place {
             Place::GoogleDrive { account, .. } => format!("{account} (Google Drive)"),
             Place::ICloud { .. } => "iCloud".to_string(),
             Place::OneDrive { account, .. } => format!("{account} (OneDrive)"),
+            Place::Dropbox { account, .. } => format!("{account} (Dropbox)"),
             Place::Git { url, branch, .. } => {
                 let repo = url
                     .trim()
@@ -194,6 +204,11 @@ impl Place {
                 refresh_token,
                 ..
             } => Ok(Arc::new(gdrive::Drive::open(refresh_token, account_id)?)),
+            Place::Dropbox {
+                account_id,
+                refresh_token,
+                ..
+            } => Ok(Arc::new(dropbox::Dropbox::open(refresh_token, account_id)?)),
             Place::ICloud { .. } if icloud::platform_store().is_none() => {
                 Ok(self.open_tracking()?.0)
             }
