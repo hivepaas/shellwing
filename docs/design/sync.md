@@ -974,9 +974,9 @@ every request.
 - **Whose iCloud**: `public/users/caller` gives the user record name, the
   same `account_id` as the devices' (measured: one `_…` name, from the web).
 - **The API token** goes in every request's address and is no secret (web
-  pages carry theirs); each environment has its own, in the source. The
-  spike's, *shellwing spike (web services)* in Development, has its
-  callback on the scheme since the desktop's sign-in was built.
+  pages carry theirs); each environment has its own, in the source, its
+  callback on the scheme: *shellwing spike (web services)* in Development,
+  *shellwing (web services)* in Production (made 2026-12-05).
 - **Signed in again**: Apple ends a web sign-in now and then (421).
   Settings › Sync then has *Sign in to iCloud again*, which replaces the
   place's secret only (the same Apple ID, else refused) and syncs.
@@ -1035,10 +1035,11 @@ key or certificate of ours.
    3. Android: the Custom Tab and the intent filter (built; run end to end
       on an emulator: sign-in, starting over, a restart syncing with the
       kept token). Its Rust library is built in release by default, which
-      offers no iCloud until there is a Production token: to try it, build
-      with `scripts/build_android.sh --debug` (Development).
+      reaches Production, where the Apple devices sync: to try it against
+      Development, build with `scripts/build_android.sh --debug`.
    4. Batched writes, for a first sync (built: `Backend::replace_all`,
       `CloudStore::save_all` on every store).
+   5. Production's API token, so release builds offer it (built).
 
 [`file_id`]: ../../crates/vault/src/sync.rs
 [`SignIn`]: ../../crates/remote/src/server.rs
