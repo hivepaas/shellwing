@@ -4,6 +4,7 @@
 //! queue, and sent back.
 #![allow(unsafe_code)]
 
+use std::collections::HashMap;
 use std::io;
 use std::ptr::NonNull;
 use std::sync::{Arc, Mutex, mpsc};
@@ -27,7 +28,7 @@ use objc2_foundation::{
     NSString, NSURL,
 };
 use objc2_security::SecTask;
-use shellwing_remote::icloud::{Changes, CloudStore, Expect, File, Saved, Version};
+use shellwing_remote::icloud::{Changes, CloudStore, Expect, File, Save, Saved, Version};
 
 /// The app's container, as on the iPhone.
 pub const CONTAINER: &str = "iCloud.com.hivepaas.shellwing";
@@ -407,12 +408,9 @@ impl MacCloudKit {
     }
 
     /// Saves `record` holding `data` with `policy`: its new version.
-    fn save_record(
-        record: &CKRecord,
-        data: &[u8],
-        policy: CKRecordSavePolicy,
-    ) -> Result<Version, CkError> {
-        let mut asset_file = None;
+    /// Puts `data` in `record`: its bytes, or past [`INLINE_LIMIT`] an asset
+    /// of a file written for it, to remove once saved.
+    fn fill(record: &CKRecord, data: &[u8]) -> Result<Option<std::path::PathBuf>, CkError> {
         if data.len() > INLINE_LIMIT {
             let path = std::env::temp_dir().join(format!(
                 "shellwing-cloudkit-{}-{}",
@@ -428,58 +426,168 @@ impl MacCloudKit {
                 record.setObject_forKey(Some(ProtocolObject::from_ref(&*asset)), &key("asset"));
                 record.setObject_forKey(None, &key("data"));
             }
-            asset_file = Some(path);
+            Ok(Some(path))
         } else {
             let bytes = NSData::with_bytes(data);
             unsafe {
                 record.setObject_forKey(Some(ProtocolObject::from_ref(&*bytes)), &key("data"));
                 record.setObject_forKey(None, &key("asset"));
             }
+            Ok(None)
         }
+    }
+
+    fn save_record(
+        record: &CKRecord,
+        data: &[u8],
+        policy: CKRecordSavePolicy,
+    ) -> Result<Version, CkError> {
+        let asset_file = Self::fill(record, data)?;
+        let name = unsafe { record.recordID().recordName() }.to_string();
         let saved = retrying(|| {
-            let op = unsafe {
-                CKModifyRecordsOperation::initWithRecordsToSave_recordIDsToDelete(
-                    CKModifyRecordsOperation::alloc(),
-                    Some(&NSArray::from_slice(&[record])),
-                    None,
-                )
-            };
-            unsafe {
-                op.setSavePolicy(policy);
-                op.setAtomic(false);
-            }
-            wait(|tx| {
-                let per = tx.clone();
-                let one = RcBlock::new(
-                    move |_: NonNull<CKRecordID>, saved: *mut CKRecord, error: *mut NSError| {
-                        let result = match (held(saved), held(error)) {
-                            (_, Some(e)) => Err(ck_error(&e)),
-                            (Some(r), None) => Ok(version_of(&r)),
-                            (None, None) => Err(CkError::other("iCloud saved nothing")),
-                        };
-                        let _ = per.try_send(result);
-                    },
-                );
-                unsafe { op.setPerRecordSaveBlock(Some(&one)) };
-                let all = RcBlock::new(
-                    move |_: *mut NSArray<CKRecord>,
-                          _: *mut NSArray<CKRecordID>,
-                          error: *mut NSError| {
-                        // The record's own result came first; this is the
-                        // operation's failure, if it had none.
-                        if let Some(e) = held(error) {
-                            let _ = tx.try_send(Err(ck_error(&e)));
-                        }
-                    },
-                );
-                unsafe { op.setModifyRecordsCompletionBlock(Some(&all)) };
-                unsafe { database().addOperation(&op) };
-            })
+            Self::save_records(&[record], policy)?
+                .remove(&name)
+                .unwrap_or_else(|| Err(CkError::other("iCloud saved nothing")))
         });
         if let Some(path) = asset_file {
             let _ = std::fs::remove_file(path);
         }
         saved
+    }
+
+    /// Saves `records` in one operation: each one's result, by name. Fails
+    /// as a whole only when CloudKit said nothing of some.
+    fn save_records(
+        records: &[&CKRecord],
+        policy: CKRecordSavePolicy,
+    ) -> Result<HashMap<String, Result<Version, CkError>>, CkError> {
+        let count = records.len();
+        let op = unsafe {
+            CKModifyRecordsOperation::initWithRecordsToSave_recordIDsToDelete(
+                CKModifyRecordsOperation::alloc(),
+                Some(&NSArray::from_slice(records)),
+                None,
+            )
+        };
+        unsafe {
+            op.setSavePolicy(policy);
+            op.setAtomic(false);
+        }
+        wait(|tx| {
+            let got: Arc<Mutex<HashMap<String, Result<Version, CkError>>>> = Arc::default();
+            let each = got.clone();
+            let one = RcBlock::new(
+                move |id: NonNull<CKRecordID>, saved: *mut CKRecord, error: *mut NSError| {
+                    let name = unsafe { id.as_ref().recordName() }.to_string();
+                    let result = match (held(saved), held(error)) {
+                        (_, Some(e)) => Err(ck_error(&e)),
+                        (Some(r), None) => Ok(version_of(&r)),
+                        (None, None) => Err(CkError::other("iCloud saved nothing")),
+                    };
+                    if let Ok(mut got) = each.lock() {
+                        got.insert(name, result);
+                    }
+                },
+            );
+            unsafe { op.setPerRecordSaveBlock(Some(&one)) };
+            let all = RcBlock::new(
+                move |_: *mut NSArray<CKRecord>,
+                      _: *mut NSArray<CKRecordID>,
+                      error: *mut NSError| {
+                    // Each record's own result came first; this is the
+                    // operation's failure, for those that had none.
+                    let got = got
+                        .lock()
+                        .map(|mut g| std::mem::take(&mut *g))
+                        .unwrap_or_default();
+                    let _ = tx.try_send(match held(error) {
+                        Some(e) if got.len() < count => Err(ck_error(&e)),
+                        _ => Ok(got),
+                    });
+                },
+            );
+            unsafe { op.setModifyRecordsCompletionBlock(Some(&all)) };
+            unsafe { database().addOperation(&op) };
+        })
+    }
+
+    /// New records, and saves over a version: one operation for them all,
+    /// those CloudKit asks to wait for asked again, the zone made if there
+    /// is none.
+    fn save_batch(files: &[&Save]) -> Result<Vec<Saved>, CkError> {
+        let mut records = Vec::with_capacity(files.len());
+        let mut asset_files = Vec::new();
+        let mut failed = None;
+        for f in files {
+            let record = match &f.expect {
+                Expect::Version(v) => record_from(&v.fields),
+                Expect::Absent | Expect::Any => Ok(unsafe {
+                    CKRecord::initWithRecordType_recordID(
+                        CKRecord::alloc(),
+                        &NSString::from_str(RECORD_TYPE),
+                        &record_id(&f.name),
+                    )
+                }),
+            };
+            match record.and_then(|r| Self::fill(&r, &f.data).map(|a| (r, a))) {
+                Ok((r, a)) => {
+                    records.push(r);
+                    asset_files.extend(a);
+                }
+                Err(e) => {
+                    failed = Some(e);
+                    break;
+                }
+            }
+        }
+        let saved = match failed {
+            Some(e) => Err(e),
+            None => Self::save_each(files, &records),
+        };
+        for path in asset_files {
+            let _ = std::fs::remove_file(path);
+        }
+        saved
+    }
+
+    fn save_each(files: &[&Save], records: &[Retained<CKRecord>]) -> Result<Vec<Saved>, CkError> {
+        let mut answers: Vec<Option<Saved>> = vec![None; files.len()];
+        let mut todo: Vec<usize> = (0..files.len()).collect();
+        let (mut tries, mut zone_made) = (0, false);
+        while !todo.is_empty() {
+            let batch: Vec<&CKRecord> = todo.iter().map(|&i| &*records[i]).collect();
+            let mut got = retrying(|| {
+                Self::save_records(&batch, CKRecordSavePolicy::IfServerRecordUnchanged)
+            })?;
+            let (mut again, mut zone, mut wait_for) = (Vec::new(), false, None::<f64>);
+            for i in todo {
+                match got.remove(&files[i].name) {
+                    Some(Ok(v)) => answers[i] = Some(Saved::Done(v)),
+                    Some(Err(e)) if e.is(CKErrorCode::ServerRecordChanged) => {
+                        answers[i] = Some(Saved::Changed);
+                    }
+                    Some(Err(e)) if e.is(CKErrorCode::ZoneNotFound) && !zone_made => {
+                        zone = true;
+                        again.push(i);
+                    }
+                    Some(Err(e)) if e.passing() && tries < 3 => {
+                        wait_for = Some(wait_for.unwrap_or(0.0).max(e.retry_after.unwrap_or(1.0)));
+                        again.push(i);
+                    }
+                    Some(Err(e)) => return Err(e),
+                    None => return Err(CkError::other("iCloud said nothing of a record")),
+                }
+            }
+            if zone {
+                Self::make_zone()?;
+                zone_made = true;
+            } else if let Some(seconds) = wait_for {
+                tries += 1;
+                std::thread::sleep(Duration::from_secs_f64(seconds.clamp(0.1, 30.0)));
+            }
+            todo = again;
+        }
+        Ok(answers.into_iter().flatten().collect())
     }
 
     fn make_zone() -> Result<(), CkError> {
@@ -611,6 +719,26 @@ impl CloudStore for MacCloudKit {
             }
             Err(e) => Err(e.io()),
         }
+    }
+
+    /// New records and saves over a version in one operation; one written
+    /// over whatever is there (none in a sync) on its own.
+    fn save_all(&self, files: &[Save]) -> io::Result<Vec<Saved>> {
+        let (any, batched): (Vec<usize>, Vec<usize>) =
+            (0..files.len()).partition(|&i| matches!(files[i].expect, Expect::Any));
+        let mut answers: Vec<Option<Saved>> = vec![None; files.len()];
+        if !batched.is_empty() {
+            let these: Vec<&Save> = batched.iter().map(|&i| &files[i]).collect();
+            let saved = Self::save_batch(&these).map_err(CkError::io)?;
+            for (i, s) in batched.into_iter().zip(saved) {
+                answers[i] = Some(s);
+            }
+        }
+        for i in any {
+            let f = &files[i];
+            answers[i] = Some(self.save(&f.name, &f.data, &f.expect)?);
+        }
+        Ok(answers.into_iter().flatten().collect())
     }
 
     fn delete(&self, name: &str) -> io::Result<()> {

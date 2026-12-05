@@ -21,6 +21,8 @@ struct Fake {
     /// Asks for notices: (made, refused).
     watches: (usize, usize),
     refuse_watch: bool,
+    /// Records saved together, request by request.
+    batches: Vec<usize>,
 }
 
 impl Fake {
@@ -122,6 +124,23 @@ impl CloudStore for Store {
         Ok(())
     }
 
+    fn save_all(&self, files: &[Save]) -> io::Result<Vec<Saved>> {
+        {
+            let mut f = self.0.lock().expect("fake");
+            assert!(files.len() <= BATCH, "{} records in a request", files.len());
+            let bytes: usize = files.iter().map(|s| s.data.len()).sum();
+            assert!(
+                files.len() == 1 || bytes <= BATCH_BYTES,
+                "{bytes} bytes in a request"
+            );
+            f.batches.push(files.len());
+        }
+        files
+            .iter()
+            .map(|f| self.save(&f.name, &f.data, &f.expect))
+            .collect()
+    }
+
     fn watch(&self) -> io::Result<()> {
         let mut f = self.0.lock().expect("fake");
         if f.refuse_watch {
@@ -212,6 +231,58 @@ fn a_notice_wakes_the_sync() {
     on_change(None);
     changed();
     assert!(rx.recv_timeout(Duration::from_millis(50)).is_err());
+}
+
+#[test]
+fn a_big_vault_goes_up_in_a_few_requests() {
+    let dir = std::env::temp_dir().join(format!("shellwing-icloud-batches-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("dir");
+    let cloud = fake();
+    let here = icloud(&cloud);
+    let a = Vault::open(&dir.join("a.db"), &MemoryKeys::default()).expect("a");
+    for i in 0..250 {
+        a.set_password(&format!("h{i}@web"), "x").expect("save");
+    }
+    a.start_sync(&here).expect("start");
+    a.sync(&here).expect("sync");
+    let batches = cloud.lock().expect("fake").batches.clone();
+    assert_eq!(batches.iter().sum::<usize>(), 250, "{batches:?}");
+    assert_eq!(batches.len(), 3, "{batches:?}");
+    let records = here.list("records").expect("list");
+    assert_eq!(records.len(), 250);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_batch_keeps_to_its_bytes_and_says_which_were_saved_first_elsewhere() {
+    let cloud = fake();
+    let (here, there) = (icloud(&cloud), icloud(&cloud));
+    let big = vec![7u8; BATCH_BYTES * 2 / 5];
+    let files: Vec<(String, Vec<u8>)> = (0..5)
+        .map(|i| (format!("records/{i}.sw"), big.clone()))
+        .collect();
+    assert_eq!(here.replace_all(&files).expect("saved"), [true; 5]);
+    assert_eq!(cloud.lock().expect("fake").batches, [2, 2, 1]);
+
+    // Another device saves one meanwhile: that one is refused, the rest go.
+    assert_eq!(
+        there.read("records/1.sw").expect("read").as_deref(),
+        Some(&big[..])
+    );
+    there.write("records/1.sw", b"theirs").expect("theirs");
+    let small: Vec<(String, Vec<u8>)> = (0..3)
+        .map(|i| (format!("records/{i}.sw"), b"ours".to_vec()))
+        .collect();
+    assert_eq!(
+        here.replace_all(&small).expect("saved"),
+        [true, false, true]
+    );
+    assert_eq!(
+        here.read("records/1.sw").expect("read").as_deref(),
+        Some(&b"theirs"[..])
+    );
+    assert_eq!(here.replace_all(&small[1..2]).expect("saved"), [true]);
 }
 
 #[test]

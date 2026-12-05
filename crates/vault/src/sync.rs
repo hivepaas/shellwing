@@ -44,6 +44,21 @@ pub trait Backend: Send + Sync {
     fn replace(&self, name: &str, data: &[u8]) -> io::Result<bool> {
         self.write(name, data).map(|()| true)
     }
+    /// Replaces several files, each as [`Backend::replace`] would: an
+    /// answer each, in order. A store that takes many in one request does
+    /// (CloudKit); the default replaces them one after another.
+    fn replace_all(&self, files: &[(String, Vec<u8>)]) -> io::Result<Vec<bool>> {
+        files
+            .iter()
+            .map(|(name, data)| self.replace(name, data))
+            .collect()
+    }
+    /// How many records a sync hands [`Backend::replace_all`] at once. 1
+    /// (the default): each is replaced on its own, [`Backend::parallel`] at
+    /// a time.
+    fn batch(&self) -> usize {
+        1
+    }
     /// Takes in what other devices published (a Git fetch), dropping what
     /// this one wrote and did not publish. A folder or a server has nothing
     /// to do: what is written there is published.
@@ -506,6 +521,21 @@ struct Settled {
     used: BTreeSet<String>,
     pulled: usize,
     pushed: usize,
+}
+
+/// A record to write to the store, merged and kept here already.
+struct Write {
+    id: String,
+    kind: String,
+    merged: Version,
+    /// Its files in the store, as listed.
+    there: Vec<(String, Version)>,
+}
+
+impl Write {
+    fn path(&self) -> String {
+        format!("{RECORDS}/{}.sw", self.id)
+    }
 }
 
 /// The note to keep a lost text in: `text` is the losing side's version of
@@ -1061,9 +1091,14 @@ impl Vault {
         // write lost to another device's become notes, written after.
         while !queue.is_empty() {
             let wave: Vec<Pending> = queue.drain(..).collect();
-            for settled in each(b.parallel(), wave, |p| {
-                self.settle(b, space, p, &kinds, writes)
-            })? {
+            let wave = if writes && b.batch() > 1 {
+                self.settle_batched(b, space, wave, &kinds)?
+            } else {
+                each(b.parallel(), wave, |p| {
+                    self.settle(b, space, p, &kinds, writes)
+                })?
+            };
+            for settled in wave {
                 used.extend(settled.used);
                 report.pulled += settled.pulled;
                 report.pushed += settled.pushed;
@@ -1121,6 +1156,61 @@ impl Vault {
         kinds: &BTreeMap<String, String>,
         writes: bool,
     ) -> Result<Settled> {
+        let (mut settled, write) = self.settle_here(space, p, kinds, writes)?;
+        if let Some(w) = write {
+            self.write_record(b, space, w, None, &mut settled)?;
+        }
+        Ok(settled)
+    }
+
+    /// As [`Vault::settle`] for a wave of records, written to the store
+    /// [`Backend::batch`] at a time. Those another device wrote meanwhile
+    /// are merged with theirs and written again one by one.
+    fn settle_batched(
+        &self,
+        b: &dyn Backend,
+        space: &Space,
+        wave: Vec<Pending>,
+        kinds: &BTreeMap<String, String>,
+    ) -> Result<Vec<Settled>> {
+        let mut done = Vec::with_capacity(wave.len());
+        let mut writes = Vec::new();
+        for p in wave {
+            let (settled, write) = self.settle_here(space, p, kinds, true)?;
+            if let Some(w) = write {
+                writes.push((done.len(), w));
+            }
+            done.push(settled);
+        }
+        let mut writes = writes.into_iter().peekable();
+        while writes.peek().is_some() {
+            let chunk: Vec<(usize, Write)> = writes.by_ref().take(b.batch()).collect();
+            let files = chunk
+                .iter()
+                .map(|(_, w)| Ok((w.path(), self.envelope(space, &w.id, &w.kind, &w.merged)?)))
+                .collect::<Result<Vec<_>>>()?;
+            let answers = b.replace_all(&files)?;
+            if answers.len() != chunk.len() {
+                return Err(Error::Sync(
+                    "the store answered for other files than were written".into(),
+                ));
+            }
+            for ((i, w), written) in chunk.into_iter().zip(answers) {
+                self.write_record(b, space, w, Some(written), &mut done[i])?;
+            }
+        }
+        Ok(done)
+    }
+
+    /// Keeps a merged record here; what is to be written to the store, if
+    /// it is not as merged there.
+    fn settle_here(
+        &self,
+        space: &Space,
+        p: Pending,
+        kinds: &BTreeMap<String, String>,
+        writes: bool,
+    ) -> Result<(Settled, Option<Write>)> {
         let Pending {
             id,
             here,
@@ -1143,33 +1233,61 @@ impl Vault {
         let canonical = format!("{id}.sw");
         let up_to_date =
             !stale && there.len() == 1 && there[0].0 == canonical && there[0].1.same(&merged);
-        if !up_to_date && writes {
-            let path = format!("{RECORDS}/{canonical}");
-            let mut merged = merged;
-            for _ in 0..REPLACE_TRIES {
-                if b.replace(&path, &self.envelope(space, &id, &kind, &merged)?)? {
-                    break;
-                }
-                // Another device wrote it since the listing: theirs
-                // goes in, and the write is tried again.
-                if let Some(bytes) = b.read(&path)?
-                    && let Some((_, theirs)) = self.version_in(space, &id, &bytes)?
-                {
-                    let (m, text) = merge(merged, theirs);
-                    merged = m;
-                    settled.lost.extend(text.map(|r| (id.clone(), r)));
-                    self.store_version_in(space, &id, &kind, &merged)?;
-                    settled.pulled += 1;
-                }
+        let write = (!up_to_date && writes).then_some(Write {
+            id,
+            kind,
+            merged,
+            there,
+        });
+        Ok((settled, write))
+    }
+
+    /// Writes a record to the store; `written`: how a write of it already
+    /// tried (in a batch) went. One another device wrote meanwhile is merged
+    /// with theirs and written again.
+    fn write_record(
+        &self,
+        b: &dyn Backend,
+        space: &Space,
+        w: Write,
+        mut written: Option<bool>,
+        settled: &mut Settled,
+    ) -> Result<()> {
+        let path = w.path();
+        let Write {
+            id,
+            kind,
+            mut merged,
+            there,
+        } = w;
+        for _ in 0..REPLACE_TRIES {
+            let done = match written.take() {
+                Some(done) => done,
+                None => b.replace(&path, &self.envelope(space, &id, &kind, &merged)?)?,
+            };
+            if done {
+                break;
             }
-            for (name, _) in &there {
-                if *name != canonical {
-                    b.remove(&format!("{RECORDS}/{name}"))?;
-                }
+            // Another device wrote it since the listing: theirs goes in,
+            // and the write is tried again.
+            if let Some(bytes) = b.read(&path)?
+                && let Some((_, theirs)) = self.version_in(space, &id, &bytes)?
+            {
+                let (m, text) = merge(merged, theirs);
+                merged = m;
+                settled.lost.extend(text.map(|r| (id.clone(), r)));
+                self.store_version_in(space, &id, &kind, &merged)?;
+                settled.pulled += 1;
             }
-            settled.pushed += 1;
         }
-        Ok(settled)
+        let canonical = format!("{id}.sw");
+        for (name, _) in &there {
+            if *name != canonical {
+                b.remove(&format!("{RECORDS}/{name}"))?;
+            }
+        }
+        settled.pushed += 1;
+        Ok(())
     }
 
     /// Keeps each text `lost` as a note of its own, to merge and write with
@@ -1672,11 +1790,24 @@ mod tests {
         meanwhile: std::sync::Mutex<Option<Box<dyn FnOnce() + Send + 'a>>>,
         on: String,
         at_once: usize,
+        /// Records written in one request; how many, request by request.
+        batch: usize,
+        batches: std::sync::Mutex<Vec<usize>>,
     }
 
     impl Backend for Racing<'_> {
         fn parallel(&self) -> usize {
             self.at_once
+        }
+        fn batch(&self) -> usize {
+            self.batch
+        }
+        fn replace_all(&self, files: &[(String, Vec<u8>)]) -> io::Result<Vec<bool>> {
+            self.batches.lock().expect("lock").push(files.len());
+            files
+                .iter()
+                .map(|(name, data)| self.replace(name, data))
+                .collect()
         }
         fn list(&self, dir: &str) -> io::Result<Vec<String>> {
             self.inner.list(dir)
@@ -1714,7 +1845,21 @@ mod tests {
         written_meanwhile("racing-several", 8);
     }
 
+    #[test]
+    fn records_go_in_batches_and_one_written_meanwhile_is_taken_in() {
+        let batches = written_meanwhile_in("racing-batches", 1, 5);
+        // The thirteen A changed, five a request; the one B wrote meanwhile
+        // is written again on its own, not in a batch.
+        assert_eq!(batches, [5, 5, 3]);
+    }
+
     fn written_meanwhile(name: &str, at_once: usize) {
+        let batches = written_meanwhile_in(name, at_once, 1);
+        assert!(batches.is_empty(), "no batches: {batches:?}");
+    }
+
+    /// The batches the syncing device wrote.
+    fn written_meanwhile_in(name: &str, at_once: usize, batch: usize) -> Vec<usize> {
         let dir = temp(name);
         let folder = Folder::new(&dir.join("shared"));
         let (keys_a, keys_b) = (MemoryKeys::default(), MemoryKeys::default());
@@ -1747,8 +1892,11 @@ mod tests {
             }))),
             on,
             at_once,
+            batch,
+            batches: Default::default(),
         };
         let report = a.sync(&racing).expect("sync a");
+        let batches = racing.batches.lock().expect("lock").clone();
         assert!(report.pulled >= 1, "B's write was taken in: {report:?}");
         let pw = |v: &Vault| {
             v.password("deploy@web")
@@ -1763,6 +1911,7 @@ mod tests {
             Some("x".into())
         );
         let _ = std::fs::remove_dir_all(&dir);
+        batches
     }
 
     #[test]
@@ -2440,7 +2589,16 @@ mod tests {
         lost_meanwhile("lost-meanwhile-several", 8);
     }
 
+    #[test]
+    fn a_text_lost_to_a_write_made_meanwhile_is_kept_when_writing_in_batches() {
+        lost_meanwhile_in("lost-meanwhile-batches", 1, 4);
+    }
+
     fn lost_meanwhile(name: &str, at_once: usize) {
+        lost_meanwhile_in(name, at_once, 1);
+    }
+
+    fn lost_meanwhile_in(name: &str, at_once: usize, batch: usize) {
         let dir = temp(name);
         let (folder, a, b) = two_devices(&dir);
         // Others for A to write beside it, several at once.
@@ -2456,6 +2614,8 @@ mod tests {
             }))),
             on: format!("{RECORDS}/{note}.sw"),
             at_once,
+            batch,
+            batches: Default::default(),
         };
         let report = a.sync(&racing).expect("sync a");
         assert_eq!(report.copies, ["Disk usage (from desk)"]);

@@ -48,6 +48,8 @@ struct Fake {
     /// A request to an upload or download address came with a token.
     token_leaked: bool,
     requests: Vec<String>,
+    /// Operations in each `records/modify`.
+    modify_requests: Vec<usize>,
 }
 
 impl Fake {
@@ -66,7 +68,59 @@ impl Fake {
             uploads: HashMap::new(),
             token_leaked: false,
             requests: Vec::new(),
+            modify_requests: Vec::new(),
         }
+    }
+
+    /// One operation of a `records/modify`: its record's answer.
+    fn modify(&mut self, op: &Value) -> Value {
+        let rec = &op["record"];
+        let name = rec["recordName"].as_str().expect("name").to_string();
+        if !self.zone {
+            return error("ZONE_NOT_FOUND");
+        }
+        let kind = op["operationType"].as_str().expect("operation");
+        let now = self.records.get(&name).map(|s| s.tag);
+        let conflict = match kind {
+            "create" => now.is_some(),
+            "replace" => {
+                now.map(|t| t.to_string()) != rec["recordChangeTag"].as_str().map(str::to_string)
+            }
+            "forceReplace" | "forceDelete" => false,
+            other => panic!("operation {other}"),
+        };
+        if conflict {
+            let mut e = error("CONFLICT");
+            e["recordName"] = json!(name);
+            return e;
+        }
+        let seq = self.next();
+        if kind == "forceDelete" {
+            if self.records.remove(&name).is_some() {
+                self.log.push((seq, name.clone(), true));
+            }
+            return json!({"recordName": name, "deleted": true});
+        }
+        let fields = &rec["fields"];
+        let (data, asset) = if let Some(b) = fields["data"]["value"].as_str() {
+            assert!(fields.get("asset").is_none(), "one of the two");
+            (BASE64.decode(b).expect("base64"), false)
+        } else {
+            let receipt = fields["asset"]["value"]["receipt"]
+                .as_str()
+                .expect("receipt");
+            (self.uploads.remove(receipt).expect("uploaded"), true)
+        };
+        self.records.insert(
+            name.clone(),
+            Stored {
+                tag: seq,
+                data,
+                asset,
+            },
+        );
+        self.log.push((seq, name.clone(), false));
+        json!({"recordName": name, "recordChangeTag": seq.to_string()})
     }
 
     fn next(&mut self) -> u64 {
@@ -280,61 +334,11 @@ fn answer(fake: &Mutex<Fake>, r: &Http) -> (u16, Value, Option<String>) {
                 f.busy -= 1;
                 return reply(409, error("TRY_AGAIN_LATER"));
             }
-            let op = &body["operations"][0];
-            let rec = &op["record"];
-            let name = rec["recordName"].as_str().expect("name").to_string();
-            if !f.zone {
-                return reply(200, json!({"records": [error("ZONE_NOT_FOUND")]}));
-            }
-            let kind = op["operationType"].as_str().expect("operation");
-            let now = f.records.get(&name).map(|s| s.tag);
-            let conflict = match kind {
-                "create" => now.is_some(),
-                "replace" => {
-                    now.map(|t| t.to_string())
-                        != rec["recordChangeTag"].as_str().map(str::to_string)
-                }
-                "forceReplace" | "forceDelete" => false,
-                other => panic!("operation {other}"),
-            };
-            if conflict {
-                let mut e = error("CONFLICT");
-                e["recordName"] = json!(name);
-                return reply(200, json!({"records": [e]}));
-            }
-            let seq = f.next();
-            if kind == "forceDelete" {
-                if f.records.remove(&name).is_some() {
-                    f.log.push((seq, name.clone(), true));
-                }
-                return reply(
-                    200,
-                    json!({"records": [{"recordName": name, "deleted": true}]}),
-                );
-            }
-            let fields = &rec["fields"];
-            let (data, asset) = if let Some(b) = fields["data"]["value"].as_str() {
-                assert!(fields.get("asset").is_none(), "one of the two");
-                (BASE64.decode(b).expect("base64"), false)
-            } else {
-                let receipt = fields["asset"]["value"]["receipt"]
-                    .as_str()
-                    .expect("receipt");
-                (f.uploads.remove(receipt).expect("uploaded"), true)
-            };
-            f.records.insert(
-                name.clone(),
-                Stored {
-                    tag: seq,
-                    data,
-                    asset,
-                },
-            );
-            f.log.push((seq, name.clone(), false));
-            reply(
-                200,
-                json!({"records": [{"recordName": name, "recordChangeTag": seq.to_string()}]}),
-            )
+            let operations = body["operations"].as_array().expect("operations").clone();
+            f.modify_requests.push(operations.len());
+            // Each answered apart, in order, none waiting on another.
+            let records: Vec<Value> = operations.iter().map(|op| f.modify(op)).collect();
+            reply(200, json!({"records": records}))
         }
         _ => reply(400, error("BAD_REQUEST")),
     }
@@ -457,6 +461,66 @@ fn eight_saves_at_once_go_one_after_another() {
         }
     });
     assert_eq!(writes.most.load(Ordering::SeqCst), 1);
+}
+
+#[test]
+fn records_are_saved_many_in_a_request_each_answered_apart() {
+    let (endpoints, fake, _writes) = fake();
+    let (s, _) = store(&endpoints, "web-a");
+    let save = |name: &str, expect: Expect| Save {
+        name: name.into(),
+        data: b"ours".to_vec(),
+        expect,
+    };
+    // The first makes the zone, then all three go in one request.
+    let saved = s
+        .save_all(&[
+            save("records/a.sw", Expect::Absent),
+            save("records/b.sw", Expect::Absent),
+            save("records/c.sw", Expect::Absent),
+        ])
+        .expect("saved");
+    assert!(
+        saved.iter().all(|s| matches!(s, Saved::Done(_))),
+        "{saved:?}"
+    );
+    let Saved::Done(b) = saved[1].clone() else {
+        unreachable!()
+    };
+    // A create of a name there, a replace of a stale tag: refused, apart
+    // from the one between them.
+    let saved = s
+        .save_all(&[
+            save("records/a.sw", Expect::Absent),
+            save("records/b.sw", Expect::Version(b)),
+            save("records/c.sw", Expect::Version(version("1"))),
+        ])
+        .expect("saved");
+    assert!(
+        matches!(saved[..], [Saved::Changed, Saved::Done(_), Saved::Changed]),
+        "{saved:?}"
+    );
+    assert_eq!(fake.lock().expect("fake").modify_requests, [3, 3, 3]);
+}
+
+#[test]
+fn a_big_vault_goes_up_through_the_web_in_a_few_requests() {
+    let (endpoints, fake, _writes) = fake();
+    let (s, _) = store(&endpoints, "web-a");
+    let here = ICloud::with(Arc::new(s), ACCOUNT);
+    let dir = temp("web-batches");
+    let a = Vault::open(&dir.join("a.db"), &MemoryKeys::default()).expect("a");
+    for i in 0..150 {
+        a.set_password(&format!("h{i}@web"), "x").expect("save");
+    }
+    a.start_sync(&here).expect("start");
+    a.sync(&here).expect("sync");
+    let requests = fake.lock().expect("fake").modify_requests.clone();
+    let records: usize = requests.iter().filter(|n| **n > 1).sum();
+    assert_eq!(records, 150, "{requests:?}");
+    assert!(requests.len() < 10, "{requests:?}");
+    assert_eq!(here.list("records").expect("list").len(), 150);
+    let _ = std::fs::remove_dir_all(&dir);
 }
 
 #[test]

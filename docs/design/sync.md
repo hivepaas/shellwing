@@ -108,14 +108,24 @@ same file.
 
 **Several files at once.** A request to a store over the network takes long
 (about 2 s on OneDrive), so a sync reads and writes up to
-`Backend::parallel()` files together: 8 for S3, WebDAV, Google Drive and a
-shellwing server; 1 for a folder and Git, whose files are local, and for
-iCloud for now (below). Each record's write is one piece of work (write, take
+`Backend::parallel()` files together: 8 for S3, WebDAV, Google Drive,
+OneDrive, iCloud and a shellwing server; 1 for a folder and Git, whose files
+are local. Each record's write is one piece of work (write, take
 in another device's version if refused, write again, remove its other copies),
 so records go together but a record's own steps keep their order. Images are sent before any record, as
 before. The texts a write lost to another device's become notes in a later
 wave, once the wave is written. Once a piece of work fails no other is
 started, and the round ends with that error, as one at a time.
+
+**Many records in a request.** A store that saves many records in one
+request (iCloud: CloudKit's `modifyRecords`, and `records/modify` through
+the web) says how many in `Backend::batch()` (100). The records of a wave
+are then kept here first, and written `Backend::replace_all`, a batch at a
+time, each answered apart, conditional as a `replace` is. Those another
+device wrote meanwhile go on as one at a time: theirs taken in, written
+again, on their own. A store that does not batch (the default, 1) gets the
+records one by one, `parallel()` at a time, as before. Images are not
+batched: they are big, and few at a time.
 
 ### Merging
 
@@ -688,8 +698,15 @@ through the web, below).
   finds the changes.
 - **Several at once.** A save takes about half a second, so a sync reads
   and writes up to eight files together (`Backend::parallel`); the reads
-  wait for one ask of the feed. A first sync of a big vault still makes a
-  save per record: batching them (`modifyRecords` takes 400) is for later.
+  wait for one ask of the feed.
+- **Records in batches.** A sync saves records 100 a request
+  (`CloudStore::save_all`, `BATCH`), and at most `BATCH_BYTES` (1 MB) of
+  them, one bigger on its own: a first sync of a big vault takes a few
+  requests, not one a record. On the devices one `CKModifyRecordsOperation`
+  (`ifServerRecordUnchanged`, not atomic), each record answered apart: a
+  refused one is `Changed` as on its own, a missing zone is made and those
+  records saved again. A save over whatever is there (`Expect::Any`, none
+  in a sync) goes on its own, as its save policy differs.
 
 ### Through the web: Linux, Windows, Android
 
@@ -729,10 +746,10 @@ desktop alike, in one environment.
   So `WebStore` writes one request at a time, and on `TRY_AGAIN_LATER` (which
   another device's write can cause too) waits 1, 2 and 4 s, then ends the
   round. Eight saves one after another took 7 s.
-- **Batches, later.** `records/modify` takes many records in one request,
-  not atomic, each answered apart (measured: 50 in 2.2 s, 200 in 4.6 s). A
-  first sync of a big vault, a save per record, takes minutes until the
-  engine hands a backend several writes at once.
+- **Batches.** `records/modify` takes many records in one request, not
+  atomic, each answered apart (measured: 50 in 2.2 s, 200 in 4.6 s), so
+  `save_all` sends a sync's batch (100) as one request's operations, each
+  record's `CONFLICT` a `Changed` of its own.
 
 **The person's sign-in** is a web auth token, which the store sends with
 every request.
@@ -841,7 +858,8 @@ key or certificate of ours.
       run end to end on Linux: sign-in, starting over, a restart syncing
       with the kept token).
    3. Android: the Custom Tab and the intent filter.
-   4. Batched writes, for a first sync.
+   4. Batched writes, for a first sync (built: `Backend::replace_all`,
+      `CloudStore::save_all` on every store).
 
 [`file_id`]: ../../crates/vault/src/sync.rs
 [`SignIn`]: ../../crates/remote/src/server.rs
