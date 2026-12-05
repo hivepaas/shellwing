@@ -861,7 +861,11 @@ key or certificate of ours.
       Windows; Settings › Sync › iCloud there, with what it costs (built;
       run end to end on Linux: sign-in, starting over, a restart syncing
       with the kept token).
-   3. Android: the Custom Tab and the intent filter.
+   3. Android: the Custom Tab and the intent filter (built; run end to end
+      on an emulator: sign-in, starting over, a restart syncing with the
+      kept token). Its Rust library is built in release by default, which
+      offers no iCloud until there is a Production token: to try it, build
+      with `scripts/build_android.sh --debug` (Development).
    4. Batched writes, for a first sync (built: `Backend::replace_all`,
       `CloudStore::save_all` on every store).
 

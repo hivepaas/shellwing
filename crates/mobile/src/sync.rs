@@ -140,6 +140,62 @@ impl MicrosoftSignIn {
     }
 }
 
+/// Signing in to iCloud in a browser tab, where the system does not reach
+/// iCloud (Android's Custom Tab; docs/design/sync.md, through the web): open
+/// `url`; Apple sends the tab back to the app's scheme
+/// (`cloudkit-icloud.com.hivepaas.shellwing://signed-in`), and that address
+/// goes to `finish`.
+#[derive(uniffi::Object)]
+pub struct ICloudSignIn {
+    url: String,
+}
+
+/// What signing in to iCloud gave: the web auth token (the place's secret,
+/// which the core renews as it syncs) and whose iCloud it is.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct ICloudSignedIn {
+    pub web_token: String,
+    pub account_id: String,
+}
+
+#[uniffi::export]
+impl ICloudSignIn {
+    /// Asks iCloud where to sign in. Blocks on the network: off the main
+    /// thread.
+    #[uniffi::constructor]
+    pub fn new() -> Result<Arc<Self>, MobileError> {
+        let url = icloud::web::sign_in_address().map_err(MobileError::of)?;
+        Ok(Arc::new(ICloudSignIn { url }))
+    }
+
+    /// What to open in the browser tab.
+    pub fn url(&self) -> String {
+        self.url.clone()
+    }
+
+    /// The address the tab came back to: its token, and whose iCloud that
+    /// is. Blocks on the network: off the main thread.
+    pub fn finish(&self, address: String) -> Result<ICloudSignedIn, MobileError> {
+        let token = icloud::web::token_from_callback(&address).ok_or_else(|| {
+            MobileError::Failed(tr!("iCloud did not send a sign-in back: sign in again."))
+        })?;
+        let token = shellwing_remote::Token::new(&token);
+        let store = icloud::web::WebStore::open(token.clone()).map_err(MobileError::of)?;
+        let account_id = icloud::CloudStore::account(&store).map_err(MobileError::of)?;
+        Ok(ICloudSignedIn {
+            web_token: token.current(),
+            account_id,
+        })
+    }
+}
+
+/// Whether this phone reaches iCloud through the web, signing in in a
+/// browser tab: off Apple's devices, in a build that has the API token.
+#[uniffi::export]
+pub fn icloud_through_the_web() -> bool {
+    !cfg!(target_vendor = "apple") && icloud::web::offered()
+}
+
 /// The Google account a token is of, as Drive names it.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct GoogleAccount {
@@ -450,8 +506,10 @@ pub enum Place {
     /// The app's hidden folder in a Google account's Drive, signed in to on
     /// the phone ([`GoogleTokens`]): no secret is kept.
     GoogleDrive { account: String, account_id: String },
-    /// The app's zone in the person's iCloud ([`ICloudStore`]), the account
-    /// it was connected with: no secret is kept.
+    /// The app's zone in the person's iCloud, the account it was connected
+    /// with: on Apple's devices through [`ICloudStore`], no secret kept;
+    /// elsewhere through the web ([`ICloudSignIn`]), its web auth token the
+    /// place's secret.
     ICloud { account_id: String },
     /// The app folder in a Microsoft account's OneDrive
     /// ([`MicrosoftSignIn`]): its refresh token is the place's secret.
@@ -933,6 +991,18 @@ impl Shellwing {
             .ok()
             .flatten()
             .map(|s| s.to_string())
+    }
+
+    /// Signed in to iCloud again, through the web, Apple having ended the
+    /// sign-in: the place's secret replaced, then a sync, which opens it
+    /// anew with it.
+    pub fn signed_in_again(&self, secret: String) -> Result<(), MobileError> {
+        let vault = self.open_vault()?;
+        vault
+            .set_device_secret(worker::PLACE_SECRET, Some(&secret))
+            .map_err(MobileError::of)?;
+        self.sync.worker.now();
+        Ok(())
     }
 
     /// Stops syncing here: the place forgotten, its secret too. The vault

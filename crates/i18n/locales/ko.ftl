@@ -5323,6 +5323,9 @@ t847f4536 = { $path }의 암호 문구
 # A full-screen program is running: leave it, then try again.
 t1dca493f = 전체 화면 프로그램이 실행 중입니다. 프로그램을 나간 뒤 다시 시도하세요.
 
+# iCloud did not send a sign-in back: sign in again.
+t74f14cc8 = iCloud에서 로그인을 돌려보내지 않았습니다. 다시 로그인하세요.
+
 # Another device started over at {place}: this phone stopped syncing there. Connect again to join the vault there.
 tcf615a6b = 다른 기기가 { $place }에서 처음부터 다시 시작했습니다. 이 휴대폰은 그곳으로의 동기화를 멈췄습니다. 다시 연결하면 그곳의 보관함에 참여할 수 있습니다.
 

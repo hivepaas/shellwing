@@ -48,6 +48,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -74,9 +75,13 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.hivepaas.shellwing.AppModel
 import com.hivepaas.shellwing.Folders
 import com.hivepaas.shellwing.GoogleDrive
+import com.hivepaas.shellwing.ICloud
 import com.hivepaas.shellwing.OneDrive
 import com.hivepaas.shellwing.core.Connected
 import com.hivepaas.shellwing.core.GoogleAccount
+import com.hivepaas.shellwing.core.ICloudSignIn
+import com.hivepaas.shellwing.core.ICloudSignedIn
+import com.hivepaas.shellwing.core.icloudThroughTheWeb
 import com.hivepaas.shellwing.core.MicrosoftSignIn
 import com.hivepaas.shellwing.core.MicrosoftSignedIn
 import com.hivepaas.shellwing.core.Pairing
@@ -86,6 +91,7 @@ import com.hivepaas.shellwing.core.SyncStatus
 import com.hivepaas.shellwing.said
 import com.hivepaas.shellwing.tr
 import com.hivepaas.shellwing.trN
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -171,6 +177,25 @@ private fun Started(key: String, onDone: () -> Unit) {
 private fun Syncing(model: AppModel, status: SyncStatus) {
     val context = LocalContext.current
     var stopping by remember { mutableStateOf(false) }
+    // Apple ends a sign-in from the web now and then: a new one, here.
+    val webICloud = (status.place as? Place.ICloud)?.takeIf { icloudThroughTheWeb() }
+    var againProblem by remember { mutableStateOf<String?>(null) }
+    val again = rememberICloudSigning(
+        onSigned = { s ->
+            if (s.accountId != webICloud?.accountId) {
+                againProblem = tr("That is another Apple ID than the one this vault syncs with: sign in with that one.")
+            } else {
+                againProblem = null
+                try {
+                    model.core?.signedInAgain(s.webToken)
+                } catch (e: Exception) {
+                    againProblem = e.said()
+                }
+                model.refreshSync()
+            }
+        },
+        onFailed = { againProblem = it },
+    )
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Labeled(tr("Place"), status.said ?: "")
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -183,6 +208,12 @@ private fun Syncing(model: AppModel, status: SyncStatus) {
         }
         status.error?.let { Text(it, color = Dusk.bad, fontSize = 14.sp) }
         OutlinedButton(onClick = { model.core?.syncNow() }, enabled = !status.syncing) { Text(tr("Sync now")) }
+        if (webICloud != null) {
+            OutlinedButton(onClick = { againProblem = null; again.start() }, enabled = !again.waiting) {
+                Text(tr("Sign in to iCloud again"))
+            }
+            againProblem?.let { Text(it, color = Dusk.bad, fontSize = 14.sp) }
+        }
         Hint(tr("End-to-end encrypted: the place holds only what the vault's key opens. It syncs every minute while shellwing is open, and when something changes."))
 
         if (status.requests.isNotEmpty()) {
@@ -288,21 +319,91 @@ private fun placeName(p: Place): String = when (p) {
     is Place.Git -> p.url
     is Place.Folder -> Folders.name(p.path)
     is Place.Server -> p.url
-    // Set up on an iPhone or iPad only: Android does not reach iCloud.
     is Place.ICloud -> "iCloud"
 }
 
 private enum class Kind {
-    GoogleDrive, OneDrive, Folder, WebDav, S3, Git;
+    GoogleDrive, OneDrive, ICloud, Folder, WebDav, S3, Git;
 
     val label: String get() = when (this) {
         GoogleDrive -> "Google Drive"
         OneDrive -> "OneDrive"
+        ICloud -> "iCloud"
         Folder -> tr("Folder")
         WebDav -> "WebDAV"
         S3 -> "S3"
         Git -> "Git"
     }
+}
+
+/** Signing in to iCloud in a tab (ICloud.kt), and whether it is under way. */
+private class ICloudSigning(val start: () -> Unit, val waiting: Boolean)
+
+/**
+ * Signing in to iCloud through the web: [ICloudSigning.start] asks iCloud
+ * where, then opens the tab; what it came back with goes to `onSigned`, a
+ * failure to `onFailed`. The tab closed without coming back: nothing waits.
+ */
+@Composable
+private fun rememberICloudSigning(onSigned: (ICloudSignedIn) -> Unit, onFailed: (String) -> Unit): ICloudSigning {
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val signed by rememberUpdatedState(onSigned)
+    val failed by rememberUpdatedState(onFailed)
+    var signIn by remember { mutableStateOf<ICloudSignIn?>(null) }
+    var opening by remember { mutableStateOf(false) }
+    // Taken in the screen's scope: clearing cameBack changes this effect's
+    // key, which cancels the effect's own coroutine.
+    val back = ICloud.cameBack
+    LaunchedEffect(back) {
+        val s = signIn ?: return@LaunchedEffect
+        val address = back ?: return@LaunchedEffect
+        ICloud.cameBack = null
+        signIn = null
+        scope.launch {
+            try {
+                signed(withContext(Dispatchers.IO) { s.finish(address) })
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                failed(e.said())
+            }
+        }
+    }
+    // Coming back hands the address over before the app resumes.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        var away = false
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_STOP -> away = true
+                Lifecycle.Event.ON_RESUME -> {
+                    if (away && signIn != null && ICloud.cameBack == null) signIn = null
+                    away = false
+                }
+                else -> {}
+            }
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+    return ICloudSigning(
+        start = {
+            opening = true
+            scope.launch {
+                try {
+                    signIn = ICloud.open(context)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    failed(e.said())
+                } finally {
+                    opening = false
+                }
+            }
+        },
+        waiting = opening || signIn != null,
+    )
 }
 
 /** Choosing a place, connecting, and joining what is there; while this phone asks to join, how that goes. */
@@ -446,6 +547,12 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
         }
     }
 
+    /** Signed in to iCloud: its zone, the web auth token kept as the place's secret. */
+    val icloud = rememberICloudSigning(
+        onSigned = { s -> connectTo(Place.ICloud(s.accountId), s.webToken) },
+        onFailed = { problem = it },
+    )
+
     /** Signed in to Microsoft: its OneDrive, the refresh token kept as the place's secret. */
     fun connectToOneDrive(s: MicrosoftSignedIn) = connectTo(Place.OneDrive(s.account.email, s.account.id), s.refreshToken)
 
@@ -461,6 +568,8 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
 
     // The tab came back: its code exchanged, then connected (asked first if
     // it is another account than this vault's of before).
+    // Exchanged in the screen's scope: clearing cameBack changes this
+    // effect's key, which cancels the effect's own coroutine.
     val back = OneDrive.cameBack
     LaunchedEffect(back) {
         val signIn = microsoft ?: return@LaunchedEffect
@@ -468,18 +577,22 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
         OneDrive.cameBack = null
         microsoft = null
         val core = model.core ?: run { busy = false; return@LaunchedEffect }
-        try {
-            val signed = withContext(Dispatchers.IO) { signIn.finish(address) }
-            val before = core.microsoftAccountBefore()
-            busy = false
-            if (before != null && before != signed.account.id) {
-                anotherMicrosoft = signed
-            } else {
-                connectToOneDrive(signed)
+        scope.launch {
+            try {
+                val signed = withContext(Dispatchers.IO) { signIn.finish(address) }
+                val before = core.microsoftAccountBefore()
+                busy = false
+                if (before != null && before != signed.account.id) {
+                    anotherMicrosoft = signed
+                } else {
+                    connectToOneDrive(signed)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                problem = e.said()
+                busy = false
             }
-        } catch (e: Exception) {
-            problem = e.said()
-            busy = false
         }
     }
     // The tab closed without coming back: nothing to wait for. (Coming back
@@ -581,13 +694,14 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
     val place: Pair<Place, String?> = when (kind) {
         Kind.GoogleDrive -> Place.GoogleDrive("", "") to null
         Kind.OneDrive -> Place.OneDrive("", "") to null
+        Kind.ICloud -> Place.ICloud("") to null
         Kind.Folder -> Place.Folder(folder ?: "") to null
         Kind.WebDav -> Place.WebDav(url.trim(), user) to password.ifEmpty { null }
         Kind.S3 -> Place.S3(endpoint.trim(), region.trim(), bucket.trim(), prefix.trim(), accessKey.trim()) to secretKey
         Kind.Git -> Place.Git(repository.trim(), branch.trim(), tokenUser.trim()) to token
     }
     val ready = when (kind) {
-        Kind.GoogleDrive, Kind.OneDrive -> false
+        Kind.GoogleDrive, Kind.OneDrive, Kind.ICloud -> false
         Kind.Folder -> folder != null
         Kind.WebDav -> url.isNotBlank()
         Kind.S3 -> endpoint.isNotBlank() && bucket.isNotBlank() && accessKey.isNotBlank() && secretKey.isNotBlank()
@@ -595,7 +709,7 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (busy || icloud.waiting) LinearProgressIndicator(Modifier.fillMaxWidth())
         val join = other
         when {
             join != null -> {
@@ -620,11 +734,11 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
                     }
                 }
                 // Not wanted: what is there removed, for every device. Drive's
-                // folder is hidden, so the app does it, and for OneDrive as on
-                // the desktop; elsewhere it is said how.
+                // folder is hidden, so the app does it, and for OneDrive and
+                // iCloud as on the desktop; elsewhere it is said how.
                 HorizontalDivider(color = Dusk.line)
                 Heading(tr("To start over instead"))
-                if (p is Place.GoogleDrive || p is Place.OneDrive) {
+                if (p is Place.GoogleDrive || p is Place.OneDrive || p is Place.ICloud) {
                     Hint(tr("Delete the vault there, for every device, and sync this one instead."))
                     OutlinedButton(onClick = { startingOver = p }, enabled = !busy) {
                         Text(tr("Start over here"), color = Dusk.bad)
@@ -638,9 +752,10 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
                 // Nothing tells a phone where the others sync: picking another
                 // place starts a second vault, silently.
                 Hint(tr("Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see."))
-                // Chips, which wrap: six names do not fit a phone's width side by side.
+                // Chips, which wrap: the names do not fit a phone's width side by side.
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (k in Kind.entries) {
+                    // iCloud with the other clouds, off Apple's devices only through the web.
+                    for (k in Kind.entries.filter { it != Kind.ICloud || icloudThroughTheWeb() }) {
                         FilterChip(
                             selected = kind == k, onClick = { kind = k }, label = { Text(k.label, maxLines = 1) },
                             leadingIcon = if (kind == k) ({ Icon(Icons.Filled.Check, null, Modifier.size(18.dp)) }) else null,
@@ -654,6 +769,13 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
                     Kind.OneDrive -> {
                         Hint(tr("A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted."))
                         Hint(tr("A personal Microsoft account; work and school accounts are not supported yet."))
+                    }
+                    Kind.ICloud -> {
+                        Hint(tr("shellwing's own storage in your iCloud, reached through Apple's web service: your Macs, iPhones and iPads signed in to the same Apple ID sync there too. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted."))
+                        Text(
+                            tr("Off Apple devices, iCloud asks more: you sign in to your Apple ID in the browser, with its password and code, and again whenever Apple ends the sign-in. It syncs slower than on a Mac or iPhone, and a first sync of a big vault takes minutes."),
+                            fontSize = 13.sp, color = Dusk.amber,
+                        )
                     }
                     Kind.Folder -> {
                         Hint(tr("A folder another app keeps in step with your other devices, such as Syncthing or Nextcloud: shellwing keeps its files in a shellwing folder in it, encrypted."))
@@ -686,6 +808,8 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
                     Button(onClick = ::signInWithGoogle, enabled = !busy) { Text(tr("Sign in with Google")) }
                 } else if (kind == Kind.OneDrive) {
                     Button(onClick = ::signInWithMicrosoft, enabled = !busy) { Text(tr("Sign in with Microsoft")) }
+                } else if (kind == Kind.ICloud) {
+                    Button(onClick = { problem = null; icloud.start() }, enabled = !busy && !icloud.waiting) { Text(tr("Sign in to iCloud")) }
                 } else {
                     Button(onClick = {
                         val (p, secret) = place
@@ -695,7 +819,7 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
                 when (kind) {
                     Kind.Git -> Hint(tr("A private repository on GitHub, GitLab, Gitea or your own server, by its https:// address, with a token that may push there (on GitHub, a fine-grained token with Contents: read and write). Each change is a commit. The token is kept in this phone's vault."))
                     Kind.WebDav, Kind.S3 -> Hint(tr("The password is kept in this phone's vault, never in the place."))
-                    Kind.GoogleDrive, Kind.OneDrive, Kind.Folder -> {}
+                    Kind.GoogleDrive, Kind.OneDrive, Kind.ICloud, Kind.Folder -> {}
                 }
             }
         }

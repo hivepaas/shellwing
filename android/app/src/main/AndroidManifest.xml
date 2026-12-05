@@ -41,6 +41,14 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="com.hivepaas.shellwing" android:host="auth" />
             </intent-filter>
+            <!-- Where signing in to iCloud comes back to (ICloud.kt): the
+                 CloudKit API token's callback. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="cloudkit-icloud.com.hivepaas.shellwing" />
+            </intent-filter>
         </activity>
 
         <!-- Keeps the process, and so its SSH connections, alive while

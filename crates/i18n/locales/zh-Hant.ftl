@@ -5410,6 +5410,9 @@ t847f4536 = { $path } 的密碼片語
 # A full-screen program is running: leave it, then try again.
 t1dca493f = 正在執行全螢幕程式：請先離開它，然後再試一次。
 
+# iCloud did not send a sign-in back: sign in again.
+t74f14cc8 = iCloud 沒有傳回登入:請重新登入。
+
 # Another device started over at {place}: this phone stopped syncing there. Connect again to join the vault there.
 tcf615a6b = 另一部裝置已在 { $place } 重新開始:此手機已停止同步到那裡。請重新連線,以加入那裡的保險庫。
 

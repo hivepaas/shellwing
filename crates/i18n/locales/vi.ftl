@@ -5323,6 +5323,9 @@ t847f4536 = cụm mật khẩu của { $path }
 # A full-screen program is running: leave it, then try again.
 t1dca493f = Một chương trình toàn màn hình đang chạy: thoát nó rồi thử lại.
 
+# iCloud did not send a sign-in back: sign in again.
+t74f14cc8 = iCloud không gửi lại phiên đăng nhập: hãy đăng nhập lại.
+
 # Another device started over at {place}: this phone stopped syncing there. Connect again to join the vault there.
 tcf615a6b = Một thiết bị khác đã bắt đầu lại ở { $place }: điện thoại này đã dừng đồng bộ ở đó. Hãy kết nối lại để tham gia kho ở đó.
 

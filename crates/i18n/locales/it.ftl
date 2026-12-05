@@ -5470,6 +5470,9 @@ t847f4536 = la passphrase di { $path }
 # A full-screen program is running: leave it, then try again.
 t1dca493f = È in esecuzione un programma a schermo intero: chiudilo, poi riprova.
 
+# iCloud did not send a sign-in back: sign in again.
+t74f14cc8 = iCloud non ha rimandato nessun accesso: accedi di nuovo.
+
 # Another device started over at {place}: this phone stopped syncing there. Connect again to join the vault there.
 tcf615a6b = Un altro dispositivo ha ricominciato in { $place }: questo telefono ha smesso di sincronizzare lì. Connettiti di nuovo per unirti alla cassaforte che c’è.
 

@@ -5590,6 +5590,9 @@ t847f4536 = парольную фразу { $path }
 # A full-screen program is running: leave it, then try again.
 t1dca493f = Запущена полноэкранная программа: выйдите из неё и повторите попытку.
 
+# iCloud did not send a sign-in back: sign in again.
+t74f14cc8 = iCloud не вернул вход: войдите снова.
+
 # Another device started over at {place}: this phone stopped syncing there. Connect again to join the vault there.
 tcf615a6b = Другое устройство начало заново в { $place }: этот телефон прекратил синхронизацию там. Подключитесь снова, чтобы присоединиться к хранилищу там.
 
