@@ -44,9 +44,11 @@ pub const SCHEME: &str = "cloudkit-icloud.com.hivepaas.shellwing";
 /// as web pages carry theirs (docs/design/sync.md).
 const DEVELOPMENT_API_TOKEN: &str =
     "b4e6ff79687510f0458d7dcfa4d1619984f35b82c820f118ff12eb885d7b4005";
-/// Production's, once made in the CloudKit Console; until then release
-/// builds do not offer iCloud through the web.
-const PRODUCTION_API_TOKEN: Option<&str> = None;
+/// Production's, for release builds: *shellwing (web services)* in the
+/// CloudKit Console, its callback on [`SCHEME`]. `None` would stop release
+/// builds offering iCloud through the web.
+const PRODUCTION_API_TOKEN: Option<&str> =
+    Some("56d96dd48dad2d7350e653b907d5e2e0700f3a7086b8b5f29ee64bda070522d0");
 
 /// How long a write refused for another write waits before it is tried
 /// again; then the round ends.
@@ -69,8 +71,8 @@ pub(crate) struct Endpoints {
 }
 
 impl Endpoints {
-    /// Debug builds: Development, as the iOS app's debug builds; release
-    /// ones: Production, once it has an API token.
+    /// Debug builds: Development; release ones: Production, where the
+    /// Apple devices sync.
     fn apple() -> Option<Endpoints> {
         let (environment, api_token) = if cfg!(debug_assertions) {
             ("development", DEVELOPMENT_API_TOKEN)

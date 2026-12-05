@@ -1812,8 +1812,7 @@ icloud = { account_id = "_0123456789abcdef0123456789abcdef" }
   the browser opens `cloudkit-icloud.com.hivepaas.shellwing://…`: on
   Android, the app itself. On the desktop, shellwing registers it for you
   when you sign in; where the browser does not open it, paste the address
-  it shows into the field under the button. For now only development
-  builds offer it.
+  it shows into the field under the button.
 
 **OneDrive:** *Settings › Sync › OneDrive* signs in with Microsoft, in the
 browser: on Android, in a browser tab that comes back to the app. The iPhone

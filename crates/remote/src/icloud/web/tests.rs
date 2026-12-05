@@ -671,6 +671,18 @@ fn an_earlier_token_keeps_working() {
 }
 
 #[test]
+fn the_build_picks_the_environment() {
+    let apple = Endpoints::apple().expect("offered in debug and release builds");
+    let environment = if cfg!(debug_assertions) {
+        "/development"
+    } else {
+        "/production"
+    };
+    assert!(apple.api.ends_with(environment), "{}", apple.api);
+    assert!(offered());
+}
+
+#[test]
 fn signing_in_starts_at_apples_page() {
     let (endpoints, _fake, _writes) = fake();
     let url = sign_in_address_at(&endpoints).expect("address");
