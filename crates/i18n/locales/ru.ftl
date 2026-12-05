@@ -6429,3 +6429,6 @@ te5bb2bfe = Выберите место, с которым синхронизи�
 
 # A personal Microsoft account; work and school accounts are not supported yet.
 t494d4ea3 = Личная учётная запись Microsoft; рабочие и учебные учётные записи пока не поддерживаются.
+
+# A folder another app keeps in step with your other devices, such as Syncthing or Nextcloud: shellwing keeps its files in a shellwing folder in it, encrypted.
+tc61cfef5 = Папка, которую другое приложение синхронизирует с другими вашими устройствами, например Syncthing или Nextcloud: shellwing хранит в ней свои файлы в папке shellwing, в зашифрованном виде.

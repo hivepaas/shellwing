@@ -72,6 +72,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.hivepaas.shellwing.AppModel
+import com.hivepaas.shellwing.Folders
 import com.hivepaas.shellwing.GoogleDrive
 import com.hivepaas.shellwing.OneDrive
 import com.hivepaas.shellwing.core.Connected
@@ -217,6 +218,7 @@ private fun Syncing(model: AppModel, status: SyncStatus) {
                 TextButton(onClick = {
                     stopping = false
                     (status.place as? Place.GoogleDrive)?.let { GoogleDrive.revoke(context, it.account) }
+                    (status.place as? Place.Folder)?.let { Folders.giveBack(context, it.path) }
                     try {
                         model.core?.stopSync()
                     } catch (e: Exception) {
@@ -284,17 +286,23 @@ private fun placeName(p: Place): String = when (p) {
     is Place.WebDav -> p.url
     is Place.S3 -> p.bucket
     is Place.Git -> p.url
-    is Place.Folder -> p.path
+    is Place.Folder -> Folders.name(p.path)
     is Place.Server -> p.url
     // Set up on an iPhone or iPad only: Android does not reach iCloud.
     is Place.ICloud -> "iCloud"
 }
 
-private enum class Kind(val label: String) {
-    GoogleDrive("Google Drive"), OneDrive("OneDrive"), WebDav("WebDAV"), S3("S3"), Git("Git");
+private enum class Kind {
+    GoogleDrive, OneDrive, Folder, WebDav, S3, Git;
 
-    /** Signed in to in the browser: nothing to type. */
-    val signsIn get() = this == GoogleDrive || this == OneDrive
+    val label: String get() = when (this) {
+        GoogleDrive -> "Google Drive"
+        OneDrive -> "OneDrive"
+        Folder -> tr("Folder")
+        WebDav -> "WebDAV"
+        S3 -> "S3"
+        Git -> "Git"
+    }
 }
 
 /** Choosing a place, connecting, and joining what is there; while this phone asks to join, how that goes. */
@@ -316,6 +324,8 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
     var branch by rememberSaveable { mutableStateOf("") }
     var token by remember { mutableStateOf("") }
     var tokenUser by rememberSaveable { mutableStateOf("") }
+    /** The folder chosen in the system's picker: its address. */
+    var folder by rememberSaveable { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
     /** Another device's vault was there: how to join it. */
@@ -421,6 +431,19 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
                 busy = false
             },
         )
+    }
+
+    val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        try {
+            Folders.keep(context, uri)
+            // The one chosen before, never synced with, is not needed any more.
+            folder?.takeIf { it != uri.toString() }?.let { Folders.giveBack(context, it) }
+            folder = uri.toString()
+            problem = null
+        } catch (e: Exception) {
+            problem = e.said()
+        }
     }
 
     /** Signed in to Microsoft: its OneDrive, the refresh token kept as the place's secret. */
@@ -558,12 +581,14 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
     val place: Pair<Place, String?> = when (kind) {
         Kind.GoogleDrive -> Place.GoogleDrive("", "") to null
         Kind.OneDrive -> Place.OneDrive("", "") to null
+        Kind.Folder -> Place.Folder(folder ?: "") to null
         Kind.WebDav -> Place.WebDav(url.trim(), user) to password.ifEmpty { null }
         Kind.S3 -> Place.S3(endpoint.trim(), region.trim(), bucket.trim(), prefix.trim(), accessKey.trim()) to secretKey
         Kind.Git -> Place.Git(repository.trim(), branch.trim(), tokenUser.trim()) to token
     }
     val ready = when (kind) {
         Kind.GoogleDrive, Kind.OneDrive -> false
+        Kind.Folder -> folder != null
         Kind.WebDav -> url.isNotBlank()
         Kind.S3 -> endpoint.isNotBlank() && bucket.isNotBlank() && accessKey.isNotBlank() && secretKey.isNotBlank()
         Kind.Git -> repository.trim().startsWith("https://") && token.isNotEmpty()
@@ -613,7 +638,7 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
                 // Nothing tells a phone where the others sync: picking another
                 // place starts a second vault, silently.
                 Hint(tr("Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see."))
-                // Chips, which wrap: five names do not fit a phone's width side by side.
+                // Chips, which wrap: six names do not fit a phone's width side by side.
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for (k in Kind.entries) {
                         FilterChip(
@@ -629,6 +654,13 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
                     Kind.OneDrive -> {
                         Hint(tr("A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted."))
                         Hint(tr("A personal Microsoft account; work and school accounts are not supported yet."))
+                    }
+                    Kind.Folder -> {
+                        Hint(tr("A folder another app keeps in step with your other devices, such as Syncthing or Nextcloud: shellwing keeps its files in a shellwing folder in it, encrypted."))
+                        OutlinedButton(onClick = { pickFolder.launch(null) }, enabled = !busy) {
+                            Text(if (folder == null) tr("Choose a folder…") else tr("Choose another folder…"))
+                        }
+                        folder?.let { Text(Folders.name(it), fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = Dusk.muted) }
                     }
                     Kind.WebDav -> {
                         PlainField(tr("Where"), url, type = KeyboardType.Uri, placeholder = "https://cloud.example.com/remote.php/dav/files/me/shellwing") { url = it }
@@ -660,13 +692,11 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
                         connectTo(p, secret)
                     }, enabled = ready && !busy) { Text(tr("Connect")) }
                 }
-                if (!kind.signsIn) Hint(
-                    if (kind == Kind.Git) {
-                        tr("A private repository on GitHub, GitLab, Gitea or your own server, by its https:// address, with a token that may push there (on GitHub, a fine-grained token with Contents: read and write). Each change is a commit. The token is kept in this phone's vault.")
-                    } else {
-                        tr("The password is kept in this phone's vault, never in the place.")
-                    },
-                )
+                when (kind) {
+                    Kind.Git -> Hint(tr("A private repository on GitHub, GitLab, Gitea or your own server, by its https:// address, with a token that may push there (on GitHub, a fine-grained token with Contents: read and write). Each change is a commit. The token is kept in this phone's vault."))
+                    Kind.WebDav, Kind.S3 -> Hint(tr("The password is kept in this phone's vault, never in the place."))
+                    Kind.GoogleDrive, Kind.OneDrive, Kind.Folder -> {}
+                }
             }
         }
         problem?.let { Text(it, color = Dusk.bad) }

@@ -6225,3 +6225,6 @@ te5bb2bfe = Pilih tempat yang dipakai perangkat Anda yang lain untuk sinkron. Te
 
 # A personal Microsoft account; work and school accounts are not supported yet.
 t494d4ea3 = Akun Microsoft pribadi; akun kerja dan sekolah belum didukung.
+
+# A folder another app keeps in step with your other devices, such as Syncthing or Nextcloud: shellwing keeps its files in a shellwing folder in it, encrypted.
+tc61cfef5 = Folder yang diselaraskan aplikasi lain dengan perangkat Anda yang lain, seperti Syncthing atau Nextcloud: shellwing menyimpan berkasnya di folder shellwing di dalamnya, terenkripsi.

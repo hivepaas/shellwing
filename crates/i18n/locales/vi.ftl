@@ -6138,3 +6138,6 @@ te5bb2bfe = Hãy chọn đúng chỗ đồng bộ mà các thiết bị khác c�
 
 # A personal Microsoft account; work and school accounts are not supported yet.
 t494d4ea3 = Một tài khoản Microsoft cá nhân; tài khoản công việc và trường học chưa được hỗ trợ.
+
+# A folder another app keeps in step with your other devices, such as Syncthing or Nextcloud: shellwing keeps its files in a shellwing folder in it, encrypted.
+tc61cfef5 = Một thư mục mà ứng dụng khác giữ khớp với các thiết bị khác của bạn, như Syncthing hay Nextcloud: shellwing để tệp của mình trong thư mục shellwing bên trong, đã mã hoá.

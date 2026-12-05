@@ -6138,3 +6138,6 @@ te5bb2bfe = 다른 기기가 동기화하는 위치를 고르세요. 다른 위�
 
 # A personal Microsoft account; work and school accounts are not supported yet.
 t494d4ea3 = 개인 Microsoft 계정입니다. 회사 및 학교 계정은 아직 지원되지 않습니다.
+
+# A folder another app keeps in step with your other devices, such as Syncthing or Nextcloud: shellwing keeps its files in a shellwing folder in it, encrypted.
+tc61cfef5 = 다른 앱(Syncthing, Nextcloud 등)이 다른 기기와 맞춰 두는 폴더입니다. shellwing은 그 안의 shellwing 폴더에 파일을 암호화해 둡니다.

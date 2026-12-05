@@ -48,8 +48,11 @@ context once, so certificates are checked with Android's trust store.
 Every string goes through the desktop's catalogs (`I18n.kt`);
 `scripts/i18n.py` scans the Kotlin as it does the Swift.
 
-Sync offers Google Drive, OneDrive, WebDAV, S3 and Git, not a folder: Android
-gives an app no folder of the user's to write in by its path. Google Drive
+Sync offers Google Drive, OneDrive, a folder, WebDAV, S3 and Git. Android
+gives an app no folder of the user's to write in by its path: the folder is
+one chosen in the system's picker (the Storage Access Framework), which the
+core reaches by its `content://` address through `Folders.kt`, as it reaches
+iCloud on iOS through Swift. Google Drive
 signs in through Google Play services (`GoogleDrive.kt`); OneDrive in a Custom
 Tab that comes back to `com.hivepaas.shellwing://auth`, a redirect of the
 Entra app registration (`OneDrive.kt`), the core keeping the refresh token.

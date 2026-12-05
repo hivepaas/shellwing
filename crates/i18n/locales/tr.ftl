@@ -6293,3 +6293,6 @@ te5bb2bfe = Diğer cihazlarınızın eşitlendiği konumu seçin. Başka bir kon
 
 # A personal Microsoft account; work and school accounts are not supported yet.
 t494d4ea3 = Kişisel bir Microsoft hesabı; iş ve okul hesapları henüz desteklenmiyor.
+
+# A folder another app keeps in step with your other devices, such as Syncthing or Nextcloud: shellwing keeps its files in a shellwing folder in it, encrypted.
+tc61cfef5 = Başka bir uygulamanın diğer cihazlarınızla eşit tuttuğu bir klasör, örneğin Syncthing veya Nextcloud: shellwing dosyalarını içindeki shellwing klasöründe şifreli olarak tutar.

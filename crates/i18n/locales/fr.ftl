@@ -6293,3 +6293,6 @@ te5bb2bfe = Choisissez l'emplacement avec lequel vos autres appareils se synchro
 
 # A personal Microsoft account; work and school accounts are not supported yet.
 t494d4ea3 = Un compte Microsoft personnel ; les comptes professionnels et scolaires ne sont pas encore pris en charge.
+
+# A folder another app keeps in step with your other devices, such as Syncthing or Nextcloud: shellwing keeps its files in a shellwing folder in it, encrypted.
+tc61cfef5 = Un dossier qu'une autre app tient à jour avec vos autres appareils, comme Syncthing ou Nextcloud : shellwing y range ses fichiers dans un dossier shellwing, chiffrés.

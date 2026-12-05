@@ -2280,3 +2280,4 @@ tbc0972ef = Unrestricted: Android leaves the sessions alone.
 tfabc103e = Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 te5bb2bfe = Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
 t494d4ea3 = A personal Microsoft account; work and school accounts are not supported yet.
+tc61cfef5 = A folder another app keeps in step with your other devices, such as Syncthing or Nextcloud: shellwing keeps its files in a shellwing folder in it, encrypted.

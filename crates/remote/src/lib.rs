@@ -23,6 +23,7 @@ use std::time::Duration;
 use opendal::{ErrorKind, Operator, blocking, layers, services};
 use shellwing_vault::{Backend, Folder};
 
+pub mod documents;
 pub mod gdrive;
 pub mod git;
 pub mod icloud;
@@ -108,6 +109,7 @@ impl Place {
     /// what is in it.
     pub fn describe(&self) -> String {
         match self {
+            Place::Folder(f) if documents::is_tree(f) => documents::name(&f.to_string_lossy()),
             Place::Folder(f) => f.display().to_string(),
             Place::WebDav { url, user, .. } => format!("{user} at {url} (WebDAV)"),
             Place::S3 {
@@ -180,6 +182,9 @@ impl Place {
     fn open_untracked(&self) -> io::Result<Arc<dyn Backend>> {
         match self {
             Place::OneDrive { .. } => Ok(self.open_tracking()?.0),
+            Place::Folder(f) if documents::is_tree(f) => {
+                Ok(Arc::new(documents::Tree::open(&f.to_string_lossy())?))
+            }
             Place::Folder(f) => Ok(Arc::new(Folder::new(f))),
             Place::Server { url, refresh_token } => {
                 Ok(Arc::new(server::Server::open(url, refresh_token)?))
