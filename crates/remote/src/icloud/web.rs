@@ -241,6 +241,20 @@ pub struct WebStore {
     writing: Mutex<()>,
 }
 
+/// A request that got no answer, said without its address, which carries
+/// the sign-in's token, and with why (the name not found, the connection
+/// refused): reqwest's own words stop at "error sending request".
+fn failed(e: reqwest::Error) -> io::Error {
+    let e = e.without_url();
+    let mut said = format!("iCloud: {e}");
+    let mut cause = std::error::Error::source(&e);
+    while let Some(c) = cause {
+        said.push_str(&format!(": {c}"));
+        cause = c.source();
+    }
+    io::Error::other(short(&said))
+}
+
 impl WebStore {
     /// With the web auth token `token` holds, which each answer renews.
     /// Making it does not reach iCloud yet.
@@ -263,14 +277,14 @@ impl WebStore {
     fn send(&self, request: reqwest::RequestBuilder) -> io::Result<Response> {
         self.runtime
             .block_on(async move { request.send().await })
-            .map_err(|e| io::Error::other(short(&format!("iCloud: {e}"))))
+            .map_err(failed)
     }
 
     fn bytes(&self, answer: Response) -> io::Result<Vec<u8>> {
         self.runtime
             .block_on(async move { answer.bytes().await })
             .map(|b| b.to_vec())
-            .map_err(|e| io::Error::other(short(&format!("iCloud: {e}"))))
+            .map_err(failed)
     }
 
     /// A request to `database`/`path` with the token; the token the answer

@@ -643,6 +643,24 @@ fn signed_out_says_to_sign_in_again() {
 }
 
 #[test]
+fn no_answer_says_why_and_not_the_token() {
+    // A port nobody listens on any more.
+    let port = TcpListener::bind((Ipv4Addr::LOCALHOST, 0))
+        .expect("bind")
+        .local_addr()
+        .expect("addr")
+        .port();
+    let endpoints = Endpoints {
+        api: format!("http://127.0.0.1:{port}/d"),
+        api_token: API_TOKEN.into(),
+    };
+    let (s, _) = store(&endpoints, "web-secret");
+    let e = s.account().expect_err("nobody there").to_string();
+    assert!(!e.contains("web-secret"), "{e}");
+    assert!(e.contains("error sending request: "), "and why: {e}");
+}
+
+#[test]
 fn an_earlier_token_keeps_working() {
     let (endpoints, _fake, _writes) = fake();
     let (s, token) = store(&endpoints, "web-a");
