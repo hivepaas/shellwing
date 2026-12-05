@@ -829,19 +829,15 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
                         Text(tr("Join with the passphrase"))
                     }
                 }
-                // Not wanted: what is there removed, for every device. Drive's
-                // folder is hidden, so the app does it, and for OneDrive,
-                // Dropbox, iCloud and a server (reached only through the app)
-                // as on the desktop; elsewhere it is said how.
+                // Not wanted: what is there removed, for every device, wherever
+                // it is, as on the desktop. The app does it even where a person
+                // could: this vault's format.json goes first, so the devices
+                // still syncing the old one stop rather than start their own.
                 HorizontalDivider(color = Dusk.line)
                 Heading(tr("To start over instead"))
-                if (p is Place.GoogleDrive || p is Place.OneDrive || p is Place.Dropbox || p is Place.ICloud || p is Place.Server) {
-                    Hint(tr("Delete the vault there, for every device, and sync this one instead."))
-                    OutlinedButton(onClick = { startingOver = p }, enabled = !busy) {
-                        Text(tr("Start over here"), color = Dusk.bad)
-                    }
-                } else {
-                    Hint(tr("Stop syncing on the devices that sync there, delete the shellwing folder there, then connect again."))
+                Hint(tr("Delete the vault there, for every device, and sync this one instead."))
+                OutlinedButton(onClick = { startingOver = p }, enabled = !busy) {
+                    Text(tr("Start over here"), color = Dusk.bad)
                 }
             }
             else -> {

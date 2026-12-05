@@ -3404,19 +3404,10 @@ impl Workspace {
     /// Joining a vault found in a folder: by approving on a device that
     /// syncs it, or with its recovery key.
     fn ask_join_how(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let (folder, joins, drive) = match &self.asking {
-            Some(Asking::JoinHow { place, passphrase }) => (
-                crate::syncing::describe(place),
-                *passphrase,
-                matches!(
-                    place,
-                    SyncPlace::GoogleDrive(_)
-                        | SyncPlace::OneDrive(_)
-                        | SyncPlace::Dropbox(_)
-                        | SyncPlace::ICloud(_)
-                        | SyncPlace::Server(_)
-                ),
-            ),
+        let (folder, joins) = match &self.asking {
+            Some(Asking::JoinHow { place, passphrase }) => {
+                (crate::syncing::describe(place), *passphrase)
+            }
             _ => return,
         };
         let mut entries =
@@ -3444,29 +3435,21 @@ impl Workspace {
                 )),
             );
         }
-        // Not wanted: what is there removed, for every device. Drive's
-        // folder is hidden, OneDrive's and Dropbox's folders and iCloud's
-        // zone are the app's own, and a server's files are reached only
-        // through the app, so the app does it; elsewhere it is said how.
-        if drive {
-            entries.push(
-                Entry::new(
-                    Kind::Choice("start-over".into()),
-                    "",
-                    tr!("Start over here"),
-                )
-                .detail(tr!(
-                    "Delete the vault there, for every device, and sync this one instead."
-                )),
-            );
-        } else {
-            entries.push(
-                Entry::new(Kind::Note, "", tr!("To start over instead"))
-                    .detail(tr!(
-                        "Stop syncing on the devices that sync there, delete the shellwing folder there, then connect again."
-                    )),
-            );
-        }
+        // Not wanted: what is there removed, for every device, wherever it
+        // is. The app does it even where a person could: it writes this
+        // vault's format.json first, so the devices still syncing the old
+        // one stop rather than start one of their own in a folder emptied by
+        // hand. Only shellwing's own files go (`shellwing/` at every place).
+        entries.push(
+            Entry::new(
+                Kind::Choice("start-over".into()),
+                "",
+                tr!("Start over here"),
+            )
+            .detail(tr!(
+                "Delete the vault there, for every device, and sync this one instead."
+            )),
+        );
         let palette = cx.new(|cx| {
             Palette::chooser(
                 &tr!(
@@ -3495,13 +3478,6 @@ impl Workspace {
             passphrase: false,
         });
         self.ask_join_how(window, cx);
-    }
-
-    /// Starting over at `place`, as the join step's choice does (UI tests:
-    /// against a folder, which they can reach).
-    #[cfg(all(test, feature = "ui-tests"))]
-    pub fn start_over_at(&mut self, place: SyncPlace, window: &mut Window, cx: &mut Context<Self>) {
-        self.ask_to_start_over(place, window, cx);
     }
 
     /// Asks before removing the vault at `place` (another device's), for

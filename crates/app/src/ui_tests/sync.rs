@@ -549,18 +549,37 @@ scenario!(
 );
 
 scenario!(
-    /// A folder that holds another device's vault: the join step says how to
-    /// start over instead (delete the folder there), and offers no button to.
-    a_folder_held_by_another_vault_says_how_to_start_over,
+    /// WebDAV, S3 and Git hold their files where a person could delete them,
+    /// but the app does it for them too: the join step offers to start over
+    /// there, and no longer says how by hand.
+    every_place_offers_to_start_over,
     |ui| {
-        let server = ui.server(Policy::password());
-        let shared = ui.dir.join("cloud-drive");
-        let _ = other_device_first(ui, &shared, &server);
-        choose_folder(ui, &shared);
-        let (listed, _) = ui.palette_list().expect("the join step");
-        let titles: Vec<&str> = listed.iter().map(|(_, t)| t.as_str()).collect();
-        assert!(titles.contains(&"To start over instead"), "{titles:?}");
-        assert!(!titles.contains(&"Start over here"), "{titles:?}");
+        use shellwing_config::{GitSync, S3Sync, SyncPlace, WebDavSync};
+        ui.open();
+        ui.wait_until("the vault to open", |ui| ui.vault().is_some());
+        let places = [
+            SyncPlace::WebDav(WebDavSync {
+                url: "https://dav.example.com/files/me".into(),
+                user: "me".into(),
+            }),
+            SyncPlace::S3(S3Sync {
+                endpoint: "https://s3.example.com".into(),
+                bucket: "vault".into(),
+                ..Default::default()
+            }),
+            SyncPlace::Git(GitSync {
+                url: "https://git.example.com/me/vault.git".into(),
+                branch: "main".into(),
+                ..Default::default()
+            }),
+        ];
+        for place in places {
+            ui.ws(|ws, window, cx| ws.show_join_how(place.clone(), window, cx));
+            let (listed, _) = ui.palette_list().expect("the join step");
+            let titles: Vec<&str> = listed.iter().map(|(_, t)| t.as_str()).collect();
+            assert!(titles.contains(&"Start over here"), "{place:?}: {titles:?}");
+            assert!(!titles.contains(&"To start over instead"), "{place:?}: {titles:?}");
+        }
     }
 );
 
@@ -645,18 +664,16 @@ scenario!(
 );
 
 scenario!(
-    /// Starting over where another device's vault is: asked first, then that
-    /// vault's files go, this one's go up, and the recovery key shows.
+    /// A folder that holds another device's vault: the join step offers to
+    /// start over there; asked first, then that vault's files go, this
+    /// one's go up, and the recovery key shows.
     starting_over_removes_the_other_vault_there,
     |ui| {
-        use shellwing_config::SyncPlace;
         let server = ui.server(Policy::password());
         let shared = ui.dir.join("cloud-drive");
         let (other, folder, _key) = other_device_first(ui, &shared, &server);
-        ui.open();
-        ui.wait_until("the vault to open", |ui| ui.vault().is_some());
-        let place = SyncPlace::Folder(shared.clone());
-        ui.ws(|ws, window, cx| ws.start_over_at(place, window, cx));
+        choose_folder(ui, &shared);
+        ui.line("Start over here");
         ui.answer_prompt("Delete and start over");
         ui.wait_until("this vault there", |ui| {
             ui.vault()

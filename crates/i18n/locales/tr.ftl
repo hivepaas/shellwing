@@ -4863,12 +4863,6 @@ taae11fcb = Burada baştan başla
 # Delete the vault there, for every device, and sync this one instead.
 t2f052f15 = Oradaki kasayı her cihaz için sil ve onun yerine bunu eşitle.
 
-# To start over instead
-tbeb79b84 = Bunun yerine baştan başlamak için
-
-# Stop syncing on the devices that sync there, delete the shellwing folder there, then connect again.
-t5164c9f1 = Oraya eşitleyen cihazlarda eşitlemeyi durdurun, oradaki shellwing klasörünü silin, sonra yeniden bağlanın.
-
 # {folder} holds a vault from another device: join it
 t3ef84906 = { $folder } başka bir cihazın kasasını içeriyor: ona katılın
 
@@ -6169,6 +6163,9 @@ t71d27652 = Diğer cihazda ayarlanan parola ifadesi
 
 # Join with the passphrase
 t97bef16c = Parola ifadesiyle katıl
+
+# To start over instead
+tbeb79b84 = Bunun yerine baştan başlamak için
 
 # shellwing did not start.
 td364ab30 = shellwing başlamadı.

@@ -481,33 +481,18 @@ private struct SetUpSyncView: View {
             }
             .listRowBackground(Dusk.surface)
         }
-        // Not wanted: what is there removed, for every device. Drive's
-        // folder and iCloud's zone are hidden, OneDrive's and Dropbox's
-        // folders are the app's own, and a server's files are reached only
-        // through the app, so the app does it; elsewhere it is said how.
+        // Not wanted: what is there removed, for every device, wherever it
+        // is, as on the desktop. The app does it even where a person could:
+        // this vault's format.json goes first, so the devices still syncing
+        // the old one stop rather than start their own.
         Section {
-            if Self.hidden(place) {
-                Text(tr("Delete the vault there, for every device, and sync this one instead."))
-                    .foregroundStyle(Dusk.label)
-                Button(tr("Start over here"), role: .destructive) { startingOver = place }
-            } else {
-                Text(tr("Stop syncing on the devices that sync there, delete the shellwing folder there, then connect again."))
-                    .foregroundStyle(Dusk.label)
-            }
+            Text(tr("Delete the vault there, for every device, and sync this one instead."))
+                .foregroundStyle(Dusk.label)
+            Button(tr("Start over here"), role: .destructive) { startingOver = place }
         } header: {
             SectionHeading(text: tr("To start over instead"))
         }
         .listRowBackground(Dusk.surface)
-    }
-
-    /// A place the person cannot open themselves: the app removes what is
-    /// there.
-    private static func hidden(_ place: Place) -> Bool {
-        switch place {
-        // A server's files are reached only through the app.
-        case .googleDrive, .iCloud, .oneDrive, .dropbox, .server: return true
-        default: return false
-        }
     }
 
     /// A kind's name in the picker, as the desktop names it.

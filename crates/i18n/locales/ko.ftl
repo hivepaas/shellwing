@@ -4732,12 +4732,6 @@ taae11fcb = 여기서 처음부터 다시 시작
 # Delete the vault there, for every device, and sync this one instead.
 t2f052f15 = 그곳의 보관함을 모든 기기에서 삭제하고 대신 이 보관함을 동기화합니다.
 
-# To start over instead
-tbeb79b84 = 대신 처음부터 다시 시작하려면
-
-# Stop syncing on the devices that sync there, delete the shellwing folder there, then connect again.
-t5164c9f1 = 그곳으로 동기화하는 기기에서 동기화를 중지하고, 그곳의 shellwing 폴더를 삭제한 뒤 다시 연결하세요.
-
 # {folder} holds a vault from another device: join it
 t3ef84906 = { $folder }에 다른 기기의 보관함이 있음: 참여
 
@@ -6015,6 +6009,9 @@ t71d27652 = 다른 기기에서 설정한 암호 문구
 
 # Join with the passphrase
 t97bef16c = 암호 문구로 참여
+
+# To start over instead
+tbeb79b84 = 대신 처음부터 다시 시작하려면
 
 # shellwing did not start.
 td364ab30 = shellwing이 시작되지 않았습니다.

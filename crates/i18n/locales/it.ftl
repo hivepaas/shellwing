@@ -4863,12 +4863,6 @@ taae11fcb = Ricomincia qui
 # Delete the vault there, for every device, and sync this one instead.
 t2f052f15 = Elimina la cassaforte lì, per ogni dispositivo, e sincronizza questa al suo posto.
 
-# To start over instead
-tbeb79b84 = Per ricominciare invece
-
-# Stop syncing on the devices that sync there, delete the shellwing folder there, then connect again.
-t5164c9f1 = Interrompi la sincronizzazione sui dispositivi che sincronizzano lì, elimina lì la cartella shellwing, poi connettiti di nuovo.
-
 # {folder} holds a vault from another device: join it
 t3ef84906 = { $folder } contiene una cassaforte di un altro dispositivo: unisciti
 
@@ -6169,6 +6163,9 @@ t71d27652 = La passphrase impostata sull'altro dispositivo
 
 # Join with the passphrase
 t97bef16c = Unisciti con la passphrase
+
+# To start over instead
+tbeb79b84 = Per ricominciare invece
 
 # shellwing did not start.
 td364ab30 = shellwing non si è avviato.

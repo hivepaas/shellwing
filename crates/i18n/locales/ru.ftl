@@ -4975,12 +4975,6 @@ taae11fcb = Начать заново здесь
 # Delete the vault there, for every device, and sync this one instead.
 t2f052f15 = Удалить там хранилище для всех устройств и синхронизировать вместо него это.
 
-# To start over instead
-tbeb79b84 = Чтобы начать заново
-
-# Stop syncing on the devices that sync there, delete the shellwing folder there, then connect again.
-t5164c9f1 = Остановите синхронизацию на устройствах, которые синхронизируются там, удалите там папку shellwing и подключитесь снова.
-
 # {folder} holds a vault from another device: join it
 t3ef84906 = В { $folder } хранилище с другого устройства: подключитесь к нему
 
@@ -6303,6 +6297,9 @@ t71d27652 = Парольная фраза, заданная на другом у
 
 # Join with the passphrase
 t97bef16c = Подключиться с парольной фразой
+
+# To start over instead
+tbeb79b84 = Чтобы начать заново
 
 # shellwing did not start.
 td364ab30 = shellwing не запустился.
