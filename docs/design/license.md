@@ -3,7 +3,7 @@
 Agreed 2026-12-05. shellwing is free to use, with Plus for syncing through
 the services people already use and for AI and session logs without limits.
 Pro and Business come with shellwing cloud and are shown, but not sold, until
-it opens. Questions still to settle are marked **Open**.
+it opens.
 
 ## Plans
 
