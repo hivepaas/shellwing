@@ -36,7 +36,7 @@ class MainActivity : FragmentActivity() {
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
         val model = (application as ShellwingApp).model
         lock = AppLock(model.prefs)
-        OneDrive.take(intent) || ICloud.take(intent)
+        SignInTab.take(intent) || ICloud.take(intent)
         setContent {
             ShellwingTheme {
                 // The first session opened asks to show the notification that keeps sessions connected.
@@ -56,11 +56,11 @@ class MainActivity : FragmentActivity() {
         }
     }
 
-    // Signing in to Microsoft or Apple coming back from its tab.
+    // Signing in to Microsoft, Dropbox or Apple coming back from its tab.
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        OneDrive.take(intent) || ICloud.take(intent)
+        SignInTab.take(intent) || ICloud.take(intent)
     }
 
     override fun onStart() {

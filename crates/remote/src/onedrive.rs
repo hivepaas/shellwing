@@ -37,7 +37,7 @@ use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use shellwing_vault::Backend;
 
-use crate::server::{Loopback, client, query_decoded, query_encoded, random_text, runtime};
+use crate::server::{Loopback, client, query_encoded, query_value, random_text, runtime};
 use crate::{kept_read, poisoned, short};
 
 /// The scopes asked for: the app folder, a refresh token, and the account's
@@ -330,14 +330,6 @@ impl AppSignIn {
             APP_REDIRECT,
         )
     }
-}
-
-/// A value of a query (`a=1&b=2`), decoded.
-fn query_value(query: &str, name: &str) -> Option<String> {
-    query.split('&').find_map(|pair| {
-        let (k, v) = pair.split_once('=')?;
-        (k == name).then(|| query_decoded(v))
-    })
 }
 
 /// Whether `scope` (as a token answer gives it) has the app folder.

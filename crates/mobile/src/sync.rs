@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex};
 use std::time::SystemTime;
 
 use shellwing_config::{
-    GitSync, GoogleDriveSync, ICloudSync, OneDriveSync, S3Sync, ServerSync, SyncPlace,
+    DropboxSync, GitSync, GoogleDriveSync, ICloudSync, OneDriveSync, S3Sync, ServerSync, SyncPlace,
     SyncPlaceText, WebDavSync,
 };
 use shellwing_core::sync::{self as worker, SyncEvent, SyncWorker};
@@ -133,6 +133,63 @@ impl MicrosoftSignIn {
         Ok(MicrosoftSignedIn {
             refresh_token,
             account: MicrosoftAccount {
+                email: a.email,
+                id: a.id,
+            },
+        })
+    }
+}
+
+/// Signing in to Dropbox in a browser tab (Android's Custom Tab, iOS's
+/// browser sheet): open `url`; the tab comes back to the app's scheme
+/// (`com.hivepaas.shellwing://auth`, as Microsoft's does), and that address
+/// goes to `finish`.
+#[derive(uniffi::Object)]
+pub struct DropboxSignIn(shellwing_remote::dropbox::AppSignIn);
+
+/// What signing in to Dropbox gave: the refresh token (the place's secret)
+/// and whose account it is.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct DropboxSignedIn {
+    pub refresh_token: String,
+    pub account: DropboxAccount,
+}
+
+/// A Dropbox account, as Dropbox names it.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct DropboxAccount {
+    /// Its address, to show.
+    pub email: String,
+    /// Its id (`dbid:…`), which the place keeps: another account is refused.
+    pub id: String,
+}
+
+#[uniffi::export]
+impl DropboxSignIn {
+    #[uniffi::constructor]
+    pub fn new() -> Result<Arc<Self>, MobileError> {
+        let sign_in = shellwing_remote::dropbox::AppSignIn::begin().map_err(MobileError::of)?;
+        Ok(Arc::new(DropboxSignIn(sign_in)))
+    }
+
+    /// What to open in the browser tab.
+    pub fn url(&self) -> String {
+        self.0.browser_url().to_string()
+    }
+
+    /// The scheme the tab comes back to (iOS's browser sheet waits for it).
+    pub fn scheme(&self) -> String {
+        let redirect = shellwing_remote::dropbox::APP_REDIRECT;
+        redirect.split("://").next().unwrap_or(redirect).to_string()
+    }
+
+    /// The address the tab came back to: its code, exchanged. Blocks on the
+    /// network: off the main thread.
+    pub fn finish(&self, address: String) -> Result<DropboxSignedIn, MobileError> {
+        let (refresh_token, a) = self.0.finish(&address).map_err(MobileError::of)?;
+        Ok(DropboxSignedIn {
+            refresh_token,
+            account: DropboxAccount {
                 email: a.email,
                 id: a.id,
             },
@@ -514,6 +571,9 @@ pub enum Place {
     /// The app folder in a Microsoft account's OneDrive
     /// ([`MicrosoftSignIn`]): its refresh token is the place's secret.
     OneDrive { account: String, account_id: String },
+    /// The app folder in a Dropbox account ([`DropboxSignIn`]): its refresh
+    /// token is the place's secret.
+    Dropbox { account: String, account_id: String },
 }
 
 impl Place {
@@ -548,6 +608,13 @@ impl Place {
                 account,
                 account_id,
             } => SyncPlace::OneDrive(OneDriveSync {
+                account,
+                account_id,
+            }),
+            Place::Dropbox {
+                account,
+                account_id,
+            } => SyncPlace::Dropbox(DropboxSync {
                 account,
                 account_id,
             }),
@@ -588,8 +655,10 @@ impl Place {
                 account: o.account,
                 account_id: o.account_id,
             },
-            // Not on the phones yet.
-            SyncPlace::Dropbox(_) => return None,
+            SyncPlace::Dropbox(d) => Place::Dropbox {
+                account: d.account,
+                account_id: d.account_id,
+            },
         })
     }
 }
@@ -835,6 +904,7 @@ impl Shellwing {
         let account = match &place {
             Place::GoogleDrive { account_id, .. } => Some((worker::GOOGLE_ACCOUNT, account_id)),
             Place::OneDrive { account_id, .. } => Some((worker::MICROSOFT_ACCOUNT, account_id)),
+            Place::Dropbox { account_id, .. } => Some((worker::DROPBOX_ACCOUNT, account_id)),
             _ => None,
         };
         if let Some((name, id)) = account {
@@ -996,6 +1066,17 @@ impl Shellwing {
             .map(|s| s.to_string())
     }
 
+    /// The id of the Dropbox account this vault last synced with here, if
+    /// any: another one is asked about first, as for Google.
+    pub fn dropbox_account_before(&self) -> Option<String> {
+        let vault = self.vault.get()?;
+        vault
+            .device_secret(worker::DROPBOX_ACCOUNT)
+            .ok()
+            .flatten()
+            .map(|s| s.to_string())
+    }
+
     /// Signed in to iCloud again, through the web, Apple having ended the
     /// sign-in: the place's secret replaced, then a sync, which opens it
     /// anew with it.
@@ -1011,7 +1092,9 @@ impl Shellwing {
     /// Stops syncing here: the place forgotten, its secret too. The vault
     /// stays, and so do the copies elsewhere.
     pub fn stop_sync(&self) -> Result<(), MobileError> {
-        let drive = matches!(self.sync.worker.place(), Some(SyncPlace::GoogleDrive(_)));
+        let place = self.sync.worker.place();
+        let drive = matches!(place, Some(SyncPlace::GoogleDrive(_)));
+        let dropbox = matches!(place, Some(SyncPlace::Dropbox(_)));
         keep_place(&self.store, None).map_err(MobileError::Failed)?;
         self.sync.worker.set_place(None);
         if let Some(v) = self.vault.get() {
@@ -1019,13 +1102,18 @@ impl Shellwing {
             // keeps none, and takes the access back itself). Off this thread,
             // which may be the main one; unreachable, syncing stops all the
             // same.
-            if drive
+            // Dropbox too: its refresh token is kept here on every phone.
+            if (drive || dropbox)
                 && let Ok(Some(token)) = v.device_secret(worker::PLACE_SECRET)
                 && !token.is_empty()
             {
                 let token = token.to_string();
                 std::thread::spawn(move || {
-                    let _ = shellwing_remote::gdrive::revoke(&token);
+                    let _ = if dropbox {
+                        shellwing_remote::dropbox::revoke(&token)
+                    } else {
+                        shellwing_remote::gdrive::revoke(&token)
+                    };
                 });
             }
             let _ = v.set_device_secret(worker::PLACE_SECRET, None);

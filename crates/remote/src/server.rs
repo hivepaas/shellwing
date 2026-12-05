@@ -121,6 +121,14 @@ pub(crate) fn query_decoded(text: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
+/// A value of a query (`a=1&b=2`), decoded.
+pub(crate) fn query_value(query: &str, name: &str) -> Option<String> {
+    query.split('&').find_map(|pair| {
+        let (k, v) = pair.split_once('=')?;
+        (k == name).then(|| query_decoded(v))
+    })
+}
+
 pub(crate) fn random_text(bytes: usize) -> io::Result<String> {
     let mut data = vec![0u8; bytes];
     getrandom::fill(&mut data).map_err(|e| io::Error::other(e.to_string()))?;

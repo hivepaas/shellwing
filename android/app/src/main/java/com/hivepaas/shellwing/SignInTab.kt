@@ -7,30 +7,27 @@ import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.hivepaas.shellwing.core.MicrosoftSignIn
 
 /**
- * OneDrive on Android (docs/design/sync.md, OneDrive): signing in to
- * Microsoft in a Custom Tab, which comes back to the app's own scheme
- * (`com.hivepaas.shellwing://auth`, a redirect of the app registration).
- * MainActivity is singleTask, so coming back closes the tab and hands the
- * address to [cameBack]. The core exchanges the code and keeps the refresh
- * token, as on the desktop: no Google Play services, nothing of the app's
- * own to keep here.
+ * Signing in to Microsoft (OneDrive) or Dropbox in a Custom Tab, which comes
+ * back to the app's own scheme (`com.hivepaas.shellwing://auth`, a redirect
+ * registered with both; docs/design/sync.md). MainActivity is singleTask,
+ * so coming back closes the tab and hands the address to [cameBack]. The
+ * core checks it is its own sign-in's (its state), exchanges the code and
+ * keeps the refresh token, as on the desktop: no Google Play services,
+ * nothing of the app's own to keep here.
  */
-object OneDrive {
+object SignInTab {
     private const val SCHEME = "com.hivepaas.shellwing"
     private const val HOST = "auth"
 
     /** Where the tab came back to, for the screen that opened it. */
     var cameBack by mutableStateOf<String?>(null)
 
-    /** Opens a sign-in in a tab: its address comes back in [cameBack]. */
-    fun open(context: Context): MicrosoftSignIn {
-        val signIn = MicrosoftSignIn()
+    /** Opens `url` in a tab: the address it comes back to is in [cameBack]. */
+    fun open(context: Context, url: String) {
         cameBack = null
-        CustomTabsIntent.Builder().build().launchUrl(context, Uri.parse(signIn.url()))
-        return signIn
+        CustomTabsIntent.Builder().build().launchUrl(context, Uri.parse(url))
     }
 
     /** Takes `intent` if it is the tab coming back. */
