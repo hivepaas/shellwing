@@ -5323,6 +5323,9 @@ t847f4536 = { $path } 的密码短语
 # A full-screen program is running: leave it, then try again.
 t1dca493f = 正在运行全屏程序：请先退出，然后重试。
 
+# iCloud did not send a sign-in back: sign in again.
+t74f14cc8 = iCloud 没有发回登录:请重新登录。
+
 # Another device started over at {place}: this phone stopped syncing there. Connect again to join the vault there.
 tcf615a6b = 另一台设备已在 { $place } 重新开始:此手机已停止同步到那里。请重新连接,以加入那里的保险库。
 

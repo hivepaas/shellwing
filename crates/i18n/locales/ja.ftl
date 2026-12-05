@@ -5323,6 +5323,9 @@ t847f4536 = { $path } のパスフレーズ
 # A full-screen program is running: leave it, then try again.
 t1dca493f = フルスクリーンのプログラムが動作中です。終了してからもう一度お試しください。
 
+# iCloud did not send a sign-in back: sign in again.
+t74f14cc8 = iCloud からサインインが返ってきませんでした。もう一度サインインしてください。
+
 # Another device started over at {place}: this phone stopped syncing there. Connect again to join the vault there.
 tcf615a6b = 別のデバイスが { $place } で最初からやり直しました。このスマートフォンはそこへの同期を止めました。もう一度接続すると、そこにある保管庫に参加できます。
 

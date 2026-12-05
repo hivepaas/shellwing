@@ -5470,6 +5470,9 @@ t847f4536 = { $path } anahtarının parola ifadesi
 # A full-screen program is running: leave it, then try again.
 t1dca493f = Tam ekran bir program çalışıyor: ondan çıkın, sonra yeniden deneyin.
 
+# iCloud did not send a sign-in back: sign in again.
+t74f14cc8 = iCloud oturum açmayı geri göndermedi: yeniden oturum açın.
+
 # Another device started over at {place}: this phone stopped syncing there. Connect again to join the vault there.
 tcf615a6b = Başka bir cihaz { $place } konumunda baştan başladı: bu telefon oraya eşitlemeyi bıraktı. Oradaki kasaya katılmak için yeniden bağlanın.
 

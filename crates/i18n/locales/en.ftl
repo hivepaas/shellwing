@@ -1984,6 +1984,7 @@ t575e8c34 = Forward { $forward }: { $e }
 t33a923dd = the password for { $target }
 t847f4536 = the passphrase of { $path }
 t1dca493f = A full-screen program is running: leave it, then try again.
+t74f14cc8 = iCloud did not send a sign-in back: sign in again.
 tcf615a6b = Another device started over at { $place }: this phone stopped syncing there. Connect again to join the vault there.
 t7f6937e9 = iCloud is not available here.
 t7c6654d9 = The vault is locked: open it in Settings, under Vault.

@@ -5410,6 +5410,9 @@ t847f4536 = frasa sandi { $path }
 # A full-screen program is running: leave it, then try again.
 t1dca493f = Program layar penuh sedang berjalan: keluar darinya, lalu coba lagi.
 
+# iCloud did not send a sign-in back: sign in again.
+t74f14cc8 = iCloud tidak mengirim balik proses masuk: masuk lagi.
+
 # Another device started over at {place}: this phone stopped syncing there. Connect again to join the vault there.
 tcf615a6b = Perangkat lain memulai ulang di { $place }: ponsel ini berhenti menyinkronkan ke sana. Hubungkan lagi untuk bergabung dengan brankas di sana.
 
