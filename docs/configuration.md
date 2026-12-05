@@ -1843,7 +1843,8 @@ onedrive = { account = "me@outlook.com", account_id = "0123456789abcdef" }
   to eight at once.
 
 **Dropbox:** *Settings › Sync › Dropbox* signs in with Dropbox, in the
-browser. The phones do not offer it yet.
+browser; on Android, in a browser tab that comes back to the app. iPhone and
+iPad do not offer it yet.
 
 ```toml
 [sync]
@@ -1857,7 +1858,7 @@ dropbox = { account = "me@example.com", account_id = "dbid:AAAA0123456789abcdef"
 - **Every device signs in with the same Dropbox account**: that account's
   folder is where they meet. Signing in to another account than the one this
   vault synced with here is asked about first.
-- Signing in comes back to this computer on port 52819, or 52820 or 52821
+- On a computer, signing in comes back to it on port 52819, or 52820 or 52821
   when it is taken: the ports the app has registered with Dropbox. If
   something else uses all three, signing in says so: close it and try
   again. Dropbox asks you to allow shellwing each time you sign in.

@@ -216,7 +216,8 @@ fn serve(fake: &Mutex<Fake>, stream: &mut TcpStream) {
                 assert!(fields.contains_key("code_verifier"), "PKCE");
                 let redirect = fields.get("redirect_uri").cloned().unwrap_or_default();
                 assert!(
-                    redirect.starts_with("http://localhost:") && redirect.ends_with('/'),
+                    (redirect.starts_with("http://localhost:") && redirect.ends_with('/'))
+                        || redirect == APP_REDIRECT,
                     "as registered: {redirect}"
                 );
             }
@@ -937,6 +938,51 @@ fn signing_in_without_writing_is_refused() {
         .wait(&AtomicBool::new(false))
         .expect_err("no writing");
     assert_eq!(e.kind(), io::ErrorKind::PermissionDenied, "{e}");
+}
+
+/// Where the browser tab comes back to on a phone, from `url`: `query` with
+/// the state the sign-in sent.
+fn came_back_to_the_app(url: &str, query: &str) -> String {
+    let state = url
+        .split_once('?')
+        .expect("query")
+        .1
+        .split('&')
+        .find_map(|p| p.strip_prefix("state="))
+        .expect("state");
+    format!("{APP_REDIRECT}?{query}&state={state}")
+}
+
+#[test]
+fn signing_in_on_a_phone_comes_back_to_the_app() {
+    let (endpoints, _) = fake();
+    let sign_in = AppSignIn::begin_with(endpoints.clone(), "client").expect("begin");
+    let url = sign_in.browser_url().to_string();
+    assert!(url.contains(&format!("redirect_uri={}", query_encoded(APP_REDIRECT))));
+    assert!(url.contains("code_challenge_method=S256"));
+    assert!(url.contains("token_access_type=offline"));
+
+    // Another request's answer (Microsoft's, say), or one from elsewhere:
+    // not this one's, and not taken.
+    let other = AppSignIn::begin_with(endpoints.clone(), "client").expect("begin");
+    let theirs = came_back_to_the_app(other.browser_url(), "code=the-code");
+    assert!(sign_in.finish(&theirs).is_err(), "another request");
+    let ours = came_back_to_the_app(&url, "code=the-code");
+    assert!(
+        sign_in
+            .finish(&ours.replace(APP_REDIRECT, "evil://auth"))
+            .is_err(),
+        "somewhere else"
+    );
+    // Refused in the browser.
+    let e = sign_in
+        .finish(&came_back_to_the_app(&url, "error=access_denied"))
+        .expect_err("refused");
+    assert_eq!(e.kind(), io::ErrorKind::PermissionDenied, "{e}");
+
+    let (token, account) = sign_in.finish(&ours).expect("signed in");
+    assert_eq!(token, "refresh-1");
+    assert_eq!(account.id, ACCOUNT);
 }
 
 /// Against the real Dropbox, with a refresh token of a test account

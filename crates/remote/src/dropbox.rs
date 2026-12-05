@@ -38,7 +38,11 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use shellwing_vault::Backend;
 
-use crate::server::{Loopback, client, query_encoded, runtime};
+use base64::Engine;
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use sha2::{Digest, Sha256};
+
+use crate::server::{Loopback, client, query_encoded, query_value, random_text, runtime};
 use crate::{kept_read, poisoned, short};
 
 /// The app `shellwing` on the Dropbox App Console: scoped, App folder
@@ -48,6 +52,9 @@ const APP_KEY: &str = "7d21bd39oqieqpw";
 /// (`http://localhost:<port>/`), tried in turn: Dropbox takes no other,
 /// not even another port of `localhost`.
 const PORTS: &[u16] = &[52819, 52820, 52821];
+/// Where the phones' browser comes back to: the app's own scheme, as for
+/// OneDrive, registered on the app too.
+pub const APP_REDIRECT: &str = crate::onedrive::APP_REDIRECT;
 /// The scope without which there is nothing to sync.
 const WRITE_SCOPE: &str = "files.content.write";
 
@@ -255,6 +262,80 @@ impl SignIn {
             &code,
             &self.loopback.verifier,
             &self.loopback.redirect,
+        )
+    }
+}
+
+/// A sign-in under way on a phone: open [`AppSignIn::browser_url`] in a
+/// browser tab, and give the address it came back to ([`APP_REDIRECT`]) to
+/// [`AppSignIn::finish`]. Another app could claim the scheme too, but not
+/// use a code it caught: the verifier stays here.
+pub struct AppSignIn {
+    endpoints: Endpoints,
+    client: String,
+    verifier: String,
+    state: String,
+    browser_url: String,
+}
+
+impl AppSignIn {
+    /// Nothing has reached Dropbox yet.
+    pub fn begin() -> io::Result<AppSignIn> {
+        AppSignIn::begin_with(Endpoints::dropbox(), APP_KEY)
+    }
+
+    fn begin_with(endpoints: Endpoints, client: &str) -> io::Result<AppSignIn> {
+        // 32 bytes: 43 characters, the least RFC 7636 takes.
+        let verifier = random_text(32)?;
+        let state = random_text(16)?;
+        let challenge = URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()));
+        let browser_url = format!(
+            "{}?client_id={}&response_type=code&redirect_uri={}&code_challenge={challenge}&code_challenge_method=S256&token_access_type=offline&state={state}",
+            endpoints.auth,
+            query_encoded(client),
+            query_encoded(APP_REDIRECT),
+        );
+        Ok(AppSignIn {
+            endpoints,
+            client: client.to_string(),
+            verifier,
+            state,
+            browser_url,
+        })
+    }
+
+    /// What to open in the browser tab.
+    pub fn browser_url(&self) -> &str {
+        &self.browser_url
+    }
+
+    /// Takes the address the browser came back to: exchanges its code, and
+    /// asks whose account it is. Gives the refresh token, the place's
+    /// secret. Blocks: not for the UI thread.
+    pub fn finish(&self, address: &str) -> io::Result<(String, Account)> {
+        let query = address
+            .strip_prefix(APP_REDIRECT)
+            .and_then(|rest| rest.strip_prefix('?'))
+            .ok_or_else(|| io::Error::other("signing in came back somewhere else"))?;
+        if query_value(query, "state").as_deref() != Some(self.state.as_str()) {
+            return Err(io::Error::other(
+                "signing in came back from another request",
+            ));
+        }
+        if let Some(error) = query_value(query, "error") {
+            return Err(match error.as_str() {
+                "access_denied" => not_allowed(),
+                _ => io::Error::other(format!("Dropbox said {error}")),
+            });
+        }
+        let code =
+            query_value(query, "code").ok_or_else(|| io::Error::other("Dropbox gave no code"))?;
+        exchange(
+            &self.endpoints,
+            &self.client,
+            &code,
+            &self.verifier,
+            APP_REDIRECT,
         )
     }
 }

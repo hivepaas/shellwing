@@ -76,8 +76,10 @@ import com.hivepaas.shellwing.AppModel
 import com.hivepaas.shellwing.Folders
 import com.hivepaas.shellwing.GoogleDrive
 import com.hivepaas.shellwing.ICloud
-import com.hivepaas.shellwing.OneDrive
+import com.hivepaas.shellwing.SignInTab
 import com.hivepaas.shellwing.core.Connected
+import com.hivepaas.shellwing.core.DropboxSignIn
+import com.hivepaas.shellwing.core.DropboxSignedIn
 import com.hivepaas.shellwing.core.GoogleAccount
 import com.hivepaas.shellwing.core.ICloudSignIn
 import com.hivepaas.shellwing.core.ICloudSignedIn
@@ -314,6 +316,7 @@ private fun Pairing(model: AppModel, pairing: Pairing) {
 private fun placeName(p: Place): String = when (p) {
     is Place.GoogleDrive -> "${p.account} (Google Drive)"
     is Place.OneDrive -> "${p.account} (OneDrive)"
+    is Place.Dropbox -> "${p.account} (Dropbox)"
     is Place.WebDav -> p.url
     is Place.S3 -> p.bucket
     is Place.Git -> p.url
@@ -323,12 +326,13 @@ private fun placeName(p: Place): String = when (p) {
 }
 
 private enum class Kind {
-    GoogleDrive, OneDrive, ICloud, Folder, WebDav, S3, Git;
+    GoogleDrive, OneDrive, ICloud, Dropbox, Folder, WebDav, S3, Git;
 
     val label: String get() = when (this) {
         GoogleDrive -> "Google Drive"
         OneDrive -> "OneDrive"
         ICloud -> "iCloud"
+        Dropbox -> "Dropbox"
         Folder -> tr("Folder")
         WebDav -> "WebDAV"
         S3 -> "S3"
@@ -441,6 +445,10 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
     var microsoft by remember { mutableStateOf<MicrosoftSignIn?>(null) }
     /** Signed in to another Microsoft account than this vault's before: to confirm. */
     var anotherMicrosoft by remember { mutableStateOf<MicrosoftSignedIn?>(null) }
+    /** Signing in to Dropbox, while its tab is open. */
+    var dropbox by remember { mutableStateOf<DropboxSignIn?>(null) }
+    /** Signed in to another Dropbox account than this vault's before: to confirm. */
+    var anotherDropbox by remember { mutableStateOf<DropboxSignedIn?>(null) }
     if (pairing != null) {
         Pairing(model, pairing)
         return
@@ -559,33 +567,65 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
     fun signInWithMicrosoft() {
         problem = null
         try {
-            microsoft = OneDrive.open(context)
+            val signIn = MicrosoftSignIn()
+            SignInTab.open(context, signIn.url())
+            microsoft = signIn
             busy = true
         } catch (e: Exception) {
             problem = e.said()
         }
     }
 
-    // The tab came back: its code exchanged, then connected (asked first if
+    /** Signed in to Dropbox: its app folder, the refresh token kept as the place's secret. */
+    fun connectToDropbox(s: DropboxSignedIn) = connectTo(Place.Dropbox(s.account.email, s.account.id), s.refreshToken)
+
+    fun signInWithDropbox() {
+        problem = null
+        try {
+            val signIn = DropboxSignIn()
+            SignInTab.open(context, signIn.url())
+            dropbox = signIn
+            busy = true
+        } catch (e: Exception) {
+            problem = e.said()
+        }
+    }
+
+    // The tab came back (Microsoft's or Dropbox's, whichever is under way:
+    // one at a time): its code exchanged, then connected (asked first if
     // it is another account than this vault's of before).
     // Exchanged in the screen's scope: clearing cameBack changes this
     // effect's key, which cancels the effect's own coroutine.
-    val back = OneDrive.cameBack
+    val back = SignInTab.cameBack
     LaunchedEffect(back) {
-        val signIn = microsoft ?: return@LaunchedEffect
         val address = back ?: return@LaunchedEffect
-        OneDrive.cameBack = null
+        val toMicrosoft = microsoft
+        val toDropbox = dropbox
+        if (toMicrosoft == null && toDropbox == null) return@LaunchedEffect
+        SignInTab.cameBack = null
         microsoft = null
+        dropbox = null
         val core = model.core ?: run { busy = false; return@LaunchedEffect }
         scope.launch {
             try {
-                val signed = withContext(Dispatchers.IO) { signIn.finish(address) }
-                val before = core.microsoftAccountBefore()
-                busy = false
-                if (before != null && before != signed.account.id) {
-                    anotherMicrosoft = signed
-                } else {
-                    connectToOneDrive(signed)
+                if (toDropbox != null) {
+                    val signed = withContext(Dispatchers.IO) { toDropbox.finish(address) }
+                    val before = core.dropboxAccountBefore()
+                    busy = false
+                    if (before != null && before != signed.account.id) {
+                        anotherDropbox = signed
+                    } else {
+                        connectToDropbox(signed)
+                    }
+                } else if (toMicrosoft != null) {
+                    val signed = withContext(Dispatchers.IO) { toMicrosoft.finish(address) }
+                    val before = core.microsoftAccountBefore()
+                    busy = false
+                    if (before != null && before != signed.account.id) {
+                        anotherMicrosoft = signed
+                    } else {
+                        connectToOneDrive(signed)
+                    }
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -604,8 +644,9 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
             when (event) {
                 Lifecycle.Event.ON_STOP -> away = true
                 Lifecycle.Event.ON_RESUME -> {
-                    if (away && microsoft != null && OneDrive.cameBack == null) {
+                    if (away && (microsoft != null || dropbox != null) && SignInTab.cameBack == null) {
                         microsoft = null
+                        dropbox = null
                         busy = false
                     }
                     away = false
@@ -636,6 +677,28 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
                 }) { Text(tr("Use {account}", "account" to signed.account.email)) }
             },
             dismissButton = { TextButton(onClick = { anotherMicrosoft = null }) { Text(tr("Cancel")) } },
+        )
+    }
+
+    anotherDropbox?.let { signed ->
+        AlertDialog(
+            onDismissRequest = { anotherDropbox = null },
+            title = { Text(tr("This vault synced with another Dropbox account here")) },
+            text = {
+                Text(
+                    tr(
+                        "Your devices sync through one Dropbox account. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.",
+                        "account" to signed.account.email,
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    anotherDropbox = null
+                    connectToDropbox(signed)
+                }) { Text(tr("Use {account}", "account" to signed.account.email)) }
+            },
+            dismissButton = { TextButton(onClick = { anotherDropbox = null }) { Text(tr("Cancel")) } },
         )
     }
 
@@ -695,13 +758,14 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
         Kind.GoogleDrive -> Place.GoogleDrive("", "") to null
         Kind.OneDrive -> Place.OneDrive("", "") to null
         Kind.ICloud -> Place.ICloud("") to null
+        Kind.Dropbox -> Place.Dropbox("", "") to null
         Kind.Folder -> Place.Folder(folder ?: "") to null
         Kind.WebDav -> Place.WebDav(url.trim(), user) to password.ifEmpty { null }
         Kind.S3 -> Place.S3(endpoint.trim(), region.trim(), bucket.trim(), prefix.trim(), accessKey.trim()) to secretKey
         Kind.Git -> Place.Git(repository.trim(), branch.trim(), tokenUser.trim()) to token
     }
     val ready = when (kind) {
-        Kind.GoogleDrive, Kind.OneDrive, Kind.ICloud -> false
+        Kind.GoogleDrive, Kind.OneDrive, Kind.ICloud, Kind.Dropbox -> false
         Kind.Folder -> folder != null
         Kind.WebDav -> url.isNotBlank()
         Kind.S3 -> endpoint.isNotBlank() && bucket.isNotBlank() && accessKey.isNotBlank() && secretKey.isNotBlank()
@@ -734,11 +798,11 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
                     }
                 }
                 // Not wanted: what is there removed, for every device. Drive's
-                // folder is hidden, so the app does it, and for OneDrive and
-                // iCloud as on the desktop; elsewhere it is said how.
+                // folder is hidden, so the app does it, and for OneDrive,
+                // Dropbox and iCloud as on the desktop; elsewhere it is said how.
                 HorizontalDivider(color = Dusk.line)
                 Heading(tr("To start over instead"))
-                if (p is Place.GoogleDrive || p is Place.OneDrive || p is Place.ICloud) {
+                if (p is Place.GoogleDrive || p is Place.OneDrive || p is Place.Dropbox || p is Place.ICloud) {
                     Hint(tr("Delete the vault there, for every device, and sync this one instead."))
                     OutlinedButton(onClick = { startingOver = p }, enabled = !busy) {
                         Text(tr("Start over here"), color = Dusk.bad)
@@ -777,6 +841,9 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
                             fontSize = 13.sp, color = Dusk.amber,
                         )
                     }
+                    Kind.Dropbox -> {
+                        Hint(tr("A folder of shellwing's own in your Dropbox, Apps › shellwing: you sign in in the browser, on each device with the same Dropbox account. shellwing sees nothing else in your Dropbox, and what it keeps there is encrypted."))
+                    }
                     Kind.Folder -> {
                         Hint(tr("A folder another app keeps in step with your other devices, such as Syncthing or Nextcloud: shellwing keeps its files in a shellwing folder in it, encrypted."))
                         OutlinedButton(onClick = { pickFolder.launch(null) }, enabled = !busy) {
@@ -808,6 +875,8 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
                     Button(onClick = ::signInWithGoogle, enabled = !busy) { Text(tr("Sign in with Google")) }
                 } else if (kind == Kind.OneDrive) {
                     Button(onClick = ::signInWithMicrosoft, enabled = !busy) { Text(tr("Sign in with Microsoft")) }
+                } else if (kind == Kind.Dropbox) {
+                    Button(onClick = ::signInWithDropbox, enabled = !busy) { Text(tr("Sign in with Dropbox")) }
                 } else if (kind == Kind.ICloud) {
                     Button(onClick = { problem = null; icloud.start() }, enabled = !busy && !icloud.waiting) { Text(tr("Sign in to iCloud")) }
                 } else {
@@ -819,7 +888,7 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
                 when (kind) {
                     Kind.Git -> Hint(tr("A private repository on GitHub, GitLab, Gitea or your own server, by its https:// address, with a token that may push there (on GitHub, a fine-grained token with Contents: read and write). Each change is a commit. The token is kept in this phone's vault."))
                     Kind.WebDav, Kind.S3 -> Hint(tr("The password is kept in this phone's vault, never in the place."))
-                    Kind.GoogleDrive, Kind.OneDrive, Kind.ICloud, Kind.Folder -> {}
+                    Kind.GoogleDrive, Kind.OneDrive, Kind.ICloud, Kind.Dropbox, Kind.Folder -> {}
                 }
             }
         }
