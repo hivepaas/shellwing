@@ -179,6 +179,10 @@ pub trait ICloudStore: Send + Sync {
         data: Vec<u8>,
         expect: CloudExpect,
     ) -> Result<CloudSaved, MobileError>;
+    /// Saves several records in one request, each as `save` would: an
+    /// answer each, in order. At most 100, about 1 MB in all (or one
+    /// bigger).
+    fn save_all(&self, files: Vec<CloudSave>) -> Result<Vec<CloudSaved>, MobileError>;
     /// Removes the record; one already gone is fine.
     fn delete(&self, name: String) -> Result<(), MobileError>;
     /// Has iCloud push this device a silent notice when the database
@@ -212,6 +216,14 @@ pub struct CloudChanges {
     pub more: bool,
 }
 
+/// One of the records `save_all` saves.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct CloudSave {
+    pub name: String,
+    pub data: Vec<u8>,
+    pub expect: CloudExpect,
+}
+
 /// What a save is conditional on.
 #[derive(Clone, Debug, PartialEq, uniffi::Enum)]
 pub enum CloudExpect {
@@ -221,6 +233,25 @@ pub enum CloudExpect {
     Absent,
     /// Still this save of it: from its fields, `ifServerRecordUnchanged`.
     Version { version: CloudVersion },
+}
+
+impl From<icloud::Expect> for CloudExpect {
+    fn from(e: icloud::Expect) -> Self {
+        match e {
+            icloud::Expect::Any => CloudExpect::Any,
+            icloud::Expect::Absent => CloudExpect::Absent,
+            icloud::Expect::Version(v) => CloudExpect::Version { version: v.into() },
+        }
+    }
+}
+
+impl From<CloudSaved> for icloud::Saved {
+    fn from(s: CloudSaved) -> Self {
+        match s {
+            CloudSaved::Done { version } => icloud::Saved::Done(version.into()),
+            CloudSaved::Changed => icloud::Saved::Changed,
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, uniffi::Enum)]
@@ -289,21 +320,24 @@ impl icloud::CloudStore for PlatformCloud {
         data: &[u8],
         expect: &icloud::Expect,
     ) -> std::io::Result<icloud::Saved> {
-        let expect = match expect.clone() {
-            icloud::Expect::Any => CloudExpect::Any,
-            icloud::Expect::Absent => CloudExpect::Absent,
-            icloud::Expect::Version(v) => CloudExpect::Version { version: v.into() },
-        };
-        Ok(
-            match self
-                .0
-                .save(name.to_string(), data.to_vec(), expect)
-                .map_err(cloud_err)?
-            {
-                CloudSaved::Done { version } => icloud::Saved::Done(version.into()),
-                CloudSaved::Changed => icloud::Saved::Changed,
-            },
-        )
+        let saved = self
+            .0
+            .save(name.to_string(), data.to_vec(), expect.clone().into())
+            .map_err(cloud_err)?;
+        Ok(saved.into())
+    }
+
+    fn save_all(&self, files: &[icloud::Save]) -> std::io::Result<Vec<icloud::Saved>> {
+        let files = files
+            .iter()
+            .map(|f| CloudSave {
+                name: f.name.clone(),
+                data: f.data.clone(),
+                expect: f.expect.clone().into(),
+            })
+            .collect();
+        let saved = self.0.save_all(files).map_err(cloud_err)?;
+        Ok(saved.into_iter().map(Into::into).collect())
     }
 
     fn delete(&self, name: &str) -> std::io::Result<()> {

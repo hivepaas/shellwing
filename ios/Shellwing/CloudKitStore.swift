@@ -92,6 +92,21 @@ final class CloudKitStore: ICloudStore, @unchecked Sendable {
         }
     }
 
+    func saveAll(files: [CloudSave]) throws -> [CloudSaved] {
+        var answers = [CloudSaved?](repeating: nil, count: files.count)
+        // Written over whatever is there (none in a sync): on its own.
+        for (i, f) in files.enumerated() where f.expect == .any {
+            answers[i] = try save(name: f.name, data: f.data, expect: f.expect)
+        }
+        let batched = files.indices.filter { files[$0].expect != .any }
+        if !batched.isEmpty {
+            let these = batched.map { files[$0] }
+            let saved = try wait { try await self.savingAll(these) }
+            for (i, s) in zip(batched, saved) { answers[i] = s }
+        }
+        return answers.map { $0! }
+    }
+
     func delete(name: String) throws {
         try wait {
             do {
@@ -123,18 +138,8 @@ final class CloudKitStore: ICloudStore, @unchecked Sendable {
         _ data: Data,
         _ policy: CKModifyRecordsOperation.RecordSavePolicy
     ) async throws -> CloudVersion {
-        var asset: URL?
+        let asset = try Self.fill(record, data)
         defer { if let asset { try? FileManager.default.removeItem(at: asset) } }
-        if data.count > Self.inlineLimit {
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent("cloudkit-\(UUID().uuidString)")
-            try data.write(to: url)
-            asset = url
-            record["asset"] = CKAsset(fileURL: url)
-            record["data"] = nil
-        } else {
-            record["data"] = data
-            record["asset"] = nil
-        }
         let save = {
             let (saved, _) = try await self.db.modifyRecords(
                 saving: [record], deleting: [], savePolicy: policy, atomically: false
@@ -148,6 +153,70 @@ final class CloudKitStore: ICloudStore, @unchecked Sendable {
             _ = try await db.modifyRecordZones(saving: [CKRecordZone(zoneID: zone)], deleting: [])
             return try await retrying(save)
         }
+    }
+
+    /// New records and saves over a version, in one request, each answered
+    /// apart; the zone made first if there is none.
+    private func savingAll(_ files: [CloudSave]) async throws -> [CloudSaved] {
+        var assets: [URL] = []
+        defer { for url in assets { try? FileManager.default.removeItem(at: url) } }
+        var records: [CKRecord] = []
+        for f in files {
+            let record: CKRecord
+            if case .version(let version) = f.expect {
+                record = try Self.record(from: version.fields)
+            } else {
+                record = CKRecord(recordType: Self.recordType, recordID: id(f.name))
+            }
+            if let url = try Self.fill(record, f.data) { assets.append(url) }
+            records.append(record)
+        }
+        var answers = [CloudSaved?](repeating: nil, count: files.count)
+        var todo = Array(records.indices)
+        var zoneMade = false
+        while !todo.isEmpty {
+            let these = todo.map { records[$0] }
+            let (saved, _) = try await retrying {
+                try await self.db.modifyRecords(
+                    saving: these, deleting: [], savePolicy: .ifServerRecordUnchanged, atomically: false
+                )
+            }
+            var again: [Int] = []
+            for i in todo {
+                guard let result = saved[records[i].recordID] else { throw CKError(.internalError) }
+                switch result {
+                case .success(let record):
+                    answers[i] = .done(version: Self.version(of: record))
+                case .failure(let e as CKError) where e.code == .serverRecordChanged:
+                    answers[i] = .changed
+                case .failure(let e as CKError) where e.code == .zoneNotFound && !zoneMade:
+                    again.append(i)
+                case .failure(let e):
+                    throw e
+                }
+            }
+            if !again.isEmpty {
+                _ = try await db.modifyRecordZones(saving: [CKRecordZone(zoneID: zone)], deleting: [])
+                zoneMade = true
+            }
+            todo = again
+        }
+        return answers.map { $0! }
+    }
+
+    /// Puts `data` in `record`: its bytes, or past what a record holds an
+    /// asset of a file written for it, to remove once saved.
+    private static func fill(_ record: CKRecord, _ data: Data) throws -> URL? {
+        if data.count > inlineLimit {
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("cloudkit-\(UUID().uuidString)")
+            try data.write(to: url)
+            record["asset"] = CKAsset(fileURL: url)
+            record["data"] = nil
+            return url
+        }
+        record["data"] = data
+        record["asset"] = nil
+        return nil
     }
 
     /// Asks again after what CloudKit says to wait, while it is busy or

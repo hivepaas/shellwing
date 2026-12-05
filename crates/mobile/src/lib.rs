@@ -2123,6 +2123,16 @@ mod tests {
             Ok(())
         }
 
+        fn save_all(
+            &self,
+            files: Vec<sync::CloudSave>,
+        ) -> Result<Vec<sync::CloudSaved>, MobileError> {
+            files
+                .into_iter()
+                .map(|f| self.save(f.name, f.data, f.expect))
+                .collect()
+        }
+
         fn watch(&self) -> Result<(), MobileError> {
             Ok(())
         }

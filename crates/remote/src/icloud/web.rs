@@ -22,7 +22,7 @@ use base64::engine::general_purpose::STANDARD as BASE64;
 use reqwest::{Client, Method, Response, StatusCode};
 use serde_json::{Value, json};
 
-use super::{Changes, CloudStore, Expect, File, Saved, Version};
+use super::{Changes, CloudStore, Expect, File, Save, Saved, Version};
 use crate::server::{client, query_decoded, query_encoded, runtime};
 use crate::{Token, poisoned, short};
 
@@ -364,10 +364,13 @@ fn record_error(answer: &Value) -> Option<&str> {
     answer["records"][0]["serverErrorCode"].as_str()
 }
 
-/// The zone is not there: for the request, or for its record.
+/// The zone is not there: for the request, or for one of its records.
 fn zone_missing(answer: &Value) -> bool {
     answer["serverErrorCode"].as_str() == Some("ZONE_NOT_FOUND")
-        || record_error(answer) == Some("ZONE_NOT_FOUND")
+        || answer["records"].as_array().is_some_and(|r| {
+            r.iter()
+                .any(|r| r["serverErrorCode"].as_str() == Some("ZONE_NOT_FOUND"))
+        })
 }
 
 impl CloudStore for WebStore {
@@ -425,40 +428,60 @@ impl CloudStore for WebStore {
     }
 
     fn save(&self, name: &str, data: &[u8], expect: &Expect) -> io::Result<Saved> {
-        // Every field given: one the record had and this one has not (its
-        // bytes, its asset) goes, as on Apple devices.
-        let mut record = json!({
-            "recordName": name,
-            "recordType": RECORD_TYPE,
-            "fields": self.fields(name, data)?,
-        });
-        let operation = match expect {
-            Expect::Any => "forceReplace",
-            Expect::Absent => "create",
-            Expect::Version(v) => {
-                record["recordChangeTag"] = json!(v.tag);
-                "replace"
-            }
+        let one = Save {
+            name: name.to_string(),
+            data: data.to_vec(),
+            expect: expect.clone(),
         };
-        let body = json!({
-            "zoneID": {"zoneName": ZONE},
-            "operations": [{"operationType": operation, "record": record}],
-        });
+        self.save_all(std::slice::from_ref(&one))?
+            .pop()
+            .ok_or_else(|| io::Error::other("iCloud answered for no record"))
+    }
+
+    /// One `records/modify` for them all: each operation answered apart.
+    fn save_all(&self, files: &[Save]) -> io::Result<Vec<Saved>> {
+        let mut operations = Vec::with_capacity(files.len());
+        for f in files {
+            // Every field given: one the record had and this one has not
+            // (its bytes, its asset) goes, as on Apple devices.
+            let mut record = json!({
+                "recordName": f.name,
+                "recordType": RECORD_TYPE,
+                "fields": self.fields(&f.name, &f.data)?,
+            });
+            let operation = match &f.expect {
+                Expect::Any => "forceReplace",
+                Expect::Absent => "create",
+                Expect::Version(v) => {
+                    record["recordChangeTag"] = json!(v.tag);
+                    "replace"
+                }
+            };
+            operations.push(json!({"operationType": operation, "record": record}));
+        }
+        let body = json!({"zoneID": {"zoneName": ZONE}, "operations": operations});
         let mut answer = self.write("records/modify", &body)?;
         if zone_missing(&answer) {
             self.make_zone()?;
             answer = self.write("records/modify", &body)?;
         }
-        let saved = &answer["records"][0];
-        match record_error(&answer) {
-            None => match saved["recordChangeTag"].as_str() {
-                Some(tag) => Ok(Saved::Done(version(tag))),
-                None => Err(io::Error::other("iCloud saved without a change tag")),
-            },
-            // Another device's save, or a record that is there already.
-            Some("CONFLICT") if !matches!(expect, Expect::Any) => Ok(Saved::Changed),
-            Some(_) => Err(refused(StatusCode::OK, saved)),
-        }
+        let records = answer["records"]
+            .as_array()
+            .filter(|r| r.len() == files.len())
+            .ok_or_else(|| io::Error::other("iCloud answered for other records than were saved"))?;
+        files
+            .iter()
+            .zip(records)
+            .map(|(f, saved)| match saved["serverErrorCode"].as_str() {
+                None => match saved["recordChangeTag"].as_str() {
+                    Some(tag) => Ok(Saved::Done(version(tag))),
+                    None => Err(io::Error::other("iCloud saved without a change tag")),
+                },
+                // Another device's save, or a record that is there already.
+                Some("CONFLICT") if !matches!(f.expect, Expect::Any) => Ok(Saved::Changed),
+                Some(_) => Err(refused(StatusCode::OK, saved)),
+            })
+            .collect()
     }
 
     fn delete(&self, name: &str) -> io::Result<()> {

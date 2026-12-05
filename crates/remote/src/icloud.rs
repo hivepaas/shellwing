@@ -73,6 +73,22 @@ pub enum Expect {
     Version(Version),
 }
 
+/// One of the records [`CloudStore::save_all`] saves.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Save {
+    pub name: String,
+    pub data: Vec<u8>,
+    pub expect: Expect,
+}
+
+/// Records saved in one request, at most: CloudKit takes 400 on Apple
+/// devices, 200 through the web.
+pub const BATCH: usize = 100;
+
+/// The records' bytes saved in one request, at most (one bigger goes on its
+/// own): CloudKit refuses a request too big.
+pub const BATCH_BYTES: usize = 1_000_000;
+
 /// What a save did.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Saved {
@@ -93,6 +109,16 @@ pub trait CloudStore: Send + Sync {
     /// the token is too old; ask from nothing.
     fn changes(&self, token: Option<&[u8]>) -> io::Result<Option<Changes>>;
     fn save(&self, name: &str, data: &[u8], expect: &Expect) -> io::Result<Saved>;
+    /// Saves several records, each as [`CloudStore::save`] would: an answer
+    /// each, in order. At most [`BATCH`] of them, [`BATCH_BYTES`] in all
+    /// (or one bigger). A store that saves many in one request does; the
+    /// default saves them one after another.
+    fn save_all(&self, files: &[Save]) -> io::Result<Vec<Saved>> {
+        files
+            .iter()
+            .map(|f| self.save(&f.name, &f.data, &f.expect))
+            .collect()
+    }
     /// Removes the record; one already gone is fine.
     fn delete(&self, name: &str) -> io::Result<()>;
     /// Asks iCloud to tell this device when the database changes: a silent
@@ -199,6 +225,23 @@ fn not_here() -> io::Error {
         io::ErrorKind::Unsupported,
         "iCloud syncs only in shellwing's apps for Apple devices",
     )
+}
+
+/// `saves` in requests of at most [`BATCH`] records and [`BATCH_BYTES`].
+fn batches(saves: &[Save]) -> Vec<&[Save]> {
+    let mut out = Vec::new();
+    let (mut start, mut bytes) = (0, 0);
+    for (i, f) in saves.iter().enumerate() {
+        if i > start && (i - start == BATCH || bytes + f.data.len() > BATCH_BYTES) {
+            out.push(&saves[start..i]);
+            (start, bytes) = (i, 0);
+        }
+        bytes += f.data.len();
+    }
+    if start < saves.len() {
+        out.push(&saves[start..]);
+    }
+    out
 }
 
 impl ICloud {
@@ -310,8 +353,27 @@ impl ICloud {
         }
     }
 
+    /// What a replace of `name` is conditional on: the version this device
+    /// last read or wrote, else as listed, else that there is none.
+    fn expect(state: &State, name: &str) -> Expect {
+        match state
+            .seen
+            .get(name)
+            .or_else(|| state.files.get(name).map(|f| &f.version))
+        {
+            Some(v) => Expect::Version(v.clone()),
+            None => Expect::Absent,
+        }
+    }
+
     fn save(&self, name: &str, data: &[u8], expect: &Expect) -> io::Result<bool> {
-        match self.store()?.save(name, data, expect)? {
+        let saved = self.store()?.save(name, data, expect)?;
+        self.saved(name, data, saved)
+    }
+
+    /// Keeps what a save of `name` did: true when it was saved.
+    fn saved(&self, name: &str, data: &[u8], saved: Saved) -> io::Result<bool> {
+        match saved {
             Saved::Done(version) => {
                 let mut state = self.state()?;
                 state.seen.insert(name.to_string(), version.clone());
@@ -393,18 +455,42 @@ impl Backend for ICloud {
 
     fn replace(&self, name: &str, data: &[u8]) -> io::Result<bool> {
         self.pull()?;
-        let expect = {
-            let state = self.state()?;
-            match state
-                .seen
-                .get(name)
-                .or_else(|| state.files.get(name).map(|f| &f.version))
-            {
-                Some(v) => Expect::Version(v.clone()),
-                None => Expect::Absent,
-            }
-        };
+        let expect = Self::expect(&*self.state()?, name);
         self.save(name, data, &expect)
+    }
+
+    /// Many records in a request: a first sync of a big vault takes a few
+    /// instead of one a record.
+    fn batch(&self) -> usize {
+        BATCH
+    }
+
+    fn replace_all(&self, files: &[(String, Vec<u8>)]) -> io::Result<Vec<bool>> {
+        self.pull()?;
+        let saves: Vec<Save> = {
+            let state = self.state()?;
+            files
+                .iter()
+                .map(|(name, data)| Save {
+                    name: name.clone(),
+                    data: data.clone(),
+                    expect: Self::expect(&state, name),
+                })
+                .collect()
+        };
+        let mut done = Vec::with_capacity(saves.len());
+        for chunk in batches(&saves) {
+            let answers = self.store()?.save_all(chunk)?;
+            if answers.len() != chunk.len() {
+                return Err(io::Error::other(
+                    "iCloud answered for other records than were saved",
+                ));
+            }
+            for (f, saved) in chunk.iter().zip(answers) {
+                done.push(self.saved(&f.name, &f.data, saved)?);
+            }
+        }
+        Ok(done)
     }
 }
 
