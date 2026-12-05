@@ -3240,8 +3240,8 @@ t1edf3b7f = Também nos telemóveis: Android e iPhone.
 # A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.
 t0b6ce2b1 = Uma pasta própria do shellwing no seu OneDrive, Apps › shellwing: inicia sessão no navegador, em cada dispositivo com a mesma conta Microsoft. O shellwing não vê mais nada no seu OneDrive, e o que guarda lá está encriptado.
 
-# A personal Microsoft account; work and school accounts are not supported yet. Not on the iPhone and iPad yet.
-t6236dbfc = Uma conta Microsoft pessoal; as contas escolares e profissionais ainda não são suportadas. Ainda não está no iPhone e no iPad.
+# A personal Microsoft account; work and school accounts are not supported yet.
+t494d4ea3 = Uma conta Microsoft pessoal; as contas escolares e profissionais ainda não são suportadas.
 
 # shellwing's own storage in your iCloud, reached through Apple's web service: your Macs, iPhones and iPads signed in to the same Apple ID sync there too. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted.
 t7bc8c95e = Um espaço próprio do shellwing no seu iCloud, acessado pelo serviço web da Apple: seus Macs, iPhones e iPads com o mesmo ID Apple também sincronizam lá. O shellwing não vê mais nada no seu iCloud, e o que ele guarda lá é criptografado.
@@ -6320,9 +6320,6 @@ tfabc103e = Otimizado: o Android pode fechar as sessões em segundo plano. Toque
 
 # Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
 te5bb2bfe = Escolha o local com que seus outros dispositivos sincronizam. Outro local cria lá um cofre à parte, que eles não veem.
-
-# A personal Microsoft account; work and school accounts are not supported yet.
-t494d4ea3 = Uma conta Microsoft pessoal; as contas escolares e profissionais ainda não são suportadas.
 
 # A folder another app keeps in step with your other devices, such as Syncthing or Nextcloud: shellwing keeps its files in a shellwing folder in it, encrypted.
 tc61cfef5 = Uma pasta que outro app mantém em dia com seus outros dispositivos, como Syncthing ou Nextcloud: o shellwing guarda os arquivos dele numa pasta shellwing dentro dela, criptografados.

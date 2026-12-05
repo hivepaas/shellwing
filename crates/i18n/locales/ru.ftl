@@ -3292,8 +3292,8 @@ t1edf3b7f = Также на телефонах: Android и iPhone.
 # A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.
 t0b6ce2b1 = Папка только для shellwing в вашем OneDrive, Apps › shellwing: вход выполняется в браузере, на каждом устройстве с одной и той же учётной записью Microsoft. shellwing больше ничего не видит в вашем OneDrive, а то, что он там хранит, зашифровано.
 
-# A personal Microsoft account; work and school accounts are not supported yet. Not on the iPhone and iPad yet.
-t6236dbfc = Личная учётная запись Microsoft; рабочие и учебные учётные записи пока не поддерживаются. На iPhone и iPad пока нет.
+# A personal Microsoft account; work and school accounts are not supported yet.
+t494d4ea3 = Личная учётная запись Microsoft; рабочие и учебные учётные записи пока не поддерживаются.
 
 # shellwing's own storage in your iCloud, reached through Apple's web service: your Macs, iPhones and iPads signed in to the same Apple ID sync there too. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted.
 t7bc8c95e = Собственное хранилище shellwing в вашем iCloud, доступное через веб-сервис Apple: ваши Mac, iPhone и iPad с одним и тем же Apple ID тоже синхронизируются там. shellwing не видит ничего другого в вашем iCloud, а то, что он там хранит, зашифровано.
@@ -6456,9 +6456,6 @@ tfabc103e = Оптимизировано: Android может закрывать 
 
 # Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
 te5bb2bfe = Выберите место, с которым синхронизируются ваши другие устройства. В другом месте будет создано отдельное хранилище, которого они не увидят.
-
-# A personal Microsoft account; work and school accounts are not supported yet.
-t494d4ea3 = Личная учётная запись Microsoft; рабочие и учебные учётные записи пока не поддерживаются.
 
 # A folder another app keeps in step with your other devices, such as Syncthing or Nextcloud: shellwing keeps its files in a shellwing folder in it, encrypted.
 tc61cfef5 = Папка, которую другое приложение синхронизирует с другими вашими устройствами, например Syncthing или Nextcloud: shellwing хранит в ней свои файлы в папке shellwing, в зашифрованном виде.

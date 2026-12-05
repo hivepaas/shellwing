@@ -245,7 +245,7 @@ private struct SetUpSyncView: View {
     let onStarted: (String) -> Void
 
     enum Kind: String, CaseIterable, Identifiable {
-        case icloud = "iCloud", googleDrive = "Drive", webdav = "WebDAV", s3 = "S3", git = "Git", folder = "Folder"
+        case icloud = "iCloud", googleDrive = "Drive", oneDrive = "OneDrive", webdav = "WebDAV", s3 = "S3", git = "Git", folder = "Folder"
         var id: String { rawValue }
     }
 
@@ -254,6 +254,8 @@ private struct SetUpSyncView: View {
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
     /// Signed in to another Google account than this vault's before: to confirm.
     @State private var anotherAccount: GoogleSignedIn?
+    /// Signed in to another Microsoft account than this vault's before: to confirm.
+    @State private var anotherMicrosoft: MicrosoftSignedIn?
     @State private var url = ""
     @State private var user = ""
     @State private var password = ""
@@ -334,6 +336,23 @@ private struct SetUpSyncView: View {
                 ["account": signed.account.email]
             ))
         }
+        .confirmationDialog(
+            tr("This vault synced with another Microsoft account here"),
+            isPresented: Binding(
+                get: { anotherMicrosoft != nil },
+                set: { if !$0 { anotherMicrosoft = nil } }
+            ),
+            titleVisibility: .visible,
+            presenting: anotherMicrosoft
+        ) { signed in
+            Button(tr("Use {account}", ["account": signed.account.email])) { connect(signed) }
+            Button(tr("Cancel"), role: .cancel) {}
+        } message: { signed in
+            Text(tr(
+                "Your devices sync through one Microsoft account's OneDrive. If you meant the one you used before, sign in with it instead; {account} is another, where your other devices are not.",
+                ["account": signed.account.email]
+            ))
+        }
         .fileImporter(isPresented: $picking, allowedContentTypes: [.folder]) { result in
             switch result {
             case .success(let url):
@@ -375,13 +394,15 @@ private struct SetUpSyncView: View {
                 if let folder {
                     Text(folder).font(.system(size: 12, design: .monospaced)).foregroundStyle(Dusk.muted)
                 }
-            case .googleDrive, .icloud:
+            case .googleDrive, .oneDrive, .icloud:
                 EmptyView()
             }
             if kind == .icloud {
                 Button(tr("Use iCloud")) { useICloud() }
             } else if kind == .googleDrive {
                 Button(tr("Sign in with Google")) { signInWithGoogle() }
+            } else if kind == .oneDrive {
+                Button(tr("Sign in with Microsoft")) { signInWithMicrosoft() }
             } else {
                 Button(tr("Connect")) { connect() }
                     .disabled(!ready)
@@ -503,6 +524,9 @@ private struct SetUpSyncView: View {
             return tr("shellwing's own storage in your iCloud: your Macs, iPhones and iPads signed in to the same Apple ID sync there. shellwing sees nothing else in your iCloud, and what it keeps there is encrypted. On Windows, Linux and Android, use Google Drive.")
         case .googleDrive:
             return tr("A hidden folder of shellwing's own in your Google account's Drive: every device signs in with the same account. shellwing sees nothing else in your Drive, and what it keeps there is encrypted.")
+        case .oneDrive:
+            return tr("A folder of shellwing's own in your OneDrive, Apps › shellwing: you sign in in the browser, on each device with the same Microsoft account. shellwing sees nothing else in your OneDrive, and what it keeps there is encrypted.")
+                + "\n\n" + tr("A personal Microsoft account; work and school accounts are not supported yet.")
         case .folder: return tr("A folder another device syncs in too, such as shellwing's in iCloud Drive.")
         case .git:
             return tr("A private repository on GitHub, GitLab, Gitea or your own server, by its https:// address, with a token that may push there (on GitHub, a fine-grained token with Contents: read and write). Each change is a commit. The token is kept in this phone's vault.")
@@ -512,7 +536,7 @@ private struct SetUpSyncView: View {
 
     private var ready: Bool {
         switch kind {
-        case .googleDrive, .icloud: return true
+        case .googleDrive, .oneDrive, .icloud: return true
         case .webdav: return !url.isEmpty
         case .git: return repository.hasPrefix("https://") && !token.isEmpty
         case .s3: return !endpoint.isEmpty && !bucket.isEmpty && !accessKey.isEmpty && !secretKey.isEmpty
@@ -534,6 +558,9 @@ private struct SetUpSyncView: View {
         case .googleDrive:
             // Whose Drive is known once signed in.
             return (.googleDrive(account: "", accountId: ""), nil)
+        case .oneDrive:
+            // Whose OneDrive is known once signed in.
+            return (.oneDrive(account: "", accountId: ""), nil)
         case .icloud:
             // Whose iCloud is asked when connecting.
             return (.iCloud(accountId: ""), nil)
@@ -595,6 +622,48 @@ private struct SetUpSyncView: View {
                 problem = "\(error)"
             }
         }
+    }
+
+    /// Signs in to Microsoft in the browser sheet, then connects to the
+    /// account's OneDrive (asked first if it is not this vault's of before).
+    private func signInWithMicrosoft() {
+        problem = nil
+        let signIn: MicrosoftSignIn
+        do {
+            signIn = try MicrosoftSignIn()
+        } catch {
+            problem = "\(error)"
+            return
+        }
+        guard let url = URL(string: signIn.url()) else { return }
+        busy = true
+        let core = app.core
+        Task {
+            do {
+                let back = try await webAuthenticationSession.authenticate(
+                    using: url,
+                    callbackURLScheme: signIn.scheme(),
+                    preferredBrowserSession: .shared
+                )
+                let signed = try await Task.detached { try signIn.finish(address: back.absoluteString) }.value
+                let before = core?.microsoftAccountBefore()
+                busy = false
+                if let before, before != signed.account.id {
+                    anotherMicrosoft = signed
+                } else {
+                    connect(signed)
+                }
+            } catch let e as ASWebAuthenticationSessionError where e.code == .canceledLogin {
+                busy = false
+            } catch {
+                busy = false
+                problem = "\(error)"
+            }
+        }
+    }
+
+    private func connect(_ signed: MicrosoftSignedIn) {
+        connect(.oneDrive(account: signed.account.email, accountId: signed.account.id), secret: signed.refreshToken)
     }
 
     private func connect(_ signed: GoogleSignedIn) {

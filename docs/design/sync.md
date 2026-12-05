@@ -492,9 +492,9 @@ not have, so it is not used.
 
 ## OneDrive
 
-Built on the desktop and Android, for personal accounts
-(`crates/remote/src/onedrive.rs`); iOS and organizations' accounts are still
-to come. A person picks *OneDrive*, signs in with Microsoft once
+Built on the desktop, Android, iPhone and iPad, for personal accounts
+(`crates/remote/src/onedrive.rs`); organizations' accounts are still to
+come. A person picks *OneDrive*, signs in with Microsoft once
 on each device, and the vault syncs with nothing else to set up, as with
 Google Drive. It is the place for people on Windows, and the first one that
 reaches an Android phone for them without another app: there, a folder needs
@@ -589,10 +589,13 @@ its client id is in the source and every build can offer OneDrive.
   token changes at each refresh**: the backend keeps the new one (the
   place's device secret is rewritten). The one before still worked after
   it changed, so a save lost in between does not sign the device out.
-- **iOS:** `ASWebAuthenticationSession`, redirect
-  `msauth.com.hivepaas.shellwing://auth` (an iOS platform on the
-  registration), PKCE; the core keeps and refreshes the token as on the
-  desktop. Not tried yet.
+- **iOS** (built: `SyncView.swift`, `MicrosoftSignIn` as on Android):
+  `ASWebAuthenticationSession` through SwiftUI's `webAuthenticationSession`,
+  coming back to Android's redirect, `com.hivepaas.shellwing://auth` (the
+  sheet waits for its scheme, so nothing is registered in Info.plist), PKCE;
+  the core keeps and refreshes the token as on the desktop. Not an iOS
+  platform on the registration (`msauth.<bundle id>://auth`): that is for
+  MSAL, which is not used.
 - **Android** (built: `onedrive::AppSignIn`, `OneDrive.kt`): a Custom Tab,
   coming back to `com.hivepaas.shellwing://auth`, a redirect added to the
   registration's *Mobile and desktop applications* platform (2026-12-04).
@@ -634,7 +637,8 @@ Not measured: the spike had a personal account only. Before offering them:
    runs when `SHELLWING_ONEDRIVE_REFRESH` holds a refresh token. Still to
    do: a first sync of a real vault, timed.
 3. Android sign-in (built: the Custom Tab above, Settings › Sync ›
-   OneDrive on the phone); then iOS, which can take the same redirect.
+   OneDrive on the phone); then iOS (built: the browser sheet, the same
+   redirect).
 4. An account of an organization: measure, then publisher verification.
 
 ## iCloud
