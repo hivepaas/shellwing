@@ -345,6 +345,14 @@ impl Backend for Folder {
         std::fs::rename(&tmp, &path)
     }
 
+    /// The folder's own events (FSEvents, inotify, ReadDirectoryChangesW):
+    /// what a sync tool (iCloud Drive, Syncthing, Dropbox's app) brings is
+    /// told at once, at no cost. Not on the phones.
+    #[cfg(not(any(target_os = "ios", target_os = "android")))]
+    fn watch(&self, changed: Changed) -> Option<Watching> {
+        folder_events::watch(&self.root, changed)
+    }
+
     fn remove(&self, name: &str) -> io::Result<()> {
         let path = self.root.join(name);
         // A file kept only in iCloud goes with its placeholder.
@@ -355,6 +363,110 @@ impl Backend for Folder {
             }
         }
         Ok(())
+    }
+}
+
+/// A Folder place's changes, from the system ([`Folder::watch`]).
+#[cfg(not(any(target_os = "ios", target_os = "android")))]
+mod folder_events {
+    use std::path::{Path, PathBuf};
+    use std::sync::atomic::Ordering;
+    use std::sync::mpsc;
+    use std::time::Duration;
+
+    use notify::{RecursiveMode, Watcher};
+
+    use super::{Changed, Watching};
+
+    /// Events this close together are one change: a sync tool brings
+    /// several files at once.
+    const GATHER: Duration = Duration::from_millis(300);
+    /// How often the thread looks at whether it is still wanted, and
+    /// whether the folder came or went.
+    const POLL: Duration = Duration::from_secs(1);
+
+    /// Tells `changed` of changes in `root` (`<place>/shellwing`) until
+    /// dropped. While `root` is not there yet, its parent is watched, not
+    /// what is under it (the place may be all of iCloud Drive), until it
+    /// comes.
+    pub(super) fn watch(root: &Path, changed: Changed) -> Option<Watching> {
+        let (watching, stop) = Watching::new();
+        let root = root.to_path_buf();
+        std::thread::Builder::new()
+            .name("shellwing-folder-events".into())
+            .spawn(move || {
+                let (tx, rx) = mpsc::channel();
+                let mut watched: Option<(bool, notify::RecommendedWatcher)> = None;
+                while !stop.load(Ordering::Relaxed) {
+                    // The folder as it is now: watched where it is.
+                    let there = root.is_dir();
+                    if watched.as_ref().map(|(w, _)| *w) != Some(there) {
+                        watched = start(&root, there, tx.clone()).map(|w| (there, w));
+                        if there && watched.is_some() {
+                            // Made, or made again, meanwhile: what is in it
+                            // came untold.
+                            changed();
+                        }
+                    }
+                    let Ok(first) = rx.recv_timeout(POLL) else {
+                        continue;
+                    };
+                    // The system may name it by where a link leads (macOS's
+                    // /var is /private/var).
+                    let real = root.canonicalize().unwrap_or_else(|_| root.clone());
+                    let matters = |e: &notify::Event| matters(&root, e) || matters(&real, e);
+                    let mut told = matters(&first);
+                    // The rest of what came with it.
+                    while let Ok(more) = rx.recv_timeout(GATHER) {
+                        told |= matters(&more);
+                    }
+                    if told && !stop.load(Ordering::Relaxed) {
+                        changed();
+                    }
+                }
+            })
+            .ok()?;
+        Some(watching)
+    }
+
+    fn start(
+        root: &Path,
+        there: bool,
+        tx: mpsc::Sender<notify::Event>,
+    ) -> Option<notify::RecommendedWatcher> {
+        let mut watcher =
+            notify::recommended_watcher(move |event: notify::Result<notify::Event>| {
+                if let Ok(event) = event {
+                    let _ = tx.send(event);
+                }
+            })
+            .ok()?;
+        let started = if there {
+            watcher.watch(root, RecursiveMode::Recursive)
+        } else {
+            watcher.watch(root.parent()?, RecursiveMode::NonRecursive)
+        };
+        started.ok().map(|()| watcher)
+    }
+
+    /// Whether `event` is a change to what syncs: a file in the folder that
+    /// is not hidden (half-written ones are, and iCloud's placeholders), not
+    /// merely read.
+    fn matters(root: &Path, event: &notify::Event) -> bool {
+        if event.kind.is_access() {
+            return false;
+        }
+        event.paths.iter().any(|p| synced(root, p))
+    }
+
+    fn synced(root: &Path, path: &PathBuf) -> bool {
+        let Ok(inside) = path.strip_prefix(root) else {
+            // The folder itself, made or gone, beside others in its parent.
+            return path == root;
+        };
+        !inside
+            .components()
+            .any(|c| c.as_os_str().to_string_lossy().starts_with('.'))
     }
 }
 
@@ -1434,6 +1546,7 @@ impl Vault {
 mod tests {
     use super::*;
     use crate::MemoryKeys;
+    use std::sync::Arc;
 
     fn field(val: &str, t: &str) -> Field {
         Field {
@@ -1684,6 +1797,119 @@ mod tests {
         let e = stuck.read(FORMAT).expect_err("not here yet");
         assert_eq!(e.kind(), io::ErrorKind::TimedOut);
         assert!(b.folder_state(&stuck).is_err());
+    }
+
+    /// Counts the changes a watched folder tells of.
+    #[cfg(not(any(target_os = "ios", target_os = "android")))]
+    fn counting(folder: &Folder) -> (Watching, Arc<std::sync::atomic::AtomicUsize>) {
+        let told = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let counting = told.clone();
+        let watching = folder
+            .watch(Arc::new(move || {
+                counting.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            }))
+            .expect("a folder tells");
+        // The system's watch takes a moment to start.
+        std::thread::sleep(Duration::from_millis(500));
+        (watching, told)
+    }
+
+    /// Waits up to 5 s for `told` to reach `n`, then a while for more.
+    #[cfg(not(any(target_os = "ios", target_os = "android")))]
+    fn told_reaches(told: &std::sync::atomic::AtomicUsize, n: usize) -> usize {
+        let end = Instant::now() + Duration::from_secs(5);
+        while told.load(std::sync::atomic::Ordering::SeqCst) < n && Instant::now() < end {
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        std::thread::sleep(Duration::from_millis(800));
+        told.load(std::sync::atomic::Ordering::SeqCst)
+    }
+
+    /// What `told` says after a while that should bring nothing.
+    #[cfg(not(any(target_os = "ios", target_os = "android")))]
+    fn told_after_a_while(told: &std::sync::atomic::AtomicUsize) -> usize {
+        std::thread::sleep(Duration::from_millis(1500));
+        told.load(std::sync::atomic::Ordering::SeqCst)
+    }
+
+    #[test]
+    #[cfg(not(any(target_os = "ios", target_os = "android")))]
+    fn a_folder_tells_of_what_a_sync_tool_brings_until_dropped() {
+        let dir = temp("folder-events");
+        let here = Folder::new(&dir);
+        // Another device's files, as a sync tool brings them.
+        let tool = Folder::new(&dir);
+        tool.write("format.json", b"{}").expect("write");
+        let (watching, told) = counting(&here);
+        assert_eq!(
+            told.load(std::sync::atomic::Ordering::SeqCst),
+            0,
+            "nothing yet"
+        );
+
+        tool.write("records/a.sw", b"one").expect("write");
+        tool.write("records/b.sw", b"two").expect("write");
+        assert_eq!(told_reaches(&told, 1), 1, "two files at once: one change");
+        tool.remove("records/a.sw").expect("remove");
+        assert_eq!(told_reaches(&told, 2), 2, "a removal");
+        // Hidden files are no change: half-written ones, iCloud's stand-ins.
+        std::fs::write(dir.join("shellwing/records/.c.sw.1.tmp"), b"x").expect("write");
+        std::fs::write(dir.join("shellwing/records/.d.sw.icloud"), b"x").expect("write");
+        assert_eq!(told_after_a_while(&told), 2, "hidden");
+        // Nor is reading.
+        here.read("records/b.sw").expect("read");
+        here.list("records").expect("list");
+        assert_eq!(told_after_a_while(&told), 2, "read");
+
+        drop(watching);
+        std::thread::sleep(Duration::from_millis(1500));
+        tool.write("records/e.sw", b"after").expect("write");
+        assert_eq!(told_after_a_while(&told), 2, "nothing once dropped");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    #[cfg(not(any(target_os = "ios", target_os = "android")))]
+    fn a_folder_not_made_yet_is_watched_once_it_comes() {
+        let dir = temp("folder-events-later");
+        let here = Folder::new(&dir);
+        // Beside the place: not its business.
+        std::fs::create_dir_all(dir.join("Photos")).expect("dir");
+        let (_watching, told) = counting(&here);
+        std::fs::write(dir.join("Photos/cat.jpg"), b"x").expect("write");
+        std::fs::write(dir.join("notes.txt"), b"x").expect("write");
+        assert_eq!(told_after_a_while(&told), 0, "others' files");
+
+        // Another device starts syncing there: told, and what comes in it.
+        Folder::new(&dir)
+            .write("format.json", b"{}")
+            .expect("write");
+        let came = told_reaches(&told, 1);
+        assert!(came >= 1, "the folder came");
+        Folder::new(&dir)
+            .write("records/a.sw", b"one")
+            .expect("write");
+        assert!(told_reaches(&told, came + 1) > came, "what came in it");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    #[cfg(not(any(target_os = "ios", target_os = "android")))]
+    fn a_sync_with_nothing_new_writes_nothing_so_its_own_events_end() {
+        // A sync's own writes are told back to it: harmless as long as the
+        // sync they wake, with nothing new, writes nothing.
+        let dir = temp("folder-quiet");
+        let place = Folder::new(&dir);
+        let keys = MemoryKeys::default();
+        let a = Vault::open(&dir.join("a.db"), &keys).expect("a");
+        a.set_password("deploy@web", "from-a").expect("save");
+        a.start_sync(&place).expect("start");
+        a.sync(&place).expect("sync");
+        a.sync(&place).expect("sync");
+        let (_watching, told) = counting(&place);
+        a.sync(&place).expect("sync");
+        assert_eq!(told_after_a_while(&told), 0, "a quiet sync wrote something");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

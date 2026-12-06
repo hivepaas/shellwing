@@ -675,6 +675,34 @@ impl Backend for GitRepo {
         self.written()
     }
 
+    /// The branch's commit there (`ls-remote`, one small request), against
+    /// the one last fetched or pushed from here: another device pushed when
+    /// they differ. The same: the clone is what the repository has, and the
+    /// sync right after fetches nothing.
+    fn has_changes(&self) -> Option<io::Result<bool>> {
+        let look = || {
+            let theirs = format!("refs/remotes/origin/{}", self.branch);
+            // Never fetched: the sync's first refresh does.
+            let Ok(known) = self.git(&["rev-parse", "-q", "--verify", &theirs]) else {
+                return Ok(false);
+            };
+            let there = self.git(&[
+                "ls-remote",
+                "origin",
+                &format!("refs/heads/{}", self.branch),
+            ])?;
+            let changed = there.split_whitespace().next() != Some(known.trim());
+            if !changed {
+                let mut state = self.state.lock().map_err(crate::poisoned)?;
+                if !state.pending {
+                    state.fresh = Some(Instant::now());
+                }
+            }
+            Ok(changed)
+        };
+        Some(look())
+    }
+
     fn refresh(&self) -> io::Result<()> {
         let mut state = self.state.lock().map_err(crate::poisoned)?;
         if !state.pending && state.fresh.is_some_and(|t| t.elapsed() < self.fresh_for) {
@@ -988,6 +1016,36 @@ mod tests {
         let pw = |v: &Vault, t: &str| v.password(t).expect("read").map(|p| p.to_string());
         assert_eq!(pw(&b, "deploy@web").as_deref(), Some("from-the-laptop"));
         assert_eq!(pw(&a, "root@db").as_deref(), Some("from-the-phone"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn another_devices_push_is_seen_and_this_ones_own_is_not() {
+        let dir = std::env::temp_dir().join(format!("shellwing-git-look-{}", std::process::id()));
+        let (mut a, b) = two_clones(&dir);
+        let look = |r: &GitRepo| r.has_changes().expect("can tell").expect("asked");
+        assert!(!look(&a), "never fetched: the sync's");
+        a.refresh().expect("refresh");
+        a.write("shellwing/records/one", b"1").expect("write");
+        assert!(a.publish().expect("publish"));
+        assert!(!look(&a), "its own push");
+
+        b.refresh().expect("refresh");
+        assert!(!look(&b), "fetched");
+        b.write("shellwing/records/two", b"2").expect("write");
+        assert!(b.publish().expect("publish"));
+        assert!(look(&a), "the other's push");
+        a.refresh().expect("refresh");
+        assert!(!look(&a), "fetched since");
+
+        // Nothing new: the sync right after fetches nothing (the repository
+        // gone meanwhile is not even noticed).
+        a.fresh_for = FRESH_FOR;
+        assert!(!look(&a));
+        let bare = dir.join("server.git");
+        std::fs::rename(&bare, dir.join("away.git")).expect("away");
+        a.refresh().expect("no fetch");
+        std::fs::rename(dir.join("away.git"), &bare).expect("back");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

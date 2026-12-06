@@ -33,13 +33,22 @@ use crate::secrets::VaultSlot;
 const EVERY: Duration = Duration::from_secs(60);
 /// How often a place that can say cheaply whether another device changed
 /// anything is asked between the minute's syncs (`Backend::has_changes`:
-/// Drive, OneDrive), while the app is in use: one small request each.
+/// Drive, OneDrive, Git), while the app is in use: one small request each.
+#[cfg(not(test))]
 const LOOK: Duration = Duration::from_secs(30);
+#[cfg(test)]
+const LOOK: Duration = Duration::from_millis(200);
 /// How long a place that said it is busy (Drive's quota, shared by every
 /// device of every person) is let be: no look and no sync of the timer's,
 /// twice as long each time it says so again, up to [`BUSY_MOST`].
+#[cfg(not(test))]
 const BUSY_FIRST: Duration = Duration::from_secs(2 * 60);
+#[cfg(not(test))]
 const BUSY_MOST: Duration = Duration::from_secs(30 * 60);
+#[cfg(test)]
+const BUSY_FIRST: Duration = Duration::from_secs(1);
+#[cfg(test)]
+const BUSY_MOST: Duration = Duration::from_secs(2);
 /// Coming back to the app within this long of a sync syncs no more: a window
 /// clicked back and forth does not sync each time.
 const BACK_GAP: Duration = Duration::from_secs(15);
@@ -248,6 +257,12 @@ impl Opened {
         {
             return Ok(o.backend.clone());
         }
+        #[cfg(test)]
+        let (backend, token) = match tests::backend_for(place) {
+            Some(b) => (b, None),
+            None => resolved.open_tracking()?,
+        };
+        #[cfg(not(test))]
         let (backend, token) = resolved.open_tracking()?;
         self.0 = Some(OpenedPlace {
             place: resolved,
@@ -430,7 +445,13 @@ impl SyncWorker {
                         && using.load(std::sync::atomic::Ordering::Relaxed);
                     let wait = match (pairing, over_git) {
                         (false, _) if looking => LOOK,
-                        (false, _) => EVERY,
+                        // Let be: until then, or the minute's, if sooner.
+                        (false, _) => match busy {
+                            Some((until, _)) if quiet => {
+                                until.saturating_duration_since(Instant::now()).min(EVERY)
+                            }
+                            _ => EVERY,
+                        },
                         (true, false) => PAIRING,
                         (true, true) => PAIRING_GIT,
                     };
@@ -555,7 +576,8 @@ impl SyncWorker {
                     // one small request. Nothing new between the minute's
                     // syncs, nothing more is done (pairing's look waits for
                     // the minute, as it did).
-                    if opened.looks() && !pairing && !quiet {
+                    let in_use = using.load(std::sync::atomic::Ordering::Relaxed);
+                    if opened.looks() && !pairing && !quiet && (in_use || sync || due || back) {
                         match store.has_changes() {
                             Some(Ok(changed)) => {
                                 busy = None;
@@ -1031,6 +1053,216 @@ fn write_hosts(store: &Store, vault: &Vault) -> Result<(), String> {
 mod tests {
     use super::*;
     use shellwing_vault::{Folder, MemoryKeys};
+    use std::path::PathBuf;
+
+    /// The backends the worker opens in these tests, by the folder place
+    /// that stands for each.
+    static BACKENDS: Mutex<Vec<(PathBuf, Arc<dyn Backend>)>> = Mutex::new(Vec::new());
+
+    /// The backend a test gave for `place`, opened in its stead.
+    pub(super) fn backend_for(place: &SyncPlace) -> Option<Arc<dyn Backend>> {
+        let SyncPlace::Folder(path) = place else {
+            return None;
+        };
+        BACKENDS
+            .lock()
+            .ok()?
+            .iter()
+            .find(|(p, _)| p == path)
+            .map(|(_, b)| b.clone())
+    }
+
+    /// What a [`Looking`] place says when asked whether it changed.
+    #[derive(Clone, Copy, PartialEq, Debug)]
+    enum Says {
+        Nothing,
+        /// Once; nothing after.
+        Changed,
+        Busy,
+        /// It cannot tell (`None`), as a folder on a phone.
+        Cannot,
+    }
+
+    /// A folder that says what it is told when asked whether it changed,
+    /// and keeps when it was asked.
+    struct Looking {
+        folder: Folder,
+        says: Mutex<Says>,
+        asked: Mutex<Vec<Instant>>,
+    }
+
+    impl Looking {
+        fn say(&self, says: Says) {
+            *self.says.lock().expect("says") = says;
+        }
+        fn asked(&self) -> Vec<Instant> {
+            self.asked.lock().expect("asked").clone()
+        }
+    }
+
+    impl Backend for Looking {
+        fn list(&self, dir: &str) -> std::io::Result<Vec<String>> {
+            self.folder.list(dir)
+        }
+        fn read(&self, name: &str) -> std::io::Result<Option<Vec<u8>>> {
+            self.folder.read(name)
+        }
+        fn write(&self, name: &str, data: &[u8]) -> std::io::Result<()> {
+            self.folder.write(name, data)
+        }
+        fn remove(&self, name: &str) -> std::io::Result<()> {
+            self.folder.remove(name)
+        }
+        fn has_changes(&self) -> Option<std::io::Result<bool>> {
+            self.asked.lock().expect("asked").push(Instant::now());
+            let mut says = self.says.lock().expect("says");
+            match *says {
+                Says::Nothing => Some(Ok(false)),
+                Says::Changed => {
+                    *says = Says::Nothing;
+                    Some(Ok(true))
+                }
+                Says::Busy => Some(Err(std::io::Error::new(
+                    std::io::ErrorKind::ResourceBusy,
+                    "busy",
+                ))),
+                Says::Cannot => None,
+            }
+        }
+    }
+
+    /// A worker syncing with a [`Looking`] place, its first sync over.
+    struct Run {
+        worker: SyncWorker,
+        events: async_channel::Receiver<SyncEvent>,
+        place: Arc<Looking>,
+        dir: PathBuf,
+    }
+
+    impl Run {
+        fn start(name: &str, says: Says) -> Run {
+            let dir =
+                std::env::temp_dir().join(format!("shellwing-looks-{name}-{}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&dir);
+            std::fs::create_dir_all(dir.join("place")).expect("dir");
+            let place = Arc::new(Looking {
+                folder: Folder::new(&dir.join("place")),
+                says: Mutex::new(says),
+                asked: Mutex::default(),
+            });
+            BACKENDS
+                .lock()
+                .expect("backends")
+                .push((dir.join("place"), place.clone()));
+            let slot = VaultSlot::open_with(dir.join("vault.db"), MemoryKeys::default());
+            let (tx, events) = async_channel::unbounded();
+            let worker = SyncWorker::start(slot, None, tx);
+            worker.set_place(Some(SyncPlace::Folder(dir.join("place"))));
+            let run = Run {
+                worker,
+                events,
+                place,
+                dir,
+            };
+            assert_eq!(run.syncs(Duration::from_secs(10), 1), 1, "the first sync");
+            run
+        }
+
+        /// How many syncs ended within `within`; stops early at `enough`.
+        fn syncs(&self, within: Duration, enough: usize) -> usize {
+            let end = Instant::now() + within;
+            let mut ended = 0;
+            while Instant::now() < end && ended < enough {
+                match self.events.try_recv() {
+                    Ok(SyncEvent::Done(_) | SyncEvent::Failed(_)) => ended += 1,
+                    Ok(_) => {}
+                    Err(_) => std::thread::sleep(Duration::from_millis(10)),
+                }
+            }
+            ended
+        }
+
+        /// How many times the place was asked within `within`.
+        fn asked_within(&self, within: Duration) -> usize {
+            let before = self.place.asked().len();
+            std::thread::sleep(within);
+            self.place.asked().len() - before
+        }
+    }
+
+    impl Drop for Run {
+        fn drop(&mut self) {
+            self.worker.set_place(None);
+            let _ = std::fs::remove_dir_all(&self.dir);
+        }
+    }
+
+    #[test]
+    fn a_place_that_can_tell_is_asked_often_and_synced_only_on_a_change() {
+        let run = Run::start("change", Says::Nothing);
+        // Asked every LOOK (200 ms here), with no sync.
+        let asked = run.asked_within(Duration::from_millis(1100));
+        assert!((3..=7).contains(&asked), "asked {asked} times");
+        assert_eq!(run.syncs(Duration::from_millis(300), 1), 0, "nothing new");
+        // Another device changed something: a sync, then quiet again.
+        run.place.say(Says::Changed);
+        assert_eq!(run.syncs(Duration::from_secs(2), 1), 1, "the change");
+        assert_eq!(run.syncs(Duration::from_millis(800), 1), 0, "once");
+    }
+
+    #[test]
+    fn a_place_is_not_asked_while_the_app_is_away() {
+        let run = Run::start("away", Says::Nothing);
+        run.worker.went_away();
+        std::thread::sleep(LOOK * 2);
+        assert_eq!(run.asked_within(Duration::from_millis(1000)), 0, "away");
+        // Back: asked again (and no sync, one having just run).
+        run.worker.came_back();
+        assert!(run.asked_within(Duration::from_millis(1000)) >= 3, "back");
+        assert_eq!(run.syncs(Duration::from_millis(300), 1), 0);
+    }
+
+    #[test]
+    fn a_place_that_cannot_tell_is_asked_once() {
+        let run = Run::start("cannot", Says::Cannot);
+        std::thread::sleep(LOOK * 3);
+        assert_eq!(run.asked_within(Duration::from_millis(1000)), 0);
+        assert!(
+            run.place.asked().len() <= 2,
+            "asked {:?}",
+            run.place.asked()
+        );
+    }
+
+    #[test]
+    fn a_busy_place_is_let_be_longer_each_time_and_a_change_here_still_goes() {
+        let run = Run::start("busy", Says::Nothing);
+        run.place.say(Says::Busy);
+        let set = Instant::now();
+        std::thread::sleep(BUSY_FIRST + BUSY_MOST + LOOK * 3);
+        let asked: Vec<Duration> = run
+            .place
+            .asked()
+            .into_iter()
+            .filter(|t| *t >= set)
+            .map(|t| t - set)
+            .collect();
+        // Busy at the first look; then 1 s let be; busy again; then 2 s.
+        assert!(asked.len() >= 3, "asked at {asked:?}");
+        let gap = |i: usize| asked[i + 1] - asked[i];
+        assert!(gap(0) >= BUSY_FIRST, "let be {:?}", gap(0));
+        assert!(gap(1) >= BUSY_MOST, "longer {:?}", gap(1));
+        // Meanwhile, a change here goes all the same.
+        run.worker.now();
+        assert_eq!(run.syncs(Duration::from_secs(2), 1), 1, "Sync now");
+        // Well again: asked as before.
+        run.place.say(Says::Nothing);
+        std::thread::sleep(BUSY_MOST + LOOK);
+        assert!(
+            run.asked_within(Duration::from_millis(1000)) >= 3,
+            "well again"
+        );
+    }
 
     /// Coming back syncs, unless a sync ran in the last few seconds; a clock
     /// set back since does not hold it off.

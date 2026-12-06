@@ -156,6 +156,21 @@ costs a minute at most:
   against a local server). The device's own writes come back as messages
   too, each a sync that finds nothing new: one small request.
 - **Dropbox**: its longpoll, on a thread of its own (below).
+- **Git**, with the system's git or libgit2, is asked as Drive and OneDrive
+  are (below): `ls-remote` gives the branch's commit there, one small request,
+  against the one last fetched or pushed from here (a push of this device's
+  moves it too, so its own is no change). The same, and nothing written: the
+  clone is what the repository has, and the sync right after fetches nothing,
+  so a quiet minute costs an `ls-remote` where it cost a fetch.
+- **A folder** (iCloud Drive, Syncthing, Dropbox's or OneDrive's app) on the
+  desktop: the system's own events (FSEvents, inotify, ReadDirectoryChangesW,
+  through `notify`; `Folder::watch`). What the sync tool brings wakes a sync
+  at once, at no cost; events within 300 ms are one, hidden files (half-written
+  ones, iCloud's placeholders) and reads are none. Until `shellwing/` is
+  there, only its parent is watched, not what is under it (the place may be
+  all of iCloud Drive). The device's own writes are told back too: the sync
+  they wake finds nothing new and writes nothing, so it ends there. Not on the
+  phones, where the app is in front only while used.
 - **Google Drive and OneDrive** can push only to a public HTTPS address (Drive's
   `changes.watch`, Graph's webhooks), which an app has not; Graph's Socket.IO
   push is documented for the drive's root with `Files.Read`, more than the app

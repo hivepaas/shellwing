@@ -32,6 +32,9 @@ zeroize = "1"
 # KeyStore (the platform keychain, through the app).
 [target.'cfg(not(any(target_os = "ios", target_os = "android")))'.dependencies]
 keyring = "4"
+# A Folder place told of each change a sync tool makes in it (Folder::watch):
+# FSEvents, inotify, ReadDirectoryChangesW.
+notify = "8.2"
 
 # Asking iCloud Drive for a file it keeps only in iCloud (a Folder place).
 [target.'cfg(target_vendor = "apple")'.dependencies]
