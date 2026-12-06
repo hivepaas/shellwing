@@ -608,8 +608,9 @@ impl Sidebar {
                             })
                             .on_click({
                                 let ws = self.workspace.clone();
-                                move |_, window, cx| {
-                                    let _ = ws.update(cx, |ws, cx| ws.open_run(vec![], window, cx));
+                                move |ev: &gpui::ClickEvent, window, cx| {
+                                    let n = ev.click_count();
+                                    let _ = ws.update(cx, |ws, cx| ws.click_run(n, window, cx));
                                 }
                             })
                             .child(run_tile(colors().panel)),
@@ -1021,8 +1022,9 @@ impl Sidebar {
                         .rounded_md()
                         .cursor_pointer()
                         .hover(|s| s.bg(rgb(colors().hover)))
-                        .on_click(move |_, window, cx| {
-                            let _ = ws.update(cx, |ws, cx| ws.open_run(vec![], window, cx));
+                        .on_click(move |ev: &gpui::ClickEvent, window, cx| {
+                            let n = ev.click_count();
+                            let _ = ws.update(cx, |ws, cx| ws.click_run(n, window, cx));
                         })
                         .child(run_tile(colors().panel))
                         .child(

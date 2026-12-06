@@ -1,5 +1,6 @@
-//! Run on hosts tabs: opened from the host list's Actions, a group's ▶, the
-//! hosts picked with Ctrl+click, or the palette.
+//! Run on hosts tabs: opened from the host list's Actions or the rail (a
+//! click goes as a click on a host does), a group's ▶, the hosts picked with
+//! Ctrl+click, or the palette.
 
 use super::*;
 
@@ -7,6 +8,41 @@ impl Workspace {
     /// The host list's sections as a Run tab chooses from them.
     pub(super) fn run_picks(&self, cx: &Context<Self>) -> Vec<Pick> {
         super::ai::picks_of(&self.sidebar_sections(cx), false)
+    }
+
+    /// A click on Run on hosts in the host list's Actions or on the rail, as
+    /// a click on a host goes ([`Self::click_host`]): one leaves the tab
+    /// shown if it is a Run tab, else goes to the last Run tab, opening one
+    /// if there is none; a double click always opens a new one, unless its
+    /// first click just did.
+    pub fn click_run(&mut self, clicks: usize, window: &mut Window, cx: &mut Context<Self>) {
+        // What `opened_on_click` holds when the click opened a Run tab: no
+        // host's spec starts with a NUL.
+        const RUN: &str = "\0run";
+        if clicks == 2 {
+            if self.opened_on_click.take().as_deref() == Some(RUN) {
+                // Its press took the keyboard from the tab just opened.
+                self.activate(self.active, window, cx);
+            } else {
+                self.open_run(vec![], window, cx);
+            }
+            return;
+        }
+        self.opened_on_click = None;
+        if clicks > 2 {
+            return;
+        }
+        let is_run = |i: usize| self.tabs.get(i).is_some_and(|t| t.run().is_some());
+        let found = Some(self.active)
+            .filter(|&i| is_run(i))
+            .or_else(|| (0..self.tabs.len()).rev().find(|&i| is_run(i)));
+        match found {
+            Some(i) => self.activate(i, window, cx),
+            None => {
+                self.open_run(vec![], window, cx);
+                self.opened_on_click = Some(RUN.to_string());
+            }
+        }
     }
 
     /// Opens a Run on hosts tab with `chosen` (specs) chosen.
