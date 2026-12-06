@@ -1412,6 +1412,35 @@ mod tests {
     const PLUS: &str = include_str!("../../core/testdata/license/plus-2099.key");
     const OTHER_PRODUCT: &str = include_str!("../../core/testdata/license/other-product.key");
 
+    /// Takes Plus: [`PLUS`], signed with the portal's development keys, in
+    /// a debug build. A release trusts no development key (CI tests one):
+    /// there the key is refused, and one like it is kept as if it were taken.
+    fn take_plus(app: &Shellwing) {
+        assert!(app.vault.get().is_some(), "the vault opens");
+        if cfg!(debug_assertions) {
+            let said = app.activate_license(PLUS.into()).expect("taken");
+            assert!(said.contains("Plus"), "{said}");
+            return;
+        }
+        assert!(
+            app.activate_license(PLUS.into()).is_err(),
+            "a release took a development key"
+        );
+        let at = |t: &str| t.parse::<chrono::DateTime<chrono::Utc>>().expect("time");
+        let plus = shellwing_core::license::License {
+            id: "lic-plus-2099".into(),
+            issued: at("2026-01-01T00:00:00Z"),
+            bought: shellwing_core::license::Plan::Plus,
+            holder: "Example Co.".into(),
+            seats: None,
+            trial: false,
+            expires: at("2099-06-01T00:00:00Z"),
+            grace_days: 7,
+        };
+        let whole: String = PLUS.split_whitespace().collect();
+        app.keep_license(Some((plus, whole))).expect("kept");
+    }
+
     /// The app, its vault open and its key read: the plan is the key's.
     fn opened(config: &str) -> (std::path::PathBuf, Arc<Shellwing>) {
         let (dir, app) = store_with("");
@@ -1443,8 +1472,7 @@ mod tests {
         assert!(app.activate_license(OTHER_PRODUCT.into()).is_err());
         assert_eq!(app.license_status().plan, license::PlanKind::Free);
 
-        let said = app.activate_license(PLUS.into()).expect("taken");
-        assert!(said.contains("Plus"), "{said}");
+        take_plus(&app);
         let s = app.license_status();
         assert_eq!(s.plan, license::PlanKind::Plus);
         let key = s.key.expect("the key said");
@@ -1483,7 +1511,7 @@ mod tests {
         };
         assert!(why.contains("needs Plus"), "{why}");
 
-        app.activate_license(PLUS.into()).expect("taken");
+        take_plus(&app);
         assert!(!app.sync.worker.is_paused(), "syncs on Plus");
         assert_eq!(app.sync_status().needs_plus, None);
         let _ = std::fs::remove_dir_all(dir);
@@ -1496,7 +1524,7 @@ mod tests {
         let (dir, app) = opened("");
         assert!(!app.sync_needs_plus(&shellwing_config::SyncPlace::Folder(dir.join("f"))));
         assert!(!app.session_logs(), "logged on Free");
-        app.activate_license(PLUS.into()).expect("taken");
+        take_plus(&app);
         assert!(app.session_logs(), "not logged on Plus");
         let _ = std::fs::remove_dir_all(dir);
     }
@@ -2262,7 +2290,7 @@ mod tests {
         let account_id = app.icloud_account().expect("account");
         assert_eq!(account_id, "_me");
         // iCloud is a service: Plus syncs through it (not limited on iOS).
-        app.activate_license(PLUS.into()).expect("Plus");
+        take_plus(&app);
         let place = Place::ICloud { account_id };
         let Connected::Started { .. } = app.connect_sync(place.clone(), None).expect("connected")
         else {

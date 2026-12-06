@@ -301,7 +301,7 @@ impl Shellwing {
 
     /// Keeps `key` in the vault as this phone's; None forgets it. The plan
     /// it gives applies at once.
-    fn keep_license(&self, key: Option<(License, String)>) -> Result<(), MobileError> {
+    pub(crate) fn keep_license(&self, key: Option<(License, String)>) -> Result<(), MobileError> {
         let vault = self.vault.ready().ok_or_else(|| {
             MobileError::Failed(tr!("The vault is not open: open it to keep a license key."))
         })?;
