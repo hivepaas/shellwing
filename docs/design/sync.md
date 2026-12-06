@@ -128,13 +128,22 @@ counter and the device id.
 
 ### When it runs
 
+Every place, on every device (`crates/core/src/sync.rs`):
+
+- Every minute while the app runs.
+- Right after a change here (a host saved, a secret kept) and on *Sync now*.
+- When the app comes back to the front: a phone's app from the background, the
+  desktop's window focused again. Not within 15 s of the last sync (by the wall
+  clock, which goes on while a phone sleeps), so clicking between windows does
+  not sync each time.
+
+A place that can tell of a change only wakes this sooner; without its word, the
+minute's sync still takes every change, so a push that is lost, blocked or gone
+costs a minute at most:
+
+- **iCloud** on Apple's devices: CloudKit's silent pushes (below).
 - **shellwing cloud and the self-hosted server** can push changes over a WebSocket
-  (`GET /api/sync/spaces/{id}/events`). The app does not listen to it yet: it syncs
-  as with other backends.
-- **Other backends:**
-  - Sync when the window gains focus.
-  - Sync every few minutes.
-  - Sync a few seconds after a local change (debounced).
+  (`GET /api/sync/spaces/{id}/events`). The app does not listen to it yet.
 
 ## Backends
 

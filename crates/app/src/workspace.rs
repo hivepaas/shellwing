@@ -6156,6 +6156,18 @@ impl Workspace {
         }
     }
 
+    /// Syncs when the window is focused again, unless it just did: what
+    /// other devices changed meanwhile shows at once, whether or not the
+    /// place could tell.
+    pub fn sync_on_focus(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        cx.observe_window_activation(window, |ws, window, _| {
+            if window.is_window_active() {
+                ws.sync.came_back();
+            }
+        })
+        .detach();
+    }
+
     /// Remembers the window's size and place for the next start: saved shortly
     /// after they change, and when the window closes.
     pub fn track_bounds(&mut self, window: &mut Window, cx: &mut Context<Self>) {

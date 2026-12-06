@@ -1072,6 +1072,13 @@ impl Shellwing {
         self.sync.worker.now();
     }
 
+    /// The app came back to the front: a sync, unless one just ran. What
+    /// other devices changed meanwhile shows at once, whether or not the
+    /// place could tell (a push, where it has them).
+    pub fn came_back(&self) {
+        self.sync.worker.came_back();
+    }
+
     /// Syncs now and waits for it, `seconds` at the longest (a push woke the
     /// app in the background, for a while). False when it took longer.
     pub fn sync_and_wait(&self, seconds: u32) -> bool {

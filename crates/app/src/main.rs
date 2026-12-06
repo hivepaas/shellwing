@@ -586,6 +586,7 @@ fn main() -> anyhow::Result<()> {
                 cx.activate(true);
                 ws.track_bounds(window, cx);
                 ws.track_appearance(window, cx);
+                ws.sync_on_focus(window, cx);
                 ws.guard_close(window, cx);
             });
             // One window: closing it quits, on macOS too, where apps otherwise stay

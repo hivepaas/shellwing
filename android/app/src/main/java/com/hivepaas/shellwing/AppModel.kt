@@ -101,6 +101,8 @@ class AppModel(private val app: ShellwingApp) {
 
     private fun cameBack() {
         for (s in sessions) s.resumed()
+        // What other devices changed meanwhile (unless it just synced).
+        core?.cameBack()
     }
 
     private fun watchNetwork() {
