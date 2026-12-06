@@ -201,6 +201,35 @@ pub struct Folder {
     download: fn(&Path) -> io::Result<()>,
     /// How long a read waits for that download.
     wait: Duration,
+    /// What it wrote and removed itself, which its events leave out.
+    own: std::sync::Arc<std::sync::Mutex<Own>>,
+}
+
+/// What a [`Folder`] wrote or removed itself: the system tells of it too,
+/// and it is no change ([`Folder::watch`]).
+#[derive(Default)]
+struct Own {
+    /// By name (`records/<id>.sw`): as written (its length and when it was
+    /// modified), or `None`, removed.
+    files: BTreeMap<PathBuf, Option<(u64, std::time::SystemTime)>>,
+    /// The folder (`<place>/shellwing`) was made here.
+    made_root: bool,
+}
+
+impl Own {
+    /// Whether `name` is as this device left it, `meta` what it is now.
+    fn left(&self, name: &Path, meta: Option<(u64, std::time::SystemTime)>) -> bool {
+        self.files.get(name) == Some(&meta)
+    }
+}
+
+/// A file's length and when it was modified, as [`Own`] keeps them.
+fn file_meta(path: &Path) -> io::Result<Option<(u64, std::time::SystemTime)>> {
+    match std::fs::metadata(path) {
+        Ok(m) => Ok(Some((m.len(), m.modified()?))),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(e),
+    }
 }
 
 /// How long a read waits for iCloud Drive to bring a file down; a longer
@@ -216,6 +245,7 @@ impl Folder {
             root: folder.join("shellwing"),
             download: download_from_icloud,
             wait: DOWNLOAD_WAIT,
+            own: Default::default(),
         }
     }
 
@@ -334,6 +364,7 @@ impl Backend for Folder {
     fn write(&self, name: &str, data: &[u8]) -> io::Result<()> {
         let path = self.root.join(name);
         let dir = path.parent().unwrap_or(&self.root);
+        let made_root = !self.root.exists();
         std::fs::create_dir_all(dir)?;
         // A temp file renamed into place, so a sync tool never copies half of one.
         let tmp = dir.join(format!(
@@ -342,7 +373,12 @@ impl Backend for Folder {
             std::process::id()
         ));
         std::fs::write(&tmp, data)?;
-        std::fs::rename(&tmp, &path)
+        std::fs::rename(&tmp, &path)?;
+        let meta = file_meta(&path)?;
+        let mut own = self.own.lock().map_err(|_| io::Error::other("poisoned"))?;
+        own.made_root |= made_root;
+        own.files.insert(PathBuf::from(name), meta);
+        Ok(())
     }
 
     /// The folder's own events (FSEvents, inotify, ReadDirectoryChangesW):
@@ -350,7 +386,7 @@ impl Backend for Folder {
     /// told at once, at no cost. Not on the phones.
     #[cfg(not(any(target_os = "ios", target_os = "android")))]
     fn watch(&self, changed: Changed) -> Option<Watching> {
-        folder_events::watch(&self.root, changed)
+        folder_events::watch(&self.root, self.own.clone(), changed)
     }
 
     fn remove(&self, name: &str) -> io::Result<()> {
@@ -362,6 +398,9 @@ impl Backend for Folder {
                 _ => {}
             }
         }
+        if let Ok(mut own) = self.own.lock() {
+            own.files.insert(PathBuf::from(name), None);
+        }
         Ok(())
     }
 }
@@ -369,27 +408,30 @@ impl Backend for Folder {
 /// A Folder place's changes, from the system ([`Folder::watch`]).
 #[cfg(not(any(target_os = "ios", target_os = "android")))]
 mod folder_events {
-    use std::path::{Path, PathBuf};
+    use std::path::Path;
     use std::sync::atomic::Ordering;
-    use std::sync::mpsc;
+    use std::sync::{Arc, Mutex, mpsc};
     use std::time::Duration;
 
     use notify::{RecursiveMode, Watcher};
 
-    use super::{Changed, Watching};
+    use super::{Changed, Own, Watching, file_meta};
 
     /// Events this close together are one change: a sync tool brings
     /// several files at once.
     const GATHER: Duration = Duration::from_millis(300);
+    /// The longest events are gathered before telling: a sync tool that
+    /// keeps writing does not hold the change off.
+    const GATHER_MOST: Duration = Duration::from_secs(2);
     /// How often the thread looks at whether it is still wanted, and
     /// whether the folder came or went.
     const POLL: Duration = Duration::from_secs(1);
 
     /// Tells `changed` of changes in `root` (`<place>/shellwing`) until
-    /// dropped. While `root` is not there yet, its parent is watched, not
-    /// what is under it (the place may be all of iCloud Drive), until it
-    /// comes.
-    pub(super) fn watch(root: &Path, changed: Changed) -> Option<Watching> {
+    /// dropped, but for what `own` says this device did itself. While
+    /// `root` is not there yet, its parent is watched, not what is under it
+    /// (the place may be all of iCloud Drive), until it comes.
+    pub(super) fn watch(root: &Path, own: Arc<Mutex<Own>>, changed: Changed) -> Option<Watching> {
         let (watching, stop) = Watching::new();
         let root = root.to_path_buf();
         std::thread::Builder::new()
@@ -400,11 +442,14 @@ mod folder_events {
                 while !stop.load(Ordering::Relaxed) {
                     // The folder as it is now: watched where it is.
                     let there = root.is_dir();
-                    if watched.as_ref().map(|(w, _)| *w) != Some(there) {
+                    let was = watched.as_ref().map(|(w, _)| *w);
+                    if was != Some(there) {
                         watched = start(&root, there, tx.clone()).map(|w| (there, w));
-                        if there && watched.is_some() {
-                            // Made, or made again, meanwhile: what is in it
-                            // came untold.
+                        // Made meanwhile by another device's sync tool: what
+                        // came in it before the watch went untold. Not at
+                        // the start: the worker has just synced.
+                        let theirs = !own.lock().is_ok_and(|o| o.made_root);
+                        if was == Some(false) && there && theirs {
                             changed();
                         }
                     }
@@ -414,10 +459,13 @@ mod folder_events {
                     // The system may name it by where a link leads (macOS's
                     // /var is /private/var).
                     let real = root.canonicalize().unwrap_or_else(|_| root.clone());
-                    let matters = |e: &notify::Event| matters(&root, e) || matters(&real, e);
+                    let matters = |e: &notify::Event| matters(&[&root, &real], &own, e);
                     let mut told = matters(&first);
                     // The rest of what came with it.
-                    while let Ok(more) = rx.recv_timeout(GATHER) {
+                    let until = std::time::Instant::now() + GATHER_MOST;
+                    while let Some(left) = until.checked_duration_since(std::time::Instant::now())
+                        && let Ok(more) = rx.recv_timeout(GATHER.min(left))
+                    {
                         told |= matters(&more);
                     }
                     if told && !stop.load(Ordering::Relaxed) {
@@ -449,24 +497,37 @@ mod folder_events {
         started.ok().map(|()| watcher)
     }
 
-    /// Whether `event` is a change to what syncs: a file in the folder that
-    /// is not hidden (half-written ones are, and iCloud's placeholders), not
-    /// merely read.
-    fn matters(root: &Path, event: &notify::Event) -> bool {
+    /// Whether `event` is a change to what syncs that this device did not
+    /// make: a file in the folder that is not hidden (half-written ones
+    /// are, and iCloud's placeholders), not merely read, and not as this
+    /// device wrote or removed it. A folder in it is none: its files are.
+    fn matters(roots: &[&Path], own: &Mutex<Own>, event: &notify::Event) -> bool {
         if event.kind.is_access() {
             return false;
         }
-        event.paths.iter().any(|p| synced(root, p))
-    }
-
-    fn synced(root: &Path, path: &PathBuf) -> bool {
-        let Ok(inside) = path.strip_prefix(root) else {
-            // The folder itself, made or gone, beside others in its parent.
-            return path == root;
+        let Ok(own) = own.lock() else {
+            return true;
         };
-        !inside
-            .components()
-            .any(|c| c.as_os_str().to_string_lossy().starts_with('.'))
+        event.paths.iter().any(|path| {
+            let Some(name) = roots.iter().find_map(|r| path.strip_prefix(r).ok()) else {
+                return false;
+            };
+            if name.as_os_str().is_empty() {
+                // The folder itself: made by another device's sync tool.
+                return !own.made_root && path.is_dir();
+            }
+            if name
+                .components()
+                .any(|c| c.as_os_str().to_string_lossy().starts_with('.'))
+                || path.is_dir()
+            {
+                return false;
+            }
+            match file_meta(path) {
+                Ok(meta) => !own.left(name, meta),
+                Err(_) => true,
+            }
+        })
     }
 }
 
@@ -1809,8 +1870,29 @@ mod tests {
                 counting.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
             }))
             .expect("a folder tells");
-        // The system's watch takes a moment to start.
-        std::thread::sleep(Duration::from_millis(500));
+        // The system's watch takes a while to start (FSEvents: most of a
+        // second), and what comes before is not told. Where the folder is
+        // there, another device's file until it is told; else a while.
+        let root = folder.root.clone();
+        if root.is_dir() {
+            let probe = Folder {
+                root: root.clone(),
+                ..Folder::new(Path::new("/"))
+            };
+            let end = Instant::now() + Duration::from_secs(10);
+            for n in 0.. {
+                if told.load(std::sync::atomic::Ordering::SeqCst) > 0 {
+                    break;
+                }
+                assert!(Instant::now() < end, "the folder's watch never started");
+                probe.write(&format!("probe/{n}"), b"p").expect("probe");
+                std::thread::sleep(Duration::from_millis(500));
+            }
+            std::thread::sleep(Duration::from_millis(800));
+            told.store(0, std::sync::atomic::Ordering::SeqCst);
+        } else {
+            std::thread::sleep(Duration::from_secs(2));
+        }
         (watching, told)
     }
 
@@ -1865,6 +1947,53 @@ mod tests {
         std::thread::sleep(Duration::from_millis(1500));
         tool.write("records/e.sw", b"after").expect("write");
         assert_eq!(told_after_a_while(&told), 2, "nothing once dropped");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    #[cfg(not(any(target_os = "ios", target_os = "android")))]
+    fn what_this_device_wrote_is_not_told_back_but_others_over_it_are() {
+        // Its own writes would wake a sync that finds nothing, each time.
+        let dir = temp("folder-own");
+        std::fs::create_dir_all(dir.join("shellwing")).expect("dir");
+        let here = Folder::new(&dir);
+        let (_watching, told) = counting(&here);
+        here.write("format.json", b"{}").expect("write");
+        here.write("records/a.sw", b"one").expect("write");
+        here.write("records/b.sw", b"two").expect("write");
+        here.remove("records/b.sw").expect("remove");
+        assert_eq!(told_after_a_while(&told), 0, "its own");
+
+        // Another device's write over one of them, and a removal.
+        let tool = Folder::new(&dir);
+        tool.write("records/a.sw", b"changed there").expect("write");
+        assert_eq!(told_reaches(&told, 1), 1, "theirs over its own");
+        tool.remove("records/a.sw").expect("remove");
+        assert_eq!(told_reaches(&told, 2), 2, "removed there");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    #[cfg(not(any(target_os = "ios", target_os = "android")))]
+    fn a_sync_tool_that_keeps_writing_is_told_all_the_same() {
+        let dir = temp("folder-busy-tool");
+        std::fs::create_dir_all(dir.join("shellwing")).expect("dir");
+        let here = Folder::new(&dir);
+        let (_watching, told) = counting(&here);
+        // A write every 100 ms for 4 s: never quiet for the 300 ms that
+        // ends a gathering, so told after its longest instead.
+        let tool = Folder::new(&dir);
+        let started = Instant::now();
+        let mut n = 0;
+        while started.elapsed() < Duration::from_secs(4) {
+            tool.write(&format!("records/{n}.sw"), b"x").expect("write");
+            n += 1;
+            std::thread::sleep(Duration::from_millis(100));
+        }
+        assert!(
+            told.load(std::sync::atomic::Ordering::SeqCst) >= 1,
+            "told while it kept writing"
+        );
         let _ = std::fs::remove_dir_all(&dir);
     }
 
