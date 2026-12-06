@@ -13,7 +13,6 @@
 
 pub mod apply;
 pub mod download;
-pub mod envelope;
 pub mod install;
 pub mod manifest;
 pub mod platform;
@@ -21,9 +20,11 @@ pub mod version;
 
 use std::time::Duration;
 
-pub use envelope::{PublicKeys, SignatureError};
 pub use install::{Install, PackageTool, install_of};
 pub use manifest::{Manifest, ManifestError};
+/// The list is a signed envelope, as license keys are.
+pub use shellwing_signed as envelope;
+pub use shellwing_signed::{PublicKeys, SignatureError};
 pub use version::{Channel, Version};
 
 /// What the list is signed for: a signature made with the keys for another
@@ -135,7 +136,7 @@ pub enum CheckError {
     /// No list is published yet (before the first release): nothing to offer.
     #[error("no release is published yet")]
     NoList,
-    #[error(transparent)]
+    #[error("the list of releases: {0}")]
     Signature(#[from] SignatureError),
     #[error(transparent)]
     Manifest(#[from] ManifestError),
@@ -262,6 +263,13 @@ pub async fn fetch(url: &str) -> Result<Vec<u8>, CheckError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The real ones: a build without them would never tell of an update.
+    #[test]
+    fn the_keys_built_in_read() {
+        assert!(has_keys());
+        assert!(trusted_keys().is_ok());
+    }
 
     /// The repository's signed list (published on the `release` branch,
     /// docs/releasing.md) opens with the keys built into the app, under its

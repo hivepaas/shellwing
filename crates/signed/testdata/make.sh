@@ -1,9 +1,9 @@
 #!/bin/bash
-# Makes the test data of crates/update with the signing tool itself: a key of
+# Makes the test data of crates/signed with the signing tool itself: a key of
 # each algorithm (test keys, thrown away: no release is signed with them), and
 # release.json signed with them, as scripts/release_sign.sh signs a release.
 #
-#   crates/update/testdata/make.sh
+#   crates/signed/testdata/make.sh
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 tool="$here/../../../tools/releasesign"

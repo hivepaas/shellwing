@@ -2,9 +2,9 @@
 //! signed list is offered, a skipped one is not offered again, a list whose
 //! signature does not hold is refused, and no list yet is "up to date".
 //!
-//! The list is crates/update's test data: signed with test keys (thrown
+//! The list is crates/signed's test data: signed with test keys (thrown
 //! away), offering v99.0.0 on the stable channel, with a `.deb` and an `.rpm`
-//! for x86_64 (crates/update/testdata/make.sh).
+//! for x86_64 (crates/signed/testdata/make.sh).
 
 use shellwing_update::{Install, PackageTool, Version};
 
@@ -12,15 +12,15 @@ use super::server::http_file;
 use super::{Ui, scenario};
 use crate::settings_view::Page;
 
-const SIGNED: &str = include_str!("../../../update/testdata/release.signed.json");
+const SIGNED: &str = include_str!("../../../signed/testdata/release.signed.json");
 const KEYS: [(&str, &str); 2] = [
     (
         "test-ed",
-        include_str!("../../../update/testdata/test-ed.pub.pem"),
+        include_str!("../../../signed/testdata/test-ed.pub.pem"),
     ),
     (
         "test-ml",
-        include_str!("../../../update/testdata/test-ml.pub.pem"),
+        include_str!("../../../signed/testdata/test-ml.pub.pem"),
     ),
 ];
 

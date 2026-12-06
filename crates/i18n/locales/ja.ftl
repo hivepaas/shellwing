@@ -5272,6 +5272,9 @@ tad4e4b8f = 踏み台
 # Test
 t2ffcbe05 = テスト
 
+# This is not a valid shellwing license key.
+tb120175c = 有効な shellwing のライセンスキーではありません。
+
 # this device syncs with no shellwing server: connect one in Settings › Sync
 t10561845 = このデバイスは shellwing サーバーと同期していません。設定 › 同期 で接続してください
 

@@ -5272,6 +5272,9 @@ tad4e4b8f = 배스천
 # Test
 t2ffcbe05 = 테스트
 
+# This is not a valid shellwing license key.
+tb120175c = 유효한 shellwing 라이선스 키가 아닙니다.
+
 # this device syncs with no shellwing server: connect one in Settings › Sync
 t10561845 = 이 기기는 shellwing 서버와 동기화하지 않음: 설정 › 동기화에서 연결하세요
 

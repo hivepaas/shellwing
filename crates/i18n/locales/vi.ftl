@@ -5272,6 +5272,9 @@ tad4e4b8f = Bastion
 # Test
 t2ffcbe05 = Thử nghiệm
 
+# This is not a valid shellwing license key.
+tb120175c = Đây không phải là khoá giấy phép shellwing hợp lệ.
+
 # this device syncs with no shellwing server: connect one in Settings › Sync
 t10561845 = thiết bị này không đồng bộ với máy chủ shellwing nào: hãy kết nối một máy chủ trong Cài đặt › Đồng bộ
 

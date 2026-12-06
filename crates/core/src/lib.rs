@@ -13,6 +13,7 @@ pub mod envs;
 pub mod host_icons;
 pub mod images;
 pub mod library;
+pub mod license;
 pub mod local;
 pub mod logs;
 pub mod placing;
