@@ -29,6 +29,26 @@ const FORMAT: &str = "format.json";
 const RECORDS: &str = "records";
 const RECOVERY_AAD: &[u8] = b"shellwing space key wrapped by the recovery key v1";
 
+/// What a place calls when it changed ([`Backend::watch`]).
+pub type Changed = std::sync::Arc<dyn Fn() + Send + Sync>;
+
+/// A place being watched: dropped, the watching stops.
+pub struct Watching(std::sync::Arc<std::sync::atomic::AtomicBool>);
+
+impl Watching {
+    /// What the watcher looks at to know it is still wanted.
+    pub fn new() -> (Watching, std::sync::Arc<std::sync::atomic::AtomicBool>) {
+        let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        (Watching(stop.clone()), stop)
+    }
+}
+
+impl Drop for Watching {
+    fn drop(&mut self) {
+        self.0.store(true, std::sync::atomic::Ordering::Relaxed);
+    }
+}
+
 /// Where synced files live. Names are relative: `format.json`,
 /// `records/<file>`, `pairing/<file>`.
 pub trait Backend: Send + Sync {
@@ -70,6 +90,14 @@ pub trait Backend: Send + Sync {
     /// do it again.
     fn publish(&self) -> io::Result<bool> {
         Ok(true)
+    }
+    /// Starts telling `changed` when the place changes, where it can tell
+    /// (a server's WebSocket, Dropbox's longpoll): only so that a sync comes
+    /// sooner, as the minute's sync takes every change all the same. Keeps
+    /// at it, connecting again when it can, until what it gives is dropped.
+    /// `None` (the default): the place cannot tell.
+    fn watch(&self, _changed: Changed) -> Option<Watching> {
+        None
     }
     /// Whether people publish their identity here (a shellwing server): a
     /// vault syncing here makes one, for collections.

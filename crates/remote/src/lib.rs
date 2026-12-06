@@ -524,6 +524,52 @@ impl Remote {
 /// How long a request may take.
 const TIMEOUT: Duration = Duration::from_secs(30);
 
+/// How long a watcher ([`shellwing_vault::Backend::watch`]) waits to connect
+/// again at first; twice as long after each failure, up to
+/// [`WATCH_WAIT_MOST`].
+#[cfg(not(test))]
+const WATCH_WAIT: Duration = Duration::from_secs(5);
+#[cfg(test)]
+const WATCH_WAIT: Duration = Duration::from_millis(200);
+const WATCH_WAIT_MOST: Duration = Duration::from_secs(5 * 60);
+/// A connection that lasted this long went well: the next wait is short again.
+const WATCH_HEALTHY: Duration = Duration::from_secs(60);
+/// How often a watcher looks at whether it is still wanted.
+const WATCH_POLL: Duration = Duration::from_secs(1);
+
+/// Keeps `listen` going until `stop`: listening for a place's changes until
+/// the connection ends, then again after a wait that grows while it fails.
+/// `listen(catch_up, connected)`: `catch_up`, it was connected before, so
+/// what was told meanwhile was missed and a sync is due once connected
+/// again; it sets `connected` once it is.
+fn keep_watching(
+    stop: &std::sync::atomic::AtomicBool,
+    mut listen: impl FnMut(bool, &mut bool) -> std::io::Result<()>,
+) {
+    use std::sync::atomic::Ordering;
+    let mut wait = WATCH_WAIT;
+    let mut connected_before = false;
+    while !stop.load(Ordering::Relaxed) {
+        let began = std::time::Instant::now();
+        let mut connected = false;
+        let _ = listen(connected_before, &mut connected);
+        connected_before |= connected;
+        if began.elapsed() >= WATCH_HEALTHY {
+            wait = WATCH_WAIT;
+        }
+        let until = std::time::Instant::now() + wait;
+        while std::time::Instant::now() < until {
+            if stop.load(Ordering::Relaxed) {
+                return;
+            }
+            std::thread::sleep(
+                WATCH_POLL.min(until.saturating_duration_since(std::time::Instant::now())),
+            );
+        }
+        wait = (wait * 2).min(WATCH_WAIT_MOST);
+    }
+}
+
 /// How many requests a sync makes at once to a store over the network
 /// ([`Backend::parallel`]): each takes long (OneDrive's about 2 s, measured
 /// in docs/design/sync.md), and eight at once went three times as fast

@@ -14,6 +14,11 @@
 //! only for what changed since the last one, and costs one small request. It
 //! decides conditional writes itself, on every store it may be using.
 //!
+//! **Changes told at once.** The server tells of each change to a space over
+//! a WebSocket ([`Backend::watch`]): a sync then comes within a second, where
+//! the minute's would have. Connected again when it drops, after a while
+//! that grows; the minute's sync goes on regardless.
+//!
 //! **Certificates.** The person's organizations there sign a public key for
 //! the accounts their admins granted ([`Server::certificate`]); the key's
 //! private half stays here.
@@ -30,9 +35,9 @@ use base64::engine::general_purpose::{STANDARD as B64, URL_SAFE_NO_PAD};
 use reqwest::{Client, Method, RequestBuilder, Response, StatusCode};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
-use shellwing_vault::Backend;
+use shellwing_vault::{Backend, Watching};
 
-use crate::{TIMEOUT, bare, kept_read, poisoned, quoted, short};
+use crate::{TIMEOUT, WATCH_POLL, bare, kept_read, poisoned, quoted, short};
 
 /// Where a phone's browser sheet (iOS) or tab (Android) comes back to, with
 /// the code: the app's own scheme, which the server takes besides a loopback
@@ -839,6 +844,102 @@ impl Server {
         attempt(self.access()?)
     }
 
+    /// Connects to the space's events and calls `changed` at each, until
+    /// `stop` or the connection ends. `catch_up`: connected before, so what
+    /// was told meanwhile was missed: `changed` once connected.
+    fn listen(
+        &self,
+        changed: &shellwing_vault::Changed,
+        stop: &AtomicBool,
+        catch_up: bool,
+        connected: &mut bool,
+    ) -> io::Result<()> {
+        use futures_util::StreamExt;
+        use tokio_tungstenite::tungstenite::{
+            Message, handshake::derive_accept_key, protocol::Role,
+        };
+
+        let url = format!("{}/api/sync/spaces/{}/events", self.base, self.space()?);
+        // A client of its own: one that gives up on a request after a while
+        // would end the connection, which stays open for an hour.
+        let client = {
+            let _in = self.runtime.enter();
+            Client::builder()
+                .connect_timeout(TIMEOUT)
+                .http1_only()
+                .build()
+                .map_err(|e| io::Error::other(short(&e.to_string())))?
+        };
+        let mut answer = None;
+        // A 401 may be a token the server stopped taking: another, once.
+        for _ in 0..2 {
+            let mut nonce = [0u8; 16];
+            getrandom::fill(&mut nonce).map_err(|e| io::Error::other(e.to_string()))?;
+            let key = B64.encode(nonce);
+            let request = client
+                .get(&url)
+                .bearer_auth(self.access()?)
+                .header(reqwest::header::CONNECTION, "Upgrade")
+                .header(reqwest::header::UPGRADE, "websocket")
+                .header("Sec-WebSocket-Version", "13")
+                .header("Sec-WebSocket-Key", &key);
+            let got = self.send(request)?;
+            if got.status() == StatusCode::UNAUTHORIZED {
+                self.state()?.access = None;
+                continue;
+            }
+            if got.status() != StatusCode::SWITCHING_PROTOCOLS {
+                return Err(refused(&self.runtime, got));
+            }
+            let accept = got
+                .headers()
+                .get("Sec-WebSocket-Accept")
+                .and_then(|v| v.to_str().ok())
+                .unwrap_or_default();
+            if accept != derive_accept_key(key.as_bytes()) {
+                return Err(io::Error::other(
+                    "the server's events did not answer as a WebSocket",
+                ));
+            }
+            answer = Some(got);
+            break;
+        }
+        let answer = answer.ok_or_else(|| {
+            io::Error::new(
+                io::ErrorKind::PermissionDenied,
+                "the server refused this device's token",
+            )
+        })?;
+        self.runtime.block_on(async move {
+            let upgraded = answer
+                .upgrade()
+                .await
+                .map_err(|e| io::Error::other(short(&e.to_string())))?;
+            let mut events =
+                tokio_tungstenite::WebSocketStream::from_raw_socket(upgraded, Role::Client, None)
+                    .await;
+            *connected = true;
+            if catch_up {
+                changed();
+            }
+            loop {
+                if stop.load(Ordering::Relaxed) {
+                    let _ = events.close(None).await;
+                    return Ok(());
+                }
+                match tokio::time::timeout(WATCH_POLL, events.next()).await {
+                    Err(_) => {}
+                    Ok(None) => return Ok(()),
+                    Ok(Some(Err(e))) => return Err(io::Error::other(short(&e.to_string()))),
+                    // `{"revision": "…"}`: the space moved on.
+                    Ok(Some(Ok(Message::Text(_)))) => changed(),
+                    // Pings are answered by the stream itself.
+                    Ok(Some(Ok(_))) => {}
+                }
+            }
+        })
+    }
+
     /// The space this vault syncs in: the person's own.
     fn space(&self) -> io::Result<String> {
         if let Some(space) = &self.state()?.space {
@@ -1180,6 +1281,23 @@ impl Backend for Server {
         crate::AT_ONCE
     }
 
+    /// The space's events, on a thread of their own with a connection of
+    /// their own: what syncs is not held up by them.
+    fn watch(&self, changed: shellwing_vault::Changed) -> Option<Watching> {
+        let (watching, stop) = Watching::new();
+        let (base, refresh_token) = (self.base.clone(), self.refresh_token.clone());
+        std::thread::Builder::new()
+            .name("shellwing-server-events".into())
+            .spawn(move || {
+                crate::keep_watching(&stop, |catch_up, connected| {
+                    Server::open(&base, &refresh_token)?
+                        .listen(&changed, &stop, catch_up, connected)
+                })
+            })
+            .ok()?;
+        Some(watching)
+    }
+
     fn takes_identity(&self) -> bool {
         true
     }
@@ -1341,6 +1459,20 @@ mod tests {
         identity: Option<serde_json::Value>,
         /// The last code exchanged, as sent.
         exchanged: Option<serde_json::Value>,
+        /// Those listening to the space's events.
+        events: Vec<tokio_tungstenite::tungstenite::WebSocket<TcpStream>>,
+    }
+
+    impl Fake {
+        /// Tells those listening that the space reached `revision`, as the
+        /// server does; those gone are let go.
+        fn tell(&mut self, revision: i64) {
+            let text = serde_json::json!({ "revision": revision.to_string() }).to_string();
+            self.events.retain_mut(|ws| {
+                ws.send(tokio_tungstenite::tungstenite::Message::text(text.clone()))
+                    .is_ok()
+            });
+        }
     }
 
     struct Http {
@@ -1439,6 +1571,29 @@ mod tests {
         if request.headers.get("authorization") != Some(&bearer) {
             return reply(stream, 401, &[], &json_error("ERR_SESSION_JWT_INVALID"));
         }
+        if request.method == "GET" && path == "/api/sync/spaces/s1/events" {
+            use tokio_tungstenite::tungstenite::{
+                WebSocket, handshake::derive_accept_key, protocol::Role,
+            };
+            let key = request
+                .headers
+                .get("sec-websocket-key")
+                .cloned()
+                .unwrap_or_default();
+            if request.headers.get("upgrade").map(String::as_str) != Some("websocket") {
+                return reply(stream, 400, &[], b"");
+            }
+            let _ = write!(
+                stream,
+                "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: {}\r\n\r\n",
+                derive_accept_key(key.as_bytes())
+            );
+            if let Ok(kept) = stream.try_clone() {
+                f.events
+                    .push(WebSocket::from_raw_socket(kept, Role::Server, None));
+            }
+            return;
+        }
         if request.method == "PUT" && path == "/api/users/current/identity" {
             f.identity = serde_json::from_slice(&request.body).ok();
             return reply(stream, 200, &[], b"{}");
@@ -1520,6 +1675,7 @@ mod tests {
                 let revision = f.log.last().map(|e| e.0).unwrap_or(0) + 1;
                 f.log.push((revision, name.clone(), false));
                 f.files.insert(name, (tag.clone(), request.body));
+                f.tell(revision);
                 reply(stream, 200, &[("ETag", quoted(&tag))], b"{}")
             }
             "DELETE" => {
@@ -1527,6 +1683,7 @@ mod tests {
                     let revision = f.log.last().map(|e| e.0).unwrap_or(0) + 1;
                     f.log.push((revision, name.clone(), true));
                     f.files.remove(&name);
+                    f.tell(revision);
                 }
                 reply(stream, 200, &[], b"{}")
             }
@@ -1858,6 +2015,72 @@ mod tests {
                 .iter()
                 .any(|r| r == "POST /api/devices/token")
         );
+    }
+
+    /// Waits up to 5 s for `done`.
+    fn soon(what: &str, done: impl Fn() -> bool) {
+        let end = Instant::now() + Duration::from_secs(5);
+        while !done() {
+            assert!(Instant::now() < end, "{what}");
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    }
+
+    #[test]
+    fn the_server_tells_of_changes_and_listening_goes_on_until_dropped() {
+        let (address, fake) = fake();
+        let reader = Server::open(&address, "r").expect("open");
+        let heard = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let counting = heard.clone();
+        let watching = reader
+            .watch(Arc::new(move || {
+                counting.fetch_add(1, Ordering::Relaxed);
+            }))
+            .expect("a server can tell");
+        let listening = |n: usize| fake.lock().expect("fake").events.len() == n;
+        soon("listening", || listening(1));
+        assert_eq!(heard.load(Ordering::Relaxed), 0, "nothing yet");
+
+        // Another device writes: told at once.
+        let writer = Server::open(&address, "w").expect("open");
+        writer.write("records/a.sw", b"one").expect("write");
+        soon("told of a write", || heard.load(Ordering::Relaxed) == 1);
+        writer.remove("records/a.sw").expect("remove");
+        soon("told of a removal", || heard.load(Ordering::Relaxed) == 2);
+
+        // The connection drops, and the token with it (the server lost its
+        // cache): connected again with another, and told to catch up, as
+        // what changed meanwhile went untold.
+        {
+            let mut f = fake.lock().expect("fake");
+            f.events.clear();
+            f.valid_token = "stopped".into();
+        }
+        soon("connected again", || listening(1));
+        soon("caught up", || heard.load(Ordering::Relaxed) == 3);
+
+        // Dropped: it stops listening, and does not connect again.
+        let connects = || {
+            fake.lock()
+                .expect("fake")
+                .requests
+                .iter()
+                .filter(|r| r.as_str() == "GET /api/sync/spaces/s1/events")
+                .count()
+        };
+        let before = connects();
+        drop(watching);
+        std::thread::sleep(WATCH_POLL + Duration::from_millis(500));
+        writer.write("records/b.sw", b"two").expect("write");
+        writer.write("records/c.sw", b"three").expect("write");
+        std::thread::sleep(crate::WATCH_WAIT * 3);
+        assert_eq!(
+            heard.load(Ordering::Relaxed),
+            3,
+            "nothing after being dropped"
+        );
+        assert_eq!(connects(), before, "not connected again");
+        assert!(listening(0), "the server noticed it gone");
     }
 
     #[test]

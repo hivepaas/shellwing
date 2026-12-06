@@ -142,8 +142,16 @@ minute's sync still takes every change, so a push that is lost, blocked or gone
 costs a minute at most:
 
 - **iCloud** on Apple's devices: CloudKit's silent pushes (below).
-- **shellwing cloud and the self-hosted server** can push changes over a WebSocket
-  (`GET /api/sync/spaces/{id}/events`). The app does not listen to it yet.
+- **shellwing cloud and the self-hosted server** push changes over a WebSocket
+  (`GET /api/sync/spaces/{id}/events`, `Backend::watch`). The app listens to its
+  own space while it syncs there, on a thread and a connection of their own,
+  and syncs at each message (measured: told 66 ms after another device's write,
+  against a local server). The connection is made again when it drops (the
+  server ends it hourly), after 5 s, twice as long after each failure, up to
+  5 min; once connected again a sync catches up on what went untold. A
+  collection's space is not listened to yet: the minute's sync takes it. The
+  device's own writes come back as messages too, each a sync that finds
+  nothing new: one small request.
 
 ## Backends
 

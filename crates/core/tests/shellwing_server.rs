@@ -725,3 +725,49 @@ fn a_phone_signs_in_through_the_apps_scheme() {
     .expect("the phone's place");
     assert!(after.read("format.json").is_err());
 }
+
+#[test]
+fn a_device_is_told_at_once_when_another_writes() {
+    let Some(s) = settings() else {
+        eprintln!("skipped: SHELLWING_TEST_SERVER, _USER and _PASSWORD are not set");
+        return;
+    };
+    let _one = SERVER.lock().unwrap_or_else(|e| e.into_inner());
+    let browser = Browser::sign_in(&s);
+    let (token_a, token_b) = (
+        browser.connect("e2e watch a"),
+        browser.connect("e2e watch b"),
+    );
+    let place = |token: &str| {
+        Place::Server {
+            url: s.address.clone(),
+            refresh_token: token.to_string(),
+        }
+        .open()
+        .expect("place")
+    };
+    let (a, b) = (place(&token_a), place(&token_b));
+    let heard = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let counting = heard.clone();
+    let watching = a
+        .watch(std::sync::Arc::new(move || {
+            counting.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        }))
+        .expect("a server tells");
+    // Connected: give it a moment, then B writes.
+    std::thread::sleep(std::time::Duration::from_secs(2));
+    let started = std::time::Instant::now();
+    b.write("attachments/e2e-watch", b"told").expect("write");
+    while heard.load(std::sync::atomic::Ordering::Relaxed) == 0 {
+        assert!(
+            started.elapsed() < std::time::Duration::from_secs(5),
+            "A was not told of B's write"
+        );
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    eprintln!("told in {:?}", started.elapsed());
+    drop(watching);
+    b.remove("attachments/e2e-watch").expect("remove");
+    server::sign_out(&s.address, &token_a).expect("sign out");
+    server::sign_out(&s.address, &token_b).expect("sign out");
+}

@@ -47,7 +47,7 @@ pub use keychain::{KeyStore, MemoryKeys};
 pub use pairing::{Answerer, Ask, AskState, Request};
 pub use presence::{MemoryPresence, Presence};
 pub use recovery::RecoveryKey;
-pub use sync::{Backend, Folder, FolderState, SyncReport, transact};
+pub use sync::{Backend, Changed, Folder, FolderState, SyncReport, Watching, transact};
 
 const KEY_LEN: usize = 32;
 const SPACE: &str = "personal";
