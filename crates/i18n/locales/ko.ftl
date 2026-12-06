@@ -4849,6 +4849,9 @@ t09c44b27 = 삭제하고 다시 시작
 # Delete the vault at {place}?
 tf1213c1e = { $place }의 보관함을 삭제할까요?
 
+# Starting over…
+t977f653f = 처음부터 다시 시작하는 중…
+
 # Cannot sync: {e}
 td3aecb42 = 동기화할 수 없습니다: { $e }
 
@@ -4920,6 +4923,9 @@ t8df04abb = 이 저장소는 누구나 읽을 수 있습니다
 
 # Not connected: anyone can read this repository.
 t649a5b7d = 연결되지 않음: 이 저장소는 누구나 읽을 수 있습니다.
+
+# Connecting…
+t4d2cf951 = 연결하는 중…
 
 # The vault: {why}.
 t775cecf8 = 보관함: { $why }.

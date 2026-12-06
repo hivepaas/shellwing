@@ -7,11 +7,12 @@
 //! nothing says it. Settings › Sync then opens with [`intro`], and the cloud
 //! of a vault that does not sync opens Settings › Sync.
 
-use std::time::SystemTime;
+use std::time::{Duration, Instant, SystemTime};
 
 use gpui::{
-    Context, EventEmitter, FocusHandle, Focusable, FontWeight, KeyDownEvent, MouseButton, Render,
-    Window, div, prelude::*, px, rgb, svg,
+    Animation, AnimationExt, Context, EventEmitter, FocusHandle, Focusable, FontWeight,
+    KeyDownEvent, MouseButton, Render, Transformation, Window, div, percentage, prelude::*, px,
+    rgb, svg,
 };
 
 use shellwing_i18n::{tr, tr_n};
@@ -107,6 +108,100 @@ pub struct SyncSnap {
     pub place: Option<String>,
     /// What travels; None while the vault is not open.
     pub counts: Option<Counts>,
+    /// What is being done with the place, while it is shown ([`Busy`]).
+    pub busy: Option<String>,
+}
+
+/// How long work with the place (a sync, or connecting, joining, starting
+/// over) goes before it is said: a short one is not, so the rounds every
+/// minute and between do not flicker.
+pub const BUSY_SHOWN_AFTER: Duration = Duration::from_secs(1);
+/// Once said, it stays at least this long, rather than blink.
+pub const BUSY_HELD_FOR: Duration = Duration::from_millis(800);
+
+/// Whether the work with the place is shown: after [`BUSY_SHOWN_AFTER`],
+/// then for at least [`BUSY_HELD_FOR`]. Signed in to a place that holds a
+/// vault already, a person otherwise saw nothing while it was read.
+#[derive(Clone, Debug, Default)]
+pub struct Busy {
+    since: Option<Instant>,
+    held_until: Option<Instant>,
+}
+
+impl Busy {
+    /// Follows whether work goes on at `now`; gives how long until what is
+    /// shown may change, to look again then.
+    pub fn set(&mut self, busy: bool, now: Instant) -> Option<Duration> {
+        match (busy, self.since) {
+            (true, None) => {
+                self.since = Some(now);
+                Some(BUSY_SHOWN_AFTER)
+            }
+            (false, Some(since)) => {
+                self.since = None;
+                let shown_at = since + BUSY_SHOWN_AFTER;
+                if now < shown_at {
+                    return None;
+                }
+                let until = shown_at + BUSY_HELD_FOR;
+                if until <= now {
+                    return None;
+                }
+                self.held_until = Some(self.held_until.map_or(until, |h| h.max(until)));
+                Some(until - now)
+            }
+            _ => None,
+        }
+    }
+
+    /// Work a person just asked for (Sync now, on the page that shows it):
+    /// shown at once rather than after [`BUSY_SHOWN_AFTER`], and held as
+    /// any shown work is.
+    pub fn show_now(&mut self, now: Instant) {
+        self.since = Some(now.checked_sub(BUSY_SHOWN_AFTER).unwrap_or(now));
+    }
+
+    /// Whether it is shown at `now`.
+    pub fn shown(&self, now: Instant) -> bool {
+        self.since
+            .is_some_and(|s| now.saturating_duration_since(s) >= BUSY_SHOWN_AFTER)
+            || self.held_until.is_some_and(|h| now < h)
+    }
+}
+
+/// What is being done with the place, by Settings › Sync's title and the
+/// panel's (`id` tells which): the accent, and an arrow that turns (still
+/// where motion is reduced).
+pub fn busy_badge(id: &'static str, what: &str) -> gpui::Stateful<gpui::Div> {
+    let c = colors();
+    div()
+        .id(id)
+        .debug_selector(move || id.into())
+        .flex_shrink_0()
+        .h(px(22.))
+        .px(px(9.))
+        .flex()
+        .items_center()
+        .gap(px(6.))
+        .rounded(px(11.))
+        .bg(rgb(c.accent))
+        .text_color(rgb(c.on_accent))
+        .text_size(ui(11.5))
+        .font_weight(FontWeight::MEDIUM)
+        .child(
+            svg()
+                .path("icons/refresh.svg")
+                .size(px(12.))
+                .text_color(rgb(c.on_accent))
+                .with_animation(
+                    "sync-busy-turn",
+                    Animation::new(Duration::from_millis(1200)).repeat(),
+                    |icon, delta| {
+                        icon.with_transformation(Transformation::rotate(percentage(delta)))
+                    },
+                ),
+        )
+        .child(what.to_string())
 }
 
 /// What the panel asks the workspace to do.
@@ -231,7 +326,12 @@ impl SyncPanel {
                     .flex_col()
                     .gap(px(12.))
                     .p(px(18.))
-                    .child(header(s.color(), &tr!("SYNC")))
+                    .child(
+                        header(s.color(), &tr!("SYNC"))
+                            .when_some(self.snap.busy.clone(), |d, what| {
+                                d.child(busy_badge("sync-panel-busy", &what))
+                            }),
+                    )
                     .child(card)
                     .when_some(self.snap.counts, |d, n| {
                         d.child(
@@ -714,6 +814,70 @@ impl Render for SyncPanel {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn short_work_is_not_shown() {
+        let t0 = Instant::now();
+        let mut b = Busy::default();
+        assert_eq!(
+            b.set(true, t0),
+            Some(BUSY_SHOWN_AFTER),
+            "looks again when it would show"
+        );
+        assert!(!b.shown(t0 + Duration::from_millis(500)));
+        assert_eq!(b.set(false, t0 + Duration::from_millis(500)), None);
+        assert!(!b.shown(t0 + BUSY_SHOWN_AFTER), "ended before it was due");
+    }
+
+    #[test]
+    fn long_work_is_shown_then_held() {
+        let t0 = Instant::now();
+        let mut b = Busy::default();
+        b.set(true, t0);
+        assert!(!b.shown(t0 + Duration::from_millis(999)));
+        assert!(b.shown(t0 + BUSY_SHOWN_AFTER));
+        // Ended just after it showed: held, and looked at again then.
+        let end = t0 + BUSY_SHOWN_AFTER + Duration::from_millis(100);
+        assert_eq!(b.set(false, end), Some(Duration::from_millis(700)));
+        assert!(b.shown(end + Duration::from_millis(699)));
+        assert!(!b.shown(end + Duration::from_millis(700)));
+        // Ended long after: gone at once.
+        let mut b = Busy::default();
+        b.set(true, t0);
+        let end = t0 + Duration::from_secs(5);
+        assert_eq!(b.set(false, end), None);
+        assert!(!b.shown(end));
+    }
+
+    #[test]
+    fn asked_for_is_shown_at_once_and_held() {
+        let t0 = Instant::now() + Duration::from_secs(10);
+        let mut b = Busy::default();
+        b.show_now(t0);
+        assert!(b.shown(t0));
+        assert_eq!(b.set(true, t0), None, "already following");
+        // A round done at once: still seen a moment.
+        let end = t0 + Duration::from_millis(100);
+        assert_eq!(b.set(false, end), Some(Duration::from_millis(700)));
+        assert!(b.shown(end + Duration::from_millis(600)));
+        assert!(!b.shown(t0 + BUSY_HELD_FOR));
+    }
+
+    #[test]
+    fn work_again_while_held_stays_shown() {
+        let t0 = Instant::now();
+        let mut b = Busy::default();
+        b.set(true, t0);
+        b.set(false, t0 + BUSY_SHOWN_AFTER);
+        let again = t0 + BUSY_SHOWN_AFTER + Duration::from_millis(300);
+        assert_eq!(b.set(true, again), Some(BUSY_SHOWN_AFTER));
+        assert!(b.shown(again), "still held");
+        assert!(
+            b.shown(again + BUSY_SHOWN_AFTER),
+            "and shown for the new work"
+        );
+        assert_eq!(b.set(true, again), None, "already following");
+    }
 
     #[test]
     fn a_sync_is_said_in_words_of_how_long_ago() {

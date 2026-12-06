@@ -1127,6 +1127,42 @@ fn server_kind() -> String {
     )
 }
 
+scenario!(
+    /// Work with the place that takes a while (here, connecting) is said by
+    /// Settings › Sync's title and on the cloud, which breathes; a short one
+    /// is not, so the rounds every minute do not flicker.
+    work_with_the_place_is_said_once_it_takes_a_while,
+    |ui: &mut Ui| {
+        ui.open();
+        ui.wait_until("the vault to open", |ui| ui.vault().is_some());
+        sync_page(ui);
+        let busy = |ui: &mut Ui| ui.find("sync-busy").is_some() && ui.find("sync-cloud-busy").is_some();
+
+        // A short one: never said.
+        ui.ws(|ws, _, cx| ws.place_work_for_tests(Some("Connecting…".into()), cx));
+        ui.advance(std::time::Duration::from_millis(400));
+        ui.ws(|ws, _, cx| ws.place_work_for_tests(None, cx));
+        ui.advance(std::time::Duration::from_millis(1500));
+        assert!(ui.find("sync-busy").is_none(), "a short one is not said");
+        assert!(ui.find("sync-cloud-busy").is_none());
+
+        // A long one: said after a second, with what it does.
+        ui.ws(|ws, _, cx| ws.place_work_for_tests(Some("Connecting…".into()), cx));
+        ui.advance(std::time::Duration::from_millis(500));
+        assert!(ui.find("sync-busy").is_none(), "not yet");
+        ui.advance(std::time::Duration::from_millis(700));
+        assert!(busy(ui), "said once it took a second");
+        assert_eq!(ui.ws(|ws, _, _| ws.busy_shown()).as_deref(), Some("Connecting…"));
+
+        // Done: it stays a moment, then goes.
+        ui.ws(|ws, _, cx| ws.place_work_for_tests(None, cx));
+        assert!(busy(ui), "held a moment");
+        ui.advance(std::time::Duration::from_millis(1200));
+        assert!(ui.find("sync-busy").is_none(), "gone once done");
+        assert!(ui.find("sync-cloud-busy").is_none());
+    }
+);
+
 /// Settings › Sync, shown.
 fn sync_page(ui: &mut Ui) {
     ui.palette("Settings");
@@ -1326,6 +1362,49 @@ scenario!(
         let config = std::fs::read_to_string(ui.config_dir().join("config.toml"))
             .unwrap_or_default();
         assert!(!config.contains("[sync]"), "{config}");
+    }
+);
+
+scenario!(
+    /// Sync now on Settings › Sync: said by the page's title at once, where
+    /// the person looks, not in a notice in its corner; once the round is
+    /// done it goes.
+    sync_now_on_settings_is_said_by_the_title,
+    |ui| {
+        ui.open();
+        let (_shared, _key) = sync_with_a_new_folder(ui);
+        ui.wait_until("the first sync", |ui| {
+            ui.ws(|ws, _, _| ws.last_synced_for_tests().is_some())
+        });
+        sync_page(ui);
+        ui.wait_until("the connected page", |ui| ui.find("sync-now").is_some());
+        ui.click("sync-now");
+        assert!(ui.find("sync-busy").is_some(), "by the title, at once");
+        assert_eq!(ui.ws(|ws, _, _| ws.busy_shown()).as_deref(), Some("Syncing…"));
+        assert_ne!(ui.notice().as_deref(), Some("Syncing…"), "no notice in the corner");
+        ui.advance(std::time::Duration::from_secs(2));
+        assert!(ui.find("sync-busy").is_none(), "gone once the round is done");
+    }
+);
+
+scenario!(
+    /// Sync now in the cloud's panel: said by the panel's title at once,
+    /// not in a notice in the window's corner; once the round is done it
+    /// goes.
+    sync_now_in_the_panel_is_said_by_its_title,
+    |ui| {
+        ui.open();
+        let (_shared, _key) = sync_with_a_new_folder(ui);
+        ui.wait_until("the first sync", |ui| {
+            ui.ws(|ws, _, _| ws.last_synced_for_tests().is_some())
+        });
+        ui.click("sync-button");
+        ui.wait_until("the panel", |ui| ui.find("sync-panel").is_some());
+        ui.click("sync-now");
+        assert!(ui.find("sync-panel-busy").is_some(), "by the panel's title, at once");
+        assert_ne!(ui.notice().as_deref(), Some("Syncing…"), "no notice in the corner");
+        ui.advance(std::time::Duration::from_secs(2));
+        assert!(ui.find("sync-panel-busy").is_none(), "gone once the round is done");
     }
 );
 

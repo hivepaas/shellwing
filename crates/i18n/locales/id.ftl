@@ -4924,6 +4924,9 @@ t09c44b27 = Hapus dan mulai ulang
 # Delete the vault at {place}?
 tf1213c1e = Hapus brankas di { $place }?
 
+# Starting over…
+t977f653f = Memulai ulang…
+
 # Cannot sync: {e}
 td3aecb42 = Tidak dapat menyinkronkan: { $e }
 
@@ -4995,6 +4998,9 @@ t8df04abb = Siapa pun dapat membaca repositori ini
 
 # Not connected: anyone can read this repository.
 t649a5b7d = Tidak terhubung: siapa pun dapat membaca repositori ini.
+
+# Connecting…
+t4d2cf951 = Menghubungkan…
 
 # The vault: {why}.
 t775cecf8 = Brankas: { $why }.

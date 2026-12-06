@@ -4980,6 +4980,9 @@ t09c44b27 = Eliminar y empezar de nuevo
 # Delete the vault at {place}?
 tf1213c1e = ¿Eliminar la bóveda de { $place }?
 
+# Starting over…
+t977f653f = Empezando de nuevo…
+
 # Cannot sync: {e}
 td3aecb42 = No se puede sincronizar: { $e }
 
@@ -5051,6 +5054,9 @@ t8df04abb = Cualquiera puede leer este repositorio
 
 # Not connected: anyone can read this repository.
 t649a5b7d = Sin conexión: cualquiera puede leer este repositorio.
+
+# Connecting…
+t4d2cf951 = Conectando…
 
 # The vault: {why}.
 t775cecf8 = La bóveda: { $why }.

@@ -4980,6 +4980,9 @@ t09c44b27 = Sil ve baştan başla
 # Delete the vault at {place}?
 tf1213c1e = { $place } konumundaki kasa silinsin mi?
 
+# Starting over…
+t977f653f = Baştan başlanıyor…
+
 # Cannot sync: {e}
 td3aecb42 = Eşitlenemiyor: { $e }
 
@@ -5051,6 +5054,9 @@ t8df04abb = Bu depoyu herkes okuyabilir
 
 # Not connected: anyone can read this repository.
 t649a5b7d = Bağlanılmadı: bu depoyu herkes okuyabilir.
+
+# Connecting…
+t4d2cf951 = Bağlanılıyor…
 
 # The vault: {why}.
 t775cecf8 = Kasa: { $why }.

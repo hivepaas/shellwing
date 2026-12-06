@@ -2523,7 +2523,7 @@ impl SettingsView {
                 .bg(rgb(colors().surface));
             if !crate::sync_panel::CLOUD_SHOWN {
                 // shellwing cloud hidden: sync, and where it may go.
-                return page(&tr!("Sync"))
+                return sync_page(self.snap.sync.busy.as_deref())
                     .child(card.child(crate::sync_panel::intro()))
                     .child(heading(&tr!("Where to sync")).pt(px(6.)))
                     .child(self.sync_choice(cx))
@@ -2531,7 +2531,7 @@ impl SettingsView {
                     .child(options)
                     .child(local);
             }
-            return page(&tr!("Sync"))
+            return sync_page(self.snap.sync.busy.as_deref())
                 .child(card.child(crate::sync_panel::invitation()))
                 .child(heading(&tr!("Or a place of your own")).pt(px(6.)))
                 .child(label(&tr!("Hosts, saved passwords, keys and snippets travel through a folder another app syncs (iCloud Drive, Syncthing, Dropbox), a WebDAV server, S3-compatible storage or Git. Everything there is encrypted with your recovery key; the server never sees a secret.")))
@@ -2595,7 +2595,7 @@ impl SettingsView {
                     .text_color(rgb(colors().bad_text))
                     .on_click(cx.listener(|v, _, w, cx| v.run(Action::StopSync, w, cx))),
             );
-        page(&tr!("Sync"))
+        sync_page(self.snap.sync.busy.as_deref())
             .child(card)
             .when_some(snap.counts, |d, n| {
                 d.child(
@@ -3289,11 +3289,33 @@ pub(crate) const PAGE_WIDTH: f32 = 900.;
 pub(crate) const SETTING_LABEL_WIDTH: f32 = 400.;
 
 fn page(title: &str) -> gpui::Div {
+    div()
+        .flex()
+        .flex_col()
+        .gap(px(16.))
+        .child(page_title(title))
+}
+
+fn page_title(title: &str) -> gpui::Div {
+    div()
+        .text_size(ui(18.))
+        .font_weight(FontWeight::SEMIBOLD)
+        .child(title.to_string())
+}
+
+/// Settings › Sync's page: what is being done with the place beside its
+/// title, while that is shown (signed in to a place that holds a vault,
+/// reading it takes a while, and nothing else would say so).
+fn sync_page(busy: Option<&str>) -> gpui::Div {
     div().flex().flex_col().gap(px(16.)).child(
         div()
-            .text_size(ui(18.))
-            .font_weight(FontWeight::SEMIBOLD)
-            .child(title.to_string()),
+            .flex()
+            .items_center()
+            .gap(px(10.))
+            .child(page_title(&tr!("Sync")))
+            .when_some(busy, |d, what| {
+                d.child(crate::sync_panel::busy_badge("sync-busy", what))
+            }),
     )
 }
 

@@ -5092,6 +5092,9 @@ t09c44b27 = Удалить и начать заново
 # Delete the vault at {place}?
 tf1213c1e = Удалить хранилище в { $place }?
 
+# Starting over…
+t977f653f = Начинаем заново…
+
 # Cannot sync: {e}
 td3aecb42 = Не удалось синхронизировать: { $e }
 
@@ -5163,6 +5166,9 @@ t8df04abb = Этот репозиторий может прочитать люб
 
 # Not connected: anyone can read this repository.
 t649a5b7d = Нет подключения: этот репозиторий может прочитать любой.
+
+# Connecting…
+t4d2cf951 = Соединение…
 
 # The vault: {why}.
 t775cecf8 = Хранилище: { $why }.

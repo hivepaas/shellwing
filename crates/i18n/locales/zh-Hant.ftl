@@ -4924,6 +4924,9 @@ t09c44b27 = 刪除並重新開始
 # Delete the vault at {place}?
 tf1213c1e = 要刪除 { $place } 的保險庫嗎?
 
+# Starting over…
+t977f653f = 正在重新開始…
+
 # Cannot sync: {e}
 td3aecb42 = 無法同步：{ $e }
 
@@ -4995,6 +4998,9 @@ t8df04abb = 任何人都能讀取此存放庫
 
 # Not connected: anyone can read this repository.
 t649a5b7d = 未連線：任何人都能讀取此存放庫。
+
+# Connecting…
+t4d2cf951 = 正在連線…
 
 # The vault: {why}.
 t775cecf8 = 保險庫：{ $why }。
