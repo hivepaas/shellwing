@@ -167,7 +167,9 @@ costs a minute at most:
   through `notify`; `Folder::watch`). What the sync tool brings wakes a sync
   at once, at no cost; events within 300 ms are one (2 s at most, so a tool
   that keeps writing does not hold it off), and hidden files (half-written
-  ones, iCloud's placeholders), folders and reads are none. What the device
+  ones, iCloud's placeholders) and reads are none. A new folder is a change
+  if a file in it is: inotify watches it only once told of it, and what a
+  tool put in it meanwhile comes untold. What the device
   wrote or removed itself is none either: the folder keeps each file's length
   and modification time as it left it, so only another's write over it is a
   change. Until `shellwing/` is there, only its parent is watched, not what is

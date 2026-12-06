@@ -509,7 +509,9 @@ mod folder_events {
     /// Whether `event` is a change to what syncs that this device did not
     /// make: a file in the folder that is not hidden (half-written ones
     /// are, and iCloud's placeholders), not merely read, and not as this
-    /// device wrote or removed it. A folder in it is none: its files are.
+    /// device wrote or removed it. A folder in it is a change if a file in
+    /// it is: inotify watches a new folder only once told of it, and files
+    /// a sync tool put in it meanwhile come untold.
     fn matters(roots: &[&Path], own: &Mutex<Own>, event: &notify::Event) -> bool {
         if event.kind.is_access() {
             return false;
@@ -528,14 +530,35 @@ mod folder_events {
             if name
                 .components()
                 .any(|c| c.as_os_str().to_string_lossy().starts_with('.'))
-                || path.is_dir()
             {
                 return false;
+            }
+            if path.is_dir() {
+                return theirs_in(path, name, &own);
             }
             match file_meta(path) {
                 Ok(meta) => !own.left(name, meta),
                 Err(_) => true,
             }
+        })
+    }
+
+    /// Whether the folder `path` (`name` in the place) holds a file this
+    /// device did not leave as it is.
+    fn theirs_in(path: &Path, name: &Path, own: &Own) -> bool {
+        let Ok(entries) = std::fs::read_dir(path) else {
+            return false;
+        };
+        entries.flatten().any(|e| {
+            let file = e.file_name();
+            if file.to_string_lossy().starts_with('.') {
+                return false;
+            }
+            let (path, name) = (e.path(), name.join(&file));
+            if path.is_dir() {
+                return theirs_in(&path, &name, own);
+            }
+            file_meta(&path).is_ok_and(|meta| !own.left(&name, meta))
         })
     }
 }
