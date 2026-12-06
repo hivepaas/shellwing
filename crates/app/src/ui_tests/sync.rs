@@ -1388,6 +1388,27 @@ scenario!(
 );
 
 scenario!(
+    /// Sync now in the cloud's panel: said by the panel's title at once,
+    /// not in a notice in the window's corner; once the round is done it
+    /// goes.
+    sync_now_in_the_panel_is_said_by_its_title,
+    |ui| {
+        ui.open();
+        let (_shared, _key) = sync_with_a_new_folder(ui);
+        ui.wait_until("the first sync", |ui| {
+            ui.ws(|ws, _, _| ws.last_synced_for_tests().is_some())
+        });
+        ui.click("sync-button");
+        ui.wait_until("the panel", |ui| ui.find("sync-panel").is_some());
+        ui.click("sync-now");
+        assert!(ui.find("sync-panel-busy").is_some(), "by the panel's title, at once");
+        assert_ne!(ui.notice().as_deref(), Some("Syncing…"), "no notice in the corner");
+        ui.advance(std::time::Duration::from_secs(2));
+        assert!(ui.find("sync-panel-busy").is_none(), "gone once the round is done");
+    }
+);
+
+scenario!(
     /// Sync now with no tab open: "Syncing…" is said in place of the terminal
     /// and goes after a moment, as it does over a tab, not kept for good.
     syncing_is_said_and_goes_with_no_tab_open,

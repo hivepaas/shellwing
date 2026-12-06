@@ -3313,7 +3313,9 @@ fn sync_page(busy: Option<&str>) -> gpui::Div {
             .items_center()
             .gap(px(10.))
             .child(page_title(&tr!("Sync")))
-            .when_some(busy, |d, what| d.child(crate::sync_panel::busy_badge(what))),
+            .when_some(busy, |d, what| {
+                d.child(crate::sync_panel::busy_badge("sync-busy", what))
+            }),
     )
 }
 

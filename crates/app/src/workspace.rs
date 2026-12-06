@@ -80,7 +80,7 @@ const SAVE_BOUNDS: Duration = Duration::from_millis(400);
 const CONFIG_NOTICE: Duration = Duration::from_secs(8);
 /// How long the name of a newly chosen theme stays on screen.
 const THEME_NOTICE: Duration = Duration::from_secs(3);
-/// How long a sync asked for on Settings › Sync is shown as working before
+/// How long a sync asked for by a badge's title is shown as working before
 /// its round starts; past it, the round is not coming (the vault locked).
 const SYNC_ASKED_WAIT: Duration = Duration::from_secs(10);
 /// Edited files moved to Downloads: worth longer than other notices.
@@ -297,9 +297,9 @@ pub struct Workspace {
     /// cloud and by Settings › Sync's title, and what it was said to be.
     busy: crate::sync_panel::Busy,
     busy_said: String,
-    /// When a sync was asked for on Settings › Sync, until its round ends:
-    /// shown there at once, as working (the worker may take a moment to
-    /// start it).
+    /// When a sync was asked for on Settings › Sync or the cloud's panel,
+    /// until its round ends: shown there at once, as working (the worker may
+    /// take a moment to start it).
     sync_asked: Option<std::time::Instant>,
     /// The split whose divider is being dragged.
     dragging: Option<Rc<SplitState>>,
@@ -3643,7 +3643,7 @@ impl Workspace {
             );
         }
         // Asked on Settings › Sync: said there by the title.
-        self.sync_now_on_settings(cx);
+        self.sync_now_by_badge(cx);
     }
 
     /// Saves the secret of a WebDAV server or S3 storage (from Settings ›
@@ -4403,15 +4403,16 @@ impl Workspace {
         match action {
             // Said by the page's title, where the person looks, rather than
             // in a notice in its corner.
-            Action::SyncNow => self.sync_now_on_settings(cx),
+            Action::SyncNow => self.sync_now_by_badge(cx),
             action => self.run(action, window, cx),
         }
         self.refresh_settings(cx);
     }
 
-    /// Syncs now, as asked on Settings › Sync: shown there by the title at
-    /// once, until the round ends.
-    fn sync_now_on_settings(&mut self, cx: &mut Context<Self>) {
+    /// Syncs now, as asked on Settings › Sync or in the cloud's panel: shown
+    /// there by the title at once, until the round ends, rather than in a
+    /// notice in the corner. (The palette has no title: it says a notice.)
+    fn sync_now_by_badge(&mut self, cx: &mut Context<Self>) {
         self.sync_error = None;
         self.sync.now();
         let now = std::time::Instant::now();
@@ -6630,7 +6631,7 @@ impl Workspace {
             window,
             |ws, _, ev: &SyncPanelEvent, window, cx| match ev {
                 SyncPanelEvent::Dismiss => ws.close_sync_panel(window, cx),
-                SyncPanelEvent::SyncNow => ws.run(Action::SyncNow, window, cx),
+                SyncPanelEvent::SyncNow => ws.sync_now_by_badge(cx),
                 SyncPanelEvent::OpenSettings => {
                     ws.close_sync_panel(window, cx);
                     ws.open_settings(Page::Sync, window, cx);

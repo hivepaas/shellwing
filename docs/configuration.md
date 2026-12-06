@@ -1692,8 +1692,9 @@ encrypted on the device first, with the vault's key: the place, and whoever
 runs it, sees no host, password or key. The cloud in the header says how sync
 stands in its color (green synced, orange failed, a light orange not set up);
 while work with the place takes more than a second (syncing, or connecting,
-joining or starting over there), it breathes, and Settings › Sync says what
-beside its title; a click shows it in brief, with a way to Settings › Sync, or, before sync is
+joining or starting over there), it breathes, and Settings › Sync and the
+cloud's panel say what beside their title (at once, for *Sync now* there);
+a click shows it in brief, with a way to Settings › Sync, or, before sync is
 set up, opens Settings › Sync.
 
 Choose *Sync passwords with a folder…* in the palette, or set the folder here.

@@ -169,13 +169,14 @@ impl Busy {
     }
 }
 
-/// What is being done with the place, by Settings › Sync's title: the
-/// accent, and an arrow that turns (still where motion is reduced).
-pub fn busy_badge(what: &str) -> gpui::Stateful<gpui::Div> {
+/// What is being done with the place, by Settings › Sync's title and the
+/// panel's (`id` tells which): the accent, and an arrow that turns (still
+/// where motion is reduced).
+pub fn busy_badge(id: &'static str, what: &str) -> gpui::Stateful<gpui::Div> {
     let c = colors();
     div()
-        .id("sync-busy")
-        .debug_selector(|| "sync-busy".into())
+        .id(id)
+        .debug_selector(move || id.into())
         .flex_shrink_0()
         .h(px(22.))
         .px(px(9.))
@@ -325,7 +326,12 @@ impl SyncPanel {
                     .flex_col()
                     .gap(px(12.))
                     .p(px(18.))
-                    .child(header(s.color(), &tr!("SYNC")))
+                    .child(
+                        header(s.color(), &tr!("SYNC"))
+                            .when_some(self.snap.busy.clone(), |d, what| {
+                                d.child(busy_badge("sync-panel-busy", &what))
+                            }),
+                    )
                     .child(card)
                     .when_some(self.snap.counts, |d, n| {
                         d.child(
