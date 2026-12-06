@@ -38,6 +38,8 @@ getrandom = "0.3"
 # Git without a `git` to run (a phone): libgit2, HTTPS through the
 # system's TLS on Apple's platforms.
 git2 = { version = "0.20", default-features = false, features = ["https"], optional = true }
+tokio-tungstenite = { version = "0.30.0", default-features = false, features = ["handshake"] }
+futures-util = { version = "0.3.34", default-features = false }
 
 [features]
 # Sync through Git with libgit2 instead of the system's git (iOS).

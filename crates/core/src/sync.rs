@@ -216,6 +216,11 @@ struct OpenedPlace {
     /// A secret the backend renews as it uses it (OneDrive's refresh
     /// token, iCloud's web auth token).
     token: Option<shellwing_remote::Token>,
+    /// The place telling of its changes, where it can (a server's
+    /// WebSocket): dropped with it, which stops it.
+    watching: Option<shellwing_vault::Watching>,
+    /// Whether watching was asked for (a place that cannot gives none).
+    watched: bool,
 }
 
 impl Opened {
@@ -236,8 +241,21 @@ impl Opened {
             place: resolved,
             backend: backend.clone(),
             token,
+            watching: None,
+            watched: false,
         });
         Ok(backend)
+    }
+
+    /// Has the place now tell `changed` of its changes, where it can: once
+    /// for each place opened.
+    fn watch(&mut self, changed: &shellwing_vault::Changed) {
+        if let Some(o) = &mut self.0
+            && !o.watched
+        {
+            o.watched = true;
+            o.watching = o.backend.watch(changed.clone());
+        }
     }
 
     /// Keeps the secret the backend renewed (OneDrive's refresh token,
@@ -333,6 +351,7 @@ impl SyncWorker {
         shellwing_remote::icloud::on_change(Some(Arc::new(move || {
             let _ = waking.send(Cmd::Sync);
         })));
+        let waking_place = wake.clone();
         let place: Arc<Mutex<Option<SyncPlace>>> = Arc::default();
         let watched = place.clone();
         let held: Arc<Mutex<BTreeSet<String>>> = Arc::default();
@@ -346,6 +365,13 @@ impl SyncWorker {
                 let mut answerer = Answerer::new(&device_name());
                 let mut asking: Option<(Ask, SyncPlace, Arc<dyn Backend>)> = None;
                 let mut opened = Opened::default();
+                // A place's word that it changed (a server's WebSocket): a
+                // sync at once.
+                let changed: shellwing_vault::Changed = {
+                    Arc::new(move || {
+                        let _ = waking_place.send(Cmd::Sync);
+                    })
+                };
                 // What the app was last told of the passphrase that joins.
                 let mut joins: Option<bool> = None;
                 let mut offered: Vec<Request> = vec![];
@@ -461,13 +487,18 @@ impl SyncWorker {
                     }
                     let Some(place) = watched.lock().ok().and_then(|f| f.clone()) else {
                         joins = None;
+                        // Not syncing: nothing kept open, nothing watched.
+                        opened.0 = None;
                         continue;
                     };
                     if pausing.load(std::sync::atomic::Ordering::SeqCst) {
                         continue;
                     }
                     let store = match opened.get(&place, &vault) {
-                        Ok(b) => b,
+                        Ok(b) => {
+                            opened.watch(&changed);
+                            b
+                        }
                         Err(e) => {
                             if events
                                 .send_blocking(SyncEvent::Failed(e.to_string()))
@@ -987,6 +1018,8 @@ mod tests {
                 place: place(token),
                 backend: Arc::new(Folder::new(&dir.join("shared"))),
                 token: Some(shellwing_remote::Token::new(now)),
+                watching: None,
+                watched: false,
             }))
         };
         let secret = |v: &Vault| {
