@@ -35,6 +35,9 @@ pub enum Standing {
     Failed(String),
     /// Nothing syncs while the vault is locked.
     Paused,
+    /// Syncing through this service needs Plus, and the key that gave it
+    /// ended: nothing syncs until one is back (docs/design/license.md).
+    NeedsPlus(&'static str),
 }
 
 impl Standing {
@@ -44,14 +47,14 @@ impl Standing {
         match self {
             Standing::Off => c.sync_off,
             Standing::Synced(_) | Standing::Syncing => c.sync_ok,
-            Standing::Failed(_) => c.sync_bad,
+            Standing::Failed(_) | Standing::NeedsPlus(_) => c.sync_bad,
             Standing::Paused => c.sync_paused,
         }
     }
 
     /// A problem gets a dot too: not the color alone tells it.
     pub fn dotted(&self) -> bool {
-        matches!(self, Standing::Failed(_))
+        matches!(self, Standing::Failed(_) | Standing::NeedsPlus(_))
     }
 }
 
@@ -113,6 +116,8 @@ pub enum SyncPanelEvent {
     /// Settings › Sync: shellwing cloud, and the places of one's own.
     OpenSettings,
     Unlock,
+    /// Settings › License: the plan that syncs through the service ended.
+    Renew,
 }
 
 pub struct SyncPanel {
@@ -215,6 +220,7 @@ impl SyncPanel {
             place,
             Box::new(cx.listener(|_, _, _, cx| cx.emit(SyncPanelEvent::SyncNow))),
             Box::new(cx.listener(|_, _, _, cx| cx.emit(SyncPanelEvent::Unlock))),
+            Box::new(cx.listener(|_, _, _, cx| cx.emit(SyncPanelEvent::Renew))),
         );
         div()
             .flex()
@@ -241,8 +247,15 @@ impl SyncPanel {
 }
 
 /// How sync stands, in a card: its dot, when it last synced (or why not)
-/// and where, and what to do: sync now, try again, or unlock the vault.
-pub fn status_card(standing: &Standing, place: &str, sync: Click, unlock: Click) -> gpui::Div {
+/// and where, and what to do: sync now, try again, unlock the vault, or
+/// renew the plan.
+pub fn status_card(
+    standing: &Standing,
+    place: &str,
+    sync: Click,
+    unlock: Click,
+    renew: Click,
+) -> gpui::Div {
     let c = colors();
     let s = standing;
     let (title, detail) = match s {
@@ -257,15 +270,24 @@ pub fn status_card(standing: &Standing, place: &str, sync: Click, unlock: Click)
             tr!("Paused: the vault is locked"),
             tr!("With {place}, once it is open", place = place),
         ),
+        Standing::NeedsPlus(service) => (
+            tr!("Sync through {service} needs Plus", service = *service),
+            tr!(
+                "Nothing syncs until a key is back. The vault and {place} are left as they are.",
+                place = place
+            ),
+        ),
         Standing::Off => (String::new(), String::new()),
     };
     let (edge, ground, said) = match s {
-        Standing::Failed(_) => (c.warn_edge, c.warn_bg, c.warn_text),
+        Standing::Failed(_) | Standing::NeedsPlus(_) => (c.warn_edge, c.warn_bg, c.warn_text),
         Standing::Paused => (c.edge, c.chip, c.soft),
         _ => (c.edge, c.good_bg, c.soft),
     };
     let act = if *s == Standing::Paused {
         small("sync-unlock", &tr!("Unlock…")).on_click(unlock)
+    } else if matches!(s, Standing::NeedsPlus(_)) {
+        small("sync-renew", &tr!("Renew")).on_click(renew)
     } else {
         small(
             "sync-now",
@@ -629,6 +651,7 @@ fn small(id: &'static str, label: &str) -> gpui::Stateful<gpui::Div> {
     let c = colors();
     div()
         .id(id)
+        .debug_selector(move || id.into())
         .flex_shrink_0()
         .h(px(28.))
         .px(px(12.))

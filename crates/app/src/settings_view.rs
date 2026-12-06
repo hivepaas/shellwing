@@ -227,6 +227,28 @@ enum SyncKind {
     ICloud,
 }
 
+impl SyncKind {
+    /// The service signed in to from the app, by its name: syncing through
+    /// it needs Plus.
+    fn service(self) -> Option<&'static str> {
+        match self {
+            SyncKind::GoogleDrive => Some("Google Drive"),
+            SyncKind::OneDrive => Some("OneDrive"),
+            SyncKind::Dropbox => Some("Dropbox"),
+            SyncKind::ICloud => Some("iCloud"),
+            SyncKind::Folder
+            | SyncKind::WebDav
+            | SyncKind::S3
+            | SyncKind::Git
+            | SyncKind::Server => None,
+        }
+    }
+
+    fn is_service(self) -> bool {
+        self.service().is_some()
+    }
+}
+
 /// Whether iCloud is offered: a Mac build signed with the container's
 /// entitlement, or Windows and Linux, through the web.
 fn icloud_offered() -> bool {
@@ -517,6 +539,14 @@ impl SettingsView {
         self.ai.clone()
     }
 
+    /// Shows `page`, as clicking it in the list does.
+    pub(crate) fn go_to(&mut self, page: Page, cx: &mut Context<Self>) {
+        self.stop_recording();
+        self.page = page;
+        self.fonts_open = None;
+        cx.notify();
+    }
+
     /// Settings › AI, its form open to give `hosts` (specs).
     pub fn give_hosts(&mut self, hosts: Vec<String>, window: &mut Window, cx: &mut Context<Self>) {
         self.page = Page::Ai;
@@ -680,6 +710,10 @@ impl SettingsView {
 
     /// Starts syncing with the server typed on the Sync page.
     fn connect_sync(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // A service needs Plus: its button is not there on Free, nor Enter.
+        if self.sync_form.kind.is_service() && !self.snap.license.plan.syncs_through_services() {
+            return;
+        }
         match self.sync_form.place(cx) {
             Ok((SyncPlace::Server(server), _)) => {
                 self.sync_form.problem = None;
@@ -1230,9 +1264,24 @@ impl SettingsView {
         on_pick: impl Fn(&mut Self, T, &mut Context<Self>) + 'static,
         cx: &mut Context<Self>,
     ) -> gpui::Div {
+        self.pills_marked(id, options, current, |_| None, on_pick, cx)
+    }
+
+    /// [`Self::pills`], each with what `mark` says of it after its name, in
+    /// a small badge: *Plus*.
+    fn pills_marked<T: Copy + PartialEq + 'static>(
+        &self,
+        id: &'static str,
+        options: Vec<(T, String)>,
+        current: T,
+        mark: impl Fn(T) -> Option<String>,
+        on_pick: impl Fn(&mut Self, T, &mut Context<Self>) + 'static,
+        cx: &mut Context<Self>,
+    ) -> gpui::Div {
         let on_pick = std::rc::Rc::new(on_pick);
         let mut row = div().flex().flex_wrap().gap(px(4.));
         for (n, (value, label)) in options.into_iter().enumerate() {
+            let marked = mark(value);
             let on = value == current;
             let pick = on_pick.clone();
             row = row.child(
@@ -1258,7 +1307,21 @@ impl SettingsView {
                     .cursor_pointer()
                     .when(!on, |d| d.hover(|s| s.bg(rgb(colors().hover))))
                     .on_click(cx.listener(move |v, _, _, cx| pick(v, value, cx)))
-                    .child(label),
+                    .gap(px(6.))
+                    .child(label)
+                    .when_some(marked, |d, m| {
+                        d.child(
+                            div()
+                                .debug_selector(move || format!("{id}-mark:{n}"))
+                                .px(px(5.))
+                                .rounded(px(4.))
+                                .bg(rgb(colors().chip))
+                                .text_size(ui(10.5))
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .text_color(rgb(colors().accent))
+                                .child(m),
+                        )
+                    }),
             );
         }
         row
@@ -2287,6 +2350,9 @@ impl SettingsView {
                     v.change(&["log", "always"], Some(SettingValue::Bool(!always)), cx)
                 }),
             ))
+            .when(!self.snap.license.plan.has_session_logs(), |d| {
+                d.child(self.logs_need_plus(cx))
+            })
             .child(setting(
                 &tr!("Format"),
                 &tr!("Text: the lines as they were left, colors gone; what full-screen programs (vim, htop) draw is left out. Raw: every byte as it came, which cat or less -R shows in color."),
@@ -2484,6 +2550,7 @@ impl SettingsView {
             snap.place.as_deref().unwrap_or(&shown),
             Box::new(cx.listener(|v, _, w, cx| v.run(Action::SyncNow, w, cx))),
             Box::new(cx.listener(|v, _, w, cx| v.run(Action::UnlockVault, w, cx))),
+            Box::new(cx.listener(|v, _, _, cx| v.go_to(Page::License, cx))),
         );
         // Apple ends a sign-in from the web now and then: a new one, here.
         let icloud_again = match p {
@@ -2614,10 +2681,13 @@ impl SettingsView {
             })
             .map_or(0, |i| i + 1);
         kinds.insert(after, (SyncKind::Dropbox, "Dropbox".to_string()));
-        let pick = self.pills(
+        // Signing in to a service needs Plus (docs/design/license.md).
+        let free = !self.snap.license.plan.syncs_through_services();
+        let pick = self.pills_marked(
             "sync-kind",
             kinds,
             form.kind,
+            move |k| (free && k.is_service()).then(|| "Plus".to_string()),
             |v, k, cx| {
                 v.sync_form.kind = k;
                 v.sync_form.problem = None;
@@ -2644,7 +2714,9 @@ impl SettingsView {
                     .child(input.clone()),
             )
         };
+        let needs_plus = free && form.kind.is_service() && form.signing_in.is_none();
         let connect = match form.signing_in {
+            None if needs_plus => self.sync_needs_plus(cx),
             Some(_) => small_button("sync-cancel-sign-in", &tr!("Cancel"))
                 .on_click(cx.listener(|v, _, _, cx| v.cancel_sign_in(cx))),
             None if form.kind == SyncKind::ICloud && icloud_through_the_web() => {
@@ -2790,6 +2862,62 @@ impl SettingsView {
                     |d| d.child(self.icloud_paste(cx)),
                 )
             })
+    }
+
+    /// Under *Log every session*, on Free: no session is logged, whatever
+    /// is set; and where Plus is.
+    fn logs_need_plus(&self, cx: &mut Context<Self>) -> gpui::Div {
+        div()
+            .debug_selector(|| "log-needs-plus".into())
+            .flex()
+            .flex_wrap()
+            .items_center()
+            .gap(px(10.))
+            .pt(px(6.))
+            .child(
+                div()
+                    .text_size(ui(12.5))
+                    .text_color(rgb(colors().warn_text))
+                    .child(tr!(
+                        "Session logs need Plus: on Free, no session is logged, whatever is set here. Logs written before stay."
+                    )),
+            )
+            .child(
+                small_button("log-plans", &tr!("See the plans"))
+                    .on_click(cx.listener(|v, _, _, cx| v.go_to(Page::License, cx))),
+            )
+    }
+
+    /// In place of signing in to a service, on Free: what Plus is, with Buy
+    /// and Enter a key.
+    fn sync_needs_plus(&self, cx: &mut Context<Self>) -> gpui::Stateful<gpui::Div> {
+        let service = self.sync_form.kind.service().unwrap_or_default();
+        div()
+            .id("sync-needs-plus")
+            .debug_selector(|| "sync-needs-plus".into())
+            .flex()
+            .flex_wrap()
+            .items_center()
+            .gap(px(10.))
+            .child(
+                div()
+                    .text_size(ui(12.5))
+                    .text_color(rgb(colors().warn_text))
+                    .child(tr!(
+                        "Syncing through {service} needs Plus: $1.99 a month, which syncs through Google Drive, OneDrive, iCloud and Dropbox, and gives AI and session logs without limits.",
+                        service = service
+                    )),
+            )
+            .child(
+                small_button("sync-buy", &tr!("Buy Plus"))
+                    .on_click(cx.listener(|_, _, _, cx| {
+                        cx.open_url(&shellwing_core::license::pricing_page())
+                    })),
+            )
+            .child(
+                small_button("sync-enter-key", &tr!("Enter a key"))
+                    .on_click(cx.listener(|v, _, _, cx| v.go_to(Page::License, cx))),
+            )
     }
 
     /// Why git cannot be used, and how to get it.

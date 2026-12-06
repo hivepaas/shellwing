@@ -48,7 +48,7 @@ mod systems;
 mod updates;
 #[cfg(all(test, feature = "ui-tests"))]
 pub(crate) use license::LICENSE_KEY;
-pub(crate) use license::LicenseSnap;
+pub(crate) use license::{LicenseSnap, session_logs};
 pub(crate) use updates::{Stage as UpdateStage, UpdateSnap, by_said};
 
 use crate::view::{
@@ -530,6 +530,9 @@ impl Workspace {
         };
         let (sync_tx, sync_rx) = async_channel::unbounded();
         let sync = SyncWorker::start(vault.clone(), live.store().cloned(), sync_tx);
+        // Through a service, held until the key in the vault says the plan
+        // (license::Workspace::apply_plan).
+        sync.pause(live.sync_place().is_some_and(|p| p.service().is_some()));
         sync.set_place(live.sync_place());
         cx.spawn(async move |this, cx| {
             while let Ok(ev) = sync_rx.recv().await {
@@ -1834,6 +1837,8 @@ impl Workspace {
         // A collection's hosts on the way connect without what they ask until
         // the person allows it: others wrote it, and it acts here.
         let held = if local { None } else { self.held_back(spec) };
+        // Logged from the start only on a plan with session logs.
+        let logs = self.session_logs_allowed();
         let opens = if local {
             Opens::Local(crate::local::shell(
                 self.live.settings().terminal.local_shell.as_deref(),
@@ -1845,8 +1850,13 @@ impl Workspace {
                     held.as_ref().map_or(self.live.hosts(), |(h, _)| h),
                     ssh_config::default_config_path().as_deref(),
                 )
-                .map(|(mut r, h)| {
+                .map(|(mut r, mut h)| {
                     r.forwards.extend_from_slice(forwards);
+                    // A host's own say to log it needs Plus as `[log]
+                    // always` does.
+                    if !logs && let Some(h) = h.as_mut() {
+                        h.log = None;
+                    }
                     (r, h)
                 }),
             ))
@@ -1863,24 +1873,25 @@ impl Workspace {
         let probe = bench
             .as_ref()
             .map_or_else(|| Arc::new(Probe::new()), |(_, p)| p.clone());
-        let session = match Session::start(
-            spec,
-            opens,
-            self.live.settings(),
-            &self.rt,
-            bench,
-            self.vault.clone(),
-        ) {
-            Ok(s) => s,
-            Err(e) => {
-                self.notice = Some(Notice::bad(tr!(
-                    "Cannot open a terminal: {e}",
-                    e = e.to_string()
-                )));
-                cx.notify();
-                return None;
-            }
+        let settings = if logs {
+            std::borrow::Cow::Borrowed(self.live.settings())
+        } else {
+            let mut s = self.live.settings().clone();
+            s.log.always = false;
+            std::borrow::Cow::Owned(s)
         };
+        let session =
+            match Session::start(spec, opens, &settings, &self.rt, bench, self.vault.clone()) {
+                Ok(s) => s,
+                Err(e) => {
+                    self.notice = Some(Notice::bad(tr!(
+                        "Cannot open a terminal: {e}",
+                        e = e.to_string()
+                    )));
+                    cx.notify();
+                    return None;
+                }
+            };
         // A local shell is one of the host list's own, not a recent host.
         if !local
             && let Some(store) = self.live.store()
@@ -1952,7 +1963,7 @@ impl Workspace {
                 PaneCommand::SaveFile => ws.ask_save_file(window, cx),
                 PaneCommand::Split(axis) => ws.split(axis, window, cx),
                 PaneCommand::Forward => ws.ask_forward(None, window, cx),
-                PaneCommand::Log => ws.toggle_log(cx),
+                PaneCommand::Log => ws.toggle_log(window, cx),
                 PaneCommand::Close => ws.request_close_view(view, window, cx),
                 PaneCommand::AiRead => ws.ask_ai_read(view.clone(), window, cx),
                 PaneCommand::AiReadStop => ws.stop_ai_read(view, cx),
@@ -3957,6 +3968,7 @@ impl Workspace {
         // Certificates and organizations were the last server's.
         shellwing_core::certs::forget();
         self.orgs.clear();
+        self.sync.pause(self.sync_needs_plus(place));
         self.sync.set_place(place.cloned());
         self.sync.now();
         self.refresh_settings(cx);
@@ -5179,10 +5191,20 @@ impl Workspace {
         }
     }
 
-    /// Logs the focused pane to a file, or stops.
-    fn toggle_log(&mut self, cx: &mut Context<Self>) {
+    /// Logs the focused pane to a file, or stops. Starting needs Plus: on
+    /// Free, Settings › License opens, and says so.
+    fn toggle_log(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let settings = self.live.settings().log.clone();
         if let Some(tab) = self.active_tab().cloned() {
+            let logging = tab.read(cx).session().log_path().is_some();
+            if !logging && !self.session_logs_allowed() {
+                self.open_settings(Page::License, window, cx);
+                return self.say(
+                    Notice::warn(tr!("Session logs need Plus.")),
+                    CONFIG_NOTICE,
+                    cx,
+                );
+            }
             tab.update(cx, |v, cx| v.toggle_log(&settings, cx));
         }
     }
@@ -5694,7 +5716,7 @@ impl Workspace {
             Action::Broadcast => self.toggle_broadcast(cx),
             Action::Find => self.find(window, cx),
             Action::Tabs => self.toggle_overview(window, cx),
-            Action::Log => self.toggle_log(cx),
+            Action::Log => self.toggle_log(window, cx),
             Action::SaveOutput { html } => self.save_output(html, window, cx),
             Action::NewHost => self.edit_host(EditTarget::New, window, cx),
             Action::NewHostIn(id) => self.edit_host(EditTarget::NewIn(id), window, cx),
@@ -6082,7 +6104,9 @@ impl Workspace {
             self.report(problems, cx);
             self.refresh_settings(cx);
             self.refresh_sidebar(cx);
-            self.sync.set_place(self.live.sync_place());
+            let place = self.live.sync_place();
+            self.sync.pause(self.sync_needs_plus(place.as_ref()));
+            self.sync.set_place(place);
         }
     }
 
@@ -6401,6 +6425,8 @@ impl Workspace {
             Standing::Off
         } else if self.vault.locked().is_some() {
             Standing::Paused
+        } else if let Some(service) = self.sync_held_for_plan() {
+            Standing::NeedsPlus(service)
         } else if self.syncing {
             Standing::Syncing
         } else if let Some(e) = &self.sync_error {
@@ -6465,6 +6491,10 @@ impl Workspace {
                 SyncPanelEvent::Unlock => {
                     ws.close_sync_panel(window, cx);
                     ws.run(Action::UnlockVault, window, cx);
+                }
+                SyncPanelEvent::Renew => {
+                    ws.close_sync_panel(window, cx);
+                    ws.open_settings(Page::License, window, cx);
                 }
             },
         );

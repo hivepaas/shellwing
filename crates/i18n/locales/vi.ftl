@@ -253,6 +253,9 @@ t6ebf1609 = Token chỉ hiện lần này: shellwing chỉ giữ mã băm của 
 # The token is not kept, only its hash: to see one again, remove the client and add it again.
 tf69e6847 = Token không được giữ, chỉ giữ mã băm: muốn thấy lại token, hãy gỡ client rồi thêm lại.
 
+# {given} of {most} hosts on Free
+t6f4267ba = { $given } trên { $most } máy chủ với gói Free
+
 # Hosts given
 t1ef9da69 = Máy chủ đã cấp
 
@@ -444,6 +447,12 @@ tbe5d1d91 = Đã cấp cho { $client }: { $hosts }. Cấp lại sẽ thay thế 
 
 # It never sees a key, a password or a passphrase: a host that would ask for one is refused, and one whose key is not known yet waits for you to trust it. A host's output can carry words meant to steer an agent: give hosts to one you trust with them.
 t37801a34 = Nó không bao giờ thấy khoá, mật khẩu hay cụm mật khẩu: máy chủ đòi một trong số đó sẽ bị từ chối, còn máy chủ có khoá chưa biết sẽ chờ bạn tin cậy. Đầu ra của máy chủ có thể chứa những lời nhằm điều khiển agent: chỉ cấp máy chủ cho client mà bạn tin tưởng giao chúng.
+
+# {given} of {most} hosts on Free: take one back, or get Plus to give AI as many as you like.
+td4cda0c4 = { $given } trên { $most } máy chủ với gói Free: hãy thu hồi một máy chủ, hoặc mua Plus để cấp cho AI bao nhiêu tuỳ thích.
+
+# Buy Plus
+tafc5ca81 = Mua Plus
 
 # When AI runs a command
 tc94fc353 = Khi AI chạy lệnh
@@ -2797,9 +2806,6 @@ t2b071dec = $1.99 một tháng, hoặc $19.99 một năm
 # Coming soon
 t91ee7fb9 = Sắp có
 
-# Buy Plus
-tafc5ca81 = Mua Plus
-
 # Or try it free for 14 days, once, from the same page.
 tc858f7b6 = Hoặc dùng thử miễn phí 14 ngày, một lần, ngay trên trang đó.
 
@@ -3327,6 +3333,15 @@ t77685894 = Đang cài git…
 
 # Sign in in your browser, then come back here.
 t53007abd = Hãy đăng nhập trong trình duyệt rồi quay lại đây.
+
+# Session logs need Plus: on Free, no session is logged, whatever is set here. Logs written before stay.
+t0f6a434c = Nhật ký phiên cần gói Plus: với gói Free, không phiên nào được ghi nhật ký, dù ở đây đặt thế nào. Nhật ký đã ghi trước đó vẫn được giữ.
+
+# See the plans
+td4a315e7 = Xem các gói
+
+# Syncing through {service} needs Plus: $1.99 a month, which syncs through Google Drive, OneDrive, iCloud and Dropbox, and gives AI and session logs without limits.
+t09a520c6 = Đồng bộ qua { $service } cần gói Plus: $1.99 một tháng, đồng bộ qua Google Drive, OneDrive, iCloud và Dropbox, cùng AI và nhật ký phiên không giới hạn.
 
 # macOS installs it with Apple's Command Line Tools, in a dialog of its own.
 t4d2669ba = macOS cài git cùng Command Line Tools của Apple, trong hộp thoại riêng của nó.
@@ -3870,6 +3885,15 @@ tfff0fb2a = Tạm dừng: kho đang khoá
 
 # With {place}, once it is open
 tf75bc464 = Với { $place }, khi kho được mở
+
+# Sync through {service} needs Plus
+t62388dc7 = Đồng bộ qua { $service } cần gói Plus
+
+# Nothing syncs until a key is back. The vault and {place} are left as they are.
+t5f79de7f = Không có gì được đồng bộ cho đến khi có lại khoá. Kho và { $place } được giữ nguyên.
+
+# Renew
+t9a23808e = Gia hạn
 
 # Sync now
 ta34dd8fe = Đồng bộ ngay
@@ -5076,6 +5100,9 @@ t21bfdf84 = Có thể hoàn tác trong bảng lệnh.
 
 # The import from {app} is undone.
 t5f37b9b7 = Đã hoàn tác lần nhập từ { $app }.
+
+# Session logs need Plus.
+t02e04eec = Nhật ký phiên cần gói Plus.
 
 # Port 8080 here reaches localhost:80 as the server sees it.
 t51796bc3 = Cổng 8080 ở đây tới localhost:80 theo cách máy chủ nhìn thấy.

@@ -2692,7 +2692,12 @@ impl TermView {
                     } else {
                         tr!("Start Logging")
                     },
-                    String::new(),
+                    // Session logs need Plus (docs/design/license.md).
+                    if self.session.log_path().is_none() && !crate::workspace::session_logs(cx) {
+                        "Plus".to_string()
+                    } else {
+                        String::new()
+                    },
                     true,
                 )
                 .on_click(act(|_, _, cx| cx.emit(PaneCommand::Log))),

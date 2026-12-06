@@ -1479,6 +1479,8 @@ scenario!(
     many_hosts_given_at_once_and_one_paused,
     |ui| {
         let token = three_hosts(ui);
+        // A third host given to AI needs Plus.
+        crate::ui_tests::license::plus(ui);
         ui.click("ai-give");
         ui.click("ai-pick-group:Hosts");
         assert!(ui.find("ai-give-replaces").is_none());

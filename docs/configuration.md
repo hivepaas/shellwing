@@ -752,6 +752,9 @@ which host it is (`user@address:port`) and when it started.
   `log = false` keeps one out (a host whose output you would rather not keep),
   `log = true` logs one when the rest are not. *Session log* in the host
   editor sets it.
+- **Session logs need Plus** ([License](#license)). On Free, *Start Logging*
+  shows *Plus* and opens *Settings › License*, and no session is logged from its
+  start, whatever `[log] always` or a host says. Logs written before stay.
 - **The format:**
   - `text` (the default): lines of plain text, as each was left. A progress bar
     logs its last state, a command edited at the prompt logs as it was entered,
@@ -1957,3 +1960,19 @@ gives up to two hosts to AI. The AI activity log is on every plan. The design is
   lasts to its end.
 - **Checked here:** a key is signed by the portal (Ed25519 and ML-DSA-65) and
   checked on this computer; shellwing never asks a server whether it is valid.
+
+What Free stops, where it is met. A limit stops what is started, not what runs,
+and nothing is deleted:
+
+- **Settings › Sync** marks Google Drive, OneDrive, iCloud and Dropbox *Plus*;
+  picked, they offer *Buy Plus* and *Enter a key* in place of signing in. A
+  device that syncs through one when its key ends (past its grace) stops
+  syncing there: the cloud turns orange, and Settings › Sync says *Sync through
+  Dropbox needs Plus*, with *Renew* and *Stop syncing*. The vault and the place
+  are left as they are, and syncing goes on once a key is back.
+- **Settings › AI** says *n of 2 hosts on Free* beside *Hosts given*, and gives
+  none over it. A host counts once, whichever clients hold it; *Local terminal*
+  is one; a paused grant counts, one whose time is over does not. Hosts given
+  before stay given.
+- **Session logs:** see [Session logs](#session-logs). The AI activity log is
+  not one, and is on every plan.

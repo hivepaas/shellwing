@@ -256,6 +256,9 @@ t6ebf1609 = Токен показывается только сейчас: shell
 # The token is not kept, only its hash: to see one again, remove the client and add it again.
 tf69e6847 = Сам токен не хранится, только его хеш: чтобы снова увидеть токен, удалите клиент и добавьте его заново.
 
+# {given} of {most} hosts on Free
+t6f4267ba = { $given } из { $most } хостов на Free
+
 # Hosts given
 t1ef9da69 = Предоставленные хосты
 
@@ -462,6 +465,12 @@ tbe5d1d91 = Уже предоставлены { $client }: { $hosts }. Повт�
 
 # It never sees a key, a password or a passphrase: a host that would ask for one is refused, and one whose key is not known yet waits for you to trust it. A host's output can carry words meant to steer an agent: give hosts to one you trust with them.
 t37801a34 = Он никогда не видит ни ключа, ни пароля, ни парольной фразы: хост, который запросил бы их, отклоняется, а хост, ключ которого ещё неизвестен, ждёт, пока вы ему не доверитесь. Вывод хоста может содержать слова, рассчитанные на то, чтобы управлять агентом: предоставляйте хосты только клиенту, которому доверяете их.
+
+# {given} of {most} hosts on Free: take one back, or get Plus to give AI as many as you like.
+td4cda0c4 = { $given } из { $most } хостов на Free: отзовите один или перейдите на Plus, чтобы предоставлять AI сколько угодно хостов.
+
+# Buy Plus
+tafc5ca81 = Купить Plus
 
 # When AI runs a command
 tc94fc353 = Когда AI выполняет команду
@@ -2902,9 +2911,6 @@ t2b071dec = $1.99 в месяц или $19.99 в год
 # Coming soon
 t91ee7fb9 = Скоро
 
-# Buy Plus
-tafc5ca81 = Купить Plus
-
 # Or try it free for 14 days, once, from the same page.
 tc858f7b6 = Или попробуйте бесплатно 14 дней, один раз, на той же странице.
 
@@ -3432,6 +3438,15 @@ t77685894 = Установка git…
 
 # Sign in in your browser, then come back here.
 t53007abd = Войдите в браузере и вернитесь сюда.
+
+# Session logs need Plus: on Free, no session is logged, whatever is set here. Logs written before stay.
+t0f6a434c = Для журналов сеансов нужен Plus: на Free ни один сеанс не записывается, что бы здесь ни было указано. Уже записанные журналы сохраняются.
+
+# See the plans
+td4a315e7 = Посмотреть тарифы
+
+# Syncing through {service} needs Plus: $1.99 a month, which syncs through Google Drive, OneDrive, iCloud and Dropbox, and gives AI and session logs without limits.
+t09a520c6 = Для синхронизации через { $service } нужен Plus: $1.99 в месяц — синхронизация через Google Drive, OneDrive, iCloud и Dropbox, а AI и журналы сеансов — без ограничений.
 
 # macOS installs it with Apple's Command Line Tools, in a dialog of its own.
 t4d2669ba = macOS устанавливает его вместе с Command Line Tools от Apple в отдельном окне.
@@ -4020,6 +4035,15 @@ tfff0fb2a = Приостановлено: хранилище заблокиро�
 
 # With {place}, once it is open
 tf75bc464 = С { $place }, когда оно открыто
+
+# Sync through {service} needs Plus
+t62388dc7 = Для синхронизации через { $service } нужен Plus
+
+# Nothing syncs until a key is back. The vault and {place} are left as they are.
+t5f79de7f = Ничего не синхронизируется, пока не вернётся ключ. Хранилище и { $place } остаются как есть.
+
+# Renew
+t9a23808e = Продлить
 
 # Sync now
 ta34dd8fe = Синхронизировать
@@ -5331,6 +5355,9 @@ t21bfdf84 = Отменить можно из палитры.
 
 # The import from {app} is undone.
 t5f37b9b7 = Импорт из { $app } отменён.
+
+# Session logs need Plus.
+t02e04eec = Для журналов сеансов нужен Plus.
 
 # Port 8080 here reaches localhost:80 as the server sees it.
 t51796bc3 = Порт 8080 здесь ведёт на localhost:80 с точки зрения сервера.

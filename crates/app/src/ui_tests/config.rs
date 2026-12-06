@@ -35,8 +35,9 @@ fn literal(path: &Path) -> String {
 }
 
 scenario!(
-    /// `[log] always = true`: the session is written to a file in the folder
-    /// set, as text; the password typed at the prompt is not in it.
+    /// `[log] always = true`, on Plus: the session is written to a file in
+    /// the folder set, as text; the password typed at the prompt is not in
+    /// it.
     session_logged_to_a_file,
     |ui| {
         let folder = ui.dir.join("session-logs");
@@ -47,7 +48,12 @@ scenario!(
                 literal(&folder)
             ),
         );
-        let _server = signed_in(ui);
+        let server = ui.server(Policy::password());
+        ui.trust(&server);
+        ui.open();
+        crate::ui_tests::license::plus(ui);
+        ui.palette_new_tab(&server.spec());
+        ui.login();
         ui.line("deploy the release");
         ui.wait_for("you said: deploy the release");
         ui.wait_until("the log to have it", |_| {
@@ -259,8 +265,8 @@ scenario!(
 );
 
 scenario!(
-    /// Start Logging from the pane's menu: the session goes to the file the
-    /// notice names, from then on; Stop Logging ends it.
+    /// Start Logging from the pane's menu, on Plus: the session goes to the
+    /// file the notice names, from then on; Stop Logging ends it.
     log_started_from_the_pane_menu,
     |ui| {
         let folder = ui.dir.join("session-logs");
@@ -269,6 +275,7 @@ scenario!(
             &format!("[log]\nfolder = {}\ntimestamps = false\n", literal(&folder)),
         );
         let _server = signed_in(ui);
+        crate::ui_tests::license::plus(ui);
         ui.line("before logging");
         ui.wait_for("you said: before logging");
         ui.right_click("terminal");

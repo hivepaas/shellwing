@@ -254,6 +254,9 @@ t6ebf1609 = Das Token wird nur dieses eine Mal gezeigt: shellwing behält nur se
 # The token is not kept, only its hash: to see one again, remove the client and add it again.
 tf69e6847 = Das Token wird nicht gespeichert, nur sein Hash: Um wieder eines zu sehen, entferne den Client und füge ihn erneut hinzu.
 
+# {given} of {most} hosts on Free
+t6f4267ba = { $given } von { $most } Hosts mit Free
+
 # Hosts given
 t1ef9da69 = Freigegebene Hosts
 
@@ -452,6 +455,12 @@ tbe5d1d91 = Bereits für { $client } freigegeben: { $hosts }. Erneutes Freigeben
 
 # It never sees a key, a password or a passphrase: a host that would ask for one is refused, and one whose key is not known yet waits for you to trust it. A host's output can carry words meant to steer an agent: give hosts to one you trust with them.
 t37801a34 = Er sieht nie einen Schlüssel, ein Passwort oder eine Passphrase: Ein Host, der danach fragen würde, wird abgelehnt, und einer, dessen Schlüssel noch nicht bekannt ist, wartet, bis du ihm vertraust. Die Ausgabe eines Hosts kann Worte enthalten, die einen Agent lenken sollen: Gib Hosts nur einem, dem du sie anvertraust.
+
+# {given} of {most} hosts on Free: take one back, or get Plus to give AI as many as you like.
+td4cda0c4 = { $given } von { $most } Hosts mit Free: entziehe einem die Freigabe, oder hol dir Plus, um AI so viele freizugeben, wie du möchtest.
+
+# Buy Plus
+tafc5ca81 = Plus kaufen
 
 # When AI runs a command
 tc94fc353 = Wenn AI einen Befehl ausführt
@@ -2850,9 +2859,6 @@ t2b071dec = $1.99 im Monat oder $19.99 im Jahr
 # Coming soon
 t91ee7fb9 = Demnächst
 
-# Buy Plus
-tafc5ca81 = Plus kaufen
-
 # Or try it free for 14 days, once, from the same page.
 tc858f7b6 = Oder teste es einmalig 14 Tage kostenlos, auf derselben Seite.
 
@@ -3380,6 +3386,15 @@ t77685894 = git wird installiert…
 
 # Sign in in your browser, then come back here.
 t53007abd = Melde dich im Browser an und komm dann hierher zurück.
+
+# Session logs need Plus: on Free, no session is logged, whatever is set here. Logs written before stay.
+t0f6a434c = Sitzungsprotokolle brauchen Plus: mit Free wird keine Sitzung protokolliert, egal was hier eingestellt ist. Bereits geschriebene Protokolle bleiben erhalten.
+
+# See the plans
+td4a315e7 = Pläne ansehen
+
+# Syncing through {service} needs Plus: $1.99 a month, which syncs through Google Drive, OneDrive, iCloud and Dropbox, and gives AI and session logs without limits.
+t09a520c6 = Synchronisierung über { $service } braucht Plus: für $1.99 im Monat synchronisiert es über Google Drive, OneDrive, iCloud und Dropbox und gibt dir AI und Sitzungsprotokolle ohne Grenzen.
 
 # macOS installs it with Apple's Command Line Tools, in a dialog of its own.
 t4d2669ba = macOS installiert es mit Apples Command Line Tools, in einem eigenen Dialog.
@@ -3944,6 +3959,15 @@ tfff0fb2a = Pausiert: der Tresor ist gesperrt
 
 # With {place}, once it is open
 tf75bc464 = Mit { $place }, sobald er geöffnet ist
+
+# Sync through {service} needs Plus
+t62388dc7 = Synchronisierung über { $service } braucht Plus
+
+# Nothing syncs until a key is back. The vault and {place} are left as they are.
+t5f79de7f = Nichts wird synchronisiert, bis wieder ein Schlüssel da ist. Der Tresor und { $place } bleiben, wie sie sind.
+
+# Renew
+t9a23808e = Verlängern
 
 # Sync now
 ta34dd8fe = Jetzt synchronisieren
@@ -5215,6 +5239,9 @@ t21bfdf84 = Die Palette kann es rückgängig machen.
 
 # The import from {app} is undone.
 t5f37b9b7 = Der Import aus { $app } wurde rückgängig gemacht.
+
+# Session logs need Plus.
+t02e04eec = Sitzungsprotokolle brauchen Plus.
 
 # Port 8080 here reaches localhost:80 as the server sees it.
 t51796bc3 = Port 8080 hier erreicht localhost:80 aus Sicht des Servers.

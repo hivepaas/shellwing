@@ -254,6 +254,9 @@ t6ebf1609 = Token yalnızca bu kez gösterilir: shellwing yalnızca karmasını 
 # The token is not kept, only its hash: to see one again, remove the client and add it again.
 tf69e6847 = Token'ın kendisi saklanmaz, yalnızca karması: yeniden görmek için istemciyi kaldırıp tekrar ekleyin.
 
+# {given} of {most} hosts on Free
+t6f4267ba = Free: { $most } ana makineden { $given } tanesi verildi
+
 # Hosts given
 t1ef9da69 = Verilen ana makineler
 
@@ -452,6 +455,12 @@ tbe5d1d91 = { $client } için zaten verildi: { $hosts }. Yeniden vermek öncekil
 
 # It never sees a key, a password or a passphrase: a host that would ask for one is refused, and one whose key is not known yet waits for you to trust it. A host's output can carry words meant to steer an agent: give hosts to one you trust with them.
 t37801a34 = Hiçbir zaman bir anahtar, parola veya parola ifadesi görmez: bunlardan birini isteyecek bir ana makine reddedilir, anahtarı henüz bilinmeyen bir ana makine ise siz güvenene kadar bekler. Bir ana makinenin çıktısı, bir ajanı yönlendirmeye yönelik sözler içerebilir: ana makineleri yalnızca bu konuda güvendiğiniz bir istemciye verin.
+
+# {given} of {most} hosts on Free: take one back, or get Plus to give AI as many as you like.
+td4cda0c4 = Free: { $most } ana makineden { $given } tanesi verildi. Birinin erişimini kaldırın veya AI'a istediğiniz kadar ana makine vermek için Plus alın.
+
+# Buy Plus
+tafc5ca81 = Plus satın al
 
 # When AI runs a command
 tc94fc353 = AI bir komut çalıştırdığında
@@ -2850,9 +2859,6 @@ t2b071dec = Aylık $1.99 veya yıllık $19.99
 # Coming soon
 t91ee7fb9 = Yakında
 
-# Buy Plus
-tafc5ca81 = Plus satın al
-
 # Or try it free for 14 days, once, from the same page.
 tc858f7b6 = Ya da aynı sayfadan bir kereliğine 14 gün ücretsiz deneyin.
 
@@ -3380,6 +3386,15 @@ t77685894 = git kuruluyor…
 
 # Sign in in your browser, then come back here.
 t53007abd = Tarayıcıda oturum açın, sonra buraya dönün.
+
+# Session logs need Plus: on Free, no session is logged, whatever is set here. Logs written before stay.
+t0f6a434c = Oturum günlükleri için Plus gerekir: Free'de, burada ne ayarlanmış olursa olsun hiçbir oturum günlüğe kaydedilmez. Önceden yazılmış günlükler kalır.
+
+# See the plans
+td4a315e7 = Planları gör
+
+# Syncing through {service} needs Plus: $1.99 a month, which syncs through Google Drive, OneDrive, iCloud and Dropbox, and gives AI and session logs without limits.
+t09a520c6 = { $service } üzerinden eşitleme için Plus gerekir: aylık $1.99; Google Drive, OneDrive, iCloud ve Dropbox üzerinden eşitler, AI ve oturum günlüklerini sınırsız sunar.
 
 # macOS installs it with Apple's Command Line Tools, in a dialog of its own.
 t4d2669ba = macOS, git'i kendi iletişim kutusunda Apple'ın Command Line Tools paketiyle kurar.
@@ -3944,6 +3959,15 @@ tfff0fb2a = Duraklatıldı: kasa kilitli
 
 # With {place}, once it is open
 tf75bc464 = Açıldığında { $place } ile
+
+# Sync through {service} needs Plus
+t62388dc7 = { $service } üzerinden eşitleme için Plus gerekir
+
+# Nothing syncs until a key is back. The vault and {place} are left as they are.
+t5f79de7f = Bir anahtar geri gelene kadar hiçbir şey eşitlenmez. Kasa ve { $place } olduğu gibi bırakılır.
+
+# Renew
+t9a23808e = Yenile
 
 # Sync now
 ta34dd8fe = Şimdi eşitle
@@ -5215,6 +5239,9 @@ t21bfdf84 = Palet bunu geri alabilir.
 
 # The import from {app} is undone.
 t5f37b9b7 = { $app } uygulamasından içe aktarma geri alındı.
+
+# Session logs need Plus.
+t02e04eec = Oturum günlükleri için Plus gerekir.
 
 # Port 8080 here reaches localhost:80 as the server sees it.
 t51796bc3 = Buradaki 8080 portu, sunucunun gördüğü localhost:80 adresine ulaşır.

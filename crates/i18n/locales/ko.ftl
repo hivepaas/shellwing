@@ -253,6 +253,9 @@ t6ebf1609 = 토큰은 이번 한 번만 표시됩니다. shellwing은 해시만 
 # The token is not kept, only its hash: to see one again, remove the client and add it again.
 tf69e6847 = 토큰은 보관되지 않고 해시만 남습니다. 다시 보려면 클라이언트를 제거한 뒤 다시 추가하세요.
 
+# {given} of {most} hosts on Free
+t6f4267ba = Free: 호스트 { $most }개 중 { $given }개 허용됨
+
 # Hosts given
 t1ef9da69 = 허용된 호스트
 
@@ -444,6 +447,12 @@ tbe5d1d91 = { $client }에 이미 허용됨: { $hosts }. 다시 허용하면 기
 
 # It never sees a key, a password or a passphrase: a host that would ask for one is refused, and one whose key is not known yet waits for you to trust it. A host's output can carry words meant to steer an agent: give hosts to one you trust with them.
 t37801a34 = 클라이언트는 키, 비밀번호, 암호 문구를 볼 수 없습니다. 이 중 하나를 요구하는 호스트는 거부되며, 키를 아직 알 수 없는 호스트는 사용자가 신뢰할 때까지 기다립니다. 호스트의 출력에는 에이전트를 조종하려는 문구가 담길 수 있으니, 이를 맡길 만큼 신뢰하는 에이전트에게만 호스트를 허용하세요.
+
+# {given} of {most} hosts on Free: take one back, or get Plus to give AI as many as you like.
+td4cda0c4 = Free에서는 호스트 { $most }개 중 { $given }개가 허용되었습니다. 하나를 회수하거나, Plus를 구매하면 AI에 원하는 만큼 허용할 수 있습니다.
+
+# Buy Plus
+tafc5ca81 = Plus 구매
 
 # When AI runs a command
 tc94fc353 = AI가 명령을 실행할 때
@@ -2797,9 +2806,6 @@ t2b071dec = 월 $1.99 또는 연 $19.99
 # Coming soon
 t91ee7fb9 = 곧 출시
 
-# Buy Plus
-tafc5ca81 = Plus 구매
-
 # Or try it free for 14 days, once, from the same page.
 tc858f7b6 = 또는 같은 페이지에서 14일 무료 체험을 한 번 할 수 있습니다.
 
@@ -3327,6 +3333,15 @@ t77685894 = git 설치하는 중…
 
 # Sign in in your browser, then come back here.
 t53007abd = 브라우저에서 로그인한 뒤 여기로 돌아오세요.
+
+# Session logs need Plus: on Free, no session is logged, whatever is set here. Logs written before stay.
+t0f6a434c = 세션 로그에는 Plus가 필요합니다. Free에서는 여기서 무엇을 설정하든 세션이 기록되지 않습니다. 이전에 기록된 로그는 그대로 남습니다.
+
+# See the plans
+td4a315e7 = 요금제 보기
+
+# Syncing through {service} needs Plus: $1.99 a month, which syncs through Google Drive, OneDrive, iCloud and Dropbox, and gives AI and session logs without limits.
+t09a520c6 = { $service }(으)로 동기화하려면 Plus가 필요합니다. 월 $1.99로 Google Drive, OneDrive, iCloud, Dropbox로 동기화하고, AI와 세션 로그를 무제한으로 사용할 수 있습니다.
 
 # macOS installs it with Apple's Command Line Tools, in a dialog of its own.
 t4d2669ba = macOS가 별도의 대화 상자에서 Apple의 Command Line Tools와 함께 설치합니다.
@@ -3870,6 +3885,15 @@ tfff0fb2a = 일시 중지됨: 보관함이 잠겨 있음
 
 # With {place}, once it is open
 tf75bc464 = 보관함이 열리면 { $place }과(와) 동기화
+
+# Sync through {service} needs Plus
+t62388dc7 = { $service }(으)로 동기화하려면 Plus 필요
+
+# Nothing syncs until a key is back. The vault and {place} are left as they are.
+t5f79de7f = 유효한 키가 다시 생길 때까지 아무것도 동기화되지 않습니다. 보관함과 { $place }은(는) 그대로 유지됩니다.
+
+# Renew
+t9a23808e = 갱신
 
 # Sync now
 ta34dd8fe = 지금 동기화
@@ -5076,6 +5100,9 @@ t21bfdf84 = 팔레트에서 취소할 수 있습니다.
 
 # The import from {app} is undone.
 t5f37b9b7 = { $app }에서 가져온 것을 취소했습니다.
+
+# Session logs need Plus.
+t02e04eec = 세션 로그에는 Plus가 필요합니다.
 
 # Port 8080 here reaches localhost:80 as the server sees it.
 t51796bc3 = 이 컴퓨터의 포트 8080이 서버 기준 localhost:80으로 연결됩니다.
