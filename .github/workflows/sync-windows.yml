@@ -1,0 +1,49 @@
+name: Sync on Windows
+
+# The sync crates' tests on Windows: the vault (a folder place and its
+# events, ReadDirectoryChangesW through notify) and the backends (Git with
+# the system's git, the fakes of every service). The full Windows build runs
+# only when started by hand (ci.yml: its minutes cost more); these two crates
+# need neither Zig nor the GUI, so they run, in a few minutes, on pull
+# requests that touch sync, where Linux and macOS have each shown faults of
+# their own (docs/design/sync.md, "When it runs").
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "crates/vault/**"
+      - "crates/remote/**"
+      - "crates/spawn/**"
+      - "crates/core/src/sync.rs"
+      - "Cargo.lock"
+      - ".github/workflows/sync-windows.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: sync-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    name: windows-x86_64 (vault, remote)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The version and its components: rust-toolchain.toml.
+      - name: Rust
+        run: rustup toolchain install
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: sync-windows
+
+      - name: Clippy
+        run: cargo clippy -p shellwing-vault -p shellwing-remote --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test -p shellwing-vault -p shellwing-remote
