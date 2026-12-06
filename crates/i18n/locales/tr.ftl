@@ -3915,11 +3915,14 @@ t476c685a = EŞİTLEME
 # Open Settings › Sync
 tbef0fba1 = Ayarlar › Eşitleme'yi aç
 
-# Synced · {when}
-ta250b3ba = Eşitlendi · { $when }
+# With {place} · {how}
+t9b0b52b1 = { $place } ile · { $how }
 
 # With {place}
 t6c9fa51a = { $place } ile
+
+# Synced · {when}
+ta250b3ba = Eşitlendi · { $when }
 
 # Set up
 t43c06abc = Kur
@@ -5568,6 +5571,25 @@ t0ce953a7 = bu cihaz sunucuda oturum açmamış: Ayarlar › Eşitleme bölümü
 
 # every host
 t444612de = tüm ana makineler
+
+# changes arrive at once
+tef9f1437 = değişiklikler hemen gelir
+
+# connecting; checked every minute meanwhile
+t58ac831c = bağlanıyor; bu arada her dakika denetleniyor
+
+# checked every 30 seconds while open
+t2933ae50 = açıkken her 30 saniyede bir denetlenir
+
+# busy; checked again in {n} minute | busy; checked again in {n} minutes
+tb198727a =
+    { $n ->
+        [one] meşgul; { $n } dakika sonra yeniden denetlenecek
+       *[other] meşgul; { $n } dakika sonra yeniden denetlenecek
+    }
+
+# checked every minute
+tb90fdfdb = her dakika denetlenir
 
 # its password is not saved on this device: connect again in Settings › Sync
 td2fdfc60 = parolası bu cihazda kayıtlı değil: Ayarlar › Eşitleme bölümünden yeniden bağlanın

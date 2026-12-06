@@ -3877,11 +3877,14 @@ t476c685a = 同步
 # Open Settings › Sync
 tbef0fba1 = 開啟「設定 › 同步」
 
-# Synced · {when}
-ta250b3ba = 已同步 · { $when }
+# With {place} · {how}
+t9b0b52b1 = { $place } · { $how }
 
 # With {place}
 t6c9fa51a = 與 { $place } 同步
+
+# Synced · {when}
+ta250b3ba = 已同步 · { $when }
 
 # Set up
 t43c06abc = 設定
@@ -5508,6 +5511,24 @@ t0ce953a7 = 此裝置未登入伺服器：請在「設定 › 同步」中重新
 
 # every host
 t444612de = 所有主機
+
+# changes arrive at once
+tef9f1437 = 變更即時送達
+
+# connecting; checked every minute meanwhile
+t58ac831c = 正在連線；在此期間每分鐘檢查一次
+
+# checked every 30 seconds while open
+t2933ae50 = 開啟時每 30 秒檢查一次
+
+# busy; checked again in {n} minute | busy; checked again in {n} minutes
+tb198727a =
+    { $n ->
+       *[other] 忙碌中；{ $n } 分鐘後再次檢查
+    }
+
+# checked every minute
+tb90fdfdb = 每分鐘檢查一次
 
 # its password is not saved on this device: connect again in Settings › Sync
 td2fdfc60 = 此裝置上未儲存其密碼：請在「設定 › 同步」中重新連線

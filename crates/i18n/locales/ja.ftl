@@ -3841,11 +3841,14 @@ t476c685a = 同期
 # Open Settings › Sync
 tbef0fba1 = 設定 › 同期 を開く
 
-# Synced · {when}
-ta250b3ba = 同期済み · { $when }
+# With {place} · {how}
+t9b0b52b1 = { $place } · { $how }
 
 # With {place}
 t6c9fa51a = 同期先：{ $place }
+
+# Synced · {when}
+ta250b3ba = 同期済み · { $when }
 
 # Set up
 t43c06abc = 設定する
@@ -5421,6 +5424,24 @@ t0ce953a7 = このデバイスはサーバーにサインインしていませ�
 
 # every host
 t444612de = すべてのホスト
+
+# changes arrive at once
+tef9f1437 = 変更はすぐに届きます
+
+# connecting; checked every minute meanwhile
+t58ac831c = 接続中。それまでは毎分確認します
+
+# checked every 30 seconds while open
+t2933ae50 = 開いている間は30秒ごとに確認します
+
+# busy; checked again in {n} minute | busy; checked again in {n} minutes
+tb198727a =
+    { $n ->
+       *[other] 混雑中。{ $n } 分後に再確認します
+    }
+
+# checked every minute
+tb90fdfdb = 毎分確認します
 
 # its password is not saved on this device: connect again in Settings › Sync
 td2fdfc60 = このデバイスにはパスワードが保存されていません。設定 › 同期 で再接続してください

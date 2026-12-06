@@ -22,7 +22,7 @@ use std::time::{Duration, Instant, SystemTime};
 use std::collections::BTreeSet;
 
 use shellwing_config::{Store, SyncPlace};
-use shellwing_i18n::tr;
+use shellwing_i18n::{tr, tr_n};
 use shellwing_remote::Place;
 use shellwing_vault::{
     Answerer, Ask, AskState, Backend, FolderState, Request, SyncReport, Vault, transact,
@@ -49,6 +49,9 @@ const BUSY_MOST: Duration = Duration::from_secs(30 * 60);
 const BUSY_FIRST: Duration = Duration::from_secs(1);
 #[cfg(test)]
 const BUSY_MOST: Duration = Duration::from_secs(2);
+/// How soon the worker looks again at a place connecting to tell at once,
+/// to say when it is (Settings › Sync).
+const CONNECTING: Duration = Duration::from_secs(2);
 /// Coming back to the app within this long of a sync syncs no more: a window
 /// clicked back and forth does not sync each time.
 const BACK_GAP: Duration = Duration::from_secs(15);
@@ -63,6 +66,9 @@ const PAIRING_GIT: Duration = Duration::from_secs(5);
 pub enum SyncEvent {
     /// A sync starts.
     Started,
+    /// How this device hears of other devices' changes now; `None`: it
+    /// syncs nowhere.
+    Hearing(Option<Hearing>),
     Done(SyncReport),
     Failed(String),
     /// This device's request to join: where it stands.
@@ -77,6 +83,50 @@ pub enum SyncEvent {
     /// device started over there (docs/design/sync.md). This device stopped
     /// syncing there, writing nothing; it can join the vault there again.
     Replaced(SyncPlace),
+}
+
+/// How this device hears of what other devices change at the place, as
+/// Settings › Sync says it: whether a push, a longpoll or a folder's events
+/// are working, so a person (and support) can tell a quick sync from a
+/// slow one (docs/design/sync.md, "When it runs").
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Hearing {
+    /// Told at once: a server's WebSocket or Dropbox's longpoll connected, a
+    /// folder's events watched, iCloud's pushes asked for.
+    AtOnce,
+    /// It can tell at once, and is connecting (again): the minute's sync
+    /// meanwhile.
+    Connecting,
+    /// Asked whether anything changed every [`LOOK`] while the app is in
+    /// use (Drive, OneDrive, Git, iCloud on the web).
+    Looking,
+    /// The place said it is busy (Drive's quota, iCloud's throttling): let
+    /// be until then, but for a change here or *Sync now*.
+    Busy(SystemTime),
+    /// Only the minute's sync.
+    EveryMinute,
+}
+
+impl Hearing {
+    /// What the status says of it, after the place: "With Dropbox ·
+    /// changes arrive at once". `now`: for how long a busy place is let be.
+    pub fn said(&self, now: SystemTime) -> String {
+        match self {
+            Hearing::AtOnce => tr!("changes arrive at once"),
+            Hearing::Connecting => tr!("connecting; checked every minute meanwhile"),
+            Hearing::Looking => tr!("checked every 30 seconds while open"),
+            Hearing::Busy(until) => {
+                let left = until.duration_since(now).unwrap_or_default().as_secs();
+                let minutes = left.div_ceil(60).max(1);
+                tr_n!(
+                    minutes,
+                    "busy; checked again in {n} minute",
+                    "busy; checked again in {n} minutes"
+                )
+            }
+            Hearing::EveryMinute => tr!("checked every minute"),
+        }
+    }
 }
 
 /// The vault's own secret of the place (a WebDAV password, an S3 secret
@@ -280,6 +330,20 @@ impl Opened {
         self.0.as_ref().is_some_and(|o| o.looks)
     }
 
+    /// How this device hears of other devices' changes there now; `busy`:
+    /// until when the place is let be.
+    fn hearing(&self, busy: Option<SystemTime>) -> Option<Hearing> {
+        let o = self.0.as_ref()?;
+        Some(match (&o.watching, busy) {
+            (_, Some(until)) if SystemTime::now() < until => Hearing::Busy(until),
+            (Some(w), _) if w.live() => Hearing::AtOnce,
+            (Some(_), _) => Hearing::Connecting,
+            // Not asked yet whether it can be, or it can.
+            (None, _) if o.looks => Hearing::Looking,
+            (None, _) => Hearing::EveryMinute,
+        })
+    }
+
     /// Has the place now tell `changed` of its changes, where it can: once
     /// for each place opened.
     fn watch(&mut self, changed: &shellwing_vault::Changed) {
@@ -430,9 +494,20 @@ impl SyncWorker {
                 // The place said it is busy: until when it is let be, and
                 // for how long it was.
                 let mut busy: Option<(Instant, Duration)> = None;
+                // The same, by the wall clock, as Settings says it.
+                let mut busy_wall: Option<SystemTime> = None;
+                // How this device heard of changes, as last told.
+                let mut heard: Option<Hearing> = None;
                 loop {
                     for a in acks.drain(..) {
                         let _ = a.send(());
+                    }
+                    let hearing = opened.hearing(busy_wall);
+                    if hearing != heard {
+                        heard = hearing.clone();
+                        if events.send_blocking(SyncEvent::Hearing(hearing)).is_err() {
+                            return;
+                        }
                     }
                     let pairing = asking.is_some() || answerer.busy();
                     let over_git = matches!(
@@ -444,6 +519,11 @@ impl SyncWorker {
                         && !quiet
                         && using.load(std::sync::atomic::Ordering::Relaxed);
                     let wait = match (pairing, over_git) {
+                        // Connecting: looked at again soon, to say so once
+                        // it is.
+                        (false, _) if heard == Some(Hearing::Connecting) => {
+                            CONNECTING.min(if looking { LOOK } else { EVERY })
+                        }
                         (false, _) if looking => LOOK,
                         // Let be: until then, or the minute's, if sooner.
                         (false, _) => match busy {
@@ -581,12 +661,14 @@ impl SyncWorker {
                         match store.has_changes() {
                             Some(Ok(changed)) => {
                                 busy = None;
+                                busy_wall = None;
                                 sync |= changed;
                             }
                             Some(Err(e)) if e.kind() == std::io::ErrorKind::ResourceBusy => {
                                 let spell =
                                     busy.map_or(BUSY_FIRST, |(_, was)| (was * 2).min(BUSY_MOST));
                                 busy = Some((Instant::now() + spell, spell));
+                                busy_wall = Some(SystemTime::now() + spell);
                                 if !sync {
                                     continue;
                                 }
@@ -1089,6 +1171,9 @@ mod tests {
         folder: Folder,
         says: Mutex<Says>,
         asked: Mutex<Vec<Instant>>,
+        /// Telling at once as this says (a WebSocket's connection), for a
+        /// place that tells; none, one that cannot.
+        live: Option<Arc<std::sync::atomic::AtomicBool>>,
     }
 
     impl Looking {
@@ -1113,7 +1198,13 @@ mod tests {
         fn remove(&self, name: &str) -> std::io::Result<()> {
             self.folder.remove(name)
         }
+        fn watch(&self, _changed: shellwing_vault::Changed) -> Option<shellwing_vault::Watching> {
+            self.live.clone().map(shellwing_vault::Watching::on)
+        }
         fn has_changes(&self) -> Option<std::io::Result<bool>> {
+            if self.live.is_some() {
+                return None;
+            }
             self.asked.lock().expect("asked").push(Instant::now());
             let mut says = self.says.lock().expect("says");
             match *says {
@@ -1137,10 +1228,20 @@ mod tests {
         events: async_channel::Receiver<SyncEvent>,
         place: Arc<Looking>,
         dir: PathBuf,
+        /// How the worker last said this device hears of changes.
+        heard: Mutex<Option<Hearing>>,
     }
 
     impl Run {
         fn start(name: &str, says: Says) -> Run {
+            Run::start_with(name, says, None)
+        }
+
+        fn start_with(
+            name: &str,
+            says: Says,
+            live: Option<Arc<std::sync::atomic::AtomicBool>>,
+        ) -> Run {
             let dir =
                 std::env::temp_dir().join(format!("shellwing-looks-{name}-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
@@ -1149,6 +1250,7 @@ mod tests {
                 folder: Folder::new(&dir.join("place")),
                 says: Mutex::new(says),
                 asked: Mutex::default(),
+                live,
             });
             BACKENDS
                 .lock()
@@ -1159,6 +1261,7 @@ mod tests {
             let worker = SyncWorker::start(slot, None, tx);
             worker.set_place(Some(SyncPlace::Folder(dir.join("place"))));
             let run = Run {
+                heard: Mutex::default(),
                 worker,
                 events,
                 place,
@@ -1175,11 +1278,24 @@ mod tests {
             while Instant::now() < end && ended < enough {
                 match self.events.try_recv() {
                     Ok(SyncEvent::Done(_) | SyncEvent::Failed(_)) => ended += 1,
+                    Ok(SyncEvent::Hearing(h)) => *self.heard.lock().expect("heard") = h,
                     Ok(_) => {}
                     Err(_) => std::thread::sleep(Duration::from_millis(10)),
                 }
             }
             ended
+        }
+
+        /// Waits up to 5 s for the worker to say it hears as `want`.
+        fn hears(&self, want: &dyn Fn(&Hearing) -> bool) -> Option<Hearing> {
+            let end = Instant::now() + Duration::from_secs(5);
+            loop {
+                let now = self.heard.lock().expect("heard").clone();
+                if now.as_ref().is_some_and(want) || Instant::now() >= end {
+                    return now;
+                }
+                self.syncs(Duration::from_millis(50), usize::MAX);
+            }
         }
 
         /// How many times the place was asked within `within`.
@@ -1195,6 +1311,67 @@ mod tests {
             self.worker.set_place(None);
             let _ = std::fs::remove_dir_all(&self.dir);
         }
+    }
+
+    #[test]
+    fn how_changes_reach_this_device_is_said() {
+        let now = SystemTime::now();
+        assert_eq!(Hearing::AtOnce.said(now), "changes arrive at once");
+        assert_eq!(
+            Hearing::Looking.said(now),
+            "checked every 30 seconds while open"
+        );
+        assert_eq!(Hearing::EveryMinute.said(now), "checked every minute");
+        let busy = |s: u64| Hearing::Busy(now + Duration::from_secs(s)).said(now);
+        assert_eq!(busy(30), "busy; checked again in 1 minute");
+        assert_eq!(busy(150), "busy; checked again in 3 minutes");
+    }
+
+    #[test]
+    fn the_worker_says_how_it_hears_of_changes() {
+        // A place that is asked: every 30 seconds while open.
+        let run = Run::start("hears-looks", Says::Nothing);
+        assert_eq!(
+            run.hears(&|h| *h == Hearing::Looking),
+            Some(Hearing::Looking)
+        );
+        // Busy: until when.
+        run.place.say(Says::Busy);
+        let busy = run.hears(&|h| matches!(h, Hearing::Busy(_)));
+        assert!(matches!(busy, Some(Hearing::Busy(_))), "{busy:?}");
+        drop(run);
+
+        // One that can neither tell nor be asked: every minute.
+        let run = Run::start("hears-minute", Says::Cannot);
+        let h = run.hears(&|h| *h == Hearing::EveryMinute);
+        assert_eq!(h, Some(Hearing::EveryMinute));
+        drop(run);
+
+        // One that tells: connecting, then at once, then connecting again
+        // when the connection drops.
+        let live = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let run = Run::start_with("hears-told", Says::Cannot, Some(live.clone()));
+        assert_eq!(
+            run.hears(&|h| *h == Hearing::Connecting),
+            Some(Hearing::Connecting)
+        );
+        live.store(true, std::sync::atomic::Ordering::Relaxed);
+        assert_eq!(run.hears(&|h| *h == Hearing::AtOnce), Some(Hearing::AtOnce));
+        live.store(false, std::sync::atomic::Ordering::Relaxed);
+        // Said within a minute, at the minute's wake at the latest.
+        run.worker.now();
+        assert_eq!(
+            run.hears(&|h| *h == Hearing::Connecting),
+            Some(Hearing::Connecting)
+        );
+
+        // Syncing nowhere: nothing to say.
+        run.worker.set_place(None);
+        let end = Instant::now() + Duration::from_secs(5);
+        while run.heard.lock().expect("heard").is_some() && Instant::now() < end {
+            run.syncs(Duration::from_millis(50), usize::MAX);
+        }
+        assert_eq!(*run.heard.lock().expect("heard"), None);
     }
 
     #[test]

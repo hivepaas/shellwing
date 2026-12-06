@@ -26,7 +26,7 @@
 
 use std::collections::HashMap;
 use std::io;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
@@ -218,6 +218,9 @@ pub struct ICloud {
     pulling: Mutex<()>,
     /// iCloud's notices, counted: [`HEARD`], but in tests.
     notices: &'static AtomicU64,
+    /// iCloud took this device's ask for notices: it is told at once
+    /// ([`Backend::watch`]).
+    pushes: Arc<AtomicBool>,
 }
 
 fn not_here() -> io::Error {
@@ -262,6 +265,7 @@ impl ICloud {
             state: Mutex::new(State::default()),
             pulling: Mutex::new(()),
             notices: &HEARD,
+            pushes: Arc::default(),
         }
     }
 
@@ -297,7 +301,7 @@ impl ICloud {
     /// Has iCloud push a notice when the database changes, once it works.
     /// Its failing costs nothing but those notices: the minute's sync looks
     /// all the same.
-    fn watch(&self) {
+    fn ask_for_notices(&self) {
         if self.state().is_ok_and(|s| s.watching) {
             return;
         }
@@ -305,6 +309,7 @@ impl ICloud {
             && let Ok(mut state) = self.state()
         {
             state.watching = true;
+            self.pushes.store(true, Ordering::Relaxed);
         }
     }
 
@@ -313,7 +318,7 @@ impl ICloud {
     /// already.
     fn pull(&self) -> io::Result<()> {
         self.check_account()?;
-        self.watch();
+        self.ask_for_notices();
         let _one = self.pulling.lock().map_err(poisoned)?;
         let heard = self.notices.load(Ordering::SeqCst);
         let mut token = {
@@ -439,6 +444,16 @@ impl Backend for ICloud {
     /// Saves take half a second each: several at once.
     fn parallel(&self) -> usize {
         crate::AT_ONCE
+    }
+
+    /// Told at once by iCloud's pushes on Apple's devices, once iCloud took
+    /// the ask for them (at the first sync); they come through the app
+    /// ([`changed`]), not through this. Through the web, no pushes: asked
+    /// instead ([`Backend::has_changes`]).
+    fn watch(&self, _changed: shellwing_vault::Changed) -> Option<shellwing_vault::Watching> {
+        self.store
+            .is_none()
+            .then(|| shellwing_vault::Watching::on(self.pushes.clone()))
     }
 
     /// The zone's feed from where it was left: whether a record came, went

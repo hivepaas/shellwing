@@ -33,19 +33,46 @@ const RECOVERY_AAD: &[u8] = b"shellwing space key wrapped by the recovery key v1
 pub type Changed = std::sync::Arc<dyn Fn() + Send + Sync>;
 
 /// A place being watched: dropped, the watching stops.
-pub struct Watching(std::sync::Arc<std::sync::atomic::AtomicBool>);
+pub struct Watching {
+    stop: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    live: std::sync::Arc<std::sync::atomic::AtomicBool>,
+}
 
 impl Watching {
     /// What the watcher looks at to know it is still wanted.
     pub fn new() -> (Watching, std::sync::Arc<std::sync::atomic::AtomicBool>) {
         let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
-        (Watching(stop.clone()), stop)
+        let watching = Watching {
+            stop: stop.clone(),
+            live: Default::default(),
+        };
+        (watching, stop)
+    }
+
+    /// Telling at once as `live` says, set by another (iCloud's pushes,
+    /// which the app hands on): nothing to stop.
+    pub fn on(live: std::sync::Arc<std::sync::atomic::AtomicBool>) -> Watching {
+        Watching {
+            stop: Default::default(),
+            live,
+        }
+    }
+
+    /// Whether the place tells of its changes at once now: connected (a
+    /// WebSocket, a longpoll), the system's watch started (a folder).
+    pub fn live(&self) -> bool {
+        self.live.load(std::sync::atomic::Ordering::Relaxed)
+    }
+
+    /// What the watcher sets while it is connected.
+    pub fn live_flag(&self) -> std::sync::Arc<std::sync::atomic::AtomicBool> {
+        self.live.clone()
     }
 }
 
 impl Drop for Watching {
     fn drop(&mut self) {
-        self.0.store(true, std::sync::atomic::Ordering::Relaxed);
+        self.stop.store(true, std::sync::atomic::Ordering::Relaxed);
     }
 }
 
@@ -457,6 +484,7 @@ mod folder_events {
         changed: Changed,
     ) -> Option<Watching> {
         let (watching, stop) = Watching::new();
+        let live = watching.live_flag();
         let root = root.to_path_buf();
         std::thread::Builder::new()
             .name("shellwing-folder-events".into())
@@ -480,6 +508,9 @@ mod folder_events {
                                 made
                             });
                         watched = start(&root, there, tx.clone()).map(|w| (there, w));
+                        // Told at once while the system watches; tried again
+                        // at the next turn if it would not.
+                        live.store(watched.is_some(), Ordering::Relaxed);
                         // What came while it started (most of a second, for
                         // FSEvents) was told by no event.
                         let came = there && known.lock().is_ok_and(|mut k| everything(&mut k));
@@ -1994,6 +2025,7 @@ mod tests {
         let tool = Folder::new(&dir);
         tool.write("format.json", b"{}").expect("write");
         let (watching, told) = counting(&here);
+        assert!(watching.live(), "said to tell at once");
         assert_eq!(
             told.load(std::sync::atomic::Ordering::SeqCst),
             0,

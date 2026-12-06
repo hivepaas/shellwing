@@ -204,6 +204,9 @@ private fun Syncing(model: AppModel, status: SyncStatus, onLicense: () -> Unit) 
     )
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Labeled(tr("Place"), status.said ?: "")
+        // How other devices' changes reach this one: at once, every 30
+        // seconds, every minute.
+        status.hearing?.let { Text(it, fontSize = 13.sp, color = Dusk.muted) }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(tr("Last synced"), modifier = Modifier.weight(1f))
             if (status.syncing) {

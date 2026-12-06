@@ -110,6 +110,8 @@ pub struct SyncSnap {
     pub counts: Option<Counts>,
     /// What is being done with the place, while it is shown ([`Busy`]).
     pub busy: Option<String>,
+    /// How this device hears of other devices' changes there.
+    pub hearing: Option<shellwing_core::sync::Hearing>,
 }
 
 /// How long work with the place (a sync, or connecting, joining, starting
@@ -313,6 +315,7 @@ impl SyncPanel {
         let card = status_card(
             s,
             place,
+            self.snap.hearing.as_ref(),
             Box::new(cx.listener(|_, _, _, cx| cx.emit(SyncPanelEvent::SyncNow))),
             Box::new(cx.listener(|_, _, _, cx| cx.emit(SyncPanelEvent::Unlock))),
             Box::new(cx.listener(|_, _, _, cx| cx.emit(SyncPanelEvent::Renew))),
@@ -347,24 +350,31 @@ impl SyncPanel {
 }
 
 /// How sync stands, in a card: its dot, when it last synced (or why not)
-/// and where, and what to do: sync now, try again, unlock the vault, or
-/// renew the plan.
+/// and where, how other devices' changes reach this one (`hearing`: at
+/// once, every 30 seconds, every minute), and what to do: sync now, try
+/// again, unlock the vault, or renew the plan.
 pub fn status_card(
     standing: &Standing,
     place: &str,
+    hearing: Option<&shellwing_core::sync::Hearing>,
     sync: Click,
     unlock: Click,
     renew: Click,
 ) -> gpui::Div {
     let c = colors();
     let s = standing;
-    let (title, detail) = match s {
-        Standing::Synced(Some(t)) => (
-            tr!("Synced · {when}", when = ago(*t)),
-            tr!("With {place}", place = place),
+    let with = match hearing {
+        Some(h) => tr!(
+            "With {place} · {how}",
+            place = place,
+            how = h.said(SystemTime::now())
         ),
-        Standing::Synced(None) => (tr!("Set up"), tr!("With {place}", place = place)),
-        Standing::Syncing => (tr!("Syncing…"), tr!("With {place}", place = place)),
+        None => tr!("With {place}", place = place),
+    };
+    let (title, detail) = match s {
+        Standing::Synced(Some(t)) => (tr!("Synced · {when}", when = ago(*t)), with),
+        Standing::Synced(None) => (tr!("Set up"), with),
+        Standing::Syncing => (tr!("Syncing…"), with),
         Standing::Failed(e) => (tr!("Not synced"), format!("{place}: {e}")),
         Standing::Paused => (
             tr!("Paused: the vault is locked"),

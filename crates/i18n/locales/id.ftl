@@ -3877,11 +3877,14 @@ t476c685a = SINKRONISASI
 # Open Settings › Sync
 tbef0fba1 = Buka Pengaturan › Sinkronisasi
 
-# Synced · {when}
-ta250b3ba = Tersinkron · { $when }
+# With {place} · {how}
+t9b0b52b1 = Dengan { $place } · { $how }
 
 # With {place}
 t6c9fa51a = Dengan { $place }
+
+# Synced · {when}
+ta250b3ba = Tersinkron · { $when }
 
 # Set up
 t43c06abc = Siapkan
@@ -5508,6 +5511,24 @@ t0ce953a7 = perangkat ini belum masuk ke server: hubungkan lagi di Pengaturan �
 
 # every host
 t444612de = semua host
+
+# changes arrive at once
+tef9f1437 = perubahan langsung tiba
+
+# connecting; checked every minute meanwhile
+t58ac831c = menghubungkan; sementara itu diperiksa setiap menit
+
+# checked every 30 seconds while open
+t2933ae50 = diperiksa setiap 30 detik selama terbuka
+
+# busy; checked again in {n} minute | busy; checked again in {n} minutes
+tb198727a =
+    { $n ->
+       *[other] sibuk; diperiksa lagi dalam { $n } menit
+    }
+
+# checked every minute
+tb90fdfdb = diperiksa setiap menit
 
 # its password is not saved on this device: connect again in Settings › Sync
 td2fdfc60 = kata sandinya tidak tersimpan di perangkat ini: hubungkan lagi di Pengaturan › Sinkronisasi
