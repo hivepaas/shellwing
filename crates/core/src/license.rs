@@ -193,6 +193,57 @@ impl License {
     }
 }
 
+/// The vault's name for the key, kept as the device's own secret: it never
+/// syncs, and each device takes it once.
+pub const VAULT_KEY: &str = "license-key";
+
+/// A day as this device's clock writes it.
+fn day(t: DateTime<Utc>) -> String {
+    t.with_timezone(&chrono::Local)
+        .format("%Y-%m-%d")
+        .to_string()
+}
+
+/// What a plan gives, in a line: Settings › License, on the desktop and the
+/// phone.
+pub fn gives(plan: Plan) -> String {
+    match plan {
+        Plan::Free => tr!(
+            "Sync through a folder, WebDAV, S3, Git or a shellwing server; up to {count} hosts given to AI.",
+            count = FREE_AI_HOSTS.to_string()
+        ),
+        Plan::Plus => tr!(
+            "Sync through Google Drive, OneDrive, iCloud and Dropbox too, and AI and session logs without limits."
+        ),
+        Plan::Pro => tr!("Plus, with shellwing cloud."),
+        Plan::Business => tr!("Pro for an organization, by the person."),
+    }
+}
+
+impl License {
+    /// Where the key stands at `now`, in words: until when, or since when
+    /// it ended.
+    pub fn standing_said(&self, now: DateTime<Utc>) -> String {
+        let grace_end = self.expires + chrono::Duration::days(self.grace_days);
+        match self.standing(now) {
+            Standing::Current if self.trial => {
+                tr!("Trial, until {day}", day = day(self.expires))
+            }
+            Standing::Current => tr!("Until {day}", day = day(self.expires)),
+            Standing::InGrace(_) => tr!(
+                "Ended {day}: it keeps working until {until}.",
+                day = day(self.expires),
+                until = day(grace_end)
+            ),
+            Standing::Over => tr!(
+                "Ended {day}: Free since {since}.",
+                day = day(self.expires),
+                since = day(grace_end)
+            ),
+        }
+    }
+}
+
 #[derive(Deserialize)]
 struct Payload {
     version: i64,

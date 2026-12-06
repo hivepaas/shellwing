@@ -182,6 +182,11 @@ fun SettingsScreen(model: AppModel, lock: AppLock, onLockNow: () -> Unit, onOpen
             }
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            Heading(tr("License"), Modifier.padding(start = 16.dp))
+            val license = remember { model.core?.licenseStatus() }
+            Row(tr("License"), license?.title) { onOpen(Screen.License) }
+
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
             Heading(tr("About"), Modifier.padding(start = 16.dp))
             Row(tr("Version"), BuildConfig.VERSION_NAME) {}
             Row(tr("shellwing on GitHub"), null) {

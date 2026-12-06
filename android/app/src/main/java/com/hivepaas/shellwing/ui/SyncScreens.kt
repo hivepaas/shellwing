@@ -80,6 +80,8 @@ import com.hivepaas.shellwing.ICloud
 import com.hivepaas.shellwing.SignInTab
 import com.hivepaas.shellwing.core.Connected
 import com.hivepaas.shellwing.core.DropboxSignIn
+import com.hivepaas.shellwing.core.PlanKind
+import com.hivepaas.shellwing.core.licensePricingPage
 import com.hivepaas.shellwing.core.DropboxSignedIn
 import com.hivepaas.shellwing.core.GoogleAccount
 import com.hivepaas.shellwing.core.ICloudSignIn
@@ -108,7 +110,7 @@ import kotlinx.coroutines.withContext
  * its path, which a synced folder needs.
  */
 @Composable
-fun SyncScreen(model: AppModel, onBack: () -> Unit) {
+fun SyncScreen(model: AppModel, onBack: () -> Unit, onLicense: () -> Unit) {
     val status = model.sync
     val pairing = status?.pairing
     // The recovery key of a vault this phone just put at the place, shown
@@ -126,9 +128,9 @@ fun SyncScreen(model: AppModel, onBack: () -> Unit) {
         val key = started
         when {
             key != null -> Started(key) { started = null }
-            status?.place != null && pairing == null -> Syncing(model, status)
+            status?.place != null && pairing == null -> Syncing(model, status, onLicense)
             // Under the pairing, so a cancel finds the place still typed.
-            else -> SetUp(model, pairing) { started = it }
+            else -> SetUp(model, pairing, onLicense) { started = it }
         }
     }
 }
@@ -178,7 +180,7 @@ private fun Started(key: String, onDone: () -> Unit) {
 
 /** Where it syncs, how it went, and the devices asking to join. */
 @Composable
-private fun Syncing(model: AppModel, status: SyncStatus) {
+private fun Syncing(model: AppModel, status: SyncStatus, onLicense: () -> Unit) {
     val context = LocalContext.current
     var stopping by remember { mutableStateOf(false) }
     // Apple ends a sign-in from the web now and then: a new one, here.
@@ -210,8 +212,19 @@ private fun Syncing(model: AppModel, status: SyncStatus) {
                 Text(ago(status.last, now()) ?: tr("not yet"), color = if (status.last == null) Dusk.muted else Dusk.soft)
             }
         }
-        status.error?.let { Text(it, color = Dusk.bad, fontSize = 14.sp) }
-        OutlinedButton(onClick = { model.core?.syncNow() }, enabled = !status.syncing) { Text(tr("Sync now")) }
+        val held = status.needsPlus
+        if (held != null) {
+            // Its key ended (docs/design/license.md): held, the place kept.
+            Text(tr("Sync through {service} needs Plus", "service" to held), color = Dusk.amber, fontSize = 16.sp)
+            Text(
+                tr("Nothing syncs until a key is back. The vault and {place} are left as they are.", "place" to (status.said ?: held)),
+                fontSize = 14.sp, color = Dusk.soft,
+            )
+            Button(onClick = onLicense) { Text(tr("Renew")) }
+        } else {
+            status.error?.let { Text(it, color = Dusk.bad, fontSize = 14.sp) }
+            OutlinedButton(onClick = { model.core?.syncNow() }, enabled = !status.syncing) { Text(tr("Sync now")) }
+        }
         if (webICloud != null) {
             OutlinedButton(onClick = { againProblem = null; again.start() }, enabled = !again.waiting) {
                 Text(tr("Sign in to iCloud again"))
@@ -330,6 +343,9 @@ private fun placeName(p: Place): String = when (p) {
 private enum class Kind {
     GoogleDrive, OneDrive, ICloud, Dropbox, Server, Folder, WebDav, S3, Git;
 
+    /** A service signed in to from the app: syncing through it needs Plus. */
+    val service: Boolean get() = this == GoogleDrive || this == OneDrive || this == ICloud || this == Dropbox
+
     /** As the desktop names it. */
     val label: String get() = when (this) {
         GoogleDrive -> "Google Drive"
@@ -416,10 +432,12 @@ private fun rememberICloudSigning(onSigned: (ICloudSignedIn) -> Unit, onFailed: 
 
 /** Choosing a place, connecting, and joining what is there; while this phone asks to join, how that goes. */
 @Composable
-private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Unit) {
+private fun SetUp(model: AppModel, pairing: Pairing?, onLicense: () -> Unit, onStarted: (String) -> Unit) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     var kind by rememberSaveable { mutableStateOf(Kind.GoogleDrive) }
+    /** On Free, signing in to a service needs Plus (docs/design/license.md). */
+    val free = remember { model.core?.licenseStatus()?.let { it.limits && it.plan == PlanKind.FREE } ?: false }
     var url by rememberSaveable { mutableStateOf("") }
     /** A shellwing server's address. */
     var serverAddress by rememberSaveable { mutableStateOf("") }
@@ -852,6 +870,7 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
                         FilterChip(
                             selected = kind == k, onClick = { kind = k }, label = { Text(k.label, maxLines = 1) },
                             leadingIcon = if (kind == k) ({ Icon(Icons.Filled.Check, null, Modifier.size(18.dp)) }) else null,
+                            trailingIcon = if (free && k.service) ({ Text("Plus", fontSize = 11.sp, color = Dusk.accent) }) else null,
                         )
                     }
                 }
@@ -904,7 +923,16 @@ private fun SetUp(model: AppModel, pairing: Pairing?, onStarted: (String) -> Uni
                         PlainField(tr("The token's user"), tokenUser) { tokenUser = it }
                     }
                 }
-                if (kind == Kind.GoogleDrive) {
+                if (free && kind.service) {
+                    Text(
+                        tr("Syncing through {service} needs Plus. Free syncs through a folder, WebDAV, S3, Git or a shellwing server.", "service" to kind.label),
+                        fontSize = 14.sp, color = Dusk.amber,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Button(onClick = { openPage(context, licensePricingPage()) }) { Text(tr("Buy Plus")) }
+                        OutlinedButton(onClick = onLicense) { Text(tr("Enter a key")) }
+                    }
+                } else if (kind == Kind.GoogleDrive) {
                     Button(onClick = ::signInWithGoogle, enabled = !busy) { Text(tr("Sign in with Google")) }
                 } else if (kind == Kind.OneDrive) {
                     Button(onClick = ::signInWithMicrosoft, enabled = !busy) { Text(tr("Sign in with Microsoft")) }
@@ -946,6 +974,7 @@ private data class Look(val icon: ImageVector, val color: Color, val said: Strin
 
 private fun look(s: SyncStatus?, now: Long): Look {
     if (s?.place == null) return Look(Icons.Outlined.CloudOff, Dusk.muted, tr("Not synced"))
+    s.needsPlus?.let { return Look(Icons.Outlined.SyncProblem, Dusk.amber, tr("Sync through {service} needs Plus", "service" to it)) }
     s.requests.firstOrNull()?.let { return Look(Icons.Outlined.PersonAddAlt, Dusk.amber, tr("{device} asks to join", "device" to it.device)) }
     s.error?.let { return Look(Icons.Outlined.SyncProblem, Dusk.bad, tr("Cannot sync: {e}", "e" to it)) }
     if (s.syncing) return Look(Icons.Outlined.CloudSync, Dusk.accent, tr("Syncing…"))

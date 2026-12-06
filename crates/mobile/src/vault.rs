@@ -113,7 +113,9 @@ impl Shellwing {
         };
         match tried {
             Ok(_) => {
-                // What waited for it: sync's place and secrets.
+                // What waited for it: the license key, sync's place and
+                // secrets.
+                self.load_license();
                 self.sync.worker.now();
                 Ok(())
             }

@@ -2790,30 +2790,6 @@ t13aa6dfa = I programmi nel terminale usano { $key } (come Ctrl+R che cerca nell
 # Press keys…
 t2b545ab4 = Premi i tasti…
 
-# Sync through a folder, WebDAV, S3, Git or a shellwing server; up to {count} hosts given to AI.
-tdb330614 = Sincronizzazione tramite una cartella, WebDAV, S3, Git o un server shellwing; fino a { $count } host concessi all'AI.
-
-# Sync through Google Drive, OneDrive, iCloud and Dropbox too, and AI and session logs without limits.
-t6ac3c7f4 = Sincronizzazione anche tramite Google Drive, OneDrive, iCloud e Dropbox, e AI e log delle sessioni senza limiti.
-
-# Plus, with shellwing cloud.
-tec960429 = Tutto Plus, con shellwing cloud.
-
-# Pro for an organization, by the person.
-td589724e = Pro per le organizzazioni, a persona.
-
-# Trial, until {day}
-te47bf0ad = Prova, fino al { $day }
-
-# Until {day}
-t78539927 = Fino al { $day }
-
-# Ended {day}: it keeps working until {until}.
-taa03ef53 = Scaduta il { $day }: funziona ancora fino al { $until }.
-
-# Ended {day}: Free since {since}.
-t2339fb55 = Scaduta il { $day }: Free dal { $since }.
-
 # License
 t38e70ee4 = Licenza
 
@@ -5550,6 +5526,30 @@ tad4e4b8f = Bastion
 
 # Test
 t2ffcbe05 = Test
+
+# Sync through a folder, WebDAV, S3, Git or a shellwing server; up to {count} hosts given to AI.
+tdb330614 = Sincronizzazione tramite una cartella, WebDAV, S3, Git o un server shellwing; fino a { $count } host concessi all'AI.
+
+# Sync through Google Drive, OneDrive, iCloud and Dropbox too, and AI and session logs without limits.
+t6ac3c7f4 = Sincronizzazione anche tramite Google Drive, OneDrive, iCloud e Dropbox, e AI e log delle sessioni senza limiti.
+
+# Plus, with shellwing cloud.
+tec960429 = Tutto Plus, con shellwing cloud.
+
+# Pro for an organization, by the person.
+td589724e = Pro per le organizzazioni, a persona.
+
+# Trial, until {day}
+te47bf0ad = Prova, fino al { $day }
+
+# Until {day}
+t78539927 = Fino al { $day }
+
+# Ended {day}: it keeps working until {until}.
+taa03ef53 = Scaduta il { $day }: funziona ancora fino al { $until }.
+
+# Ended {day}: Free since {since}.
+t2339fb55 = Scaduta il { $day }: Free dal { $since }.
 
 # This is not a valid shellwing license key.
 tb120175c = Questa non è una chiave di licenza shellwing valida.

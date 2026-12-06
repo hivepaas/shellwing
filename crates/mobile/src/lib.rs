@@ -15,6 +15,7 @@ mod files;
 mod i18n;
 mod icons;
 mod library;
+mod license;
 mod markdown;
 mod md_edit;
 mod session;
@@ -289,6 +290,8 @@ pub struct Shellwing {
     /// in the platform's keychain.
     vault: VaultSlot,
     sync: sync::Syncing,
+    /// The license key this phone holds (license.rs).
+    license: license::Licensing,
 }
 
 #[uniffi::export]
@@ -314,11 +317,21 @@ impl Shellwing {
         // Hosts written by hand have no id yet; editing one finds it by it.
         store.assign_host_ids().map_err(MobileError::of)?;
         let sync = sync::Syncing::start(vault.clone(), store.clone(), rt.handle());
+        // The key, read once the vault opens: until then, sync through a
+        // service is held (Syncing::start).
+        let held = license::Licensing::default();
+        let (v, h, w) = (vault.clone(), held.clone(), sync.worker.clone());
+        rt.spawn_blocking(move || {
+            if v.get().is_some() {
+                license::load(&v, &h, &w);
+            }
+        });
         Ok(Arc::new(Shellwing {
             store,
             rt,
             vault,
             sync,
+            license: held,
         }))
     }
 
@@ -721,9 +734,17 @@ impl Shellwing {
         spec: String,
         listener: Arc<dyn SessionListener>,
     ) -> Result<Arc<MobileSession>, MobileError> {
-        let settings = self.store.settings().unwrap_or_default();
+        let mut settings = self.store.settings().unwrap_or_default();
         let (hosts, held) = self.hosts_to_connect(&spec, &self.collections_held());
-        let target = shellwing_core::target::resolve(&spec, &hosts, None);
+        let mut target = shellwing_core::target::resolve(&spec, &hosts, None);
+        // Session logs need Plus: neither `[log] always` nor a host's own
+        // say logs one on Free.
+        if !self.session_logs() {
+            settings.log.always = false;
+            if let Ok((_, Some(h))) = &mut target {
+                h.log = None;
+            }
+        }
         let session = Session::start(
             &spec,
             Opens::Host(Box::new(target)),
@@ -1386,6 +1407,98 @@ mod tests {
                 std::process::id()
             )));
         }
+    }
+
+    const PLUS: &str = include_str!("../../core/testdata/license/plus-2099.key");
+    const OTHER_PRODUCT: &str = include_str!("../../core/testdata/license/other-product.key");
+
+    /// The app, its vault open and its key read: the plan is the key's.
+    fn opened(config: &str) -> (std::path::PathBuf, Arc<Shellwing>) {
+        let (dir, app) = store_with("");
+        drop(app);
+        std::fs::write(
+            dir.join("config.toml"),
+            format!("[general]\nlanguage = \"en\"\n{config}"),
+        )
+        .expect("config");
+        let app = Shellwing::new(
+            dir.to_string_lossy().into_owned(),
+            Arc::new(MemKeys::default()),
+        )
+        .expect("app");
+        assert!(app.vault.get().is_some(), "the vault opens");
+        app.license_status();
+        (dir, app)
+    }
+
+    /// Free without a key; a key of another product is refused; a
+    /// shellwing key is taken, kept in the vault as this phone's, and said;
+    /// Remove forgets it.
+    #[test]
+    fn a_license_key_is_taken_kept_and_removed() {
+        let (dir, app) = opened("");
+        let s = app.license_status();
+        assert_eq!(s.plan, license::PlanKind::Free);
+        assert!(s.key.is_none() && !s.vault_closed && s.refresh);
+        assert!(app.activate_license(OTHER_PRODUCT.into()).is_err());
+        assert_eq!(app.license_status().plan, license::PlanKind::Free);
+
+        let said = app.activate_license(PLUS.into()).expect("taken");
+        assert!(said.contains("Plus"), "{said}");
+        let s = app.license_status();
+        assert_eq!(s.plan, license::PlanKind::Plus);
+        let key = s.key.expect("the key said");
+        assert!(key.standing.starts_with("Until 2099"), "{}", key.standing);
+        let kept = app
+            .vault
+            .get()
+            .expect("vault")
+            .device_secret(shellwing_core::license::VAULT_KEY);
+        let whole: String = PLUS.split_whitespace().collect();
+        assert_eq!(kept.expect("read").map(|k| k.to_string()), Some(whole));
+
+        app.remove_license().expect("removed");
+        assert_eq!(app.license_status().plan, license::PlanKind::Free);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// Syncing through Dropbox without a key is held and says why; signing
+    /// in to a service is refused; a key lets the sync go on. Nothing
+    /// reaches Dropbox: there is no token to reach it with.
+    #[test]
+    fn a_service_needs_plus_to_sync_through() {
+        let (dir, app) =
+            opened("[sync.dropbox]\naccount = \"me@example.com\"\naccount_id = \"dbid:me\"\n");
+        assert!(app.sync.worker.is_paused(), "held on Free");
+        assert_eq!(app.sync_status().needs_plus.as_deref(), Some("Dropbox"));
+        let refused = app.connect_sync(
+            sync::Place::OneDrive {
+                account: "me@example.com".into(),
+                account_id: "acct".into(),
+            },
+            Some("token".into()),
+        );
+        let Err(MobileError::Failed(why)) = refused else {
+            panic!("signed in to OneDrive on Free");
+        };
+        assert!(why.contains("needs Plus"), "{why}");
+
+        app.activate_license(PLUS.into()).expect("taken");
+        assert!(!app.sync.worker.is_paused(), "syncs on Plus");
+        assert_eq!(app.sync_status().needs_plus, None);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// A place of one's own is never held, and a session is logged only on
+    /// Plus, once the key is read.
+    #[test]
+    fn a_folder_syncs_and_sessions_log_only_on_plus() {
+        let (dir, app) = opened("");
+        assert!(!app.sync_needs_plus(&shellwing_config::SyncPlace::Folder(dir.join("f"))));
+        assert!(!app.session_logs(), "logged on Free");
+        app.activate_license(PLUS.into()).expect("taken");
+        assert!(app.session_logs(), "not logged on Plus");
+        let _ = std::fs::remove_dir_all(dir);
     }
 
     /// The platform's keychain, in memory.
@@ -2148,6 +2261,8 @@ mod tests {
         let (dir, app) = store_with("[[host]]\nname = \"web-1\"\naddress = \"10.0.1.11\"\n");
         let account_id = app.icloud_account().expect("account");
         assert_eq!(account_id, "_me");
+        // iCloud is a service: Plus syncs through it (not limited on iOS).
+        app.activate_license(PLUS.into()).expect("Plus");
         let place = Place::ICloud { account_id };
         let Connected::Started { .. } = app.connect_sync(place.clone(), None).expect("connected")
         else {

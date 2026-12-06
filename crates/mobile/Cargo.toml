@@ -38,6 +38,7 @@ zorite-markdown = { version = "=0.10.0", default-features = false }
 tokio.workspace = true
 async-channel.workspace = true
 zeroize = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 thiserror.workspace = true
 uniffi = "0.32"
 

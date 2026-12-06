@@ -2790,30 +2790,6 @@ t13aa6dfa = Les programmes du terminal utilisent { $key } (Ctrl+R cherche dans l
 # Press keys…
 t2b545ab4 = Appuyez sur les touches…
 
-# Sync through a folder, WebDAV, S3, Git or a shellwing server; up to {count} hosts given to AI.
-tdb330614 = Synchronisation par un dossier, WebDAV, S3, Git ou un serveur shellwing ; jusqu'à { $count } serveurs accordés à l'AI.
-
-# Sync through Google Drive, OneDrive, iCloud and Dropbox too, and AI and session logs without limits.
-t6ac3c7f4 = Synchronisation aussi par Google Drive, OneDrive, iCloud et Dropbox, et AI et journaux de session sans limites.
-
-# Plus, with shellwing cloud.
-tec960429 = Tout Plus, avec shellwing cloud.
-
-# Pro for an organization, by the person.
-td589724e = Pro pour les organisations, par personne.
-
-# Trial, until {day}
-te47bf0ad = Essai, jusqu'au { $day }
-
-# Until {day}
-t78539927 = Jusqu'au { $day }
-
-# Ended {day}: it keeps working until {until}.
-taa03ef53 = Terminée le { $day } : elle fonctionne encore jusqu'au { $until }.
-
-# Ended {day}: Free since {since}.
-t2339fb55 = Terminée le { $day } : Free depuis le { $since }.
-
 # License
 t38e70ee4 = Licence
 
@@ -5550,6 +5526,30 @@ tad4e4b8f = Bastion
 
 # Test
 t2ffcbe05 = Test
+
+# Sync through a folder, WebDAV, S3, Git or a shellwing server; up to {count} hosts given to AI.
+tdb330614 = Synchronisation par un dossier, WebDAV, S3, Git ou un serveur shellwing ; jusqu'à { $count } serveurs accordés à l'AI.
+
+# Sync through Google Drive, OneDrive, iCloud and Dropbox too, and AI and session logs without limits.
+t6ac3c7f4 = Synchronisation aussi par Google Drive, OneDrive, iCloud et Dropbox, et AI et journaux de session sans limites.
+
+# Plus, with shellwing cloud.
+tec960429 = Tout Plus, avec shellwing cloud.
+
+# Pro for an organization, by the person.
+td589724e = Pro pour les organisations, par personne.
+
+# Trial, until {day}
+te47bf0ad = Essai, jusqu'au { $day }
+
+# Until {day}
+t78539927 = Jusqu'au { $day }
+
+# Ended {day}: it keeps working until {until}.
+taa03ef53 = Terminée le { $day } : elle fonctionne encore jusqu'au { $until }.
+
+# Ended {day}: Free since {since}.
+t2339fb55 = Terminée le { $day } : Free depuis le { $since }.
 
 # This is not a valid shellwing license key.
 tb120175c = Ce n'est pas une clé de licence shellwing valide.

@@ -2790,30 +2790,6 @@ t13aa6dfa = Terminaldeki programlar { $key } tuşunu kullanır (Ctrl+R kabuk ge�
 # Press keys…
 t2b545ab4 = Tuşlara basın…
 
-# Sync through a folder, WebDAV, S3, Git or a shellwing server; up to {count} hosts given to AI.
-tdb330614 = Bir klasör, WebDAV, S3, Git veya bir shellwing sunucusu üzerinden eşitleme; AI için en fazla { $count } ana makine.
-
-# Sync through Google Drive, OneDrive, iCloud and Dropbox too, and AI and session logs without limits.
-t6ac3c7f4 = Google Drive, OneDrive, iCloud ve Dropbox üzerinden de eşitleme; AI ve oturum günlükleri sınırsız.
-
-# Plus, with shellwing cloud.
-tec960429 = Plus'taki her şey, artı shellwing cloud.
-
-# Pro for an organization, by the person.
-td589724e = Kuruluşlar için Pro, kişi başına.
-
-# Trial, until {day}
-te47bf0ad = Deneme, { $day } tarihine kadar
-
-# Until {day}
-t78539927 = { $day } tarihine kadar
-
-# Ended {day}: it keeps working until {until}.
-taa03ef53 = { $day } tarihinde sona erdi: { $until } tarihine kadar çalışmaya devam eder.
-
-# Ended {day}: Free since {since}.
-t2339fb55 = { $day } tarihinde sona erdi: { $since } tarihinden beri Free.
-
 # License
 t38e70ee4 = Lisans
 
@@ -5550,6 +5526,30 @@ tad4e4b8f = Bastion
 
 # Test
 t2ffcbe05 = Test
+
+# Sync through a folder, WebDAV, S3, Git or a shellwing server; up to {count} hosts given to AI.
+tdb330614 = Bir klasör, WebDAV, S3, Git veya bir shellwing sunucusu üzerinden eşitleme; AI için en fazla { $count } ana makine.
+
+# Sync through Google Drive, OneDrive, iCloud and Dropbox too, and AI and session logs without limits.
+t6ac3c7f4 = Google Drive, OneDrive, iCloud ve Dropbox üzerinden de eşitleme; AI ve oturum günlükleri sınırsız.
+
+# Plus, with shellwing cloud.
+tec960429 = Plus'taki her şey, artı shellwing cloud.
+
+# Pro for an organization, by the person.
+td589724e = Kuruluşlar için Pro, kişi başına.
+
+# Trial, until {day}
+te47bf0ad = Deneme, { $day } tarihine kadar
+
+# Until {day}
+t78539927 = { $day } tarihine kadar
+
+# Ended {day}: it keeps working until {until}.
+taa03ef53 = { $day } tarihinde sona erdi: { $until } tarihine kadar çalışmaya devam eder.
+
+# Ended {day}: Free since {since}.
+t2339fb55 = { $day } tarihinde sona erdi: { $since } tarihinden beri Free.
 
 # This is not a valid shellwing license key.
 tb120175c = Bu geçerli bir shellwing lisans anahtarı değil.

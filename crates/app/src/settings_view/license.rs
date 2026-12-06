@@ -4,56 +4,17 @@
 //! Buy, and a field to paste a key into. The key is this device's own: it
 //! never syncs, and each device takes it once.
 
-use chrono::{DateTime, Local, Utc};
+use chrono::Utc;
 use gpui::{
     Context, FontWeight, InteractiveElement, ParentElement, StatefulInteractiveElement, Styled,
     div, prelude::*, px, rgb,
 };
-use shellwing_core::license::{self, License, Plan, Standing};
+use shellwing_core::license::{self, License, Plan, gives};
 use shellwing_i18n::tr;
 
 use super::{SettingValue, SettingsView, heading, label, page, small_button, toggle};
 use crate::colors::colors;
 use crate::look::ui;
-
-/// A day as this computer's clock writes it.
-fn day(t: DateTime<Utc>) -> String {
-    t.with_timezone(&Local).format("%Y-%m-%d").to_string()
-}
-
-/// What a plan gives, in a line.
-fn gives(plan: Plan) -> String {
-    match plan {
-        Plan::Free => tr!(
-            "Sync through a folder, WebDAV, S3, Git or a shellwing server; up to {count} hosts given to AI.",
-            count = license::FREE_AI_HOSTS.to_string()
-        ),
-        Plan::Plus => tr!(
-            "Sync through Google Drive, OneDrive, iCloud and Dropbox too, and AI and session logs without limits."
-        ),
-        Plan::Pro => tr!("Plus, with shellwing cloud."),
-        Plan::Business => tr!("Pro for an organization, by the person."),
-    }
-}
-
-/// Where the key stands: until when, or since when it ended.
-fn standing(l: &License) -> String {
-    let now = Utc::now();
-    match l.standing(now) {
-        Standing::Current if l.trial => tr!("Trial, until {day}", day = day(l.expires)),
-        Standing::Current => tr!("Until {day}", day = day(l.expires)),
-        Standing::InGrace(_) => tr!(
-            "Ended {day}: it keeps working until {until}.",
-            day = day(l.expires),
-            until = day(l.expires + chrono::Duration::days(l.grace_days))
-        ),
-        Standing::Over => tr!(
-            "Ended {day}: Free since {since}.",
-            day = day(l.expires),
-            since = day(l.expires + chrono::Duration::days(l.grace_days))
-        ),
-    }
-}
 
 impl SettingsView {
     pub(super) fn license_page(&self, cx: &mut Context<Self>) -> gpui::Div {
@@ -121,7 +82,7 @@ impl SettingsView {
             .gap(px(10.))
             .child(heading(&tr!("Your key")))
             .child(row(tr!("Issued to"), l.holder.clone(), "license-holder"))
-            .child(row(tr!("Valid"), standing(l), "license-standing"))
+            .child(row(tr!("Valid"), l.standing_said(Utc::now()), "license-standing"))
             .when_some(l.seats, |d, seats| {
                 d.child(row(tr!("Seats"), seats.to_string(), "license-seats"))
             })
