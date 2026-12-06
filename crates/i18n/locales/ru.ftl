@@ -3991,11 +3991,14 @@ t476c685a = СИНХРОНИЗАЦИЯ
 # Open Settings › Sync
 tbef0fba1 = Открыть Настройки › Синхронизация
 
-# Synced · {when}
-ta250b3ba = Синхронизировано · { $when }
+# With {place} · {how}
+t9b0b52b1 = С { $place } · { $how }
 
 # With {place}
 t6c9fa51a = С { $place }
+
+# Synced · {when}
+ta250b3ba = Синхронизировано · { $when }
 
 # Set up
 t43c06abc = Настроить
@@ -5688,6 +5691,27 @@ t0ce953a7 = это устройство не вошло на сервер: по�
 
 # every host
 t444612de = все хосты
+
+# changes arrive at once
+tef9f1437 = изменения приходят сразу
+
+# connecting; checked every minute meanwhile
+t58ac831c = подключение; пока проверяется каждую минуту
+
+# checked every 30 seconds while open
+t2933ae50 = проверяется каждые 30 секунд, пока открыто
+
+# busy; checked again in {n} minute | busy; checked again in {n} minutes
+tb198727a =
+    { $n ->
+        [one] занято; повторная проверка через { $n } минуту
+        [few] занято; повторная проверка через { $n } минуты
+        [many] занято; повторная проверка через { $n } минут
+       *[other] занято; повторная проверка через { $n } минуты
+    }
+
+# checked every minute
+tb90fdfdb = проверяется каждую минуту
 
 # its password is not saved on this device: connect again in Settings › Sync
 td2fdfc60 = его пароль не сохранён на этом устройстве: подключитесь снова в Настройки › Синхронизация

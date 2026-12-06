@@ -2548,6 +2548,7 @@ impl SettingsView {
         let card = crate::sync_panel::status_card(
             &snap.standing,
             snap.place.as_deref().unwrap_or(&shown),
+            snap.hearing.as_ref(),
             Box::new(cx.listener(|v, _, w, cx| v.run(Action::SyncNow, w, cx))),
             Box::new(cx.listener(|v, _, w, cx| v.run(Action::UnlockVault, w, cx))),
             Box::new(cx.listener(|v, _, _, cx| v.go_to(Page::License, cx))),

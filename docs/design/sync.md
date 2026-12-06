@@ -211,6 +211,17 @@ costs a minute at most:
     goes) for 2 min, twice as long each time it is refused again, up to
     30 min.
 
+
+**Said in Settings › Sync.** Under the place, after *With …*, the status says
+how other devices' changes reach this one (`Hearing`, from the worker, a
+`SyncEvent` each time it changes): *changes arrive at once* (a WebSocket or
+the longpoll connected, the folder's events watched, iCloud's pushes taken),
+*connecting; checked every minute meanwhile*, *checked every 30 seconds while
+open* (asked: Drive, OneDrive, Git, iCloud on the web), *busy; checked again in
+n minutes*, or *checked every minute*. So a person, and support, can tell a
+quick sync from a slow one, and see a push that does not get through. The
+watchers set a flag while connected (`Watching::live`); the worker looks at it
+at each wake, every 2 s while connecting, so a drop shows within a minute.
 ## Backends
 
 | Backend | For | Setup | Conflict guard | Build cost |

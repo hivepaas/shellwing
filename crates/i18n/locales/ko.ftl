@@ -3841,11 +3841,14 @@ t476c685a = 동기화
 # Open Settings › Sync
 tbef0fba1 = 설정 › 동기화 열기
 
-# Synced · {when}
-ta250b3ba = 동기화됨 · { $when }
+# With {place} · {how}
+t9b0b52b1 = { $place } · { $how }
 
 # With {place}
 t6c9fa51a = { $place }과(와) 동기화
+
+# Synced · {when}
+ta250b3ba = 동기화됨 · { $when }
 
 # Set up
 t43c06abc = 설정
@@ -5421,6 +5424,24 @@ t0ce953a7 = 이 기기가 서버에 로그인되어 있지 않음: 설정 › �
 
 # every host
 t444612de = 모든 호스트
+
+# changes arrive at once
+tef9f1437 = 변경 사항이 바로 도착합니다
+
+# connecting; checked every minute meanwhile
+t58ac831c = 연결 중, 그동안 1분마다 확인합니다
+
+# checked every 30 seconds while open
+t2933ae50 = 열려 있는 동안 30초마다 확인합니다
+
+# busy; checked again in {n} minute | busy; checked again in {n} minutes
+tb198727a =
+    { $n ->
+       *[other] 혼잡함, { $n }분 후 다시 확인합니다
+    }
+
+# checked every minute
+tb90fdfdb = 1분마다 확인합니다
 
 # its password is not saved on this device: connect again in Settings › Sync
 td2fdfc60 = 이 기기에 비밀번호가 저장되어 있지 않음: 설정 › 동기화에서 다시 연결하세요

@@ -3991,11 +3991,14 @@ t476c685a = СИНХРОНІЗАЦІЯ
 # Open Settings › Sync
 tbef0fba1 = Відкрити Налаштування › Синхронізація
 
-# Synced · {when}
-ta250b3ba = Синхронізовано · { $when }
+# With {place} · {how}
+t9b0b52b1 = З { $place } · { $how }
 
 # With {place}
 t6c9fa51a = З { $place }
+
+# Synced · {when}
+ta250b3ba = Синхронізовано · { $when }
 
 # Set up
 t43c06abc = Налаштувати
@@ -5688,6 +5691,27 @@ t0ce953a7 = цей пристрій не ввійшов на сервер: пі�
 
 # every host
 t444612de = усі хости
+
+# changes arrive at once
+tef9f1437 = зміни надходять одразу
+
+# connecting; checked every minute meanwhile
+t58ac831c = підключення; поки що перевіряється щохвилини
+
+# checked every 30 seconds while open
+t2933ae50 = перевіряється кожні 30 секунд, поки відкрито
+
+# busy; checked again in {n} minute | busy; checked again in {n} minutes
+tb198727a =
+    { $n ->
+        [one] зайнято; повторна перевірка за { $n } хвилину
+        [few] зайнято; повторна перевірка за { $n } хвилини
+        [many] зайнято; повторна перевірка за { $n } хвилин
+       *[other] зайнято; повторна перевірка за { $n } хвилини
+    }
+
+# checked every minute
+tb90fdfdb = перевіряється щохвилини
 
 # its password is not saved on this device: connect again in Settings › Sync
 td2fdfc60 = його пароль не збережено на цьому пристрої: підключіться знову в Налаштування › Синхронізація

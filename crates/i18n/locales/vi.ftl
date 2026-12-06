@@ -3841,11 +3841,14 @@ t476c685a = ĐỒNG BỘ
 # Open Settings › Sync
 tbef0fba1 = Mở Cài đặt › Đồng bộ
 
-# Synced · {when}
-ta250b3ba = Đã đồng bộ · { $when }
+# With {place} · {how}
+t9b0b52b1 = Với { $place } · { $how }
 
 # With {place}
 t6c9fa51a = Với { $place }
+
+# Synced · {when}
+ta250b3ba = Đã đồng bộ · { $when }
 
 # Set up
 t43c06abc = Đã thiết lập
@@ -5421,6 +5424,24 @@ t0ce953a7 = thiết bị này chưa đăng nhập vào máy chủ: hãy kết n�
 
 # every host
 t444612de = mọi máy chủ
+
+# changes arrive at once
+tef9f1437 = thay đổi đến ngay
+
+# connecting; checked every minute meanwhile
+t58ac831c = đang kết nối; trong lúc đó kiểm tra mỗi phút
+
+# checked every 30 seconds while open
+t2933ae50 = kiểm tra mỗi 30 giây khi đang mở
+
+# busy; checked again in {n} minute | busy; checked again in {n} minutes
+tb198727a =
+    { $n ->
+       *[other] đang bận; kiểm tra lại sau { $n } phút
+    }
+
+# checked every minute
+tb90fdfdb = kiểm tra mỗi phút
 
 # its password is not saved on this device: connect again in Settings › Sync
 td2fdfc60 = mật khẩu của nó chưa được lưu trên thiết bị này: hãy kết nối lại trong Cài đặt › Đồng bộ

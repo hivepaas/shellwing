@@ -289,6 +289,8 @@ pub struct Workspace {
     /// When this run last synced, and whether a sync runs now.
     last_synced: Option<std::time::SystemTime>,
     syncing: bool,
+    /// How this device hears of other devices' changes, as the worker said.
+    hearing: Option<shellwing_core::sync::Hearing>,
     /// Work with a place under way off the UI thread ([`Self::at_place`]),
     /// and what the last one is said to do.
     place_work: usize,
@@ -595,6 +597,7 @@ impl Workspace {
             sync_panel: None,
             sync_button: Rc::default(),
             last_synced: None,
+            hearing: None,
             syncing: false,
             place_work: 0,
             place_doing: String::new(),
@@ -2850,6 +2853,7 @@ impl Workspace {
                 self.syncing = false;
                 self.sync_asked = None;
             }
+            SyncEvent::Hearing(h) => self.hearing = h.clone(),
             _ => {}
         }
         self.follow_busy(cx);
@@ -2997,6 +3001,7 @@ impl Workspace {
                 CONFIG_NOTICE,
                 cx,
             ),
+            SyncEvent::Hearing(_) => {}
             SyncEvent::PassphraseJoins(joins) => {
                 self.passphrase_joins = Some(joins);
                 self.refresh_settings(cx);
@@ -6557,6 +6562,7 @@ impl Workspace {
             place: self.sync.place().map(|p| crate::syncing::describe(&p)),
             counts,
             busy: self.busy_shown(),
+            hearing: self.hearing.clone(),
         }
     }
 

@@ -843,7 +843,7 @@ impl Dropbox {
         changed: &shellwing_vault::Changed,
         stop: &AtomicBool,
         catch_up: bool,
-        connected: &mut bool,
+        connected: &AtomicBool,
     ) -> io::Result<()> {
         // The same listing as the sync's, so its changes are the ones told.
         let answer = self.call(
@@ -854,7 +854,7 @@ impl Dropbox {
             return Err(self.refused(answer));
         }
         let mut cursor = self.json::<Cursor>(answer)?.cursor;
-        *connected = true;
+        connected.store(true, Ordering::Relaxed);
         if catch_up {
             changed();
         }
@@ -1164,10 +1164,11 @@ impl Backend for Dropbox {
         let (watching, stop) = Watching::new();
         let (endpoints, client) = (self.endpoints.clone(), self.client.clone());
         let (refresh_token, account_id) = (self.refresh_token.clone(), self.account_id.clone());
+        let live = watching.live_flag();
         std::thread::Builder::new()
             .name("shellwing-dropbox-longpoll".into())
             .spawn(move || {
-                crate::keep_watching(&stop, |catch_up, connected| {
+                crate::keep_watching(&stop, &live, |catch_up, connected| {
                     Dropbox::open_with(endpoints.clone(), &client, &refresh_token, &account_id)?
                         .longpoll(&changed, &stop, catch_up, connected)
                 })

@@ -783,6 +783,10 @@ pub struct SyncStatus {
     /// Syncing through this service needs Plus, and the key that gave it
     /// ended: nothing syncs until one is back.
     pub needs_plus: Option<String>,
+    /// How other devices' changes reach this one, said after the place:
+    /// "changes arrive at once", "checked every minute"; None: it syncs
+    /// nowhere.
+    pub hearing: Option<String>,
 }
 
 /// What the worker said, kept for the app to read.
@@ -798,6 +802,7 @@ pub(crate) struct State {
     asking_at: Option<SyncPlace>,
     requests: Vec<Request>,
     listener: Option<Arc<dyn SyncListener>>,
+    hearing: Option<shellwing_core::sync::Hearing>,
 }
 
 pub(crate) struct Syncing {
@@ -830,6 +835,7 @@ impl Syncing {
                     let mut s = lock(&kept);
                     match ev {
                         SyncEvent::Started => s.syncing = true,
+                        SyncEvent::Hearing(h) => s.hearing = h,
                         SyncEvent::Done(r) => {
                             s.syncing = false;
                             s.error = None;
@@ -960,6 +966,7 @@ impl Shellwing {
                 .collect(),
             replaced: s.replaced.clone(),
             needs_plus,
+            hearing: s.hearing.as_ref().map(|h| h.said(SystemTime::now())),
         }
     }
 

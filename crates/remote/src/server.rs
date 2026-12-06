@@ -858,7 +858,7 @@ impl Server {
         changed: &shellwing_vault::Changed,
         stop: &AtomicBool,
         catch_up: bool,
-        connected: &mut bool,
+        connected: &AtomicBool,
     ) -> io::Result<()> {
         use futures_util::StreamExt;
         use tokio_tungstenite::tungstenite::{
@@ -924,7 +924,7 @@ impl Server {
             let mut events =
                 tokio_tungstenite::WebSocketStream::from_raw_socket(upgraded, Role::Client, None)
                     .await;
-            *connected = true;
+            connected.store(true, Ordering::Relaxed);
             if catch_up {
                 changed();
             }
@@ -1266,6 +1266,7 @@ fn listen_to(
     refresh_token: &str,
     space: Option<&str>,
     changed: &shellwing_vault::Changed,
+    live: Arc<AtomicBool>,
 ) -> Option<Watching> {
     let (watching, stop) = Watching::new();
     let (base, refresh_token) = (base.to_string(), refresh_token.to_string());
@@ -1274,7 +1275,7 @@ fn listen_to(
     std::thread::Builder::new()
         .name("shellwing-server-events".into())
         .spawn(move || {
-            crate::keep_watching(&stop, |catch_up, connected| {
+            crate::keep_watching(&stop, &live, |catch_up, connected| {
                 let server = Server::open(&base, &refresh_token)?;
                 if let Some(space) = &space {
                     server.state()?.space = Some(space.clone());
@@ -1324,7 +1325,8 @@ impl Backend for Server {
         let (watching, stop) = Watching::new();
         let (base, refresh_token) = (self.base.clone(), self.refresh_token.clone());
         let listed = self.listed.clone();
-        let own = listen_to(&base, &refresh_token, None, &changed)?;
+        // The person's own space says whether this device is told at once.
+        let own = listen_to(&base, &refresh_token, None, &changed, watching.live_flag())?;
         std::thread::Builder::new()
             .name("shellwing-server-spaces".into())
             .spawn(move || {
@@ -1335,8 +1337,13 @@ impl Backend for Server {
                     collections.retain(|space, _| wanted.contains(space));
                     for space in wanted {
                         if !collections.contains_key(&space)
-                            && let Some(w) =
-                                listen_to(&base, &refresh_token, Some(&space), &changed)
+                            && let Some(w) = listen_to(
+                                &base,
+                                &refresh_token,
+                                Some(&space),
+                                &changed,
+                                Arc::default(),
+                            )
                         {
                             collections.insert(space, w);
                         }
@@ -2114,6 +2121,7 @@ mod tests {
             .expect("a server can tell");
         let listening = |n: usize| fake.lock().expect("fake").listening("s1") == n;
         soon("listening", || listening(1));
+        soon("said to tell at once", || watching.live());
         assert_eq!(heard.load(Ordering::Relaxed), 0, "nothing yet");
 
         // Another device writes: told at once.

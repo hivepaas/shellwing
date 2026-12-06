@@ -539,21 +539,23 @@ const WATCH_POLL: Duration = Duration::from_secs(1);
 
 /// Keeps `listen` going until `stop`: listening for a place's changes until
 /// the connection ends, then again after a wait that grows while it fails.
-/// `listen(catch_up, connected)`: `catch_up`, it was connected before, so
-/// what was told meanwhile was missed and a sync is due once connected
-/// again; it sets `connected` once it is.
+/// `listen(catch_up, live)`: `catch_up`, it was connected before, so what
+/// was told meanwhile was missed and a sync is due once connected again; it
+/// sets `live` once it is, which stays set until the connection ends
+/// ([`shellwing_vault::Watching::live`]).
 fn keep_watching(
     stop: &std::sync::atomic::AtomicBool,
-    mut listen: impl FnMut(bool, &mut bool) -> std::io::Result<()>,
+    live: &std::sync::atomic::AtomicBool,
+    mut listen: impl FnMut(bool, &std::sync::atomic::AtomicBool) -> std::io::Result<()>,
 ) {
     use std::sync::atomic::Ordering;
     let mut wait = WATCH_WAIT;
     let mut connected_before = false;
     while !stop.load(Ordering::Relaxed) {
         let began = std::time::Instant::now();
-        let mut connected = false;
-        let _ = listen(connected_before, &mut connected);
-        connected_before |= connected;
+        live.store(false, Ordering::Relaxed);
+        let _ = listen(connected_before, live);
+        connected_before |= live.swap(false, Ordering::Relaxed);
         if began.elapsed() >= WATCH_HEALTHY {
             wait = WATCH_WAIT;
         }

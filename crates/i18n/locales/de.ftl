@@ -3915,11 +3915,14 @@ t476c685a = SYNC
 # Open Settings › Sync
 tbef0fba1 = Einstellungen › Sync öffnen
 
-# Synced · {when}
-ta250b3ba = Synchronisiert · { $when }
+# With {place} · {how}
+t9b0b52b1 = Mit { $place } · { $how }
 
 # With {place}
 t6c9fa51a = Mit { $place }
+
+# Synced · {when}
+ta250b3ba = Synchronisiert · { $when }
 
 # Set up
 t43c06abc = Einrichten
@@ -5568,6 +5571,25 @@ t0ce953a7 = dieses Gerät ist nicht beim Server angemeldet: verbinde dich erneut
 
 # every host
 t444612de = alle Hosts
+
+# changes arrive at once
+tef9f1437 = Änderungen kommen sofort an
+
+# connecting; checked every minute meanwhile
+t58ac831c = verbinde; bis dahin jede Minute geprüft
+
+# checked every 30 seconds while open
+t2933ae50 = alle 30 Sekunden geprüft, solange geöffnet
+
+# busy; checked again in {n} minute | busy; checked again in {n} minutes
+tb198727a =
+    { $n ->
+        [one] ausgelastet; erneut geprüft in { $n } Minute
+       *[other] ausgelastet; erneut geprüft in { $n } Minuten
+    }
+
+# checked every minute
+tb90fdfdb = jede Minute geprüft
 
 # its password is not saved on this device: connect again in Settings › Sync
 td2fdfc60 = sein Passwort ist auf diesem Gerät nicht gespeichert: verbinde dich erneut unter Einstellungen › Sync

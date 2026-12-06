@@ -1407,8 +1407,9 @@ t42ad626a = A folder, WebDAV, S3 or Git of your own:
 t6790eaeb = Settings › Sync
 t476c685a = SYNC
 tbef0fba1 = Open Settings › Sync
-ta250b3ba = Synced · { $when }
+t9b0b52b1 = With { $place } · { $how }
 t6c9fa51a = With { $place }
+ta250b3ba = Synced · { $when }
 t43c06abc = Set up
 t8ad2ae06 = Syncing…
 t4d1a6724 = Not synced
@@ -2017,6 +2018,15 @@ tb120175c = This is not a valid shellwing license key.
 t10561845 = this device syncs with no shellwing server: connect one in Settings › Sync
 t0ce953a7 = this device is not signed in to the server: connect again in Settings › Sync
 t444612de = every host
+tef9f1437 = changes arrive at once
+t58ac831c = connecting; checked every minute meanwhile
+t2933ae50 = checked every 30 seconds while open
+tb198727a =
+    { $n ->
+        [one] busy; checked again in { $n } minute
+       *[other] busy; checked again in { $n } minutes
+    }
+tb90fdfdb = checked every minute
 td2fdfc60 = its password is not saved on this device: connect again in Settings › Sync
 t63a0d436 = { $title } (from { $device })
 t0e55da75 = { $title } (from another device)

@@ -111,7 +111,16 @@ private struct SyncingView: View {
     var body: some View {
         Form {
             Section {
-                LabeledContent(tr("Place")) { Text(status.said ?? "").foregroundStyle(Dusk.soft) }
+                LabeledContent(tr("Place")) {
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(status.said ?? "").foregroundStyle(Dusk.soft)
+                        // How other devices' changes reach this one: at once,
+                        // every 30 seconds, every minute.
+                        if let hearing = status.hearing {
+                            Text(hearing).font(.system(size: 13)).foregroundStyle(Dusk.muted)
+                        }
+                    }
+                }
                 LabeledContent(tr("Last synced")) {
                     if status.syncing {
                         ProgressView()

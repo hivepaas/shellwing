@@ -1150,6 +1150,7 @@ fn the_longpoll_tells_of_changes_until_dropped() {
         .expect("Dropbox can tell");
     let polls = || count(&fake, "/2/files/list_folder/longpoll");
     soon("waiting", || polls() >= 1);
+    assert!(watching.live(), "said to tell at once");
     // Nothing changed: the longpoll ends, and is asked again, telling nothing.
     soon("asked again", || polls() >= 2);
     assert_eq!(heard.load(Ordering::Relaxed), 0);
