@@ -31,6 +31,15 @@ use shellwing_vault::{
 use crate::secrets::VaultSlot;
 
 const EVERY: Duration = Duration::from_secs(60);
+/// How often a place that can say cheaply whether another device changed
+/// anything is asked between the minute's syncs (`Backend::has_changes`:
+/// Drive, OneDrive), while the app is in use: one small request each.
+const LOOK: Duration = Duration::from_secs(30);
+/// How long a place that said it is busy (Drive's quota, shared by every
+/// device of every person) is let be: no look and no sync of the timer's,
+/// twice as long each time it says so again, up to [`BUSY_MOST`].
+const BUSY_FIRST: Duration = Duration::from_secs(2 * 60);
+const BUSY_MOST: Duration = Duration::from_secs(30 * 60);
 /// Coming back to the app within this long of a sync syncs no more: a window
 /// clicked back and forth does not sync each time.
 const BACK_GAP: Duration = Duration::from_secs(15);
@@ -221,6 +230,9 @@ struct OpenedPlace {
     watching: Option<shellwing_vault::Watching>,
     /// Whether watching was asked for (a place that cannot gives none).
     watched: bool,
+    /// Whether the place may say cheaply that it changed
+    /// (`Backend::has_changes`): until it says it cannot.
+    looks: bool,
 }
 
 impl Opened {
@@ -243,8 +255,14 @@ impl Opened {
             token,
             watching: None,
             watched: false,
+            looks: true,
         });
         Ok(backend)
+    }
+
+    /// Whether the place may be asked between syncs whether it changed.
+    fn looks(&self) -> bool {
+        self.0.as_ref().is_some_and(|o| o.looks)
     }
 
     /// Has the place now tell `changed` of its changes, where it can: once
@@ -312,6 +330,9 @@ pub struct SyncWorker {
     /// Nothing is synced, nor the place reached, while set: a service
     /// without the plan that syncs through it (docs/design/license.md).
     paused: Arc<std::sync::atomic::AtomicBool>,
+    /// Whether the app is in use: the desktop's window focused, the phone's
+    /// app in front. Only then is the place looked at between syncs.
+    in_use: Arc<std::sync::atomic::AtomicBool>,
 }
 
 /// This device's name, shown to the other when pairing.
@@ -358,6 +379,8 @@ impl SyncWorker {
         let holding = held.clone();
         let paused: Arc<std::sync::atomic::AtomicBool> = Arc::default();
         let pausing = paused.clone();
+        let in_use = Arc::new(std::sync::atomic::AtomicBool::new(true));
+        let using = in_use.clone();
         let config = store;
         let spawned = std::thread::Builder::new()
             .name("shellwing-sync".into())
@@ -389,6 +412,9 @@ impl SyncWorker {
                 // Those waiting for a sync to be over: told when the round
                 // that took their wake is done.
                 let mut acks: Vec<mpsc::Sender<()>> = vec![];
+                // The place said it is busy: until when it is let be, and
+                // for how long it was.
+                let mut busy: Option<(Instant, Duration)> = None;
                 loop {
                     for a in acks.drain(..) {
                         let _ = a.send(());
@@ -398,7 +424,12 @@ impl SyncWorker {
                         watched.lock().ok().and_then(|f| f.clone()),
                         Some(SyncPlace::Git(_))
                     ) || matches!(&asking, Some((_, SyncPlace::Git(_), _)));
+                    let quiet = busy.is_some_and(|(until, _)| Instant::now() < until);
+                    let looking = opened.looks()
+                        && !quiet
+                        && using.load(std::sync::atomic::Ordering::Relaxed);
                     let wait = match (pairing, over_git) {
+                        (false, _) if looking => LOOK,
                         (false, _) => EVERY,
                         (true, false) => PAIRING,
                         (true, true) => PAIRING_GIT,
@@ -510,6 +541,46 @@ impl SyncWorker {
                         }
                     };
                     let store = store.as_ref();
+                    let due = last_sync.is_none_or(|t| t.elapsed() >= EVERY);
+                    let back = back && back_syncs(last_sync_wall, SystemTime::now());
+                    // A place that said it is busy is let be: only what was
+                    // asked for (a change here, Sync now) reaches it.
+                    let quiet = busy.is_some_and(|(until, _)| Instant::now() < until);
+                    if quiet && !sync && !pairing {
+                        continue;
+                    }
+                    // A place that can say cheaply whether another device
+                    // changed anything is asked first, also before the
+                    // minute's sync, whose listing then takes that answer:
+                    // one small request. Nothing new between the minute's
+                    // syncs, nothing more is done (pairing's look waits for
+                    // the minute, as it did).
+                    if opened.looks() && !pairing && !quiet {
+                        match store.has_changes() {
+                            Some(Ok(changed)) => {
+                                busy = None;
+                                sync |= changed;
+                            }
+                            Some(Err(e)) if e.kind() == std::io::ErrorKind::ResourceBusy => {
+                                let spell =
+                                    busy.map_or(BUSY_FIRST, |(_, was)| (was * 2).min(BUSY_MOST));
+                                busy = Some((Instant::now() + spell, spell));
+                                if !sync {
+                                    continue;
+                                }
+                            }
+                            // It could not tell: the sync, when due, says why.
+                            Some(Err(_)) => {}
+                            None => {
+                                if let Some(o) = &mut opened.0 {
+                                    o.looks = false;
+                                }
+                            }
+                        }
+                    }
+                    if !sync && !due && !back && !pairing {
+                        continue;
+                    }
                     match transact(store, |b| answerer.poll(&vault, b)) {
                         Ok(ready) if ready != offered => {
                             offered = ready.clone();
@@ -522,8 +593,7 @@ impl SyncWorker {
                             let _ = events.send_blocking(SyncEvent::PairingFailed(e.to_string()));
                         }
                     }
-                    let due = last_sync.is_none_or(|t| t.elapsed() >= EVERY);
-                    if !sync && !due && !(back && back_syncs(last_sync_wall, SystemTime::now())) {
+                    if !sync && !due && !back {
                         continue;
                     }
                     last_sync = Some(Instant::now());
@@ -581,6 +651,7 @@ impl SyncWorker {
             place,
             held,
             paused,
+            in_use,
         }
     }
 
@@ -626,7 +697,17 @@ impl SyncWorker {
     /// last few seconds. Changes made elsewhere meanwhile show at once,
     /// whatever a push did or did not tell.
     pub fn came_back(&self) {
+        self.in_use
+            .store(true, std::sync::atomic::Ordering::Relaxed);
         let _ = self.wake.send(Cmd::Back);
+    }
+
+    /// The app went away (to the background, the desktop's window no longer
+    /// focused): the place is no longer looked at between syncs, only synced
+    /// every minute.
+    pub fn went_away(&self) {
+        self.in_use
+            .store(false, std::sync::atomic::Ordering::Relaxed);
     }
 
     /// Leaves record `id` out of syncs (a note open in its window).
@@ -1020,6 +1101,7 @@ mod tests {
                 token: Some(shellwing_remote::Token::new(now)),
                 watching: None,
                 watched: false,
+                looks: true,
             }))
         };
         let secret = |v: &Vault| {

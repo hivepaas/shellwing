@@ -155,6 +155,33 @@ costs a minute at most:
   off (measured: a member told before another's 37 ms sync there returned,
   against a local server). The device's own writes come back as messages
   too, each a sync that finds nothing new: one small request.
+- **Dropbox**: its longpoll, on a thread of its own (below).
+- **Google Drive and OneDrive** can push only to a public HTTPS address (Drive's
+  `changes.watch`, Graph's webhooks), which an app has not; Graph's Socket.IO
+  push is documented for the drive's root with `Files.Read`, more than the app
+  folder's scope, and subscriptions under the app folder were reported refused
+  (tried by `against_the_real_onedrive`, which prints what Graph answers). They
+  are asked instead (`Backend::has_changes`): the feed the sync reads (Drive's
+  changes, OneDrive's delta), from where it was left, says whether another
+  device changed a file there. What this device wrote is known here already,
+  so it is no change.
+  - **While the app is in use** (the desktop's window focused, the phone's app
+    in front), every 30 s between the minute's syncs; a sync only when
+    something changed. A change comes within about 30 s, plus the feed's own
+    delay. In the background, only the minute's sync.
+  - **One request a round.** The worker asks before each sync of its own too,
+    and the round takes that answer; within a round the feed is asked once,
+    where each listing asked it before (four a quiet round, counted on the
+    fake). A quiet minute costs one `changes.list` in the background, three
+    in use.
+  - **Drive's quota is the project's**, shared by every device of every
+    person: 1,000,000 units a minute, `changes.list` 100 of them, so 10,000
+    rounds a minute in all; more is refused (403, 429) to every device until
+    the minute is over. The Standard Tier takes no request for more; the
+    Scaled Tier bills. A device whose look is refused as busy lets the place
+    be (no look, no sync of the timer's; a change here or *Sync now* still
+    goes) for 2 min, twice as long each time it is refused again, up to
+    30 min.
 
 ## Backends
 
@@ -442,9 +469,9 @@ The OAuth clients are the app's, not the person's: they come with the build
 
 ### When it runs
 
-As for the other backends (focus, every few minutes, after a change). Drive's
-push (`changes.watch`) needs a public HTTPS address to call, which an app does
-not have, so it is not used.
+As every place (above), and the changes feed is asked every 30 s between
+syncs while the app is in use. Drive's push (`changes.watch`) needs a public HTTPS address to call,
+which an app does not have, so it is not used.
 
 ### Before people can use it
 

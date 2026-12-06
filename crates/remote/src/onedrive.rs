@@ -71,6 +71,9 @@ const LONGEST_WAIT: Duration = Duration::from_secs(30);
 /// Within this, a read of a file outside a listing (`format.json`) trusts
 /// the feed as last asked: a round asks it once.
 const FRESH: Duration = Duration::from_secs(2);
+/// The longest a round's listings take the feed as its first one found: a
+/// round that failed before its end leaves none open past it.
+const ROUND: Duration = Duration::from_secs(30);
 /// The fields an item is described by, in the feed and an answer.
 const ITEM_FIELDS: &str = "id,name,eTag,parentReference,deleted,file,folder";
 
@@ -446,6 +449,12 @@ struct State {
     link: Option<String>,
     /// When the feed was last asked.
     pulled: Option<Instant>,
+    /// Within a round (`Backend::refresh` to `publish`): whether its listing
+    /// asked the feed already, which its other listings take as it is.
+    round: Option<bool>,
+    /// When [`Backend::has_changes`] last asked the feed: a round that
+    /// begins within [`FRESH`] of it takes that answer as its own.
+    told: Option<Instant>,
     /// Every file in the app folder, by its id.
     files: HashMap<String, Item>,
     /// What was read, by file id, with the ETag it had.
@@ -457,6 +466,21 @@ struct State {
 }
 
 impl State {
+    /// Whether the round under way asked the feed already: its other looks
+    /// take that answer (a round lists several folders and reads files,
+    /// each a request otherwise). Outside a round, every listing asks.
+    fn asked_this_round(&self) -> bool {
+        self.round == Some(true) && self.pulled.is_some_and(|at| at.elapsed() < ROUND)
+    }
+
+    /// The feed was just asked, for the round under way too.
+    fn pulled_now(&mut self) {
+        self.pulled = Some(Instant::now());
+        if let Some(asked) = &mut self.round {
+            *asked = true;
+        }
+    }
+
     /// The id and conditional ETag of the file `name`.
     fn file_of(&self, name: &str) -> Option<(String, String)> {
         let (id, item) = self.files.iter().find(|(_, i)| i.name == name)?;
@@ -695,9 +719,7 @@ impl OneDrive {
         match status {
             StatusCode::UNAUTHORIZED => signed_out(),
             StatusCode::FORBIDDEN => not_allowed(),
-            s if busy_status(s) => {
-                io::Error::other("OneDrive is busy: trying again at the next sync")
-            }
+            s if busy_status(s) => busy_error("OneDrive is busy: trying again at the next sync"),
             s => io::Error::other(format!("OneDrive answered {}", s.as_u16())),
         }
     }
@@ -745,13 +767,15 @@ impl OneDrive {
     /// asked.
     fn pull(&self, always: bool) -> io::Result<()> {
         self.check_account()?;
-        let fresh = |state: &State| state.pulled.is_some_and(|at| at.elapsed() < FRESH);
-        if !always && fresh(&*self.state()?) {
+        let fresh = |state: &State| {
+            state.asked_this_round() || state.pulled.is_some_and(|at| at.elapsed() < FRESH)
+        };
+        if (!always || self.state()?.asked_this_round()) && fresh(&*self.state()?) {
             return Ok(());
         }
         let _one = self.pulling.lock().map_err(poisoned)?;
         // Asked by another meanwhile.
-        if !always && fresh(&*self.state()?) {
+        if (!always || self.state()?.asked_this_round()) && fresh(&*self.state()?) {
             return Ok(());
         }
         let link = self.state()?.link.clone();
@@ -762,7 +786,7 @@ impl OneDrive {
                 true,
             )?,
         }
-        self.state()?.pulled = Some(Instant::now());
+        self.state()?.pulled_now();
         Ok(())
     }
 
@@ -959,6 +983,50 @@ impl Backend for OneDrive {
         crate::AT_ONCE
     }
 
+    /// The delta feed from where it was left: whether a file came, went or
+    /// changed, other than as this device wrote it (its writes are known
+    /// here already). Not before a first listing: the sync makes that one.
+    fn has_changes(&self) -> Option<io::Result<bool>> {
+        let files = |state: &State| {
+            state
+                .files
+                .iter()
+                .map(|(id, item)| (id.clone(), (item.name.clone(), item.etag.clone())))
+                .collect::<HashMap<_, _>>()
+        };
+        let look = || {
+            let before = {
+                let mut state = self.state()?;
+                // A round that failed before its end is over.
+                state.round = None;
+                if state.link.is_none() {
+                    return Ok(false);
+                }
+                files(&state)
+            };
+            self.pull(true)?;
+            let mut state = self.state()?;
+            state.told = state.pulled;
+            Ok(files(&state) != before)
+        };
+        Some(look())
+    }
+
+    /// A round begins: its first listing asks the feed, unless
+    /// [`Backend::has_changes`] just did (the sync worker asks it before
+    /// each sync of its own, which is then one request).
+    fn refresh(&self) -> io::Result<()> {
+        let mut state = self.state()?;
+        let told = state.told.is_some_and(|at| at.elapsed() < FRESH);
+        state.round = Some(told);
+        Ok(())
+    }
+
+    fn publish(&self) -> io::Result<bool> {
+        self.state()?.round = None;
+        Ok(true)
+    }
+
     fn list(&self, dir: &str) -> io::Result<Vec<String>> {
         self.pull(true)?;
         let prefix = format!("{dir}/");
@@ -1061,3 +1129,9 @@ impl Backend for OneDrive {
 
 #[cfg(test)]
 mod tests;
+
+/// A busy answer (a rate limit, Drive's quota), told apart from other
+/// failures: the sync worker lets the place be for a while.
+fn busy_error(text: &str) -> io::Error {
+    io::Error::new(io::ErrorKind::ResourceBusy, text)
+}

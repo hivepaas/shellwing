@@ -1097,6 +1097,12 @@ impl Shellwing {
         self.sync.worker.came_back();
     }
 
+    /// The app went to the background: the place is synced every minute,
+    /// no longer looked at in between.
+    pub fn went_away(&self) {
+        self.sync.worker.went_away();
+    }
+
     /// Syncs now and waits for it, `seconds` at the longest (a push woke the
     /// app in the background, for a while). False when it took longer.
     pub fn sync_and_wait(&self, seconds: u32) -> bool {

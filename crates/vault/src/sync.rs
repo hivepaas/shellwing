@@ -99,6 +99,14 @@ pub trait Backend: Send + Sync {
     fn watch(&self, _changed: Changed) -> Option<Watching> {
         None
     }
+    /// Whether another device changed something here since this one last
+    /// looked, asked in one small request (Drive's changes feed, OneDrive's
+    /// delta): the sync worker asks it more often than it syncs, and syncs
+    /// only on `true`. What this device wrote itself is no change. `None`
+    /// (the default): the place cannot say so cheaply.
+    fn has_changes(&self) -> Option<io::Result<bool>> {
+        None
+    }
     /// Whether people publish their identity here (a shellwing server): a
     /// vault syncing here makes one, for collections.
     fn takes_identity(&self) -> bool {

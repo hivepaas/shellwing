@@ -92,6 +92,10 @@ class AppModel(private val app: ShellwingApp) {
         watchNetwork()
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) = cameBack()
+            // Synced every minute, no longer looked at in between.
+            override fun onStop(owner: LifecycleOwner) {
+                core?.wentAway()
+            }
         })
     }
 

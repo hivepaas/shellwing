@@ -6158,11 +6158,15 @@ impl Workspace {
 
     /// Syncs when the window is focused again, unless it just did: what
     /// other devices changed meanwhile shows at once, whether or not the
-    /// place could tell.
+    /// place could tell. While it is not focused, the place is no longer
+    /// looked at between the minute's syncs.
     pub fn sync_on_focus(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         cx.observe_window_activation(window, |ws, window, _| {
             if window.is_window_active() {
                 ws.sync.came_back();
+            } else {
+                // Looked at only every minute until focused again.
+                ws.sync.went_away();
             }
         })
         .detach();

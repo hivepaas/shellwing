@@ -608,6 +608,12 @@ struct State {
     page: Option<String>,
     /// When the feed was last asked.
     pulled: Option<Instant>,
+    /// Within a round (`Backend::refresh` to `publish`): whether its listing
+    /// asked the feed already, which its other listings take as it is.
+    round: Option<bool>,
+    /// When [`Backend::has_changes`] last asked the feed: a round that
+    /// begins within [`FRESH`] of it takes that answer as its own.
+    told: Option<Instant>,
     /// Every file in the hidden folder, by its id.
     files: HashMap<String, Item>,
     /// What was read, by file id, with the ETag it had.
@@ -616,6 +622,23 @@ struct State {
     /// write over it is conditional on. Not what the changes feed says since,
     /// which may be another device's write this one never read.
     seen: HashMap<String, String>,
+}
+
+impl State {
+    /// Whether the round under way asked the feed already: its other looks
+    /// take that answer (a round lists several folders and reads files,
+    /// each a request otherwise). Outside a round, every listing asks.
+    fn asked_this_round(&self) -> bool {
+        self.round == Some(true) && self.pulled.is_some_and(|at| at.elapsed() < ROUND)
+    }
+
+    /// The feed was just asked, for the round under way too.
+    fn pulled_now(&mut self) {
+        self.pulled = Some(Instant::now());
+        if let Some(asked) = &mut self.round {
+            *asked = true;
+        }
+    }
 }
 
 /// The backend of the app's hidden folder in a Google account's Drive.
@@ -643,6 +666,9 @@ pub struct Drive {
 /// Within this, a read of a file outside a listing (`format.json`) trusts
 /// the feed as last asked: a round asks it once.
 const FRESH: Duration = Duration::from_secs(2);
+/// The longest a round's listings take the feed as its first one found: a
+/// round that failed before its end leaves none open past it.
+const ROUND: Duration = Duration::from_secs(30);
 
 impl Drive {
     /// The desktop's. Making it does not reach Google yet.
@@ -785,10 +811,10 @@ impl Drive {
             StatusCode::UNAUTHORIZED => signed_out(),
             StatusCode::FORBIDDEN if text.contains("insufficient") => not_allowed(),
             StatusCode::TOO_MANY_REQUESTS => {
-                io::Error::other("Google Drive is busy: trying again at the next sync")
+                busy_error("Google Drive is busy: trying again at the next sync")
             }
             s if s.is_server_error() || text.contains("ateLimitExceeded") => {
-                io::Error::other("Google Drive is busy: trying again at the next sync")
+                busy_error("Google Drive is busy: trying again at the next sync")
             }
             s => io::Error::other(format!("Google Drive answered {}", s.as_u16())),
         }
@@ -826,7 +852,9 @@ impl Drive {
         self.check_account()?;
         let page = {
             let state = self.state()?;
-            if !always && state.pulled.is_some_and(|at| at.elapsed() < FRESH) {
+            if state.asked_this_round()
+                || !always && state.pulled.is_some_and(|at| at.elapsed() < FRESH)
+            {
                 return Ok(());
             }
             state.page.clone()
@@ -835,7 +863,7 @@ impl Drive {
             None => self.list_all(),
             Some(page) => self.changes_since(page),
         }?;
-        self.state()?.pulled = Some(Instant::now());
+        self.state()?.pulled_now();
         Ok(())
     }
 
@@ -1067,6 +1095,50 @@ impl Backend for Drive {
         crate::AT_ONCE
     }
 
+    /// The changes feed from where it was left: whether a file came, went or
+    /// changed, other than as this device wrote it (its writes are known
+    /// here already). Not before a first listing: the sync makes that one.
+    fn has_changes(&self) -> Option<io::Result<bool>> {
+        let files = |state: &State| {
+            state
+                .files
+                .iter()
+                .map(|(id, item)| (id.clone(), (item.name.clone(), item.etag.clone())))
+                .collect::<HashMap<_, _>>()
+        };
+        let look = || {
+            let before = {
+                let mut state = self.state()?;
+                // A round that failed before its end is over.
+                state.round = None;
+                if state.page.is_none() {
+                    return Ok(false);
+                }
+                files(&state)
+            };
+            self.pull(true)?;
+            let mut state = self.state()?;
+            state.told = state.pulled;
+            Ok(files(&state) != before)
+        };
+        Some(look())
+    }
+
+    /// A round begins: its first listing asks the feed, unless
+    /// [`Backend::has_changes`] just did (the sync worker asks it before
+    /// each sync of its own, which is then one request).
+    fn refresh(&self) -> io::Result<()> {
+        let mut state = self.state()?;
+        let told = state.told.is_some_and(|at| at.elapsed() < FRESH);
+        state.round = Some(told);
+        Ok(())
+    }
+
+    fn publish(&self) -> io::Result<bool> {
+        self.state()?.round = None;
+        Ok(true)
+    }
+
     fn list(&self, dir: &str) -> io::Result<Vec<String>> {
         self.pull(true)?;
         let prefix = format!("{dir}/");
@@ -1159,3 +1231,9 @@ impl Backend for Drive {
 
 #[cfg(test)]
 mod tests;
+
+/// A busy answer (a rate limit, Drive's quota), told apart from other
+/// failures: the sync worker lets the place be for a while.
+fn busy_error(text: &str) -> io::Error {
+    io::Error::new(io::ErrorKind::ResourceBusy, text)
+}

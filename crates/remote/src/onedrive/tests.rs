@@ -848,6 +848,109 @@ fn against_the_real_onedrive() {
         Some(&b"one"[..])
     );
 
+    // Between syncs, the feed is asked whether another device changed
+    // anything: the other's write is seen once the feed tells of it.
+    here.list("records").expect("list");
+    assert!(there.replace("records/look.sw", b"one").expect("new"));
+    let started = Instant::now();
+    while !here.has_changes().expect("can tell").expect("asked") {
+        assert!(started.elapsed() < Duration::from_secs(60), "never seen");
+        std::thread::sleep(Duration::from_secs(1));
+    }
+    eprintln!("another device's write seen after {:?}", started.elapsed());
+    assert!(
+        !here.has_changes().expect("can tell").expect("asked"),
+        "once"
+    );
+
+    // Whether OneDrive would push changes over Socket.IO to an app that has
+    // only its folder: Graph documents the drive's root and Files.Read.
+    for path in [
+        "/me/drive/special/approot/subscriptions/socketIo",
+        "/me/drive/root/subscriptions/socketIo",
+    ] {
+        let answer = here.authorized(Method::GET, path, |r| r).expect("asked");
+        eprintln!("{path}: {}", answer.status());
+    }
+
     clean(&here);
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn another_devices_change_is_seen_and_this_ones_own_is_not() {
+    // Asked between syncs (OneDrive's delta): true only for what another device did.
+    let (endpoints, _) = fake();
+    let here = onedrive(&endpoints, &Token::new("refresh-1"));
+    let there = onedrive(&endpoints, &Token::new("refresh-2"));
+    assert!(
+        matches!(here.has_changes(), Some(Ok(false))),
+        "not listed yet"
+    );
+    here.list("records").expect("list");
+    there.list("records").expect("list");
+    let look = |d: &dyn Backend| d.has_changes().expect("can tell").expect("asked");
+    assert!(!look(&here), "nothing yet");
+
+    // This device's own writes and removals are no change to it.
+    assert!(here.replace("records/a.sw", b"one").expect("new"));
+    assert!(here.replace("records/b.sw", b"two").expect("new"));
+    assert!(!look(&here), "its own writes");
+    here.remove("records/b.sw").expect("remove");
+    assert!(!look(&here), "its own removal");
+
+    // Another device's are, once.
+    assert!(look(&there), "a new file, from the other");
+    assert!(!look(&there), "seen already");
+    assert!(there.replace("records/a.sw", b"three").expect("as seen"));
+    assert!(look(&here), "changed by the other");
+    assert!(!look(&here));
+    there.remove("records/a.sw").expect("remove");
+    assert!(look(&here), "removed by the other");
+    assert_eq!(here.list("records").expect("list"), Vec::<String>::new());
+}
+
+#[test]
+fn a_quiet_round_after_a_look_asks_nothing_more() {
+    // As the sync worker goes: it asks whether anything changed, then
+    // syncs; the round takes that answer. One request, where each listing
+    // asked the feed before.
+    let dir = std::env::temp_dir().join(format!("shellwing-OneDrive-quiet-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("dir");
+    let (endpoints, fake) = fake();
+    let here = onedrive(&endpoints, &Token::new("refresh-1"));
+    let a = Vault::open(&dir.join("a.db"), &MemoryKeys::default()).expect("a");
+    a.set_password("deploy@web", "from-a").expect("save");
+    a.start_sync(&here).expect("start");
+    a.sync(&here).expect("sync");
+    let asked = || fake.lock().expect("fake").requests.len();
+    let before = asked();
+    assert!(matches!(here.has_changes(), Some(Ok(false))));
+    a.sync(&here).expect("sync");
+    let mut answerer = shellwing_vault::Answerer::new("d");
+    shellwing_vault::transact(&here, |b| answerer.poll(&a, b)).expect("poll");
+    assert_eq!(
+        asked() - before,
+        1,
+        "{:?}",
+        fake.lock().expect("fake").requests
+    );
+
+    // Without a look just before, a round asks the feed once all the same.
+    std::thread::sleep(FRESH);
+    let before = asked();
+    a.sync(&here).expect("sync");
+    assert_eq!(asked() - before, 1);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_busy_onedrive_says_so_when_looked_at() {
+    let (endpoints, fake) = fake();
+    let here = onedrive(&endpoints, &Token::new("refresh-1"));
+    here.list("records").expect("list");
+    fake.lock().expect("fake").busy = 10;
+    let e = here.has_changes().expect("can tell").expect_err("busy");
+    assert_eq!(e.kind(), io::ErrorKind::ResourceBusy, "{e}");
 }
