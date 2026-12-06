@@ -498,3 +498,42 @@ scenario!(
         assert_eq!(ui.run(|r, _| r.standing()), (0, 2, 0), "still said stopped");
     }
 );
+
+scenario!(
+    /// Run on hosts, in the list's Actions and on the rail, goes as a host
+    /// does: a click opens a Run tab only when there is none, else shows the
+    /// Run tab shown or the last one; a double click opens a new one, unless
+    /// its first click just did.
+    a_click_on_run_goes_as_one_on_a_host,
+    |ui| {
+        ui.open();
+        let active = |ui: &mut Ui| ui.ws(|ws, _, _| ws.active_index());
+        let base = ui.tabs();
+        ui.click("actions-fold");
+        ui.double_click("action-run");
+        assert_eq!((ui.tabs(), active(ui)), (base + 1, base), "one tab, not two");
+        ui.click("action-run");
+        assert_eq!(ui.tabs(), base + 1, "the Run tab shown stays");
+        ui.ws(|ws, window, cx| ws.open(crate::local::SPEC, window, cx));
+        assert_eq!((ui.tabs(), active(ui)), (base + 2, base + 1));
+        ui.click("action-run");
+        assert_eq!((ui.tabs(), active(ui)), (base + 2, base), "back to the Run tab");
+        ui.double_click("action-run");
+        assert_eq!((ui.tabs(), active(ui)), (base + 3, base + 2), "a second Run tab");
+        assert!(ui.ws(|ws, _, _| ws.active_run().is_some()));
+        ui.ws(|ws, window, cx| ws.activate(base + 1, window, cx));
+        ui.click("action-run");
+        assert_eq!((ui.tabs(), active(ui)), (base + 3, base + 2), "the last Run tab");
+        ui.ws(|ws, window, cx| ws.activate(base, window, cx));
+        ui.click("action-run");
+        assert_eq!((ui.tabs(), active(ui)), (base + 3, base), "a Run tab already: stays");
+
+        ui.click("collapse-hosts");
+        ui.wait_until("the rail", |ui| ui.find("hosts").is_none());
+        ui.ws(|ws, window, cx| ws.activate(base + 1, window, cx));
+        ui.click("rail-run");
+        assert_eq!((ui.tabs(), active(ui)), (base + 3, base + 2), "the last Run tab");
+        ui.double_click("rail-run");
+        assert_eq!((ui.tabs(), active(ui)), (base + 4, base + 3), "a new Run tab");
+    }
+);
