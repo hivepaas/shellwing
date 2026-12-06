@@ -4849,6 +4849,9 @@ t09c44b27 = Xoá và bắt đầu lại
 # Delete the vault at {place}?
 tf1213c1e = Xoá kho ở { $place }?
 
+# Starting over…
+t977f653f = Đang bắt đầu lại…
+
 # Cannot sync: {e}
 td3aecb42 = Không đồng bộ được: { $e }
 
@@ -4920,6 +4923,9 @@ t8df04abb = Ai cũng đọc được repository này
 
 # Not connected: anyone can read this repository.
 t649a5b7d = Chưa kết nối: ai cũng đọc được repository này.
+
+# Connecting…
+t4d2cf951 = Đang kết nối…
 
 # The vault: {why}.
 t775cecf8 = Kho: { $why }.

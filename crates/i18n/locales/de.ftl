@@ -4980,6 +4980,9 @@ t09c44b27 = Löschen und neu beginnen
 # Delete the vault at {place}?
 tf1213c1e = Den Tresor bei { $place } löschen?
 
+# Starting over…
+t977f653f = Wird neu begonnen…
+
 # Cannot sync: {e}
 td3aecb42 = Synchronisierung nicht möglich: { $e }
 
@@ -5051,6 +5054,9 @@ t8df04abb = Dieses Repository kann jeder lesen
 
 # Not connected: anyone can read this repository.
 t649a5b7d = Nicht verbunden: Dieses Repository kann jeder lesen.
+
+# Connecting…
+t4d2cf951 = Verbindung wird hergestellt…
 
 # The vault: {why}.
 t775cecf8 = Der Tresor: { $why }.

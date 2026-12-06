@@ -4849,6 +4849,9 @@ t09c44b27 = 削除して最初からやり直す
 # Delete the vault at {place}?
 tf1213c1e = { $place } の保管庫を削除しますか?
 
+# Starting over…
+t977f653f = 最初からやり直し中…
+
 # Cannot sync: {e}
 td3aecb42 = 同期できません：{ $e }
 
@@ -4920,6 +4923,9 @@ t8df04abb = このリポジトリは誰でも読めます
 
 # Not connected: anyone can read this repository.
 t649a5b7d = 接続されていません。このリポジトリは誰でも読めます。
+
+# Connecting…
+t4d2cf951 = 接続中…
 
 # The vault: {why}.
 t775cecf8 = 保管庫：{ $why }。

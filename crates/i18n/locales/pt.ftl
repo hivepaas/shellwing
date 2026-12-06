@@ -4980,6 +4980,9 @@ t09c44b27 = Eliminar e começar de novo
 # Delete the vault at {place}?
 tf1213c1e = Eliminar o cofre em { $place }?
 
+# Starting over…
+t977f653f = Começando de novo…
+
 # Cannot sync: {e}
 td3aecb42 = Não é possível sincronizar: { $e }
 
@@ -5051,6 +5054,9 @@ t8df04abb = Qualquer pessoa pode ler este repositório
 
 # Not connected: anyone can read this repository.
 t649a5b7d = Não conectado: qualquer pessoa pode ler este repositório.
+
+# Connecting…
+t4d2cf951 = Conectando…
 
 # The vault: {why}.
 t775cecf8 = O cofre: { $why }.

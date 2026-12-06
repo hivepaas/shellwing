@@ -4980,6 +4980,9 @@ t09c44b27 = Supprimer et recommencer
 # Delete the vault at {place}?
 tf1213c1e = Supprimer le coffre de { $place } ?
 
+# Starting over…
+t977f653f = Recommencement…
+
 # Cannot sync: {e}
 td3aecb42 = Synchronisation impossible : { $e }
 
@@ -5051,6 +5054,9 @@ t8df04abb = Tout le monde peut lire ce dépôt
 
 # Not connected: anyone can read this repository.
 t649a5b7d = Non connecté : tout le monde peut lire ce dépôt.
+
+# Connecting…
+t4d2cf951 = Connexion…
 
 # The vault: {why}.
 t775cecf8 = Le coffre : { $why }.

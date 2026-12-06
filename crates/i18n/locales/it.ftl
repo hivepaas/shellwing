@@ -4980,6 +4980,9 @@ t09c44b27 = Elimina e ricomincia
 # Delete the vault at {place}?
 tf1213c1e = Eliminare la cassaforte in { $place }?
 
+# Starting over…
+t977f653f = Ricominciando…
+
 # Cannot sync: {e}
 td3aecb42 = Impossibile sincronizzare: { $e }
 
@@ -5051,6 +5054,9 @@ t8df04abb = Chiunque può leggere questo repository
 
 # Not connected: anyone can read this repository.
 t649a5b7d = Non connesso: chiunque può leggere questo repository.
+
+# Connecting…
+t4d2cf951 = Connessione in corso…
 
 # The vault: {why}.
 t775cecf8 = La cassaforte: { $why }.

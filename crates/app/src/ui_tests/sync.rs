@@ -1127,6 +1127,42 @@ fn server_kind() -> String {
     )
 }
 
+scenario!(
+    /// Work with the place that takes a while (here, connecting) is said by
+    /// Settings › Sync's title and on the cloud, which breathes; a short one
+    /// is not, so the rounds every minute do not flicker.
+    work_with_the_place_is_said_once_it_takes_a_while,
+    |ui: &mut Ui| {
+        ui.open();
+        ui.wait_until("the vault to open", |ui| ui.vault().is_some());
+        sync_page(ui);
+        let busy = |ui: &mut Ui| ui.find("sync-busy").is_some() && ui.find("sync-cloud-busy").is_some();
+
+        // A short one: never said.
+        ui.ws(|ws, _, cx| ws.place_work_for_tests(Some("Connecting…".into()), cx));
+        ui.advance(std::time::Duration::from_millis(400));
+        ui.ws(|ws, _, cx| ws.place_work_for_tests(None, cx));
+        ui.advance(std::time::Duration::from_millis(1500));
+        assert!(ui.find("sync-busy").is_none(), "a short one is not said");
+        assert!(ui.find("sync-cloud-busy").is_none());
+
+        // A long one: said after a second, with what it does.
+        ui.ws(|ws, _, cx| ws.place_work_for_tests(Some("Connecting…".into()), cx));
+        ui.advance(std::time::Duration::from_millis(500));
+        assert!(ui.find("sync-busy").is_none(), "not yet");
+        ui.advance(std::time::Duration::from_millis(700));
+        assert!(busy(ui), "said once it took a second");
+        assert_eq!(ui.ws(|ws, _, _| ws.busy_shown()).as_deref(), Some("Connecting…"));
+
+        // Done: it stays a moment, then goes.
+        ui.ws(|ws, _, cx| ws.place_work_for_tests(None, cx));
+        assert!(busy(ui), "held a moment");
+        ui.advance(std::time::Duration::from_millis(1200));
+        assert!(ui.find("sync-busy").is_none(), "gone once done");
+        assert!(ui.find("sync-cloud-busy").is_none());
+    }
+);
+
 /// Settings › Sync, shown.
 fn sync_page(ui: &mut Ui) {
     ui.palette("Settings");

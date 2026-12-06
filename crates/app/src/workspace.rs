@@ -6,6 +6,7 @@ use std::time::Duration;
 
 use std::rc::Rc;
 
+use gpui::AnimationExt as _;
 use gpui::{
     AnyElement, Axis, Context, CursorStyle, Div, ElementId, Entity, FocusHandle, Focusable, Hsla,
     KeyDownEvent, MouseButton, MouseMoveEvent, PromptLevel, Render, SharedString, Subscription,
@@ -285,6 +286,14 @@ pub struct Workspace {
     /// When this run last synced, and whether a sync runs now.
     last_synced: Option<std::time::SystemTime>,
     syncing: bool,
+    /// Work with a place under way off the UI thread ([`Self::at_place`]),
+    /// and what the last one is said to do.
+    place_work: usize,
+    place_doing: String,
+    /// Whether the work with the place (that and a sync) is shown, on the
+    /// cloud and by Settings › Sync's title, and what it was said to be.
+    busy: crate::sync_panel::Busy,
+    busy_said: String,
     /// The split whose divider is being dragged.
     dragging: Option<Rc<SplitState>>,
     /// The window's size and place, waiting to be saved, and which change it is.
@@ -580,6 +589,10 @@ impl Workspace {
             sync_button: Rc::default(),
             last_synced: None,
             syncing: false,
+            place_work: 0,
+            place_doing: String::new(),
+            busy: crate::sync_panel::Busy::default(),
+            busy_said: String::new(),
             dragging: None,
             unsaved_bounds: None,
             bounds_change: 0,
@@ -2827,6 +2840,7 @@ impl Workspace {
             SyncEvent::Failed(_) | SyncEvent::Replaced(_) => self.syncing = false,
             _ => {}
         }
+        self.follow_busy(cx);
         self.on_sync_event(ev, cx);
         self.refresh_sync_panel(cx);
         // Settings › Sync shows the same.
@@ -3366,6 +3380,7 @@ impl Workspace {
                 self.say(tr!("Setting the sync passphrase…"), THEME_NOTICE, cx);
                 self.at_place(
                     place,
+                    tr!("Saving…"),
                     move |vault, b| vault.let_passphrase_join(b, Some(&text)),
                     |ws, done, _, cx| {
                         match done {
@@ -3396,6 +3411,7 @@ impl Workspace {
                 self.say(tr!("Joining…"), THEME_NOTICE, cx);
                 self.at_place(
                     place,
+                    tr!("Joining…"),
                     move |vault, b| vault.join_with_passphrase(b, &text),
                     move |ws, joined, window, cx| match joined {
                         Ok(()) => ws.joined(at, cx),
@@ -3489,6 +3505,20 @@ impl Workspace {
         self.last_synced
     }
 
+    /// Work with a place under way, as [`Self::at_place`] has it, for as long
+    /// as a test wants (UI tests: no place they reach is slow enough).
+    #[cfg(all(test, feature = "ui-tests"))]
+    pub fn place_work_for_tests(&mut self, doing: Option<String>, cx: &mut Context<Self>) {
+        match doing {
+            Some(doing) => {
+                self.place_work += 1;
+                self.place_doing = doing;
+            }
+            None => self.place_work = self.place_work.saturating_sub(1),
+        }
+        self.follow_busy(cx);
+    }
+
     /// The join step for `place`, as connecting to it shows it (UI tests:
     /// a Google Drive place cannot be reached there).
     #[cfg(all(test, feature = "ui-tests"))]
@@ -3530,6 +3560,7 @@ impl Workspace {
                 let at = place.clone();
                 ws.at_place(
                     place,
+                    tr!("Starting over…"),
                     |vault, b| Ok(vault.start_over_at(b)?.to_string()),
                     move |ws, done, window, cx| match done {
                         Ok(rk) => {
@@ -3862,6 +3893,7 @@ impl Workspace {
         let at = place.clone();
         self.at_place(
             place,
+            tr!("Connecting…"),
             |vault, b| match vault.folder_state(b)? {
                 FolderState::Empty | FolderState::Ours => {
                     Ok(Found::Started(vault.start_sync(b)?.to_string()))
@@ -3900,10 +3932,12 @@ impl Workspace {
     }
 
     /// Runs `work` against `place` off the UI thread (a server may be slow to
-    /// answer), then `then` with what it gave.
+    /// answer), then `then` with what it gave. `doing` is what it is said to
+    /// be while it goes on long enough to be shown.
     fn at_place<T: Send + 'static>(
         &mut self,
         place: SyncPlace,
+        doing: String,
         work: impl FnMut(
             &shellwing_vault::Vault,
             &dyn shellwing_vault::Backend,
@@ -3926,6 +3960,9 @@ impl Workspace {
                 cx,
             );
         };
+        self.place_work += 1;
+        self.place_doing = doing;
+        self.follow_busy(cx);
         let job = cx.background_spawn(async move {
             let backend = crate::syncing::open(&place, &vault)?;
             // Over what others published, and published after (Git); done
@@ -3935,7 +3972,11 @@ impl Workspace {
         });
         cx.spawn_in(window, async move |this, cx| {
             let done = job.await;
-            let _ = this.update_in(cx, |ws, window, cx| then(ws, done, window, cx));
+            let _ = this.update_in(cx, |ws, window, cx| {
+                ws.place_work = ws.place_work.saturating_sub(1);
+                ws.follow_busy(cx);
+                then(ws, done, window, cx)
+            });
         })
         .detach();
     }
@@ -5603,6 +5644,7 @@ impl Workspace {
                 self.say(tr!("Joining…"), THEME_NOTICE, cx);
                 self.at_place(
                     folder,
+                    tr!("Joining…"),
                     move |vault, b| vault.join(b, &text),
                     move |ws, joined, window, cx| match joined {
                         Ok(()) => ws.joined(at, cx),
@@ -5863,6 +5905,7 @@ impl Workspace {
                 };
                 self.at_place(
                     place,
+                    tr!("Saving…"),
                     |vault, b| vault.let_passphrase_join(b, None),
                     |ws, done, _, cx| {
                         match done {
@@ -6473,7 +6516,52 @@ impl Workspace {
             standing: self.sync_standing(),
             place: self.sync.place().map(|p| crate::syncing::describe(&p)),
             counts,
+            busy: self.busy_shown(),
         }
+    }
+
+    /// Whether work with the place goes on: a sync, or connecting, joining
+    /// or starting over there.
+    fn follow_busy(&mut self, cx: &mut Context<Self>) {
+        let syncing = self.syncing && self.sync.place().is_some();
+        let busy = syncing || self.place_work > 0;
+        if busy {
+            self.busy_said = if self.place_work > 0 {
+                self.place_doing.clone()
+            } else {
+                tr!("Syncing…")
+            };
+        }
+        let was = self.busy_shown().is_some();
+        let after = self.busy.set(busy, std::time::Instant::now());
+        if self.busy_shown().is_some() != was {
+            self.refresh_sync_panel(cx);
+            self.refresh_settings(cx);
+            cx.notify();
+        }
+        let Some(after) = after else {
+            return;
+        };
+        // Looked at again when what is shown may change: a little after,
+        // as a timer may wake on the dot.
+        cx.spawn(async move |this, cx| {
+            cx.background_executor()
+                .timer(after + Duration::from_millis(20))
+                .await;
+            let _ = this.update(cx, |ws, cx| {
+                ws.refresh_sync_panel(cx);
+                ws.refresh_settings(cx);
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    /// What is being done with the place, while it is shown.
+    pub(crate) fn busy_shown(&self) -> Option<String> {
+        self.busy
+            .shown(std::time::Instant::now())
+            .then(|| self.busy_said.clone())
     }
 
     /// Shows how sync stands, hanging from the cloud, or hides it. Without
@@ -7075,6 +7163,7 @@ impl Workspace {
     /// (Settings › Sync, without sync while shellwing cloud is hidden).
     fn sync_button(&self, cx: &mut Context<Self>) -> gpui::Stateful<Div> {
         let standing = self.sync_standing();
+        let busy = self.busy_shown().is_some();
         let showing = self.sync_panel.is_some();
         let bounds = self.sync_button.clone();
         div()
@@ -7100,12 +7189,30 @@ impl Workspace {
                     .top_0()
                     .left_0(),
             )
-            .child(
-                svg()
+            .child({
+                let cloud = svg()
                     .path("icons/cloud.svg")
                     .size(px(18.))
-                    .text_color(rgb(standing.color())),
-            )
+                    .text_color(rgb(standing.color()));
+                if busy {
+                    // Work with the place that takes a while: the cloud
+                    // breathes (still where motion is reduced).
+                    div()
+                        .debug_selector(|| "sync-cloud-busy".into())
+                        .child(
+                            cloud.with_animation(
+                                "sync-cloud-busy",
+                                gpui::Animation::new(Duration::from_millis(1600))
+                                    .repeat()
+                                    .with_easing(gpui::pulsating_between(0.35, 1.0)),
+                                |cloud, alpha| cloud.opacity(alpha),
+                            ),
+                        )
+                        .into_any_element()
+                } else {
+                    cloud.into_any_element()
+                }
+            })
             .when(standing.dotted(), |d| {
                 d.child(
                     div()
