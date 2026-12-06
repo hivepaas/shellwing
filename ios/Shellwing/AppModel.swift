@@ -106,6 +106,8 @@ final class AppModel: ObservableObject {
     /// asked for, so a quick look at another app finds the sessions as they
     /// were, and a transfer finishes.
     func wentAway() {
+        // Synced every minute, no longer looked at in between.
+        core?.wentAway()
         guard background == .invalid,
               sessions.contains(where: { $0.status == .connected || $0.status == .connecting }) else { return }
         background = UIApplication.shared.beginBackgroundTask(withName: "shellwing sessions") { [weak self] in
