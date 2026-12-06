@@ -172,16 +172,18 @@ costs a minute at most:
   through `notify`; `Folder::watch`). What the sync tool brings wakes a sync
   at once, at no cost; events within 300 ms are one (2 s at most, so a tool
   that keeps writing does not hold it off), and hidden files (half-written
-  ones, iCloud's placeholders) and reads are none. A new folder is a change
-  if a file in it is: inotify watches it only once told of it, and what a
-  tool put in it meanwhile comes untold. What the device
-  wrote or removed itself is none either: the folder keeps each file's length
-  and modification time as it left it, so only another's write over it is a
-  change. Until `shellwing/` is there, only its parent is watched, not what is
-  under it (the place may be all of iCloud Drive); made by another device's
-  tool, it is a change. The system's watch takes most of a second to start
-  (FSEvents, measured): the worker has just synced then. Not on the phones,
-  where the app is in front only while used.
+  ones, iCloud's placeholders) and reads are none. The folder keeps each
+  file's length and modification time as it knows them: as this device wrote
+  or removed it, or as it was told of it since. Only what differs is news, and
+  is noted then, so a file is told once however the system tells of it: this
+  device's own writes come back, Windows tells of a folder for any change in
+  it (a hidden file's too), and inotify watches a new folder only once told of
+  it, so the files a tool put in it at once come only as the folder. The
+  watch takes most of a second to start (FSEvents, measured): the folder is
+  looked through before and after, and what came meanwhile is told. Until
+  `shellwing/` is there, only its parent is watched, not what is under it (the
+  place may be all of iCloud Drive); made by another device's tool, it is
+  news. Not on the phones, where the app is in front only while used.
 - **Google Drive and OneDrive** can push only to a public HTTPS address (Drive's
   `changes.watch`, Graph's webhooks), which an app has not; Graph's Socket.IO
   push is documented for the drive's root with `Files.Read`, more than the app
