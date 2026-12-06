@@ -206,8 +206,10 @@ pub struct Folder {
 }
 
 /// What a [`Folder`] wrote or removed itself: the system tells of it too,
-/// and it is no change ([`Folder::watch`]).
+/// and it is no change ([`Folder::watch`]). Kept on the phones too, where
+/// nothing watches: it is little, and one path the same everywhere.
 #[derive(Default)]
+#[cfg_attr(any(target_os = "ios", target_os = "android"), allow(dead_code))]
 struct Own {
     /// By name (`records/<id>.sw`): as written (its length and when it was
     /// modified), or `None`, removed.
@@ -216,6 +218,7 @@ struct Own {
     made_root: bool,
 }
 
+#[cfg_attr(any(target_os = "ios", target_os = "android"), allow(dead_code))]
 impl Own {
     /// Whether `name` is as this device left it, `meta` what it is now.
     fn left(&self, name: &Path, meta: Option<(u64, std::time::SystemTime)>) -> bool {
@@ -364,7 +367,12 @@ impl Backend for Folder {
     fn write(&self, name: &str, data: &[u8]) -> io::Result<()> {
         let path = self.root.join(name);
         let dir = path.parent().unwrap_or(&self.root);
-        let made_root = !self.root.exists();
+        // Noted before it is made: its event may come at once.
+        if !self.root.exists()
+            && let Ok(mut own) = self.own.lock()
+        {
+            own.made_root = true;
+        }
         std::fs::create_dir_all(dir)?;
         // A temp file renamed into place, so a sync tool never copies half of one.
         let tmp = dir.join(format!(
@@ -376,7 +384,6 @@ impl Backend for Folder {
         std::fs::rename(&tmp, &path)?;
         let meta = file_meta(&path)?;
         let mut own = self.own.lock().map_err(|_| io::Error::other("poisoned"))?;
-        own.made_root |= made_root;
         own.files.insert(PathBuf::from(name), meta);
         Ok(())
     }
@@ -459,15 +466,17 @@ mod folder_events {
                     // The system may name it by where a link leads (macOS's
                     // /var is /private/var).
                     let real = root.canonicalize().unwrap_or_else(|_| root.clone());
-                    let matters = |e: &notify::Event| matters(&[&root, &real], &own, e);
-                    let mut told = matters(&first);
-                    // The rest of what came with it.
+                    // The rest of what came with it, all looked at after: the
+                    // system may tell of a write before the folder has noted
+                    // it as its own (inotify does, at once).
+                    let mut events = vec![first];
                     let until = std::time::Instant::now() + GATHER_MOST;
                     while let Some(left) = until.checked_duration_since(std::time::Instant::now())
                         && let Ok(more) = rx.recv_timeout(GATHER.min(left))
                     {
-                        told |= matters(&more);
+                        events.push(more);
                     }
+                    let told = events.iter().any(|e| matters(&[&root, &real], &own, e));
                     if told && !stop.load(Ordering::Relaxed) {
                         changed();
                     }
