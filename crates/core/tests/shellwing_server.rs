@@ -583,6 +583,42 @@ fn three_people_share_a_collection_and_one_loses_access() {
             Some("shared-secret")
         );
     }
+    // Bob's app listens to the collection's space too, as his sync listed
+    // it: told at once of what Alice writes there.
+    let heard = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let counting = heard.clone();
+    let watching = bob
+        .server
+        .watch(std::sync::Arc::new(move || {
+            counting.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        }))
+        .expect("a server tells");
+    std::thread::sleep(std::time::Duration::from_secs(3));
+    alice
+        .vault
+        .update_in(&space, host, "host", "db", &address("10.2.0.3"))
+        .expect("edit");
+    let started = std::time::Instant::now();
+    alice.sync(&col).expect("served");
+    eprintln!("Alice's sync took {:?}", started.elapsed());
+    while heard.load(std::sync::atomic::Ordering::Relaxed) == 0 {
+        assert!(
+            started.elapsed() < std::time::Duration::from_secs(5),
+            "Bob was not told of Alice's write in the collection"
+        );
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    eprintln!(
+        "Bob told within {:?} of Alice's sync starting",
+        started.elapsed()
+    );
+    drop(watching);
+    // Told, his app syncs, and has it.
+    bob.sync(&col).expect("served");
+    assert_eq!(
+        bob.vault.entries_in(&space, "host").expect("entries")[0].1["address"],
+        "10.2.0.3"
+    );
     bob.vault
         .update_in(&space, host, "host", "db", &address("10.2.0.2"))
         .expect("edit");
