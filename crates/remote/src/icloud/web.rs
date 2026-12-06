@@ -463,7 +463,11 @@ fn refused(status: StatusCode, answer: &Value) -> io::Error {
         "AUTHENTICATION_REQUIRED" | "AUTHENTICATION_FAILED" => signed_out(),
         "QUOTA_EXCEEDED" => io::Error::other("the iCloud storage is full"),
         _ if busy(status, answer) => {
-            io::Error::other("iCloud is busy: trying again at the next sync")
+            // Told apart: the sync worker lets the place be for a while.
+            io::Error::new(
+                io::ErrorKind::ResourceBusy,
+                "iCloud is busy: trying again at the next sync",
+            )
         }
         "" => io::Error::other(format!("iCloud answered {}", status.as_u16())),
         code => io::Error::other(format!("iCloud answered {}: {code}", status.as_u16())),

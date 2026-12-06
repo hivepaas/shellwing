@@ -441,6 +441,37 @@ impl Backend for ICloud {
         crate::AT_ONCE
     }
 
+    /// The zone's feed from where it was left: whether a record came, went
+    /// or changed, other than as this device saved it (its saves are known
+    /// here already). Only through CloudKit Web Services (Windows, Linux,
+    /// Android): Apple's devices are told by iCloud's pushes, and asking
+    /// too would cost requests for nothing. The round right after takes
+    /// this answer (within [`ROUND`]).
+    fn has_changes(&self) -> Option<io::Result<bool>> {
+        self.store.as_ref()?;
+        let tags = |state: &State| {
+            state
+                .files
+                .iter()
+                .map(|(name, f)| (name.clone(), f.version.tag.clone()))
+                .collect::<HashMap<_, _>>()
+        };
+        let look = || {
+            let before = {
+                let mut state = self.state()?;
+                // Not listed yet: the sync does that.
+                if state.token.is_none() {
+                    return Ok(false);
+                }
+                state.pulled = None;
+                tags(&state)
+            };
+            self.pull()?;
+            Ok(tags(&*self.state()?) != before)
+        };
+        Some(look())
+    }
+
     /// A round begins: its first look asks the feed what other devices
     /// saved.
     fn refresh(&self) -> io::Result<()> {

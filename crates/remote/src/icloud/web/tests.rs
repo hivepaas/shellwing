@@ -603,6 +603,8 @@ fn a_write_refused_for_another_is_tried_again_then_given_up() {
         .save("records/c.sw", b"three", &Expect::Any)
         .expect_err("busy");
     assert!(e.to_string().contains("busy"), "{e}");
+    // Told apart, for the sync worker to let iCloud be a while.
+    assert_eq!(e.kind(), io::ErrorKind::ResourceBusy);
 }
 
 #[test]
