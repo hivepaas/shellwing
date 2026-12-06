@@ -148,10 +148,13 @@ costs a minute at most:
   and syncs at each message (measured: told 66 ms after another device's write,
   against a local server). The connection is made again when it drops (the
   server ends it hourly), after 5 s, twice as long after each failure, up to
-  5 min; once connected again a sync catches up on what went untold. A
-  collection's space is not listened to yet: the minute's sync takes it. The
-  device's own writes come back as messages too, each a sync that finds
-  nothing new: one small request.
+  5 min; once connected again a sync catches up on what went untold. Each
+  collection's space is listened to as well, on a connection of its own, as
+  the last sync listed them: one listed since is listened to within a second,
+  one no longer listed is let go, and one that fails does not cut the others
+  off (measured: a member told before another's 37 ms sync there returned,
+  against a local server). The device's own writes come back as messages
+  too, each a sync that finds nothing new: one small request.
 
 ## Backends
 

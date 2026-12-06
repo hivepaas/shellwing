@@ -16,14 +16,15 @@
 //!
 //! **Changes told at once.** The server tells of each change to a space over
 //! a WebSocket ([`Backend::watch`]): a sync then comes within a second, where
-//! the minute's would have. Connected again when it drops, after a while
-//! that grows; the minute's sync goes on regardless.
+//! the minute's would have. The person's space is listened to, and each
+//! collection's as the last sync listed them. Connected again when it drops,
+//! after a while that grows; the minute's sync goes on regardless.
 //!
 //! **Certificates.** The person's organizations there sign a public key for
 //! the accounts their admins granted ([`Server::certificate`]); the key's
 //! private half stays here.
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::io::{self, BufRead, BufReader, Read, Write};
 use std::net::{Ipv4Addr, Ipv6Addr, TcpListener};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -717,6 +718,9 @@ pub struct Server {
     /// The stores of the collections synced from here, kept so that each
     /// asks only for what changed since.
     collections: Mutex<HashMap<String, Arc<Server>>>,
+    /// The collections' spaces as last listed, for [`Backend::watch`] to
+    /// listen to them too.
+    listed: Arc<Mutex<BTreeSet<String>>>,
 }
 
 #[derive(Default)]
@@ -747,6 +751,7 @@ impl Server {
             client,
             state: Mutex::new(State::default()),
             collections: Mutex::new(HashMap::new()),
+            listed: Arc::default(),
         })
     }
 
@@ -770,6 +775,7 @@ impl Server {
                 ..State::default()
             }),
             collections: Mutex::new(HashMap::new()),
+            listed: Arc::default(),
         });
         stores.insert(space.to_string(), store.clone());
         Ok(store)
@@ -1145,7 +1151,7 @@ impl shellwing_vault::Collections for Server {
     fn list_collections(&self) -> io::Result<Vec<shellwing_vault::CollectionInfo>> {
         let answer = self.authorized(Method::GET, "/sync/spaces", |r| r)?;
         let spaces: Vec<SpaceAnswer> = self.answered(answer)?;
-        Ok(spaces
+        let listed: Vec<_> = spaces
             .into_iter()
             .filter(|s| s.kind == "collection")
             .map(|s| shellwing_vault::CollectionInfo {
@@ -1156,7 +1162,9 @@ impl shellwing_vault::Collections for Server {
                 permission: s.permission,
                 needs_new_key: s.needs_new_key,
             })
-            .collect())
+            .collect();
+        *self.listed.lock().map_err(poisoned)? = listed.iter().map(|c| c.id.clone()).collect();
+        Ok(listed)
     }
 
     fn collection_members(
@@ -1252,6 +1260,32 @@ impl shellwing_vault::Collections for Server {
     }
 }
 
+/// Listens to one space's events until dropped: `None` is the person's own.
+fn listen_to(
+    base: &str,
+    refresh_token: &str,
+    space: Option<&str>,
+    changed: &shellwing_vault::Changed,
+) -> Option<Watching> {
+    let (watching, stop) = Watching::new();
+    let (base, refresh_token) = (base.to_string(), refresh_token.to_string());
+    let space = space.map(str::to_string);
+    let changed = changed.clone();
+    std::thread::Builder::new()
+        .name("shellwing-server-events".into())
+        .spawn(move || {
+            crate::keep_watching(&stop, |catch_up, connected| {
+                let server = Server::open(&base, &refresh_token)?;
+                if let Some(space) = &space {
+                    server.state()?.space = Some(space.clone());
+                }
+                server.listen(&changed, &stop, catch_up, connected)
+            })
+        })
+        .ok()?;
+    Some(watching)
+}
+
 /// A collection's store, kept by the server it came from.
 struct Shared(Arc<Server>);
 
@@ -1281,18 +1315,34 @@ impl Backend for Server {
         crate::AT_ONCE
     }
 
-    /// The space's events, on a thread of their own with a connection of
-    /// their own: what syncs is not held up by them.
+    /// The events of the person's space and of each collection's, as last
+    /// listed: each on a thread of its own with a connection of its own,
+    /// so that what syncs is not held up by them, and one space that fails
+    /// does not cut the others off. A collection listed since is listened
+    /// to within a second; one no longer listed is let go.
     fn watch(&self, changed: shellwing_vault::Changed) -> Option<Watching> {
         let (watching, stop) = Watching::new();
         let (base, refresh_token) = (self.base.clone(), self.refresh_token.clone());
+        let listed = self.listed.clone();
+        let own = listen_to(&base, &refresh_token, None, &changed)?;
         std::thread::Builder::new()
-            .name("shellwing-server-events".into())
+            .name("shellwing-server-spaces".into())
             .spawn(move || {
-                crate::keep_watching(&stop, |catch_up, connected| {
-                    Server::open(&base, &refresh_token)?
-                        .listen(&changed, &stop, catch_up, connected)
-                })
+                let _own = own;
+                let mut collections: HashMap<String, Watching> = HashMap::new();
+                while !stop.load(Ordering::Relaxed) {
+                    let wanted = listed.lock().map(|l| l.clone()).unwrap_or_default();
+                    collections.retain(|space, _| wanted.contains(space));
+                    for space in wanted {
+                        if !collections.contains_key(&space)
+                            && let Some(w) =
+                                listen_to(&base, &refresh_token, Some(&space), &changed)
+                        {
+                            collections.insert(space, w);
+                        }
+                    }
+                    std::thread::sleep(WATCH_POLL);
+                }
             })
             .ok()?;
         Some(watching)
@@ -1459,19 +1509,33 @@ mod tests {
         identity: Option<serde_json::Value>,
         /// The last code exchanged, as sent.
         exchanged: Option<serde_json::Value>,
-        /// Those listening to the space's events.
-        events: Vec<tokio_tungstenite::tungstenite::WebSocket<TcpStream>>,
+        /// Those listening to a space's events, with the space.
+        events: Vec<(String, tokio_tungstenite::tungstenite::WebSocket<TcpStream>)>,
+        /// The collections' spaces the person has, beside `s1`.
+        collections: Vec<String>,
     }
 
     impl Fake {
-        /// Tells those listening that the space reached `revision`, as the
-        /// server does; those gone are let go.
+        /// Tells those listening to `s1` that it reached `revision`.
         fn tell(&mut self, revision: i64) {
+            self.tell_space("s1", revision);
+        }
+
+        /// Tells those listening to `space` that it reached `revision`, as
+        /// the server does; those gone are let go.
+        fn tell_space(&mut self, space: &str, revision: i64) {
             let text = serde_json::json!({ "revision": revision.to_string() }).to_string();
-            self.events.retain_mut(|ws| {
-                ws.send(tokio_tungstenite::tungstenite::Message::text(text.clone()))
-                    .is_ok()
+            self.events.retain_mut(|(listened, ws)| {
+                listened != space
+                    || ws
+                        .send(tokio_tungstenite::tungstenite::Message::text(text.clone()))
+                        .is_ok()
             });
+        }
+
+        /// How many listen to `space`.
+        fn listening(&self, space: &str) -> usize {
+            self.events.iter().filter(|(s, _)| s == space).count()
         }
     }
 
@@ -1571,7 +1635,14 @@ mod tests {
         if request.headers.get("authorization") != Some(&bearer) {
             return reply(stream, 401, &[], &json_error("ERR_SESSION_JWT_INVALID"));
         }
-        if request.method == "GET" && path == "/api/sync/spaces/s1/events" {
+        let events_of = path
+            .strip_prefix("/api/sync/spaces/")
+            .and_then(|p| p.strip_suffix("/events"))
+            .filter(|space| *space == "s1" || f.collections.iter().any(|c| c == space))
+            .map(str::to_string);
+        if request.method == "GET"
+            && let Some(space) = events_of
+        {
             use tokio_tungstenite::tungstenite::{
                 WebSocket, handshake::derive_accept_key, protocol::Role,
             };
@@ -1590,7 +1661,7 @@ mod tests {
             );
             if let Ok(kept) = stream.try_clone() {
                 f.events
-                    .push(WebSocket::from_raw_socket(kept, Role::Server, None));
+                    .push((space, WebSocket::from_raw_socket(kept, Role::Server, None)));
             }
             return;
         }
@@ -1617,7 +1688,11 @@ mod tests {
             };
         }
         if path == "/api/sync/spaces" {
-            let body = serde_json::json!({ "data": [{ "id": "s1", "type": "personal" }] });
+            let mut spaces = vec![serde_json::json!({ "id": "s1", "type": "personal" })];
+            for c in &f.collections {
+                spaces.push(serde_json::json!({ "id": c, "type": "collection", "name": c }));
+            }
+            let body = serde_json::json!({ "data": spaces });
             return reply(stream, 200, &[], body.to_string().as_bytes());
         }
         if path == "/api/sync/spaces/s1/changes" {
@@ -2037,7 +2112,7 @@ mod tests {
                 counting.fetch_add(1, Ordering::Relaxed);
             }))
             .expect("a server can tell");
-        let listening = |n: usize| fake.lock().expect("fake").events.len() == n;
+        let listening = |n: usize| fake.lock().expect("fake").listening("s1") == n;
         soon("listening", || listening(1));
         assert_eq!(heard.load(Ordering::Relaxed), 0, "nothing yet");
 
@@ -2081,6 +2156,72 @@ mod tests {
         );
         assert_eq!(connects(), before, "not connected again");
         assert!(listening(0), "the server noticed it gone");
+    }
+
+    #[test]
+    fn the_collections_listed_are_listened_to_as_well() {
+        use shellwing_vault::Collections;
+
+        let (address, fake) = fake();
+        fake.lock().expect("fake").collections = vec!["c1".into(), "c2".into()];
+        let reader = Server::open(&address, "r").expect("open");
+        let heard = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let counting = heard.clone();
+        let watching = reader
+            .watch(Arc::new(move || {
+                counting.fetch_add(1, Ordering::Relaxed);
+            }))
+            .expect("a server can tell");
+        let listening = |space: &str| fake.lock().expect("fake").listening(space);
+        soon("the person's space", || listening("s1") == 1);
+        assert_eq!(listening("c1"), 0, "not listed by a sync yet");
+
+        // A sync lists them: listened to as well.
+        assert_eq!(reader.list_collections().expect("list").len(), 2);
+        soon("the collections' spaces", || {
+            listening("c1") == 1 && listening("c2") == 1
+        });
+        fake.lock().expect("fake").tell_space("c2", 7);
+        soon("told of a collection's change", || {
+            heard.load(Ordering::Relaxed) == 1
+        });
+
+        // One taken away: let go, and the others go on.
+        fake.lock().expect("fake").collections = vec!["c1".into()];
+        reader.list_collections().expect("list");
+        std::thread::sleep(WATCH_POLL * 3);
+        // The fake notices a socket gone only when a write to it fails.
+        let tell_twice = |space: &str| {
+            for revision in [20, 21] {
+                fake.lock().expect("fake").tell_space(space, revision);
+                std::thread::sleep(Duration::from_millis(100));
+            }
+        };
+        tell_twice("c2");
+        assert_eq!(heard.load(Ordering::Relaxed), 1, "c2 let go");
+        assert_eq!(listening("c2"), 0, "the server noticed it gone");
+        fake.lock().expect("fake").tell_space("c1", 3);
+        soon("c1 still tells", || heard.load(Ordering::Relaxed) == 2);
+        fake.lock().expect("fake").tell(4);
+        soon("the person's space still tells", || {
+            heard.load(Ordering::Relaxed) == 3
+        });
+
+        // Dropped: every space is let go.
+        drop(watching);
+        std::thread::sleep(WATCH_POLL * 3);
+        tell_twice("c1");
+        tell_twice("s1");
+        assert_eq!(
+            heard.load(Ordering::Relaxed),
+            3,
+            "nothing after being dropped"
+        );
+        assert_eq!(
+            fake.lock().expect("fake").events.len(),
+            0,
+            "nothing listens"
+        );
     }
 
     #[test]
