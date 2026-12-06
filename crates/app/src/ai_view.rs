@@ -208,6 +208,36 @@ fn mode_text(mode: AiMode) -> (String, String) {
 
 const MODES: [AiMode; 3] = [AiMode::Free, AiMode::Risky, AiMode::Ask];
 
+/// The hosts given to AI, each once whichever clients hold it: a paused
+/// grant counts, one whose time is over does not (docs/design/license.md).
+fn hosts_given(state: &AiState) -> BTreeSet<&str> {
+    let now = ai::now();
+    state
+        .grants
+        .iter()
+        .filter(|g| g.until.is_none_or(|t| t > now))
+        .map(|g| g.host.as_str())
+        .collect()
+}
+
+/// Giving `hosts` beside those given, over what the plan gives: the hosts
+/// given, and the most. A host given already is no more.
+fn over_the_plan(
+    plan: shellwing_core::license::Plan,
+    state: &AiState,
+    hosts: &[String],
+) -> Option<(usize, usize)> {
+    let most = plan.ai_hosts()?;
+    let given = hosts_given(state);
+    let after = given
+        .iter()
+        .copied()
+        .chain(hosts.iter().map(String::as_str))
+        .collect::<BTreeSet<&str>>()
+        .len();
+    (after > most && after > given.len()).then_some((given.len(), most))
+}
+
 pub struct AiView {
     workspace: WeakEntity<Workspace>,
     focus: FocusHandle,
@@ -503,6 +533,13 @@ impl AiView {
         }
         if g.editing {
             return self.save(cx);
+        }
+        // Over the plan's hosts: none given (the form says so).
+        if let Some(ws) = self.workspace.upgrade() {
+            let ws = ws.read(cx);
+            if over_the_plan(ws.plan(), &ws.ai_snapshot(cx).state, &hosts).is_some() {
+                return;
+            }
         }
         let (until, session) = g.until.ends().unwrap_or((None, false));
         let grants: Vec<AiGrant> = hosts
@@ -851,6 +888,18 @@ impl AiView {
                 .find(|h| h.spec == spec)
                 .map_or_else(|| spec.to_string(), |h| h.name.clone())
         };
+        // On Free, how many of the hosts it gives are given.
+        let free_count = self
+            .workspace
+            .upgrade()
+            .and_then(|w| w.read(cx).plan().ai_hosts())
+            .map(|most| {
+                tr!(
+                    "{given} of {most} hosts on Free",
+                    given = hosts_given(&snap.state).len().to_string(),
+                    most = most.to_string()
+                )
+            });
         let mut part = div().flex().flex_col().gap(px(10.)).child(
             div()
                 .flex()
@@ -863,7 +912,22 @@ impl AiView {
                         .flex()
                         .flex_col()
                         .gap(px(2.))
-                        .child(heading(&tr!("Hosts given")))
+                        .child(
+                            div()
+                                .flex()
+                                .items_baseline()
+                                .gap(px(10.))
+                                .child(heading(&tr!("Hosts given")))
+                                .when_some(free_count, |d, said| {
+                                    d.child(
+                                        div()
+                                            .debug_selector(|| "ai-hosts-count".into())
+                                            .text_size(ui(12.))
+                                            .text_color(rgb(colors().muted))
+                                            .child(said),
+                                    )
+                                }),
+                        )
                         .child(hint_text(&tr!(
                             "A client reaches only these. Its commands run in the background, on a connection of their own, and each is kept in AI activity."
                         ))),
@@ -1490,7 +1554,14 @@ impl AiView {
                     })),
             );
         }
-        let ready = n > 0 && g.client.is_some() && g.may.iter().any(|m| *m);
+        let plan = self
+            .workspace
+            .upgrade()
+            .map_or(shellwing_core::license::Plan::Free, |w| w.read(cx).plan());
+        let over = (!g.editing)
+            .then(|| over_the_plan(plan, &snap.state, &g.hosts))
+            .flatten();
+        let ready = n > 0 && g.client.is_some() && g.may.iter().any(|m| *m) && over.is_none();
         let give_label = if g.editing {
             tr!("Save")
         } else if n == 0 {
@@ -1678,6 +1749,41 @@ impl AiView {
             .child(hint_text(&tr!(
                 "It never sees a key, a password or a passphrase: a host that would ask for one is refused, and one whose key is not known yet waits for you to trust it. A host's output can carry words meant to steer an agent: give hosts to one you trust with them."
             )))
+            .when_some(over, |d, (given, most)| {
+                d.child(
+                    div()
+                        .debug_selector(|| "ai-give-over".into())
+                        .flex()
+                        .flex_wrap()
+                        .items_center()
+                        .gap(px(10.))
+                        .px(px(12.))
+                        .py(px(8.))
+                        .rounded(px(8.))
+                        .border_1()
+                        .border_color(rgb(colors().warn_edge))
+                        .bg(rgb(colors().warn_bg))
+                        .text_size(ui(12.))
+                        .child(
+                            div()
+                                .flex_1()
+                                .min_w(px(200.))
+                                .text_color(rgb(colors().warn_text))
+                                .child(tr!(
+                                    "{given} of {most} hosts on Free: take one back, or get Plus to give AI as many as you like.",
+                                    given = given.to_string(),
+                                    most = most.to_string()
+                                )),
+                        )
+                        .child(
+                            outline_button("ai-give-plus", &tr!("Buy Plus")).on_click(
+                                cx.listener(|_, _, _, cx| {
+                                    cx.open_url(&shellwing_core::license::pricing_page())
+                                }),
+                            ),
+                        ),
+                )
+            })
             .child(
                 div()
                     .flex()

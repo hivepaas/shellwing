@@ -256,6 +256,9 @@ t6ebf1609 = Токен показано лише цього разу: shellwing 
 # The token is not kept, only its hash: to see one again, remove the client and add it again.
 tf69e6847 = Сам токен не зберігається, лише його хеш: щоб знову побачити токен, видаліть клієнт і додайте його знову.
 
+# {given} of {most} hosts on Free
+t6f4267ba = { $given } з { $most } хостів на Free
+
 # Hosts given
 t1ef9da69 = Надані хости
 
@@ -462,6 +465,12 @@ tbe5d1d91 = Уже надано { $client }: { $hosts }. Повторне над
 
 # It never sees a key, a password or a passphrase: a host that would ask for one is refused, and one whose key is not known yet waits for you to trust it. A host's output can carry words meant to steer an agent: give hosts to one you trust with them.
 t37801a34 = Він ніколи не бачить ні ключа, ні пароля, ні парольної фрази: хост, який запитав би їх, відхиляється, а хост, ключ якого ще невідомий, чекає, доки ви йому не довіритеся. Вивід хоста може містити слова, що мають керувати агентом: надавайте хости лише клієнту, якому їх довіряєте.
+
+# {given} of {most} hosts on Free: take one back, or get Plus to give AI as many as you like.
+td4cda0c4 = { $given } з { $most } хостів на Free: відкличте один або перейдіть на Plus, щоб надавати AI скільки завгодно хостів.
+
+# Buy Plus
+tafc5ca81 = Купити Plus
 
 # When AI runs a command
 tc94fc353 = Коли AI виконує команду
@@ -2902,9 +2911,6 @@ t2b071dec = $1.99 на місяць або $19.99 на рік
 # Coming soon
 t91ee7fb9 = Незабаром
 
-# Buy Plus
-tafc5ca81 = Купити Plus
-
 # Or try it free for 14 days, once, from the same page.
 tc858f7b6 = Або спробуйте безплатно 14 днів, один раз, на тій самій сторінці.
 
@@ -3432,6 +3438,15 @@ t77685894 = Встановлення git…
 
 # Sign in in your browser, then come back here.
 t53007abd = Увійдіть у браузері й поверніться сюди.
+
+# Session logs need Plus: on Free, no session is logged, whatever is set here. Logs written before stay.
+t0f6a434c = Для журналів сеансів потрібен Plus: на Free жоден сеанс не записується, хоч би що тут було вказано. Уже записані журнали залишаються.
+
+# See the plans
+td4a315e7 = Переглянути тарифи
+
+# Syncing through {service} needs Plus. Free syncs through a folder, WebDAV, S3, Git or a shellwing server.
+tc5d1e980 = Для синхронізації через { $service } потрібен Plus. На Free синхронізація йде через папку, WebDAV, S3, Git або сервер shellwing.
 
 # macOS installs it with Apple's Command Line Tools, in a dialog of its own.
 t4d2669ba = macOS встановлює його разом із Command Line Tools від Apple в окремому вікні.
@@ -4020,6 +4035,15 @@ tfff0fb2a = Призупинено: сховище заблоковано
 
 # With {place}, once it is open
 tf75bc464 = З { $place }, щойно сховище буде відкрито
+
+# Sync through {service} needs Plus
+t62388dc7 = Для синхронізації через { $service } потрібен Plus
+
+# Nothing syncs until a key is back. The vault and {place} are left as they are.
+t5f79de7f = Нічого не синхронізується, доки не повернеться ключ. Сховище і { $place } залишаються як є.
+
+# Renew
+t9a23808e = Поновити
 
 # Sync now
 ta34dd8fe = Синхронізувати зараз
@@ -5331,6 +5355,9 @@ t21bfdf84 = Скасувати можна з палітри.
 
 # The import from {app} is undone.
 t5f37b9b7 = Імпорт з { $app } скасовано.
+
+# Session logs need Plus.
+t02e04eec = Для журналів сеансів потрібен Plus.
 
 # Port 8080 here reaches localhost:80 as the server sees it.
 t51796bc3 = Порт 8080 тут веде на localhost:80 з погляду сервера.

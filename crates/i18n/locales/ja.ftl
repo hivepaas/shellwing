@@ -253,6 +253,9 @@ t6ebf1609 = トークンが表示されるのはこの一度だけです。shell
 # The token is not kept, only its hash: to see one again, remove the client and add it again.
 tf69e6847 = トークンは保存されず、ハッシュのみが残ります。もう一度表示するには、クライアントを削除して追加し直してください。
 
+# {given} of {most} hosts on Free
+t6f4267ba = Free：{ $most } 台中 { $given } 台のホストを許可済み
+
 # Hosts given
 t1ef9da69 = 許可したホスト
 
@@ -444,6 +447,12 @@ tbe5d1d91 = { $client } に許可済み: { $hosts }。もう一度許可する�
 
 # It never sees a key, a password or a passphrase: a host that would ask for one is refused, and one whose key is not known yet waits for you to trust it. A host's output can carry words meant to steer an agent: give hosts to one you trust with them.
 t37801a34 = クライアントが鍵、パスワード、パスフレーズを目にすることはありません。いずれかを求めるホストは拒否され、鍵がまだ不明なホストはあなたが信頼するまで待ちます。ホストの出力には、エージェントを操ろうとする言葉が含まれることがあります。ホストを許可するのは、それを任せられると信頼できるエージェントだけにしてください。
+
+# {given} of {most} hosts on Free: take one back, or get Plus to give AI as many as you like.
+td4cda0c4 = Free では { $most } 台中 { $given } 台のホストを許可済みです。1 台を取り消すか、Plus を購入すると AI に何台でも許可できます。
+
+# Buy Plus
+tafc5ca81 = Plus を購入
 
 # When AI runs a command
 tc94fc353 = AI がコマンドを実行するとき
@@ -2797,9 +2806,6 @@ t2b071dec = 月額 $1.99、または年額 $19.99
 # Coming soon
 t91ee7fb9 = 近日公開
 
-# Buy Plus
-tafc5ca81 = Plus を購入
-
 # Or try it free for 14 days, once, from the same page.
 tc858f7b6 = または同じページから、14 日間の無料トライアルを 1 回だけ利用できます。
 
@@ -3327,6 +3333,15 @@ t77685894 = git をインストール中…
 
 # Sign in in your browser, then come back here.
 t53007abd = ブラウザでサインインしてから、ここに戻ってください。
+
+# Session logs need Plus: on Free, no session is logged, whatever is set here. Logs written before stay.
+t0f6a434c = セッションログには Plus が必要です。Free では、ここでの設定にかかわらずセッションは記録されません。これまでに書き込まれたログは残ります。
+
+# See the plans
+td4a315e7 = プランを見る
+
+# Syncing through {service} needs Plus. Free syncs through a folder, WebDAV, S3, Git or a shellwing server.
+tc5d1e980 = { $service } での同期には Plus が必要です。Free では、フォルダ、WebDAV、S3、Git、shellwing サーバーで同期できます。
 
 # macOS installs it with Apple's Command Line Tools, in a dialog of its own.
 t4d2669ba = macOS では、Apple の Command Line Tools により専用のダイアログでインストールされます。
@@ -3870,6 +3885,15 @@ tfff0fb2a = 一時停止：保管庫がロックされています
 
 # With {place}, once it is open
 tf75bc464 = 同期先：{ $place }（保管庫を開くと再開）
+
+# Sync through {service} needs Plus
+t62388dc7 = { $service } での同期には Plus が必要
+
+# Nothing syncs until a key is back. The vault and {place} are left as they are.
+t5f79de7f = 有効なキーが戻るまで、何も同期されません。保管庫と { $place } はそのまま残ります。
+
+# Renew
+t9a23808e = 更新
 
 # Sync now
 ta34dd8fe = 今すぐ同期
@@ -5076,6 +5100,9 @@ t21bfdf84 = パレットから取り消せます。
 
 # The import from {app} is undone.
 t5f37b9b7 = { $app } からのインポートを取り消しました。
+
+# Session logs need Plus.
+t02e04eec = セッションログには Plus が必要です。
 
 # Port 8080 here reaches localhost:80 as the server sees it.
 t51796bc3 = ここのポート 8080 が、サーバーから見た localhost:80 につながります。

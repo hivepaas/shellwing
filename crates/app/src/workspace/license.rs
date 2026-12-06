@@ -6,7 +6,10 @@
 //! *Refresh* is clicked: a renewal, a change of plan or a cancel reaches the
 //! device within a day. Off, the key lasts to its end.
 //!
-//! What a plan gives is asked of [`Workspace::plan`], where a limit is met.
+//! What a plan gives is asked of [`Workspace::plan`], where a limit is met
+//! (docs/design/license.md): syncing through a service, hosts given to AI,
+//! session logs. A limit stops what is started, not what runs, and nothing
+//! is deleted.
 
 use std::time::Duration;
 
@@ -21,6 +24,17 @@ const REFRESH_EVERY: Duration = Duration::from_secs(24 * 60 * 60);
 const WAKE_EVERY: Duration = Duration::from_secs(60 * 60);
 /// The first ask waits for the app to settle.
 const FIRST_AFTER: Duration = Duration::from_secs(30);
+
+/// Whether a session may be logged, for the pane's menu to say *Plus* by
+/// *Start Logging* where not. Set by [`Workspace::apply_plan`].
+pub(crate) struct SessionLogs(pub bool);
+
+impl gpui::Global for SessionLogs {}
+
+/// Whether a session may be logged: true where the global is not set.
+pub(crate) fn session_logs(cx: &gpui::App) -> bool {
+    cx.try_global::<SessionLogs>().is_none_or(|s| s.0)
+}
 
 /// The key held, and asking for a newer one.
 #[derive(Default)]
@@ -69,6 +83,8 @@ impl Workspace {
             loop {
                 let go_on = this.update(cx, |ws, cx| {
                     ws.load_license(cx);
+                    // A key ends, past its grace, with nothing done here.
+                    ws.apply_plan(cx);
                     let due = ws
                         .licensing
                         .refreshed_at
@@ -103,7 +119,47 @@ impl Workspace {
                 let text = text.to_string();
                 license::read(&text).ok().map(|l| (l, text))
             });
+        self.apply_plan(cx);
+    }
+
+    /// Carries what the plan gives to where it is met: sync through a
+    /// service goes on or is held, and the pane's menu learns whether a
+    /// session can be logged.
+    pub(crate) fn apply_plan(&mut self, cx: &mut Context<Self>) {
+        let place = self.sync.place();
+        let hold = self.sync_needs_plus(place.as_ref());
+        if hold != self.sync.is_paused() {
+            self.sync.pause(hold);
+            self.refresh_sync_panel(cx);
+        }
+        cx.set_global(SessionLogs(self.session_logs_allowed()));
         self.refresh_settings(cx);
+        cx.notify();
+    }
+
+    /// Whether syncing through `place` waits for a plan that gives it: a
+    /// service, before the key is read or without Plus.
+    pub(crate) fn sync_needs_plus(&self, place: Option<&shellwing_config::SyncPlace>) -> bool {
+        place.and_then(|p| p.service()).is_some()
+            && !(self.licensing.loaded && self.plan().syncs_through_services())
+    }
+
+    /// The service sync is held for, its plan having ended: what Settings ›
+    /// Sync and the cloud say. Not before the key is read: the vault may
+    /// just be locked.
+    pub(crate) fn sync_held_for_plan(&self) -> Option<&'static str> {
+        let place = self.sync.place()?;
+        let service = place.service()?;
+        (self.licensing.loaded && !self.plan().syncs_through_services()).then_some(service)
+    }
+
+    /// Whether a session started now may be logged: *Start Logging*, or
+    /// `[log] always` and a host's own say. Before the key is read (the
+    /// vault may open after the first tabs, or wait for its passphrase),
+    /// the sessions opening are let be: a limit stops what is started, not
+    /// what runs.
+    pub(crate) fn session_logs_allowed(&self) -> bool {
+        !self.licensing.loaded || self.plan().has_session_logs()
     }
 
     /// What this device's key gives now: Free without one, or past its end
@@ -134,7 +190,7 @@ impl Workspace {
             THEME_NOTICE,
             cx,
         );
-        self.refresh_settings(cx);
+        self.apply_plan(cx);
         Ok(())
     }
 
@@ -148,7 +204,7 @@ impl Workspace {
             ),
             Err(e) => self.say(Notice::bad(e), CONFIG_NOTICE, cx),
         }
-        self.refresh_settings(cx);
+        self.apply_plan(cx);
     }
 
     /// Keeps `held` in the vault as this device's key; None forgets it.
@@ -210,8 +266,7 @@ impl Workspace {
             }
             Err(e) => self.licensing.problem = Some(e),
         }
-        self.refresh_settings(cx);
-        cx.notify();
+        self.apply_plan(cx);
     }
 
     pub(crate) fn license_snap(&self) -> LicenseSnap {
@@ -235,6 +290,24 @@ impl Workspace {
     #[cfg(all(test, feature = "ui-tests"))]
     pub fn plan_for_test(&self) -> Plan {
         self.plan()
+    }
+
+    /// The vault was read for the key: for the UI tests, to know the plan
+    /// is the key's.
+    #[cfg(all(test, feature = "ui-tests"))]
+    pub fn license_loaded(&self) -> bool {
+        self.licensing.loaded
+    }
+
+    /// Syncing is held, and asks for a round, waiting for it, for the UI
+    /// tests: whether it is held, whether a round ran or failed since.
+    #[cfg(all(test, feature = "ui-tests"))]
+    pub fn sync_held_for_tests(&self) -> (bool, bool) {
+        self.sync.sync_and_wait(Duration::from_secs(10));
+        (
+            self.sync.is_paused(),
+            self.last_synced.is_some() || self.sync_error.is_some() || self.syncing,
+        )
     }
 
     /// A refresh is under way: for the UI tests.

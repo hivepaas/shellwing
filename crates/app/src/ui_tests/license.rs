@@ -41,6 +41,21 @@ fn paste(ui: &mut Ui, text: &str) {
     ui.click("license-activate");
 }
 
+/// Waits for the vault to be read for the key: the plan is the key's from
+/// then on, Free without one.
+pub(super) fn plan_read(ui: &mut Ui) {
+    ui.wait_until("the plan read", |ui| ui.ws(|ws, _, _| ws.license_loaded()));
+}
+
+/// Plus on this device, from a key of the portal's development pair that
+/// lasts to 2099.
+pub(super) fn plus(ui: &mut Ui) {
+    plan_read(ui);
+    ui.ws(|ws, _, cx| ws.activate_license(PLUS, cx))
+        .expect("the key taken");
+    assert_eq!(plan(ui), Plan::Plus);
+}
+
 fn plan(ui: &mut Ui) -> Plan {
     ui.ws(|ws, _, _| ws.plan_for_test())
 }

@@ -253,6 +253,9 @@ t6ebf1609 = 權杖只會顯示這一次：shellwing 只保留其雜湊值。「�
 # The token is not kept, only its hash: to see one again, remove the client and add it again.
 tf69e6847 = 權杖不會保留，只保留其雜湊值：若要再次查看，請移除用戶端後重新新增。
 
+# {given} of {most} hosts on Free
+t6f4267ba = Free：已授權 { $given }/{ $most } 台主機
+
 # Hosts given
 t1ef9da69 = 已授權的主機
 
@@ -447,6 +450,12 @@ tbe5d1d91 = 已授權給 { $client }：{ $hosts }。再次授權會取代原有�
 
 # It never sees a key, a password or a passphrase: a host that would ask for one is refused, and one whose key is not known yet waits for you to trust it. A host's output can carry words meant to steer an agent: give hosts to one you trust with them.
 t37801a34 = 它絕不會看到金鑰、密碼或密碼片語：會要求這些的主機會被拒絕，主機金鑰仍未知的主機則會等你信任它。主機的輸出可能含有意圖操控代理程式的文字：只把主機授權給你放心託付的用戶端。
+
+# {given} of {most} hosts on Free: take one back, or get Plus to give AI as many as you like.
+td4cda0c4 = Free：已授權 { $given }/{ $most } 台主機。撤銷一台，或購買 Plus，即可授權任意數量的主機給 AI。
+
+# Buy Plus
+tafc5ca81 = 購買 Plus
 
 # When AI runs a command
 tc94fc353 = AI 執行指令時
@@ -2824,9 +2833,6 @@ t2b071dec = 每月 $1.99，或每年 $19.99
 # Coming soon
 t91ee7fb9 = 即將推出
 
-# Buy Plus
-tafc5ca81 = 購買 Plus
-
 # Or try it free for 14 days, once, from the same page.
 tc858f7b6 = 也可以在同一頁面免費試用 14 天，僅限一次。
 
@@ -3354,6 +3360,15 @@ t77685894 = 正在安裝 git…
 
 # Sign in in your browser, then come back here.
 t53007abd = 請在瀏覽器中登入,然後回到這裡。
+
+# Session logs need Plus: on Free, no session is logged, whatever is set here. Logs written before stay.
+t0f6a434c = 工作階段記錄需要 Plus：使用 Free 時，無論這裡如何設定，都不會記錄任何工作階段。先前寫入的記錄會保留。
+
+# See the plans
+td4a315e7 = 查看方案
+
+# Syncing through {service} needs Plus. Free syncs through a folder, WebDAV, S3, Git or a shellwing server.
+tc5d1e980 = 透過 { $service } 同步需要 Plus。Free 可透過資料夾、WebDAV、S3、Git 或 shellwing 伺服器同步。
 
 # macOS installs it with Apple's Command Line Tools, in a dialog of its own.
 t4d2669ba = macOS 會透過 Apple 的 Command Line Tools 安裝，並跳出單獨的對話框。
@@ -3906,6 +3921,15 @@ tfff0fb2a = 已暫停：保險庫已鎖定
 
 # With {place}, once it is open
 tf75bc464 = 與 { $place } 同步，待保險庫開啟後進行
+
+# Sync through {service} needs Plus
+t62388dc7 = 透過 { $service } 同步需要 Plus
+
+# Nothing syncs until a key is back. The vault and {place} are left as they are.
+t5f79de7f = 在金鑰恢復之前，不會同步任何內容。保險庫和 { $place } 都保持原樣。
+
+# Renew
+t9a23808e = 續訂
 
 # Sync now
 ta34dd8fe = 立即同步
@@ -5157,6 +5181,9 @@ t21bfdf84 = 可在命令面板中復原。
 
 # The import from {app} is undone.
 t5f37b9b7 = 已復原從 { $app } 的匯入。
+
+# Session logs need Plus.
+t02e04eec = 工作階段記錄需要 Plus。
 
 # Port 8080 here reaches localhost:80 as the server sees it.
 t51796bc3 = 本機的 8080 連接埠可存取伺服器端的 localhost:80。

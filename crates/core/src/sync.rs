@@ -283,6 +283,9 @@ pub struct SyncWorker {
     /// Records left out of every sync for now (notes open in their windows):
     /// they sync when let go.
     held: Arc<Mutex<BTreeSet<String>>>,
+    /// Nothing is synced, nor the place reached, while set: a service
+    /// without the plan that syncs through it (docs/design/license.md).
+    paused: Arc<std::sync::atomic::AtomicBool>,
 }
 
 /// This device's name, shown to the other when pairing.
@@ -320,6 +323,8 @@ impl SyncWorker {
         let watched = place.clone();
         let held: Arc<Mutex<BTreeSet<String>>> = Arc::default();
         let holding = held.clone();
+        let paused: Arc<std::sync::atomic::AtomicBool> = Arc::default();
+        let pausing = paused.clone();
         let config = store;
         let spawned = std::thread::Builder::new()
             .name("shellwing-sync".into())
@@ -431,6 +436,9 @@ impl SyncWorker {
                         joins = None;
                         continue;
                     };
+                    if pausing.load(std::sync::atomic::Ordering::SeqCst) {
+                        continue;
+                    }
                     let store = match opened.get(&place, &vault) {
                         Ok(b) => b,
                         Err(e) => {
@@ -509,7 +517,25 @@ impl SyncWorker {
         if let Err(e) = spawned {
             eprintln!("cannot start syncing: {e}");
         }
-        SyncWorker { wake, place, held }
+        SyncWorker {
+            wake,
+            place,
+            held,
+            paused,
+        }
+    }
+
+    /// Stops syncing, and reaching the place, until unpaused; syncs at once
+    /// when unpaused. The place is kept.
+    pub fn pause(&self, on: bool) {
+        let was = self.paused.swap(on, std::sync::atomic::Ordering::SeqCst);
+        if was && !on {
+            self.now();
+        }
+    }
+
+    pub fn is_paused(&self) -> bool {
+        self.paused.load(std::sync::atomic::Ordering::SeqCst)
     }
 
     /// Syncs with `place` from now on (None: stops), starting right away.

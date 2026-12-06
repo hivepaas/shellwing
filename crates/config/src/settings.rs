@@ -351,6 +351,26 @@ pub enum SyncPlace {
     Dropbox(DropboxSync),
 }
 
+impl SyncPlace {
+    /// The service signed in to from the app (Google Drive, iCloud, OneDrive,
+    /// Dropbox), by its name; None for a place of one's own: a folder, a
+    /// server, WebDAV, S3 or Git. Syncing through a service needs Plus
+    /// (docs/design/license.md).
+    pub fn service(&self) -> Option<&'static str> {
+        match self {
+            SyncPlace::GoogleDrive(_) => Some("Google Drive"),
+            SyncPlace::ICloud(_) => Some("iCloud"),
+            SyncPlace::OneDrive(_) => Some("OneDrive"),
+            SyncPlace::Dropbox(_) => Some("Dropbox"),
+            SyncPlace::Folder(_)
+            | SyncPlace::Server(_)
+            | SyncPlace::WebDav(_)
+            | SyncPlace::S3(_)
+            | SyncPlace::Git(_) => None,
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(default)]
 pub struct General {

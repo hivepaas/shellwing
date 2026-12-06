@@ -253,6 +253,9 @@ t6ebf1609 = 令牌仅显示这一次：shellwing 只保存其哈希值。“移�
 # The token is not kept, only its hash: to see one again, remove the client and add it again.
 tf69e6847 = 令牌不会被保存，只保存其哈希值：要再次查看，请移除该客户端后重新添加。
 
+# {given} of {most} hosts on Free
+t6f4267ba = Free：已授权 { $given }/{ $most } 台主机
+
 # Hosts given
 t1ef9da69 = 已授权的主机
 
@@ -444,6 +447,12 @@ tbe5d1d91 = 已授权给 { $client }：{ $hosts }。再次授权将替换原有�
 
 # It never sees a key, a password or a passphrase: a host that would ask for one is refused, and one whose key is not known yet waits for you to trust it. A host's output can carry words meant to steer an agent: give hosts to one you trust with them.
 t37801a34 = 它永远看不到密钥、密码或密码短语：需要其中任何一项的主机会被拒绝，尚不知道其密钥的主机则会等你信任它。主机的输出可能含有试图操纵智能体的文字：只把主机授权给你在这方面信任的智能体。
+
+# {given} of {most} hosts on Free: take one back, or get Plus to give AI as many as you like.
+td4cda0c4 = Free：已授权 { $given }/{ $most } 台主机。收回一台，或购买 Plus，即可向 AI 授权任意数量的主机。
+
+# Buy Plus
+tafc5ca81 = 购买 Plus
 
 # When AI runs a command
 tc94fc353 = AI 运行命令时
@@ -2797,9 +2806,6 @@ t2b071dec = 每月 $1.99，或每年 $19.99
 # Coming soon
 t91ee7fb9 = 即将推出
 
-# Buy Plus
-tafc5ca81 = 购买 Plus
-
 # Or try it free for 14 days, once, from the same page.
 tc858f7b6 = 也可以在同一页面免费试用 14 天，仅限一次。
 
@@ -3327,6 +3333,15 @@ t77685894 = 正在安装 git…
 
 # Sign in in your browser, then come back here.
 t53007abd = 请在浏览器中登录,然后回到这里。
+
+# Session logs need Plus: on Free, no session is logged, whatever is set here. Logs written before stay.
+t0f6a434c = 会话日志需要 Plus：使用 Free 时，无论这里如何设置，都不会记录任何会话。之前写入的日志会保留。
+
+# See the plans
+td4a315e7 = 查看方案
+
+# Syncing through {service} needs Plus. Free syncs through a folder, WebDAV, S3, Git or a shellwing server.
+tc5d1e980 = 通过 { $service } 同步需要 Plus。Free 可通过文件夹、WebDAV、S3、Git 或 shellwing 服务器同步。
 
 # macOS installs it with Apple's Command Line Tools, in a dialog of its own.
 t4d2669ba = macOS 会通过 Apple 的 Command Line Tools 安装，并弹出单独的对话框。
@@ -3870,6 +3885,15 @@ tfff0fb2a = 已暂停：保险库已锁定
 
 # With {place}, once it is open
 tf75bc464 = 与 { $place } 同步，待保险库打开后进行
+
+# Sync through {service} needs Plus
+t62388dc7 = 通过 { $service } 同步需要 Plus
+
+# Nothing syncs until a key is back. The vault and {place} are left as they are.
+t5f79de7f = 在密钥恢复之前，不会同步任何内容。保险库和 { $place } 保持原样。
+
+# Renew
+t9a23808e = 续订
 
 # Sync now
 ta34dd8fe = 立即同步
@@ -5076,6 +5100,9 @@ t21bfdf84 = 可以在命令面板中撤销。
 
 # The import from {app} is undone.
 t5f37b9b7 = 已撤销从 { $app } 的导入。
+
+# Session logs need Plus.
+t02e04eec = 会话日志需要 Plus。
 
 # Port 8080 here reaches localhost:80 as the server sees it.
 t51796bc3 = 本机的 8080 端口可访问服务器视角下的 localhost:80。

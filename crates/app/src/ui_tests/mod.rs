@@ -48,6 +48,7 @@ mod lock;
 mod mouse;
 mod notes;
 mod overlays;
+mod plan_limits;
 mod run;
 mod security;
 mod session_life;

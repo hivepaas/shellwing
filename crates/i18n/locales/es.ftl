@@ -254,6 +254,9 @@ t6ebf1609 = El token se muestra solo esta vez: shellwing guarda solo su hash. Qu
 # The token is not kept, only its hash: to see one again, remove the client and add it again.
 tf69e6847 = El token no se guarda, solo su hash: para volver a ver uno, quita el cliente y añádelo de nuevo.
 
+# {given} of {most} hosts on Free
+t6f4267ba = { $given } de { $most } servidores con Free
+
 # Hosts given
 t1ef9da69 = Servidores concedidos
 
@@ -452,6 +455,12 @@ tbe5d1d91 = Ya concedidos a { $client }: { $hosts }. Concederlos de nuevo reempl
 
 # It never sees a key, a password or a passphrase: a host that would ask for one is refused, and one whose key is not known yet waits for you to trust it. A host's output can carry words meant to steer an agent: give hosts to one you trust with them.
 t37801a34 = Nunca ve una clave, una contraseña ni una frase de contraseña: se rechaza un servidor que la pediría, y uno cuya clave aún no se conoce espera a que confíes en ella. La salida de un servidor puede llevar palabras pensadas para dirigir a un agente: da servidores solo a uno en el que confíes para ello.
+
+# {given} of {most} hosts on Free: take one back, or get Plus to give AI as many as you like.
+td4cda0c4 = { $given } de { $most } servidores con Free: retira uno, o consigue Plus para conceder a AI todos los que quieras.
+
+# Buy Plus
+tafc5ca81 = Comprar Plus
 
 # When AI runs a command
 tc94fc353 = Cuando la AI ejecuta un comando
@@ -2850,9 +2859,6 @@ t2b071dec = $1.99 al mes, o $19.99 al año
 # Coming soon
 t91ee7fb9 = Próximamente
 
-# Buy Plus
-tafc5ca81 = Comprar Plus
-
 # Or try it free for 14 days, once, from the same page.
 tc858f7b6 = O pruébalo gratis 14 días, una vez, desde la misma página.
 
@@ -3380,6 +3386,15 @@ t77685894 = Instalando git…
 
 # Sign in in your browser, then come back here.
 t53007abd = Inicia sesión en el navegador y vuelve aquí.
+
+# Session logs need Plus: on Free, no session is logged, whatever is set here. Logs written before stay.
+t0f6a434c = Los registros de sesión necesitan Plus: con Free no se registra ninguna sesión, se configure lo que se configure aquí. Los registros ya escritos se conservan.
+
+# See the plans
+td4a315e7 = Ver los planes
+
+# Syncing through {service} needs Plus. Free syncs through a folder, WebDAV, S3, Git or a shellwing server.
+tc5d1e980 = Sincronizar mediante { $service } necesita Plus. Free sincroniza mediante una carpeta, WebDAV, S3, Git o un servidor shellwing.
 
 # macOS installs it with Apple's Command Line Tools, in a dialog of its own.
 t4d2669ba = macOS lo instala con las Command Line Tools de Apple, en su propio cuadro de diálogo.
@@ -3944,6 +3959,15 @@ tfff0fb2a = En pausa: la bóveda está bloqueada
 
 # With {place}, once it is open
 tf75bc464 = Con { $place }, cuando esté abierta
+
+# Sync through {service} needs Plus
+t62388dc7 = Sincronizar mediante { $service } necesita Plus
+
+# Nothing syncs until a key is back. The vault and {place} are left as they are.
+t5f79de7f = No se sincroniza nada hasta que vuelva a haber una clave. La bóveda y { $place } quedan como están.
+
+# Renew
+t9a23808e = Renovar
 
 # Sync now
 ta34dd8fe = Sincronizar ahora
@@ -5215,6 +5239,9 @@ t21bfdf84 = La paleta puede deshacerlo.
 
 # The import from {app} is undone.
 t5f37b9b7 = Se deshizo la importación desde { $app }.
+
+# Session logs need Plus.
+t02e04eec = Los registros de sesión necesitan Plus.
 
 # Port 8080 here reaches localhost:80 as the server sees it.
 t51796bc3 = El puerto 8080 de aquí llega a localhost:80 tal como lo ve el servidor.

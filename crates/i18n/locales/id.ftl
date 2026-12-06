@@ -253,6 +253,9 @@ t6ebf1609 = Token hanya ditampilkan sekali ini: shellwing hanya menyimpan hash-n
 # The token is not kept, only its hash: to see one again, remove the client and add it again.
 tf69e6847 = Token tidak disimpan, hanya hash-nya: untuk melihat token lagi, hapus klien lalu tambahkan lagi.
 
+# {given} of {most} hosts on Free
+t6f4267ba = { $given } dari { $most } host di Free
+
 # Hosts given
 t1ef9da69 = Host yang diberikan
 
@@ -447,6 +450,12 @@ tbe5d1d91 = Sudah diberikan ke { $client }: { $hosts }. Memberikannya lagi mengg
 
 # It never sees a key, a password or a passphrase: a host that would ask for one is refused, and one whose key is not known yet waits for you to trust it. A host's output can carry words meant to steer an agent: give hosts to one you trust with them.
 t37801a34 = Klien tidak pernah melihat kunci, kata sandi, atau frasa sandi: host yang akan memintanya ditolak, dan host yang kuncinya belum dikenal menunggu sampai Anda memercayainya. Keluaran host dapat memuat kata-kata yang dimaksudkan untuk mengarahkan agen: berikan host hanya ke klien yang Anda percayai untuk host tersebut.
+
+# {given} of {most} hosts on Free: take one back, or get Plus to give AI as many as you like.
+td4cda0c4 = { $given } dari { $most } host di Free: cabut satu, atau dapatkan Plus untuk memberikan host ke AI sebanyak yang Anda mau.
+
+# Buy Plus
+tafc5ca81 = Beli Plus
 
 # When AI runs a command
 tc94fc353 = Saat AI menjalankan perintah
@@ -2824,9 +2833,6 @@ t2b071dec = $1.99 per bulan, atau $19.99 per tahun
 # Coming soon
 t91ee7fb9 = Segera hadir
 
-# Buy Plus
-tafc5ca81 = Beli Plus
-
 # Or try it free for 14 days, once, from the same page.
 tc858f7b6 = Atau coba gratis selama 14 hari, sekali, dari halaman yang sama.
 
@@ -3354,6 +3360,15 @@ t77685894 = Memasang git…
 
 # Sign in in your browser, then come back here.
 t53007abd = Masuk di browser, lalu kembali ke sini.
+
+# Session logs need Plus: on Free, no session is logged, whatever is set here. Logs written before stay.
+t0f6a434c = Log sesi memerlukan Plus: di Free, tidak ada sesi yang dicatat, apa pun pengaturannya di sini. Log yang sudah tertulis tetap ada.
+
+# See the plans
+td4a315e7 = Lihat paket
+
+# Syncing through {service} needs Plus. Free syncs through a folder, WebDAV, S3, Git or a shellwing server.
+tc5d1e980 = Sinkronisasi lewat { $service } memerlukan Plus. Free menyinkronkan lewat folder, WebDAV, S3, Git, atau server shellwing.
 
 # macOS installs it with Apple's Command Line Tools, in a dialog of its own.
 t4d2669ba = macOS memasangnya dengan Command Line Tools dari Apple, dalam dialognya sendiri.
@@ -3906,6 +3921,15 @@ tfff0fb2a = Dijeda: brankas terkunci
 
 # With {place}, once it is open
 tf75bc464 = Dengan { $place }, setelah brankas terbuka
+
+# Sync through {service} needs Plus
+t62388dc7 = Sinkronisasi lewat { $service } memerlukan Plus
+
+# Nothing syncs until a key is back. The vault and {place} are left as they are.
+t5f79de7f = Tidak ada yang disinkronkan sampai kunci kembali. Brankas dan { $place } dibiarkan apa adanya.
+
+# Renew
+t9a23808e = Perpanjang
 
 # Sync now
 ta34dd8fe = Sinkronkan sekarang
@@ -5157,6 +5181,9 @@ t21bfdf84 = Palet dapat mengurungkannya.
 
 # The import from {app} is undone.
 t5f37b9b7 = Impor dari { $app } diurungkan.
+
+# Session logs need Plus.
+t02e04eec = Log sesi memerlukan Plus.
 
 # Port 8080 here reaches localhost:80 as the server sees it.
 t51796bc3 = Port 8080 di sini menjangkau localhost:80 menurut sisi server.

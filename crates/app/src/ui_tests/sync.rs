@@ -236,6 +236,8 @@ scenario!(
     |ui: &mut Ui| {
         ui.open();
         ui.wait_until("the vault to open", |ui| ui.vault().is_some());
+        // Signing in to a service needs Plus.
+        crate::ui_tests::license::plus(ui);
         sync_page(ui);
         // After Google Drive, which UI tests see.
         ui.click("sync-kind:1");
@@ -264,6 +266,8 @@ scenario!(
     |ui: &mut Ui| {
         ui.open();
         ui.wait_until("the vault to open", |ui| ui.vault().is_some());
+        // Signing in to a service needs Plus.
+        crate::ui_tests::license::plus(ui);
         sync_page(ui);
         let _mine = dropbox_ports_to_myself();
         ui.click(&dropbox_kind());
@@ -303,6 +307,8 @@ scenario!(
             .collect();
         ui.open();
         ui.wait_until("the vault to open", |ui| ui.vault().is_some());
+        // Signing in to a service needs Plus.
+        crate::ui_tests::license::plus(ui);
         sync_page(ui);
         ui.click(&dropbox_kind());
         ui.click("sync-connect");
@@ -327,6 +333,8 @@ scenario!(
         }
         ui.open();
         ui.wait_until("the vault to open", |ui| ui.vault().is_some());
+        // Signing in to a service needs Plus.
+        crate::ui_tests::license::plus(ui);
         sync_page(ui);
         // After OneDrive: Google Drive, OneDrive, iCloud, then Dropbox.
         ui.click("sync-kind:2");

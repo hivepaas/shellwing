@@ -254,6 +254,9 @@ t6ebf1609 = Le token ne s'affiche que cette fois : shellwing n'en garde que le h
 # The token is not kept, only its hash: to see one again, remove the client and add it again.
 tf69e6847 = Le token n'est pas conservé, seulement son hachage : pour en revoir un, retirez le client et ajoutez-le de nouveau.
 
+# {given} of {most} hosts on Free
+t6f4267ba = { $given } serveurs sur { $most } avec Free
+
 # Hosts given
 t1ef9da69 = Serveurs accordés
 
@@ -452,6 +455,12 @@ tbe5d1d91 = Déjà accordés à { $client } : { $hosts }. Les accorder à nouvea
 
 # It never sees a key, a password or a passphrase: a host that would ask for one is refused, and one whose key is not known yet waits for you to trust it. A host's output can carry words meant to steer an agent: give hosts to one you trust with them.
 t37801a34 = Il ne voit jamais de clé, de mot de passe ni de phrase secrète : un serveur qui en demanderait est refusé, et un serveur dont la clé n'est pas encore connue attend que vous lui fassiez confiance. La sortie d'un serveur peut contenir des mots destinés à piloter un agent : n'accordez des serveurs qu'à un client à qui vous les confiez.
+
+# {given} of {most} hosts on Free: take one back, or get Plus to give AI as many as you like.
+td4cda0c4 = { $given } serveurs sur { $most } avec Free : retirez-en un, ou passez à Plus pour en accorder autant que vous voulez à l'AI.
+
+# Buy Plus
+tafc5ca81 = Acheter Plus
 
 # When AI runs a command
 tc94fc353 = Quand l'AI exécute une commande
@@ -2850,9 +2859,6 @@ t2b071dec = $1.99 par mois, ou $19.99 par an
 # Coming soon
 t91ee7fb9 = Bientôt disponible
 
-# Buy Plus
-tafc5ca81 = Acheter Plus
-
 # Or try it free for 14 days, once, from the same page.
 tc858f7b6 = Ou essayez-le gratuitement 14 jours, une fois, depuis la même page.
 
@@ -3380,6 +3386,15 @@ t77685894 = Installation de git…
 
 # Sign in in your browser, then come back here.
 t53007abd = Connectez-vous dans le navigateur, puis revenez ici.
+
+# Session logs need Plus: on Free, no session is logged, whatever is set here. Logs written before stay.
+t0f6a434c = Les journaux de session nécessitent Plus : avec Free, aucune session n'est journalisée, quel que soit le réglage ici. Les journaux déjà écrits restent.
+
+# See the plans
+td4a315e7 = Voir les offres
+
+# Syncing through {service} needs Plus. Free syncs through a folder, WebDAV, S3, Git or a shellwing server.
+tc5d1e980 = La synchronisation par { $service } nécessite Plus. Free synchronise par un dossier, WebDAV, S3, Git ou un serveur shellwing.
 
 # macOS installs it with Apple's Command Line Tools, in a dialog of its own.
 t4d2669ba = macOS l'installe avec les Command Line Tools d'Apple, dans une fenêtre dédiée.
@@ -3944,6 +3959,15 @@ tfff0fb2a = En pause : le coffre est verrouillé
 
 # With {place}, once it is open
 tf75bc464 = Avec { $place }, une fois le coffre ouvert
+
+# Sync through {service} needs Plus
+t62388dc7 = La synchronisation par { $service } nécessite Plus
+
+# Nothing syncs until a key is back. The vault and {place} are left as they are.
+t5f79de7f = Rien n'est synchronisé tant qu'une clé n'est pas de retour. Le coffre et { $place } restent tels quels.
+
+# Renew
+t9a23808e = Renouveler
 
 # Sync now
 ta34dd8fe = Synchroniser maintenant
@@ -5215,6 +5239,9 @@ t21bfdf84 = La palette peut l'annuler.
 
 # The import from {app} is undone.
 t5f37b9b7 = L'import depuis { $app } est annulé.
+
+# Session logs need Plus.
+t02e04eec = Les journaux de session nécessitent Plus.
 
 # Port 8080 here reaches localhost:80 as the server sees it.
 t51796bc3 = Le port 8080 ici atteint localhost:80 tel que le serveur le voit.
