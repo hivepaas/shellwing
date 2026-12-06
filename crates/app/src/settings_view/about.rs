@@ -523,11 +523,12 @@ fn open_source(cx: &mut Context<SettingsView>) -> gpui::Div {
     )
 }
 
-/// What else comes from the same author: the two other apps, then HivePaaS.
+/// What else comes from the same author: the two other apps, one under the
+/// other, then HivePaaS.
 fn same_author(cx: &mut Context<SettingsView>) -> gpui::Div {
     let apps = div()
         .flex()
-        .flex_wrap()
+        .flex_col()
         .gap(px(12.))
         .child(other_app(
             OtherApp {
@@ -602,8 +603,6 @@ fn other_app(app: OtherApp, cx: &mut Context<SettingsView>) -> gpui::Div {
     let c = colors();
     card()
         .debug_selector(move || format!("{}-card", app.id))
-        .flex_1()
-        .min_w(px(280.))
         .gap(px(12.))
         .child(
             div()
