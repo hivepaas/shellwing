@@ -233,6 +233,25 @@ scenario!(
 );
 
 scenario!(
+    /// From the same author: tracewing's card, then packwing's under it,
+    /// each the full width.
+    about_other_apps_in_rows,
+    |ui| {
+        ui.open();
+        ui.click("about");
+        ui.wait_until("About", |ui| ui.settings_page() == Some(Page::About));
+        let tracewing = ui.find("about-tracewing-card").expect("tracewing's card");
+        let packwing = ui.find("about-packwing-card").expect("packwing's card");
+        assert_eq!(tracewing.origin.x, packwing.origin.x, "one column");
+        assert_eq!(tracewing.size.width, packwing.size.width, "the same width");
+        assert!(
+            packwing.origin.y >= tracewing.origin.y + tracewing.size.height,
+            "packwing under tracewing"
+        );
+    }
+);
+
+scenario!(
     /// About's buttons open their pages, and Copy version info puts the
     /// version on the clipboard, which a notice says.
     about_page_buttons,
