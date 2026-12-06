@@ -201,32 +201,41 @@ pub struct Folder {
     download: fn(&Path) -> io::Result<()>,
     /// How long a read waits for that download.
     wait: Duration,
-    /// What it wrote and removed itself, which its events leave out.
-    own: std::sync::Arc<std::sync::Mutex<Own>>,
+    /// The folder's files as this device knows them, which its events are
+    /// told against.
+    known: std::sync::Arc<std::sync::Mutex<Known>>,
 }
 
-/// What a [`Folder`] wrote or removed itself: the system tells of it too,
-/// and it is no change ([`Folder::watch`]). Kept on the phones too, where
-/// nothing watches: it is little, and one path the same everywhere.
+/// The files of a [`Folder`] as this device knows them: as it wrote or
+/// removed them itself, and as it was told of them since. The system tells
+/// of the same file more than once (its own writes, a folder's change for
+/// the files in it on Windows): only what differs from this is a change
+/// ([`Folder::watch`]). Kept on the phones too, where nothing watches: it
+/// is little, and one path the same everywhere.
 #[derive(Default)]
 #[cfg_attr(any(target_os = "ios", target_os = "android"), allow(dead_code))]
-struct Own {
-    /// By name (`records/<id>.sw`): as written (its length and when it was
-    /// modified), or `None`, removed.
+struct Known {
+    /// By name (`records/<id>.sw`): its length and when it was modified, or
+    /// `None`, gone.
     files: BTreeMap<PathBuf, Option<(u64, std::time::SystemTime)>>,
-    /// The folder (`<place>/shellwing`) was made here.
-    made_root: bool,
+    /// The folder (`<place>/shellwing`) is known to be there: made here, or
+    /// told of.
+    root: bool,
 }
 
 #[cfg_attr(any(target_os = "ios", target_os = "android"), allow(dead_code))]
-impl Own {
-    /// Whether `name` is as this device left it, `meta` what it is now.
-    fn left(&self, name: &Path, meta: Option<(u64, std::time::SystemTime)>) -> bool {
-        self.files.get(name) == Some(&meta)
+impl Known {
+    /// Notes `name` as it is now (`meta`): whether that is news.
+    fn note(&mut self, name: &Path, meta: Option<(u64, std::time::SystemTime)>) -> bool {
+        if self.files.get(name) == Some(&meta) {
+            return false;
+        }
+        self.files.insert(name.to_path_buf(), meta);
+        true
     }
 }
 
-/// A file's length and when it was modified, as [`Own`] keeps them.
+/// A file's length and when it was modified, as [`Known`] keeps them.
 fn file_meta(path: &Path) -> io::Result<Option<(u64, std::time::SystemTime)>> {
     match std::fs::metadata(path) {
         Ok(m) => Ok(Some((m.len(), m.modified()?))),
@@ -248,7 +257,7 @@ impl Folder {
             root: folder.join("shellwing"),
             download: download_from_icloud,
             wait: DOWNLOAD_WAIT,
-            own: Default::default(),
+            known: Default::default(),
         }
     }
 
@@ -369,9 +378,9 @@ impl Backend for Folder {
         let dir = path.parent().unwrap_or(&self.root);
         // Noted before it is made: its event may come at once.
         if !self.root.exists()
-            && let Ok(mut own) = self.own.lock()
+            && let Ok(mut known) = self.known.lock()
         {
-            own.made_root = true;
+            known.root = true;
         }
         std::fs::create_dir_all(dir)?;
         // A temp file renamed into place, so a sync tool never copies half of one.
@@ -383,8 +392,11 @@ impl Backend for Folder {
         std::fs::write(&tmp, data)?;
         std::fs::rename(&tmp, &path)?;
         let meta = file_meta(&path)?;
-        let mut own = self.own.lock().map_err(|_| io::Error::other("poisoned"))?;
-        own.files.insert(PathBuf::from(name), meta);
+        let mut known = self
+            .known
+            .lock()
+            .map_err(|_| io::Error::other("poisoned"))?;
+        known.files.insert(PathBuf::from(name), meta);
         Ok(())
     }
 
@@ -393,7 +405,7 @@ impl Backend for Folder {
     /// told at once, at no cost. Not on the phones.
     #[cfg(not(any(target_os = "ios", target_os = "android")))]
     fn watch(&self, changed: Changed) -> Option<Watching> {
-        folder_events::watch(&self.root, self.own.clone(), changed)
+        folder_events::watch(&self.root, self.known.clone(), changed)
     }
 
     fn remove(&self, name: &str) -> io::Result<()> {
@@ -405,8 +417,8 @@ impl Backend for Folder {
                 _ => {}
             }
         }
-        if let Ok(mut own) = self.own.lock() {
-            own.files.insert(PathBuf::from(name), None);
+        if let Ok(mut known) = self.known.lock() {
+            known.files.insert(PathBuf::from(name), None);
         }
         Ok(())
     }
@@ -422,7 +434,7 @@ mod folder_events {
 
     use notify::{RecursiveMode, Watcher};
 
-    use super::{Changed, Own, Watching, file_meta};
+    use super::{Changed, Known, Watching, file_meta};
 
     /// Events this close together are one change: a sync tool brings
     /// several files at once.
@@ -435,10 +447,15 @@ mod folder_events {
     const POLL: Duration = Duration::from_secs(1);
 
     /// Tells `changed` of changes in `root` (`<place>/shellwing`) until
-    /// dropped, but for what `own` says this device did itself. While
-    /// `root` is not there yet, its parent is watched, not what is under it
-    /// (the place may be all of iCloud Drive), until it comes.
-    pub(super) fn watch(root: &Path, own: Arc<Mutex<Own>>, changed: Changed) -> Option<Watching> {
+    /// dropped: what differs from what `known` has (this device's own
+    /// writes, what it was told of already). While `root` is not there yet,
+    /// its parent is watched, not what is under it (the place may be all of
+    /// iCloud Drive), until it comes.
+    pub(super) fn watch(
+        root: &Path,
+        known: Arc<Mutex<Known>>,
+        changed: Changed,
+    ) -> Option<Watching> {
         let (watching, stop) = Watching::new();
         let root = root.to_path_buf();
         std::thread::Builder::new()
@@ -451,12 +468,24 @@ mod folder_events {
                     let there = root.is_dir();
                     let was = watched.as_ref().map(|(w, _)| *w);
                     if was != Some(there) {
+                        let everything = |k: &mut Known| newer_in(&root, Path::new(""), k);
+                        // What is there before the watch starts, known
+                        // without telling: the worker has just synced, or
+                        // the folder's coming was told.
+                        let made = there
+                            && known.lock().is_ok_and(|mut k| {
+                                let made = !k.root;
+                                k.root = true;
+                                everything(&mut k);
+                                made
+                            });
                         watched = start(&root, there, tx.clone()).map(|w| (there, w));
-                        // Made meanwhile by another device's sync tool: what
-                        // came in it before the watch went untold. Not at
-                        // the start: the worker has just synced.
-                        let theirs = !own.lock().is_ok_and(|o| o.made_root);
-                        if was == Some(false) && there && theirs {
+                        // What came while it started (most of a second, for
+                        // FSEvents) was told by no event.
+                        let came = there && known.lock().is_ok_and(|mut k| everything(&mut k));
+                        // Or made meanwhile by another device's sync tool,
+                        // untold.
+                        if came || was == Some(false) && made {
                             changed();
                         }
                     }
@@ -476,7 +505,11 @@ mod folder_events {
                     {
                         events.push(more);
                     }
-                    let told = events.iter().any(|e| matters(&[&root, &real], &own, e));
+                    // Every event looked at (none skipped once one is news):
+                    // each notes what it found.
+                    let told = events
+                        .iter()
+                        .fold(false, |told, e| matters(&[&root, &real], &known, e) | told);
                     if told && !stop.load(Ordering::Relaxed) {
                         changed();
                     }
@@ -506,59 +539,65 @@ mod folder_events {
         started.ok().map(|()| watcher)
     }
 
-    /// Whether `event` is a change to what syncs that this device did not
-    /// make: a file in the folder that is not hidden (half-written ones
-    /// are, and iCloud's placeholders), not merely read, and not as this
-    /// device wrote or removed it. A folder in it is a change if a file in
-    /// it is: inotify watches a new folder only once told of it, and files
-    /// a sync tool put in it meanwhile come untold.
-    fn matters(roots: &[&Path], own: &Mutex<Own>, event: &notify::Event) -> bool {
+    /// Whether `event` is news of what syncs: a file in the folder, not
+    /// hidden (half-written ones are, and iCloud's placeholders), not merely
+    /// read, whose length or modification time is not as `known` has it
+    /// (this device's own writes, what was told already), noted now. A
+    /// folder is news if a file in it is: inotify watches a new folder only
+    /// once told of it, and files a sync tool put in it meanwhile come
+    /// untold; Windows tells of a folder for the files in it.
+    pub(super) fn matters(roots: &[&Path], known: &Mutex<Known>, event: &notify::Event) -> bool {
         if event.kind.is_access() {
             return false;
         }
-        let Ok(own) = own.lock() else {
+        let Ok(mut known) = known.lock() else {
             return true;
         };
-        event.paths.iter().any(|path| {
+        event.paths.iter().fold(false, |news, path| {
             let Some(name) = roots.iter().find_map(|r| path.strip_prefix(r).ok()) else {
-                return false;
+                return news;
             };
             if name.as_os_str().is_empty() {
                 // The folder itself: made by another device's sync tool.
-                return !own.made_root && path.is_dir();
+                let made = !known.root && path.is_dir();
+                known.root |= made;
+                return news | made;
             }
             if name
                 .components()
                 .any(|c| c.as_os_str().to_string_lossy().starts_with('.'))
             {
-                return false;
+                return news;
             }
             if path.is_dir() {
-                return theirs_in(path, name, &own);
+                return newer_in(path, name, &mut known) | news;
             }
             match file_meta(path) {
-                Ok(meta) => !own.left(name, meta),
+                Ok(meta) => known.note(name, meta) | news,
                 Err(_) => true,
             }
         })
     }
 
-    /// Whether the folder `path` (`name` in the place) holds a file this
-    /// device did not leave as it is.
-    fn theirs_in(path: &Path, name: &Path, own: &Own) -> bool {
+    /// Notes the files in the folder `path` (`name` in the place): whether
+    /// one of them is news.
+    fn newer_in(path: &Path, name: &Path, known: &mut Known) -> bool {
         let Ok(entries) = std::fs::read_dir(path) else {
             return false;
         };
-        entries.flatten().any(|e| {
+        entries.flatten().fold(false, |news, e| {
             let file = e.file_name();
             if file.to_string_lossy().starts_with('.') {
-                return false;
+                return news;
             }
             let (path, name) = (e.path(), name.join(&file));
             if path.is_dir() {
-                return theirs_in(&path, &name, own);
+                return newer_in(&path, &name, known) | news;
             }
-            file_meta(&path).is_ok_and(|meta| !own.left(&name, meta))
+            match file_meta(&path) {
+                Ok(meta) => known.note(&name, meta) | news,
+                Err(_) => news,
+            }
         })
     }
 }
@@ -2002,6 +2041,40 @@ mod tests {
         assert_eq!(told_reaches(&told, 1), 1, "theirs over its own");
         tool.remove("records/a.sw").expect("remove");
         assert_eq!(told_reaches(&told, 2), 2, "removed there");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    #[cfg(not(any(target_os = "ios", target_os = "android")))]
+    fn a_folder_told_of_again_is_news_only_for_what_is_new_in_it() {
+        // Windows tells of a folder for any change in it (a hidden file's
+        // too), and inotify of a new folder only: what is in it is news
+        // once, whichever way it is told.
+        use notify::event::{EventKind, ModifyKind};
+        let dir = temp("folder-news");
+        let root = dir.join("shellwing");
+        let tool = Folder::new(&dir);
+        tool.write("records/a.sw", b"one").expect("write");
+        let known = std::sync::Mutex::new(Known::default());
+        let event =
+            |path: PathBuf| notify::Event::new(EventKind::Modify(ModifyKind::Any)).add_path(path);
+        let news = |path: PathBuf| folder_events::matters(&[&root], &known, &event(path));
+        assert!(news(root.join("records")), "a.sw, unknown");
+        assert!(!news(root.join("records")), "told already");
+        assert!(
+            !news(root.join("records/a.sw")),
+            "the file's own event, after"
+        );
+        std::fs::write(root.join("records/.b.sw.1.tmp"), b"x").expect("write");
+        assert!(!news(root.join("records")), "a hidden file in it");
+        tool.write("records/c.sw", b"two").expect("write");
+        assert!(news(root.join("records")), "c.sw");
+        assert!(!news(root.join("records/c.sw")));
+        tool.write("records/a.sw", b"changed").expect("write");
+        assert!(news(root.join("records/a.sw")), "a.sw changed");
+        tool.remove("records/a.sw").expect("remove");
+        assert!(news(root.join("records/a.sw")), "a.sw gone");
+        assert!(!news(root.join("records/a.sw")), "gone, told");
         let _ = std::fs::remove_dir_all(&dir);
     }
 
