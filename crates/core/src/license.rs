@@ -33,9 +33,6 @@ pub const FREE_AI_HOSTS: usize = 2;
 /// Where the portal is, which issues keys and answers a refresh.
 pub const PORTAL: &str = "https://portal.hivepaas.com";
 
-/// Where the pricing page is, which *Buy* opens.
-pub const PRICING: &str = "https://shellwing.app/pricing";
-
 /// The most text taken as a key, as the portal bounds it.
 const MOST_KEY_TEXT: usize = 32 << 10;
 
@@ -308,6 +305,18 @@ pub fn portal() -> String {
         return portal.trim().to_owned();
     }
     PORTAL.to_owned()
+}
+
+/// The portal's page of shellwing's plans, which *Buy* opens: it sells
+/// them, and starts the trial.
+pub fn pricing_page() -> String {
+    format!("{}/pricing/shellwing", portal().trim_end_matches('/'))
+}
+
+/// The portal's page of the account's subscriptions, which *Manage
+/// subscription* opens.
+pub fn subscriptions_page() -> String {
+    format!("{}/account/subscriptions/", portal().trim_end_matches('/'))
 }
 
 /// The most of an answer read: a key is at most 32 KiB.

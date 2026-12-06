@@ -2728,6 +2728,96 @@ t13aa6dfa = 터미널의 프로그램은 { $key }을(를) 사용합니다(예: C
 # Press keys…
 t2b545ab4 = 키를 누르세요…
 
+# Sync through a folder, WebDAV, S3, Git or a shellwing server; up to {count} hosts given to AI.
+tdb330614 = 폴더, WebDAV, S3, Git 또는 shellwing 서버로 동기화. AI에 허용하는 호스트는 최대 { $count }개.
+
+# Sync through Google Drive, OneDrive, iCloud and Dropbox too, and AI and session logs without limits.
+t6ac3c7f4 = Google Drive, OneDrive, iCloud, Dropbox로도 동기화하고, AI와 세션 로그는 무제한.
+
+# Plus, with shellwing cloud.
+tec960429 = Plus의 모든 기능에 shellwing cloud 추가.
+
+# Pro for an organization, by the person.
+td589724e = 조직용 Pro, 사용자당 요금.
+
+# Trial, until {day}
+te47bf0ad = 체험판, { $day }까지
+
+# Until {day}
+t78539927 = { $day }까지
+
+# Ended {day}: it keeps working until {until}.
+taa03ef53 = { $day }에 만료됨: { $until }까지는 계속 작동합니다.
+
+# Ended {day}: Free since {since}.
+t2339fb55 = { $day }에 만료됨: { $since }부터 Free.
+
+# License
+t38e70ee4 = 라이선스
+
+# shellwing {plan}, a trial
+tba91ceb2 = shellwing { $plan } 체험판
+
+# shellwing {plan}
+t1473b1a3 = shellwing { $plan }
+
+# Your key
+tef1ffe45 = 내 라이선스 키
+
+# Issued to
+t44ef5cad = 발급 대상
+
+# Valid
+td2661011 = 유효 기간
+
+# Seats
+t8f706321 = 사용자 수
+
+# Manage subscription
+ta4d53e37 = 구독 관리
+
+# Asking for a newer key…
+t4f3129ec = 새 키를 요청하는 중…
+
+# The last refresh failed: {why}
+t983c8222 = 마지막 새로 고침 실패: { $why }
+
+# Ask for a newer key once a day
+te0f1a844 = 하루에 한 번 새 키 요청
+
+# It sends the key alone to the portal it came from, so that a renewal, a change of plan or a cancel reaches this device within a day. Off, the key lasts to its end.
+tea0c1e7d = 키만 발급처 포털로 보내므로, 갱신, 요금제 변경, 해지가 하루 안에 이 기기에 반영됩니다. 끄면 키는 만료될 때까지 유효합니다.
+
+# Plans
+t88c56053 = 요금제
+
+# $1.99 a month, or $19.99 a year
+t2b071dec = 월 $1.99 또는 연 $19.99
+
+# Coming soon
+t91ee7fb9 = 곧 출시
+
+# Buy Plus
+tafc5ca81 = Plus 구매
+
+# Or try it free for 14 days, once, from the same page.
+tc858f7b6 = 또는 같은 페이지에서 14일 무료 체험을 한 번 할 수 있습니다.
+
+# Enter a key
+tcff591bd = 키 입력
+
+# The key was emailed to you, and is on your account's page. Paste it whole: line breaks do not matter. It stays on this device: each of yours takes it once.
+td0b781e2 = 키는 이메일로 받으셨으며 계정 페이지에도 있습니다. 줄바꿈은 상관없으니 전체를 붙여넣으세요. 키는 이 기기에만 보관되며, 기기마다 한 번씩 입력합니다.
+
+# Activate
+t3b8f0190 = 활성화
+
+# Open the vault to keep a key on this device.
+t72582353 = 이 기기에 키를 보관하려면 보관함을 여세요.
+
+# Paste your license key first.
+t3a7a91f5 = 먼저 라이선스 키를 붙여넣으세요.
+
 # General
 t5561fd0b = 일반
 
@@ -2796,6 +2886,9 @@ tb016dc00 = { $shell } (내 셸)
 
 # e.g. code -n, or /path/to/editor --flag
 t455dc834 = 예: code -n 또는 /path/to/editor --flag
+
+# Paste your license key
+t3c4da5cf = 라이선스 키 붙여넣기
 
 # Keep logs here
 t18df5c77 = 로그 보관 위치
@@ -4242,6 +4335,18 @@ t8589664d = { $path }을(를) 보관함에 보관했습니다: 설정 › 설정
 
 # Removing the config files placed…
 tbd123099 = 배치된 설정 파일을 삭제하는 중…
+
+# shellwing {plan} is yours on this device.
+t747af1aa = 이제 이 기기에서 shellwing { $plan }을(를) 사용할 수 있습니다.
+
+# The license key is removed from this device.
+t30d0a5c0 = 이 기기에서 라이선스 키를 제거했습니다.
+
+# The vault is not open: open it to keep a license key.
+tf741233b = 보관함이 열려 있지 않습니다. 라이선스 키를 보관하려면 보관함을 여세요.
+
+# Cannot keep the license key: {e}
+t38dd3fb5 = 라이선스 키를 보관할 수 없습니다: { $e }
 
 # Open a tab first
 t6460fddf = 먼저 탭을 여세요

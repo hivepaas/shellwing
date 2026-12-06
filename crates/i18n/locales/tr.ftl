@@ -2781,6 +2781,96 @@ t13aa6dfa = Terminaldeki programlar { $key } tuşunu kullanır (Ctrl+R kabuk ge�
 # Press keys…
 t2b545ab4 = Tuşlara basın…
 
+# Sync through a folder, WebDAV, S3, Git or a shellwing server; up to {count} hosts given to AI.
+tdb330614 = Bir klasör, WebDAV, S3, Git veya bir shellwing sunucusu üzerinden eşitleme; AI için en fazla { $count } ana makine.
+
+# Sync through Google Drive, OneDrive, iCloud and Dropbox too, and AI and session logs without limits.
+t6ac3c7f4 = Google Drive, OneDrive, iCloud ve Dropbox üzerinden de eşitleme; AI ve oturum günlükleri sınırsız.
+
+# Plus, with shellwing cloud.
+tec960429 = Plus'taki her şey, artı shellwing cloud.
+
+# Pro for an organization, by the person.
+td589724e = Kuruluşlar için Pro, kişi başına.
+
+# Trial, until {day}
+te47bf0ad = Deneme, { $day } tarihine kadar
+
+# Until {day}
+t78539927 = { $day } tarihine kadar
+
+# Ended {day}: it keeps working until {until}.
+taa03ef53 = { $day } tarihinde sona erdi: { $until } tarihine kadar çalışmaya devam eder.
+
+# Ended {day}: Free since {since}.
+t2339fb55 = { $day } tarihinde sona erdi: { $since } tarihinden beri Free.
+
+# License
+t38e70ee4 = Lisans
+
+# shellwing {plan}, a trial
+tba91ceb2 = shellwing { $plan }, deneme
+
+# shellwing {plan}
+t1473b1a3 = shellwing { $plan }
+
+# Your key
+tef1ffe45 = Anahtarınız
+
+# Issued to
+t44ef5cad = Sahibi
+
+# Valid
+td2661011 = Geçerlilik
+
+# Seats
+t8f706321 = Kullanıcı sayısı
+
+# Manage subscription
+ta4d53e37 = Aboneliği yönet
+
+# Asking for a newer key…
+t4f3129ec = Daha yeni bir anahtar isteniyor…
+
+# The last refresh failed: {why}
+t983c8222 = Son yenileme başarısız oldu: { $why }
+
+# Ask for a newer key once a day
+te0f1a844 = Daha yeni anahtarı günde bir kez iste
+
+# It sends the key alone to the portal it came from, so that a renewal, a change of plan or a cancel reaches this device within a day. Off, the key lasts to its end.
+tea0c1e7d = Yalnızca anahtarı, geldiği portala gönderir; böylece bir yenileme, plan değişikliği veya iptal bir gün içinde bu cihaza ulaşır. Kapalıyken anahtar süresinin sonuna kadar geçerlidir.
+
+# Plans
+t88c56053 = Planlar
+
+# $1.99 a month, or $19.99 a year
+t2b071dec = Aylık $1.99 veya yıllık $19.99
+
+# Coming soon
+t91ee7fb9 = Yakında
+
+# Buy Plus
+tafc5ca81 = Plus satın al
+
+# Or try it free for 14 days, once, from the same page.
+tc858f7b6 = Ya da aynı sayfadan bir kereliğine 14 gün ücretsiz deneyin.
+
+# Enter a key
+tcff591bd = Anahtar girin
+
+# The key was emailed to you, and is on your account's page. Paste it whole: line breaks do not matter. It stays on this device: each of yours takes it once.
+td0b781e2 = Anahtar size e-postayla gönderildi ve hesap sayfanızda da var. Tamamını yapıştırın: satır sonları önemli değil. Bu cihazda kalır: cihazlarınızın her birine bir kez girilir.
+
+# Activate
+t3b8f0190 = Etkinleştir
+
+# Open the vault to keep a key on this device.
+t72582353 = Bu cihazda bir anahtar saklamak için kasayı açın.
+
+# Paste your license key first.
+t3a7a91f5 = Önce lisans anahtarınızı yapıştırın.
+
 # General
 t5561fd0b = Genel
 
@@ -2849,6 +2939,9 @@ tb016dc00 = { $shell } (sizinki)
 
 # e.g. code -n, or /path/to/editor --flag
 t455dc834 = örn. code -n veya /path/to/editor --flag
+
+# Paste your license key
+t3c4da5cf = Lisans anahtarınızı yapıştırın
 
 # Keep logs here
 t18df5c77 = Günlükleri burada tut
@@ -4348,6 +4441,18 @@ t8589664d = { $path } kasada saklandı: bkz. Ayarlar › Yapılandırma dosyalar
 
 # Removing the config files placed…
 tbd123099 = Yerleştirilen yapılandırma dosyaları kaldırılıyor…
+
+# shellwing {plan} is yours on this device.
+t747af1aa = shellwing { $plan } artık bu cihazda sizin.
+
+# The license key is removed from this device.
+t30d0a5c0 = Lisans anahtarı bu cihazdan kaldırıldı.
+
+# The vault is not open: open it to keep a license key.
+tf741233b = Kasa açık değil: bir lisans anahtarı saklamak için kasayı açın.
+
+# Cannot keep the license key: {e}
+t38dd3fb5 = Lisans anahtarı saklanamıyor: { $e }
 
 # Open a tab first
 t6460fddf = Önce bir sekme açın

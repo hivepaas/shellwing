@@ -2781,6 +2781,96 @@ t13aa6dfa = Programas no terminal usam { $key } (Ctrl+R busca no histórico do s
 # Press keys…
 t2b545ab4 = Pressione as teclas…
 
+# Sync through a folder, WebDAV, S3, Git or a shellwing server; up to {count} hosts given to AI.
+tdb330614 = Sincronização por uma pasta, WebDAV, S3, Git ou um servidor shellwing; até { $count } servidores concedidos à AI.
+
+# Sync through Google Drive, OneDrive, iCloud and Dropbox too, and AI and session logs without limits.
+t6ac3c7f4 = Sincronização também pelo Google Drive, OneDrive, iCloud e Dropbox, e AI e registros de sessão sem limites.
+
+# Plus, with shellwing cloud.
+tec960429 = Tudo do Plus, com o shellwing cloud.
+
+# Pro for an organization, by the person.
+td589724e = Pro para organizações, por pessoa.
+
+# Trial, until {day}
+te47bf0ad = Teste, até { $day }
+
+# Until {day}
+t78539927 = Até { $day }
+
+# Ended {day}: it keeps working until {until}.
+taa03ef53 = Terminou em { $day }: continua funcionando até { $until }.
+
+# Ended {day}: Free since {since}.
+t2339fb55 = Terminou em { $day }: Free desde { $since }.
+
+# License
+t38e70ee4 = Licença
+
+# shellwing {plan}, a trial
+tba91ceb2 = shellwing { $plan }, em teste
+
+# shellwing {plan}
+t1473b1a3 = shellwing { $plan }
+
+# Your key
+tef1ffe45 = Sua chave
+
+# Issued to
+t44ef5cad = Emitida para
+
+# Valid
+td2661011 = Validade
+
+# Seats
+t8f706321 = Usuários
+
+# Manage subscription
+ta4d53e37 = Gerenciar assinatura
+
+# Asking for a newer key…
+t4f3129ec = Pedindo uma chave mais recente…
+
+# The last refresh failed: {why}
+t983c8222 = A última atualização falhou: { $why }
+
+# Ask for a newer key once a day
+te0f1a844 = Pedir uma chave mais recente uma vez por dia
+
+# It sends the key alone to the portal it came from, so that a renewal, a change of plan or a cancel reaches this device within a day. Off, the key lasts to its end.
+tea0c1e7d = Envia só a chave ao portal de onde ela veio, para que uma renovação, uma mudança de plano ou um cancelamento chegue a este dispositivo em até um dia. Desligado, a chave dura até o fim.
+
+# Plans
+t88c56053 = Planos
+
+# $1.99 a month, or $19.99 a year
+t2b071dec = $1.99 por mês, ou $19.99 por ano
+
+# Coming soon
+t91ee7fb9 = Em breve
+
+# Buy Plus
+tafc5ca81 = Comprar Plus
+
+# Or try it free for 14 days, once, from the same page.
+tc858f7b6 = Ou teste grátis por 14 dias, uma vez, na mesma página.
+
+# Enter a key
+tcff591bd = Inserir uma chave
+
+# The key was emailed to you, and is on your account's page. Paste it whole: line breaks do not matter. It stays on this device: each of yours takes it once.
+td0b781e2 = A chave foi enviada para o seu e-mail, e está na página da sua conta. Cole-a inteira: quebras de linha não importam. Ela fica neste dispositivo: cada um dos seus a recebe uma vez.
+
+# Activate
+t3b8f0190 = Ativar
+
+# Open the vault to keep a key on this device.
+t72582353 = Abra o cofre para guardar uma chave neste dispositivo.
+
+# Paste your license key first.
+t3a7a91f5 = Cole sua chave de licença primeiro.
+
 # General
 t5561fd0b = Geral
 
@@ -2849,6 +2939,9 @@ tb016dc00 = { $shell } (o seu)
 
 # e.g. code -n, or /path/to/editor --flag
 t455dc834 = ex.: code -n ou /path/to/editor --flag
+
+# Paste your license key
+t3c4da5cf = Cole sua chave de licença
 
 # Keep logs here
 t18df5c77 = Guardar registros aqui
@@ -4348,6 +4441,18 @@ t8589664d = { $path } guardado no cofre: veja Configurações › Arquivos de co
 
 # Removing the config files placed…
 tbd123099 = Removendo os arquivos de configuração colocados…
+
+# shellwing {plan} is yours on this device.
+t747af1aa = O shellwing { $plan } é seu neste dispositivo.
+
+# The license key is removed from this device.
+t30d0a5c0 = A chave de licença foi removida deste dispositivo.
+
+# The vault is not open: open it to keep a license key.
+tf741233b = O cofre não está aberto: abra-o para guardar uma chave de licença.
+
+# Cannot keep the license key: {e}
+t38dd3fb5 = Não foi possível guardar a chave de licença: { $e }
 
 # Open a tab first
 t6460fddf = Abra uma aba primeiro

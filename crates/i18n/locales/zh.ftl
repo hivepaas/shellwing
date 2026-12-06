@@ -2728,6 +2728,96 @@ t13aa6dfa = 终端中的程序会用到 { $key }（例如 Ctrl+R 搜索 shell �
 # Press keys…
 t2b545ab4 = 请按键…
 
+# Sync through a folder, WebDAV, S3, Git or a shellwing server; up to {count} hosts given to AI.
+tdb330614 = 通过文件夹、WebDAV、S3、Git 或 shellwing 服务器同步；最多 { $count } 台主机授权给 AI。
+
+# Sync through Google Drive, OneDrive, iCloud and Dropbox too, and AI and session logs without limits.
+t6ac3c7f4 = 还可通过 Google Drive、OneDrive、iCloud 和 Dropbox 同步，AI 和会话日志不限量。
+
+# Plus, with shellwing cloud.
+tec960429 = Plus 的全部功能，外加 shellwing cloud。
+
+# Pro for an organization, by the person.
+td589724e = 面向组织的 Pro，按人计费。
+
+# Trial, until {day}
+te47bf0ad = 试用，至 { $day }
+
+# Until {day}
+t78539927 = 至 { $day }
+
+# Ended {day}: it keeps working until {until}.
+taa03ef53 = 已于 { $day } 到期：在 { $until } 前仍可使用。
+
+# Ended {day}: Free since {since}.
+t2339fb55 = 已于 { $day } 到期：自 { $since } 起为 Free。
+
+# License
+t38e70ee4 = 许可证
+
+# shellwing {plan}, a trial
+tba91ceb2 = shellwing { $plan }（试用）
+
+# shellwing {plan}
+t1473b1a3 = shellwing { $plan }
+
+# Your key
+tef1ffe45 = 你的密钥
+
+# Issued to
+t44ef5cad = 持有人
+
+# Valid
+td2661011 = 有效期
+
+# Seats
+t8f706321 = 席位
+
+# Manage subscription
+ta4d53e37 = 管理订阅
+
+# Asking for a newer key…
+t4f3129ec = 正在请求更新的密钥…
+
+# The last refresh failed: {why}
+t983c8222 = 上次刷新失败：{ $why }
+
+# Ask for a newer key once a day
+te0f1a844 = 每天请求一次更新的密钥
+
+# It sends the key alone to the portal it came from, so that a renewal, a change of plan or a cancel reaches this device within a day. Off, the key lasts to its end.
+tea0c1e7d = 只会把密钥发送到签发它的门户，这样续订、更换方案或取消订阅会在一天内反映到此设备。关闭后，密钥一直有效到期满。
+
+# Plans
+t88c56053 = 方案
+
+# $1.99 a month, or $19.99 a year
+t2b071dec = 每月 $1.99，或每年 $19.99
+
+# Coming soon
+t91ee7fb9 = 即将推出
+
+# Buy Plus
+tafc5ca81 = 购买 Plus
+
+# Or try it free for 14 days, once, from the same page.
+tc858f7b6 = 也可以在同一页面免费试用 14 天，仅限一次。
+
+# Enter a key
+tcff591bd = 输入密钥
+
+# The key was emailed to you, and is on your account's page. Paste it whole: line breaks do not matter. It stays on this device: each of yours takes it once.
+td0b781e2 = 密钥已通过电子邮件发送给你，也可以在你的账户页面中找到。请完整粘贴：换行无关紧要。它只保存在此设备上：你的每台设备各输入一次。
+
+# Activate
+t3b8f0190 = 激活
+
+# Open the vault to keep a key on this device.
+t72582353 = 打开保险库，才能在此设备上保存密钥。
+
+# Paste your license key first.
+t3a7a91f5 = 请先粘贴你的许可证密钥。
+
 # General
 t5561fd0b = 通用
 
@@ -2796,6 +2886,9 @@ tb016dc00 = { $shell }（你的）
 
 # e.g. code -n, or /path/to/editor --flag
 t455dc834 = 例如 code -n，或 /path/to/editor --flag
+
+# Paste your license key
+t3c4da5cf = 粘贴你的许可证密钥
 
 # Keep logs here
 t18df5c77 = 将日志保存在此处
@@ -4242,6 +4335,18 @@ t8589664d = 已将 { $path } 保存到保险库：请参阅 设置 › 配置文
 
 # Removing the config files placed…
 tbd123099 = 正在移除已放置的配置文件…
+
+# shellwing {plan} is yours on this device.
+t747af1aa = 此设备已启用 shellwing { $plan }。
+
+# The license key is removed from this device.
+t30d0a5c0 = 已从此设备移除许可证密钥。
+
+# The vault is not open: open it to keep a license key.
+tf741233b = 保险库未打开：请打开它以保存许可证密钥。
+
+# Cannot keep the license key: {e}
+t38dd3fb5 = 无法保存许可证密钥：{ $e }
 
 # Open a tab first
 t6460fddf = 请先打开一个标签页

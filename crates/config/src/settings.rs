@@ -17,6 +17,7 @@ pub struct Settings {
     pub vault: VaultSettings,
     pub lock: LockSettings,
     pub updates: Updates,
+    pub license: LicenseSettings,
     /// `[shortcuts]`: keys for the window's shortcuts, by name, over the
     /// defaults. This device's own: keys differ between systems.
     pub shortcuts: crate::ShortcutSettings,
@@ -34,6 +35,22 @@ pub struct Updates {
 impl Default for Updates {
     fn default() -> Self {
         Updates { check: true }
+    }
+}
+
+/// The license key this device holds (in the vault, its own).
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(default)]
+pub struct LicenseSettings {
+    /// Ask the portal for a newer key once a day, with the key alone; off:
+    /// only when asked to, in Settings › License, and the key lasts to its
+    /// end.
+    pub refresh: bool,
+}
+
+impl Default for LicenseSettings {
+    fn default() -> Self {
+        LicenseSettings { refresh: true }
     }
 }
 

@@ -2833,6 +2833,96 @@ t13aa6dfa = Программы в терминале используют { $key
 # Press keys…
 t2b545ab4 = Нажмите клавиши…
 
+# Sync through a folder, WebDAV, S3, Git or a shellwing server; up to {count} hosts given to AI.
+tdb330614 = Синхронизация через папку, WebDAV, S3, Git или сервер shellwing; AI можно предоставить до { $count } хостов.
+
+# Sync through Google Drive, OneDrive, iCloud and Dropbox too, and AI and session logs without limits.
+t6ac3c7f4 = Синхронизация также через Google Drive, OneDrive, iCloud и Dropbox, а AI и журналы сеансов — без ограничений.
+
+# Plus, with shellwing cloud.
+tec960429 = Всё из Plus, плюс shellwing cloud.
+
+# Pro for an organization, by the person.
+td589724e = Pro для организаций, с оплатой за каждого человека.
+
+# Trial, until {day}
+te47bf0ad = Пробный период, до { $day }
+
+# Until {day}
+t78539927 = До { $day }
+
+# Ended {day}: it keeps working until {until}.
+taa03ef53 = Срок истёк { $day }: работает до { $until }.
+
+# Ended {day}: Free since {since}.
+t2339fb55 = Срок истёк { $day }: Free с { $since }.
+
+# License
+t38e70ee4 = Лицензия
+
+# shellwing {plan}, a trial
+tba91ceb2 = shellwing { $plan }, пробный период
+
+# shellwing {plan}
+t1473b1a3 = shellwing { $plan }
+
+# Your key
+tef1ffe45 = Ваш ключ
+
+# Issued to
+t44ef5cad = Владелец
+
+# Valid
+td2661011 = Срок действия
+
+# Seats
+t8f706321 = Места
+
+# Manage subscription
+ta4d53e37 = Управлять подпиской
+
+# Asking for a newer key…
+t4f3129ec = Запрашиваем более новый ключ…
+
+# The last refresh failed: {why}
+t983c8222 = Последнее обновление не удалось: { $why }
+
+# Ask for a newer key once a day
+te0f1a844 = Запрашивать более новый ключ раз в день
+
+# It sends the key alone to the portal it came from, so that a renewal, a change of plan or a cancel reaches this device within a day. Off, the key lasts to its end.
+tea0c1e7d = Отправляет только ключ на портал, откуда он получен, чтобы продление, смена тарифа или отмена доходили до этого устройства в течение дня. Если выключено, ключ действует до конца своего срока.
+
+# Plans
+t88c56053 = Тарифы
+
+# $1.99 a month, or $19.99 a year
+t2b071dec = $1.99 в месяц или $19.99 в год
+
+# Coming soon
+t91ee7fb9 = Скоро
+
+# Buy Plus
+tafc5ca81 = Купить Plus
+
+# Or try it free for 14 days, once, from the same page.
+tc858f7b6 = Или попробуйте бесплатно 14 дней, один раз, на той же странице.
+
+# Enter a key
+tcff591bd = Ввести ключ
+
+# The key was emailed to you, and is on your account's page. Paste it whole: line breaks do not matter. It stays on this device: each of yours takes it once.
+td0b781e2 = Ключ пришёл вам по электронной почте, и он есть на странице вашей учётной записи. Вставьте его целиком: переносы строк не важны. Он остаётся на этом устройстве: каждое ваше устройство получает его один раз.
+
+# Activate
+t3b8f0190 = Активировать
+
+# Open the vault to keep a key on this device.
+t72582353 = Откройте хранилище, чтобы сохранить ключ на этом устройстве.
+
+# Paste your license key first.
+t3a7a91f5 = Сначала вставьте лицензионный ключ.
+
 # General
 t5561fd0b = Общие
 
@@ -2901,6 +2991,9 @@ tb016dc00 = { $shell } (ваша)
 
 # e.g. code -n, or /path/to/editor --flag
 t455dc834 = например, code -n или /path/to/editor --flag
+
+# Paste your license key
+t3c4da5cf = Вставьте лицензионный ключ
 
 # Keep logs here
 t18df5c77 = Хранить журналы здесь
@@ -4446,6 +4539,18 @@ t8589664d = { $path } сохранён в хранилище: см. Настро
 
 # Removing the config files placed…
 tbd123099 = Удаление размещённых файлов конфигурации…
+
+# shellwing {plan} is yours on this device.
+t747af1aa = shellwing { $plan } теперь ваш на этом устройстве.
+
+# The license key is removed from this device.
+t30d0a5c0 = Лицензионный ключ удалён с этого устройства.
+
+# The vault is not open: open it to keep a license key.
+tf741233b = Хранилище не открыто: откройте его, чтобы сохранить лицензионный ключ.
+
+# Cannot keep the license key: {e}
+t38dd3fb5 = Не удалось сохранить лицензионный ключ: { $e }
 
 # Open a tab first
 t6460fddf = Сначала откройте вкладку

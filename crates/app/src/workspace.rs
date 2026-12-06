@@ -40,11 +40,15 @@ use crate::tab_overview::{OverviewEvent, TabOverview, TabRow};
 use crate::target;
 mod ai;
 mod config_files;
+mod license;
 mod notes;
 mod runs;
 mod snippet_windows;
 mod systems;
 mod updates;
+#[cfg(all(test, feature = "ui-tests"))]
+pub(crate) use license::LICENSE_KEY;
+pub(crate) use license::LicenseSnap;
 pub(crate) use updates::{Stage as UpdateStage, UpdateSnap, by_said};
 
 use crate::view::{
@@ -306,6 +310,8 @@ pub struct Workspace {
     vault_asked: bool,
     /// Looking for a newer shellwing, and what was found.
     updates: updates::Updates,
+    /// The license key this device holds, and asking for a newer one.
+    licensing: license::Licensing,
     /// The last key pressed or click, for locking the vault, and shellwing,
     /// when idle.
     last_input: std::time::Instant,
@@ -584,6 +590,7 @@ impl Workspace {
             vault_reported: false,
             vault_asked: false,
             updates: Default::default(),
+            licensing: Default::default(),
             last_input: std::time::Instant::now(),
             lock: None,
             presence_asking: false,
@@ -633,6 +640,7 @@ impl Workspace {
         ws.start_ai(cx);
         ws.share_settings(cx);
         ws.start_update_checks(cx);
+        ws.start_license(cx);
         // The system editor's name is read from the desktop: once, off the UI thread.
         std::thread::spawn(crate::editors::system_name);
         // Edited copies an earlier run left behind: those holding changes
@@ -3152,6 +3160,7 @@ impl Workspace {
                     Ok(_) => {
                         self.sync.now();
                         self.say(Notice::good(tr!("The vault is open.")), THEME_NOTICE, cx);
+                        self.load_license(cx);
                         self.refresh_settings(cx);
                     }
                     Err(e @ (VaultError::WrongPassphrase | VaultError::WrongRecoveryKey)) => self
@@ -4026,6 +4035,7 @@ impl Workspace {
             passphrase_joins: self.sync.place().and(self.passphrase_joins),
             sync: self.sync_snap(),
             update: self.update_snap(),
+            license: self.license_snap(),
             secrets: self
                 .vault
                 .ready()

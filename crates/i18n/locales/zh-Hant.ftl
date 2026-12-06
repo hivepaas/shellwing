@@ -2755,6 +2755,96 @@ t13aa6dfa = 終端機中的程式會用到 { $key }（例如 Ctrl+R 搜尋 shell
 # Press keys…
 t2b545ab4 = 請按下按鍵…
 
+# Sync through a folder, WebDAV, S3, Git or a shellwing server; up to {count} hosts given to AI.
+tdb330614 = 透過資料夾、WebDAV、S3、Git 或 shellwing 伺服器同步；最多 { $count } 台主機授權給 AI。
+
+# Sync through Google Drive, OneDrive, iCloud and Dropbox too, and AI and session logs without limits.
+t6ac3c7f4 = 也能透過 Google Drive、OneDrive、iCloud 和 Dropbox 同步，AI 與工作階段記錄不限量。
+
+# Plus, with shellwing cloud.
+tec960429 = Plus 的全部功能，再加上 shellwing cloud。
+
+# Pro for an organization, by the person.
+td589724e = 適用於組織的 Pro，按人計費。
+
+# Trial, until {day}
+te47bf0ad = 試用，至 { $day }
+
+# Until {day}
+t78539927 = 至 { $day }
+
+# Ended {day}: it keeps working until {until}.
+taa03ef53 = 已於 { $day } 到期：在 { $until } 前仍可使用。
+
+# Ended {day}: Free since {since}.
+t2339fb55 = 已於 { $day } 到期：自 { $since } 起為 Free。
+
+# License
+t38e70ee4 = 授權
+
+# shellwing {plan}, a trial
+tba91ceb2 = shellwing { $plan }（試用）
+
+# shellwing {plan}
+t1473b1a3 = shellwing { $plan }
+
+# Your key
+tef1ffe45 = 你的金鑰
+
+# Issued to
+t44ef5cad = 持有人
+
+# Valid
+td2661011 = 有效期限
+
+# Seats
+t8f706321 = 席位
+
+# Manage subscription
+ta4d53e37 = 管理訂閱
+
+# Asking for a newer key…
+t4f3129ec = 正在要求較新的金鑰…
+
+# The last refresh failed: {why}
+t983c8222 = 上次重新整理失敗：{ $why }
+
+# Ask for a newer key once a day
+te0f1a844 = 每天要求一次較新的金鑰
+
+# It sends the key alone to the portal it came from, so that a renewal, a change of plan or a cancel reaches this device within a day. Off, the key lasts to its end.
+tea0c1e7d = 只會把金鑰傳送到核發它的入口網站，讓續訂、變更方案或取消訂閱在一天內反映到此裝置。關閉後，金鑰會一直有效到期滿。
+
+# Plans
+t88c56053 = 方案
+
+# $1.99 a month, or $19.99 a year
+t2b071dec = 每月 $1.99，或每年 $19.99
+
+# Coming soon
+t91ee7fb9 = 即將推出
+
+# Buy Plus
+tafc5ca81 = 購買 Plus
+
+# Or try it free for 14 days, once, from the same page.
+tc858f7b6 = 也可以在同一頁面免費試用 14 天，僅限一次。
+
+# Enter a key
+tcff591bd = 輸入金鑰
+
+# The key was emailed to you, and is on your account's page. Paste it whole: line breaks do not matter. It stays on this device: each of yours takes it once.
+td0b781e2 = 金鑰已透過電子郵件寄給你，也可以在你的帳戶頁面中找到。請完整貼上：換行沒有關係。它只保存在此裝置上：你的每台裝置各輸入一次。
+
+# Activate
+t3b8f0190 = 啟用
+
+# Open the vault to keep a key on this device.
+t72582353 = 開啟保險庫，才能在此裝置上保存金鑰。
+
+# Paste your license key first.
+t3a7a91f5 = 請先貼上你的授權金鑰。
+
 # General
 t5561fd0b = 一般
 
@@ -2823,6 +2913,9 @@ tb016dc00 = { $shell }（你的）
 
 # e.g. code -n, or /path/to/editor --flag
 t455dc834 = 例如 code -n，或 /path/to/editor --flag
+
+# Paste your license key
+t3c4da5cf = 貼上你的授權金鑰
 
 # Keep logs here
 t18df5c77 = 將記錄保存在此處
@@ -4299,6 +4392,18 @@ t8589664d = 已將 { $path } 存入保險庫：請參閱「設定 › 設定檔�
 
 # Removing the config files placed…
 tbd123099 = 正在移除已放置的設定檔…
+
+# shellwing {plan} is yours on this device.
+t747af1aa = 此裝置已啟用 shellwing { $plan }。
+
+# The license key is removed from this device.
+t30d0a5c0 = 已從此裝置移除授權金鑰。
+
+# The vault is not open: open it to keep a license key.
+tf741233b = 保險庫未開啟：請開啟它以保存授權金鑰。
+
+# Cannot keep the license key: {e}
+t38dd3fb5 = 無法保存授權金鑰：{ $e }
 
 # Open a tab first
 t6460fddf = 請先開啟一個分頁

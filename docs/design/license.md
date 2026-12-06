@@ -120,11 +120,14 @@ Dropbox are the released ones, which hold the apps' client IDs and secrets.
 A page of its own, just before About, as packwing's:
 
 - **The plan**: Free, Plus (or a trial), with what it gives, in a line.
-- **For a key:** issued to, until when (*Renews …*, *Ends …*, *Ended …*: Free
-  since), and *Refresh*, *Remove*.
-- **Without one:** the plans and their prices, *Buy* (shellwing.app/pricing,
-  then the portal's checkout), and a field to paste a key, with *Activate*.
-- **Manage subscription** opens the portal's account page.
+- **For a key:** issued to, until when (*Until …*; past it, *Ended …* with the
+  days of grace left, then *Free since …*: a key does not say whether its
+  subscription renews), and *Refresh*, *Remove*.
+- **Without one:** the plans and their prices, *Buy Plus* (the portal's
+  `/pricing/shellwing`, which sells it and starts the trial; shellwing.app's
+  pricing page, when it is made, leads there too), and a field to paste a key,
+  with *Activate*.
+- **Manage subscription** opens the account's subscriptions on the portal.
 - The key is kept in the vault, as the device's own, and **does not sync**:
   each device takes it once.
 

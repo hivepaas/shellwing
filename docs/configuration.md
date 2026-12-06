@@ -94,6 +94,9 @@ lock_after = 15              # minutes idle before the vault locks; 0: never
 
 [lock]                       # see Locking shellwing; this device's own
 after = 5                    # minutes idle before shellwing locks; 0: never (the default)
+
+[license]                    # see License; this device's own
+refresh = true               # ask the portal for a newer key once a day (the default)
 ```
 
 When a connection ends, the pane shows a bar saying why and offers to connect
@@ -1925,3 +1928,32 @@ Settings in `config.toml` sync too, unless `settings = false` under `[sync]`
 - A value this version does not know (written by a newer one) is left out
   rather than breaking the file.
 
+## License
+
+shellwing is free to use. **Plus** ($1.99 a month, or $19.99 a year) syncs
+through Google Drive, OneDrive, iCloud and Dropbox too, and gives AI and session
+logs without limits; **Pro** and **Business** add shellwing cloud, and are
+coming. Free syncs through a folder, WebDAV, S3, Git or a shellwing server, and
+gives up to two hosts to AI. The AI activity log is on every plan. The design is
+[design/license.md](design/license.md).
+
+*Settings › License*, before About:
+
+- **Without a key** it lists the plans. *Buy Plus* opens the portal's page,
+  which sells it and starts the 14-day trial, once per account. The key is
+  emailed, and is on the account's page: paste it whole and click *Activate*
+  (or <kbd>Enter</kbd>). Line breaks in it do not matter.
+- **With a key** it says the plan, who the key is issued to and until when.
+  Past its end a key works through its grace (30 days; a trial has none), then
+  shellwing is Free. *Refresh* asks for a newer key now, *Manage subscription*
+  opens the account's subscriptions, *Remove* forgets the key here.
+- **The key is this device's own:** it is kept in the vault, sealed with its
+  key, and never syncs. Each device takes it once, the desktop and the phone
+  alike; keys are not counted per device. The vault must be open to keep one.
+- **The refresh.** With `[license] refresh = true` (the default; *Ask for a
+  newer key once a day*), shellwing sends the key, and nothing else, to the
+  portal that issued it once a day, so that a renewal, a change of plan or a
+  cancel reaches the device within a day. Off, nothing is sent, and the key
+  lasts to its end.
+- **Checked here:** a key is signed by the portal (Ed25519 and ML-DSA-65) and
+  checked on this computer; shellwing never asks a server whether it is valid.
