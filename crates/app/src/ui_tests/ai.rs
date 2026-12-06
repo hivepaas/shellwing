@@ -1599,6 +1599,11 @@ scenario!(
         assert!(text.contains("\nred\nplain"), "{text}");
         let output = text.split_once('\n').map_or("", |(_, o)| o);
         assert!(!output.contains("[31m"), "a color is drawn, not shown: {text}");
+        // The footers under the list and under the output: one line across.
+        let kept = ui.find("ai-kept").expect("the list's footer");
+        let copy = ui.find("ai-output-footer").expect("the output's footer");
+        assert_eq!(kept.origin.y, copy.origin.y, "their tops meet");
+        assert_eq!(kept.size.height, copy.size.height, "the same height");
 
         let (said, _) = c.tool(
             "run",
