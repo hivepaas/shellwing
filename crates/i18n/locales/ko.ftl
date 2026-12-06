@@ -3340,8 +3340,8 @@ t0f6a434c = 세션 로그에는 Plus가 필요합니다. Free에서는 여기서
 # See the plans
 td4a315e7 = 요금제 보기
 
-# Syncing through {service} needs Plus: $1.99 a month, which syncs through Google Drive, OneDrive, iCloud and Dropbox, and gives AI and session logs without limits.
-t09a520c6 = { $service }(으)로 동기화하려면 Plus가 필요합니다. 월 $1.99로 Google Drive, OneDrive, iCloud, Dropbox로 동기화하고, AI와 세션 로그를 무제한으로 사용할 수 있습니다.
+# Syncing through {service} needs Plus. Free syncs through a folder, WebDAV, S3, Git or a shellwing server.
+tc5d1e980 = { $service }(으)로 동기화하려면 Plus가 필요합니다. Free에서는 폴더, WebDAV, S3, Git 또는 shellwing 서버로 동기화할 수 있습니다.
 
 # macOS installs it with Apple's Command Line Tools, in a dialog of its own.
 t4d2669ba = macOS가 별도의 대화 상자에서 Apple의 Command Line Tools와 함께 설치합니다.

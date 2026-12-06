@@ -3340,8 +3340,8 @@ t0f6a434c = 会话日志需要 Plus：使用 Free 时，无论这里如何设置
 # See the plans
 td4a315e7 = 查看方案
 
-# Syncing through {service} needs Plus: $1.99 a month, which syncs through Google Drive, OneDrive, iCloud and Dropbox, and gives AI and session logs without limits.
-t09a520c6 = 通过 { $service } 同步需要 Plus：每月 $1.99，即可通过 Google Drive、OneDrive、iCloud 和 Dropbox 同步，AI 和会话日志也不限量。
+# Syncing through {service} needs Plus. Free syncs through a folder, WebDAV, S3, Git or a shellwing server.
+tc5d1e980 = 通过 { $service } 同步需要 Plus。Free 可通过文件夹、WebDAV、S3、Git 或 shellwing 服务器同步。
 
 # macOS installs it with Apple's Command Line Tools, in a dialog of its own.
 t4d2669ba = macOS 会通过 Apple 的 Command Line Tools 安装，并弹出单独的对话框。

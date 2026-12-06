@@ -3393,8 +3393,8 @@ t0f6a434c = Oturum günlükleri için Plus gerekir: Free'de, burada ne ayarlanm�
 # See the plans
 td4a315e7 = Planları gör
 
-# Syncing through {service} needs Plus: $1.99 a month, which syncs through Google Drive, OneDrive, iCloud and Dropbox, and gives AI and session logs without limits.
-t09a520c6 = { $service } üzerinden eşitleme için Plus gerekir: aylık $1.99; Google Drive, OneDrive, iCloud ve Dropbox üzerinden eşitler, AI ve oturum günlüklerini sınırsız sunar.
+# Syncing through {service} needs Plus. Free syncs through a folder, WebDAV, S3, Git or a shellwing server.
+tc5d1e980 = { $service } üzerinden eşitleme için Plus gerekir. Free, bir klasör, WebDAV, S3, Git veya bir shellwing sunucusu üzerinden eşitler.
 
 # macOS installs it with Apple's Command Line Tools, in a dialog of its own.
 t4d2669ba = macOS, git'i kendi iletişim kutusunda Apple'ın Command Line Tools paketiyle kurar.

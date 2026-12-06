@@ -3445,8 +3445,8 @@ t0f6a434c = Для журналов сеансов нужен Plus: на Free н
 # See the plans
 td4a315e7 = Посмотреть тарифы
 
-# Syncing through {service} needs Plus: $1.99 a month, which syncs through Google Drive, OneDrive, iCloud and Dropbox, and gives AI and session logs without limits.
-t09a520c6 = Для синхронизации через { $service } нужен Plus: $1.99 в месяц — синхронизация через Google Drive, OneDrive, iCloud и Dropbox, а AI и журналы сеансов — без ограничений.
+# Syncing through {service} needs Plus. Free syncs through a folder, WebDAV, S3, Git or a shellwing server.
+tc5d1e980 = Для синхронизации через { $service } нужен Plus. На Free синхронизация идёт через папку, WebDAV, S3, Git или сервер shellwing.
 
 # macOS installs it with Apple's Command Line Tools, in a dialog of its own.
 t4d2669ba = macOS устанавливает его вместе с Command Line Tools от Apple в отдельном окне.

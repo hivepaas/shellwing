@@ -2888,8 +2888,9 @@ impl SettingsView {
             )
     }
 
-    /// In place of signing in to a service, on Free: what Plus is, with Buy
-    /// and Enter a key.
+    /// In place of signing in to a service, on Free: that it needs Plus, and
+    /// what Free syncs through, with Buy and Enter a key. No price: Settings ›
+    /// License and the portal say it, and only they.
     fn sync_needs_plus(&self, cx: &mut Context<Self>) -> gpui::Stateful<gpui::Div> {
         let service = self.sync_form.kind.service().unwrap_or_default();
         div()
@@ -2904,7 +2905,7 @@ impl SettingsView {
                     .text_size(ui(12.5))
                     .text_color(rgb(colors().warn_text))
                     .child(tr!(
-                        "Syncing through {service} needs Plus: $1.99 a month, which syncs through Google Drive, OneDrive, iCloud and Dropbox, and gives AI and session logs without limits.",
+                        "Syncing through {service} needs Plus. Free syncs through a folder, WebDAV, S3, Git or a shellwing server.",
                         service = service
                     )),
             )

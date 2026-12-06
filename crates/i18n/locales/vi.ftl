@@ -3340,8 +3340,8 @@ t0f6a434c = Nhật ký phiên cần gói Plus: với gói Free, không phiên n�
 # See the plans
 td4a315e7 = Xem các gói
 
-# Syncing through {service} needs Plus: $1.99 a month, which syncs through Google Drive, OneDrive, iCloud and Dropbox, and gives AI and session logs without limits.
-t09a520c6 = Đồng bộ qua { $service } cần gói Plus: $1.99 một tháng, đồng bộ qua Google Drive, OneDrive, iCloud và Dropbox, cùng AI và nhật ký phiên không giới hạn.
+# Syncing through {service} needs Plus. Free syncs through a folder, WebDAV, S3, Git or a shellwing server.
+tc5d1e980 = Đồng bộ qua { $service } cần gói Plus. Gói Free đồng bộ qua thư mục, WebDAV, S3, Git hoặc máy chủ shellwing.
 
 # macOS installs it with Apple's Command Line Tools, in a dialog of its own.
 t4d2669ba = macOS cài git cùng Command Line Tools của Apple, trong hộp thoại riêng của nó.

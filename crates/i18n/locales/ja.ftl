@@ -3340,8 +3340,8 @@ t0f6a434c = セッションログには Plus が必要です。Free では、こ
 # See the plans
 td4a315e7 = プランを見る
 
-# Syncing through {service} needs Plus: $1.99 a month, which syncs through Google Drive, OneDrive, iCloud and Dropbox, and gives AI and session logs without limits.
-t09a520c6 = { $service } での同期には Plus が必要です。月額 $1.99 で、Google Drive、OneDrive、iCloud、Dropbox で同期でき、AI とセッションログも無制限になります。
+# Syncing through {service} needs Plus. Free syncs through a folder, WebDAV, S3, Git or a shellwing server.
+tc5d1e980 = { $service } での同期には Plus が必要です。Free では、フォルダ、WebDAV、S3、Git、shellwing サーバーで同期できます。
 
 # macOS installs it with Apple's Command Line Tools, in a dialog of its own.
 t4d2669ba = macOS では、Apple の Command Line Tools により専用のダイアログでインストールされます。

@@ -3367,8 +3367,8 @@ t0f6a434c = 工作階段記錄需要 Plus：使用 Free 時，無論這裡如何
 # See the plans
 td4a315e7 = 查看方案
 
-# Syncing through {service} needs Plus: $1.99 a month, which syncs through Google Drive, OneDrive, iCloud and Dropbox, and gives AI and session logs without limits.
-t09a520c6 = 透過 { $service } 同步需要 Plus：每月 $1.99，即可透過 Google Drive、OneDrive、iCloud 和 Dropbox 同步，AI 與工作階段記錄也不限量。
+# Syncing through {service} needs Plus. Free syncs through a folder, WebDAV, S3, Git or a shellwing server.
+tc5d1e980 = 透過 { $service } 同步需要 Plus。Free 可透過資料夾、WebDAV、S3、Git 或 shellwing 伺服器同步。
 
 # macOS installs it with Apple's Command Line Tools, in a dialog of its own.
 t4d2669ba = macOS 會透過 Apple 的 Command Line Tools 安裝，並跳出單獨的對話框。

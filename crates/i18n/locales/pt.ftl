@@ -3393,8 +3393,8 @@ t0f6a434c = Os registros de sessão precisam do Plus: no Free, nenhuma sessão �
 # See the plans
 td4a315e7 = Ver os planos
 
-# Syncing through {service} needs Plus: $1.99 a month, which syncs through Google Drive, OneDrive, iCloud and Dropbox, and gives AI and session logs without limits.
-t09a520c6 = Sincronizar pelo { $service } precisa do Plus: $1.99 por mês, que sincroniza pelo Google Drive, OneDrive, iCloud e Dropbox, e dá AI e registros de sessão sem limites.
+# Syncing through {service} needs Plus. Free syncs through a folder, WebDAV, S3, Git or a shellwing server.
+tc5d1e980 = Sincronizar pelo { $service } precisa do Plus. O Free sincroniza por uma pasta, WebDAV, S3, Git ou um servidor shellwing.
 
 # macOS installs it with Apple's Command Line Tools, in a dialog of its own.
 t4d2669ba = O macOS o instala com as Command Line Tools da Apple, em uma janela própria.

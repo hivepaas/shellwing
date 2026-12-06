@@ -3367,8 +3367,8 @@ t0f6a434c = Log sesi memerlukan Plus: di Free, tidak ada sesi yang dicatat, apa 
 # See the plans
 td4a315e7 = Lihat paket
 
-# Syncing through {service} needs Plus: $1.99 a month, which syncs through Google Drive, OneDrive, iCloud and Dropbox, and gives AI and session logs without limits.
-t09a520c6 = Sinkronisasi lewat { $service } memerlukan Plus: $1.99 per bulan, yang menyinkronkan lewat Google Drive, OneDrive, iCloud, dan Dropbox, serta memberi AI dan log sesi tanpa batas.
+# Syncing through {service} needs Plus. Free syncs through a folder, WebDAV, S3, Git or a shellwing server.
+tc5d1e980 = Sinkronisasi lewat { $service } memerlukan Plus. Free menyinkronkan lewat folder, WebDAV, S3, Git, atau server shellwing.
 
 # macOS installs it with Apple's Command Line Tools, in a dialog of its own.
 t4d2669ba = macOS memasangnya dengan Command Line Tools dari Apple, dalam dialognya sendiri.
