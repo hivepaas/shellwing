@@ -2781,6 +2781,96 @@ t13aa6dfa = Les programmes du terminal utilisent { $key } (Ctrl+R cherche dans l
 # Press keys…
 t2b545ab4 = Appuyez sur les touches…
 
+# Sync through a folder, WebDAV, S3, Git or a shellwing server; up to {count} hosts given to AI.
+tdb330614 = Synchronisation par un dossier, WebDAV, S3, Git ou un serveur shellwing ; jusqu'à { $count } serveurs accordés à l'AI.
+
+# Sync through Google Drive, OneDrive, iCloud and Dropbox too, and AI and session logs without limits.
+t6ac3c7f4 = Synchronisation aussi par Google Drive, OneDrive, iCloud et Dropbox, et AI et journaux de session sans limites.
+
+# Plus, with shellwing cloud.
+tec960429 = Tout Plus, avec shellwing cloud.
+
+# Pro for an organization, by the person.
+td589724e = Pro pour les organisations, par personne.
+
+# Trial, until {day}
+te47bf0ad = Essai, jusqu'au { $day }
+
+# Until {day}
+t78539927 = Jusqu'au { $day }
+
+# Ended {day}: it keeps working until {until}.
+taa03ef53 = Terminée le { $day } : elle fonctionne encore jusqu'au { $until }.
+
+# Ended {day}: Free since {since}.
+t2339fb55 = Terminée le { $day } : Free depuis le { $since }.
+
+# License
+t38e70ee4 = Licence
+
+# shellwing {plan}, a trial
+tba91ceb2 = shellwing { $plan }, à l'essai
+
+# shellwing {plan}
+t1473b1a3 = shellwing { $plan }
+
+# Your key
+tef1ffe45 = Votre clé
+
+# Issued to
+t44ef5cad = Titulaire
+
+# Valid
+td2661011 = Validité
+
+# Seats
+t8f706321 = Utilisateurs
+
+# Manage subscription
+ta4d53e37 = Gérer l'abonnement
+
+# Asking for a newer key…
+t4f3129ec = Demande d'une clé plus récente…
+
+# The last refresh failed: {why}
+t983c8222 = La dernière actualisation a échoué : { $why }
+
+# Ask for a newer key once a day
+te0f1a844 = Demander une clé plus récente une fois par jour
+
+# It sends the key alone to the portal it came from, so that a renewal, a change of plan or a cancel reaches this device within a day. Off, the key lasts to its end.
+tea0c1e7d = Seule la clé est envoyée au portail d'où elle vient, pour qu'un renouvellement, un changement d'offre ou une résiliation parvienne à cet appareil en un jour. Désactivé, la clé dure jusqu'à son terme.
+
+# Plans
+t88c56053 = Offres
+
+# $1.99 a month, or $19.99 a year
+t2b071dec = $1.99 par mois, ou $19.99 par an
+
+# Coming soon
+t91ee7fb9 = Bientôt disponible
+
+# Buy Plus
+tafc5ca81 = Acheter Plus
+
+# Or try it free for 14 days, once, from the same page.
+tc858f7b6 = Ou essayez-le gratuitement 14 jours, une fois, depuis la même page.
+
+# Enter a key
+tcff591bd = Saisir une clé
+
+# The key was emailed to you, and is on your account's page. Paste it whole: line breaks do not matter. It stays on this device: each of yours takes it once.
+td0b781e2 = La clé vous a été envoyée par e-mail, et figure sur la page de votre compte. Collez-la en entier : les retours à la ligne n'ont pas d'importance. Elle reste sur cet appareil : chacun des vôtres la reçoit une fois.
+
+# Activate
+t3b8f0190 = Activer
+
+# Open the vault to keep a key on this device.
+t72582353 = Ouvrez le coffre pour garder une clé sur cet appareil.
+
+# Paste your license key first.
+t3a7a91f5 = Collez d'abord votre clé de licence.
+
 # General
 t5561fd0b = Général
 
@@ -2849,6 +2939,9 @@ tb016dc00 = { $shell } (le vôtre)
 
 # e.g. code -n, or /path/to/editor --flag
 t455dc834 = p. ex. code -n, ou /path/to/editor --flag
+
+# Paste your license key
+t3c4da5cf = Collez votre clé de licence
 
 # Keep logs here
 t18df5c77 = Conserver les journaux ici
@@ -4348,6 +4441,18 @@ t8589664d = { $path } conservé dans le coffre : voir Réglages › Fichiers de 
 
 # Removing the config files placed…
 tbd123099 = Suppression des fichiers de configuration déposés…
+
+# shellwing {plan} is yours on this device.
+t747af1aa = shellwing { $plan } est à vous sur cet appareil.
+
+# The license key is removed from this device.
+t30d0a5c0 = La clé de licence est retirée de cet appareil.
+
+# The vault is not open: open it to keep a license key.
+tf741233b = Le coffre n'est pas ouvert : ouvrez-le pour garder une clé de licence.
+
+# Cannot keep the license key: {e}
+t38dd3fb5 = Impossible de garder la clé de licence : { $e }
 
 # Open a tab first
 t6460fddf = Ouvrez d'abord un onglet

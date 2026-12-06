@@ -42,6 +42,7 @@ mod host_list;
 mod hosts;
 mod keyboard;
 mod keys;
+mod license;
 mod local;
 mod lock;
 mod mouse;
@@ -127,6 +128,8 @@ pub fn in_child(module: &str) {
             "--test-threads=1",
         ])
         .env("SHELLWING_UI_TEST_DIR", &dir)
+        // No scenario asks the real portal for a license key.
+        .env("SHELLWING_PORTAL", "http://127.0.0.1:1")
         .env("SHELLWING_KNOWN_HOSTS", dir.join("known_hosts"))
         .env("SHELLWING_SSH_CONFIG", dir.join("ssh_config"))
         .env("HOME", &dir)

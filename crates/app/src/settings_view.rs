@@ -32,6 +32,7 @@ use crate::workspace::Workspace;
 
 mod about;
 mod keyboard;
+mod license;
 
 pub enum SettingsEvent {
     Close,
@@ -53,10 +54,11 @@ pub enum Page {
     Sync,
     Vault,
     Ai,
+    License,
     About,
 }
 
-const PAGES: [Page; 15] = [
+const PAGES: [Page; 16] = [
     Page::General,
     Page::Appearance,
     Page::Terminal,
@@ -71,6 +73,7 @@ const PAGES: [Page; 15] = [
     Page::Sync,
     Page::Vault,
     Page::Ai,
+    Page::License,
     Page::About,
 ];
 
@@ -92,6 +95,7 @@ impl Page {
             Page::Sync => tr!("Sync"),
             Page::Vault => tr!("Vault"),
             Page::Ai => tr!("AI"),
+            Page::License => tr!("License"),
             Page::About => tr!("About"),
         }
     }
@@ -136,6 +140,8 @@ pub struct Snap {
     pub sync: crate::sync_panel::SyncSnap,
     /// Whether a newer shellwing is out.
     pub update: crate::workspace::UpdateSnap,
+    /// The license key this device holds.
+    pub license: crate::workspace::LicenseSnap,
 }
 
 pub struct SettingsView {
@@ -161,6 +167,10 @@ pub struct SettingsView {
     shell_input: Entity<TextInput>,
     /// Custom chosen, the field shown.
     custom_editor: bool,
+    /// A license key, as pasted on the License page.
+    license_input: Entity<TextInput>,
+    /// Why the key pasted was not taken.
+    license_problem: Option<String>,
     /// The Keys page, once shown.
     keys: Option<Entity<KeysView>>,
     /// The Snippets page, once shown.
@@ -554,6 +564,7 @@ impl SettingsView {
             i
         });
         let sync_form = SyncForm::new(&snap.settings.sync, cx);
+        let license_input = cx.new(|cx| TextInput::said(|| tr!("Paste your license key"), cx));
         SettingsView {
             notice: None,
             content_scroll: gpui::ScrollHandle::new(),
@@ -569,6 +580,8 @@ impl SettingsView {
             editor_input,
             shell_input,
             custom_editor: custom,
+            license_input,
+            license_problem: None,
             keys: None,
             snippets: None,
             environments: None,
@@ -1159,6 +1172,16 @@ impl SettingsView {
                     };
                     window.focus(&fields[next].focus_handle(cx), cx);
                 }
+                _ => return,
+            }
+            cx.notify();
+            return cx.stop_propagation();
+        }
+        // Pasting a license key: Enter takes it.
+        if self.license_input.focus_handle(cx).is_focused(window) {
+            match k.key.as_str() {
+                "enter" => self.activate_license(cx),
+                "escape" => window.focus(&self.focus, cx),
                 _ => return,
             }
             cx.notify();
@@ -3459,6 +3482,7 @@ impl Render for SettingsView {
             Page::Sync => self.sync(cx),
             Page::Vault => self.vault(cx),
             Page::Ai => div().child(self.ai_view(cx)),
+            Page::License => self.license_page(cx),
             Page::About => self.about(cx),
         };
         corners

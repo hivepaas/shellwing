@@ -2781,6 +2781,96 @@ t13aa6dfa = I programmi nel terminale usano { $key } (come Ctrl+R che cerca nell
 # Press keys…
 t2b545ab4 = Premi i tasti…
 
+# Sync through a folder, WebDAV, S3, Git or a shellwing server; up to {count} hosts given to AI.
+tdb330614 = Sincronizzazione tramite una cartella, WebDAV, S3, Git o un server shellwing; fino a { $count } host concessi all'AI.
+
+# Sync through Google Drive, OneDrive, iCloud and Dropbox too, and AI and session logs without limits.
+t6ac3c7f4 = Sincronizzazione anche tramite Google Drive, OneDrive, iCloud e Dropbox, e AI e log delle sessioni senza limiti.
+
+# Plus, with shellwing cloud.
+tec960429 = Tutto Plus, con shellwing cloud.
+
+# Pro for an organization, by the person.
+td589724e = Pro per le organizzazioni, a persona.
+
+# Trial, until {day}
+te47bf0ad = Prova, fino al { $day }
+
+# Until {day}
+t78539927 = Fino al { $day }
+
+# Ended {day}: it keeps working until {until}.
+taa03ef53 = Scaduta il { $day }: funziona ancora fino al { $until }.
+
+# Ended {day}: Free since {since}.
+t2339fb55 = Scaduta il { $day }: Free dal { $since }.
+
+# License
+t38e70ee4 = Licenza
+
+# shellwing {plan}, a trial
+tba91ceb2 = shellwing { $plan }, in prova
+
+# shellwing {plan}
+t1473b1a3 = shellwing { $plan }
+
+# Your key
+tef1ffe45 = La tua chiave
+
+# Issued to
+t44ef5cad = Intestata a
+
+# Valid
+td2661011 = Validità
+
+# Seats
+t8f706321 = Utenti
+
+# Manage subscription
+ta4d53e37 = Gestisci abbonamento
+
+# Asking for a newer key…
+t4f3129ec = Richiesta di una chiave più recente…
+
+# The last refresh failed: {why}
+t983c8222 = L'ultimo aggiornamento non è riuscito: { $why }
+
+# Ask for a newer key once a day
+te0f1a844 = Chiedi una chiave più recente una volta al giorno
+
+# It sends the key alone to the portal it came from, so that a renewal, a change of plan or a cancel reaches this device within a day. Off, the key lasts to its end.
+tea0c1e7d = Invia solo la chiave al portale da cui proviene, così un rinnovo, un cambio di piano o una disdetta arrivano a questo dispositivo entro un giorno. Se disattivato, la chiave dura fino alla sua scadenza.
+
+# Plans
+t88c56053 = Piani
+
+# $1.99 a month, or $19.99 a year
+t2b071dec = $1.99 al mese, o $19.99 all'anno
+
+# Coming soon
+t91ee7fb9 = In arrivo
+
+# Buy Plus
+tafc5ca81 = Acquista Plus
+
+# Or try it free for 14 days, once, from the same page.
+tc858f7b6 = Oppure provalo gratis per 14 giorni, una volta, dalla stessa pagina.
+
+# Enter a key
+tcff591bd = Inserisci una chiave
+
+# The key was emailed to you, and is on your account's page. Paste it whole: line breaks do not matter. It stays on this device: each of yours takes it once.
+td0b781e2 = La chiave ti è arrivata per email, ed è nella pagina del tuo account. Incollala intera: gli a capo non contano. Resta su questo dispositivo: ognuno dei tuoi la riceve una volta.
+
+# Activate
+t3b8f0190 = Attiva
+
+# Open the vault to keep a key on this device.
+t72582353 = Apri la cassaforte per conservare una chiave su questo dispositivo.
+
+# Paste your license key first.
+t3a7a91f5 = Incolla prima la tua chiave di licenza.
+
 # General
 t5561fd0b = Generali
 
@@ -2849,6 +2939,9 @@ tb016dc00 = { $shell } (la tua)
 
 # e.g. code -n, or /path/to/editor --flag
 t455dc834 = es. code -n, oppure /path/to/editor --flag
+
+# Paste your license key
+t3c4da5cf = Incolla la tua chiave di licenza
 
 # Keep logs here
 t18df5c77 = Salva i log qui
@@ -4348,6 +4441,18 @@ t8589664d = { $path } conservato nella cassaforte: vedi Impostazioni › File di
 
 # Removing the config files placed…
 tbd123099 = Rimozione dei file di configurazione posizionati…
+
+# shellwing {plan} is yours on this device.
+t747af1aa = shellwing { $plan } è tuo su questo dispositivo.
+
+# The license key is removed from this device.
+t30d0a5c0 = La chiave di licenza è stata rimossa da questo dispositivo.
+
+# The vault is not open: open it to keep a license key.
+tf741233b = La cassaforte non è aperta: aprila per conservare una chiave di licenza.
+
+# Cannot keep the license key: {e}
+t38dd3fb5 = Impossibile conservare la chiave di licenza: { $e }
 
 # Open a tab first
 t6460fddf = Apri prima una scheda

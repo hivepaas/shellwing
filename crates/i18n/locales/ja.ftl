@@ -2728,6 +2728,96 @@ t13aa6dfa = ターミナル内のプログラムは { $key } を使います（C
 # Press keys…
 t2b545ab4 = キーを押してください…
 
+# Sync through a folder, WebDAV, S3, Git or a shellwing server; up to {count} hosts given to AI.
+tdb330614 = フォルダ、WebDAV、S3、Git、shellwing サーバーで同期。AI に許可できるホストは { $count } 台まで。
+
+# Sync through Google Drive, OneDrive, iCloud and Dropbox too, and AI and session logs without limits.
+t6ac3c7f4 = Google Drive、OneDrive、iCloud、Dropbox でも同期でき、AI とセッションログは無制限。
+
+# Plus, with shellwing cloud.
+tec960429 = Plus のすべてに shellwing cloud が加わります。
+
+# Pro for an organization, by the person.
+td589724e = 組織向けの Pro。1 人単位で契約します。
+
+# Trial, until {day}
+te47bf0ad = 試用期間、{ $day } まで
+
+# Until {day}
+t78539927 = { $day } まで
+
+# Ended {day}: it keeps working until {until}.
+taa03ef53 = { $day } に終了。{ $until } までは引き続き使えます。
+
+# Ended {day}: Free since {since}.
+t2339fb55 = { $day } に終了。{ $since } から Free です。
+
+# License
+t38e70ee4 = ライセンス
+
+# shellwing {plan}, a trial
+tba91ceb2 = shellwing { $plan }（試用版）
+
+# shellwing {plan}
+t1473b1a3 = shellwing { $plan }
+
+# Your key
+tef1ffe45 = ライセンスキー
+
+# Issued to
+t44ef5cad = 発行先
+
+# Valid
+td2661011 = 有効期間
+
+# Seats
+t8f706321 = ユーザー数
+
+# Manage subscription
+ta4d53e37 = サブスクリプションを管理
+
+# Asking for a newer key…
+t4f3129ec = 新しいキーを要求しています…
+
+# The last refresh failed: {why}
+t983c8222 = 前回の更新に失敗しました: { $why }
+
+# Ask for a newer key once a day
+te0f1a844 = 1 日 1 回新しいキーを要求
+
+# It sends the key alone to the portal it came from, so that a renewal, a change of plan or a cancel reaches this device within a day. Off, the key lasts to its end.
+tea0c1e7d = 発行元のポータルにキーだけを送ります。これで契約の更新、プランの変更、解約が 1 日以内にこのデバイスに届きます。オフにすると、キーは期限まで有効です。
+
+# Plans
+t88c56053 = プラン
+
+# $1.99 a month, or $19.99 a year
+t2b071dec = 月額 $1.99、または年額 $19.99
+
+# Coming soon
+t91ee7fb9 = 近日公開
+
+# Buy Plus
+tafc5ca81 = Plus を購入
+
+# Or try it free for 14 days, once, from the same page.
+tc858f7b6 = または同じページから、14 日間の無料トライアルを 1 回だけ利用できます。
+
+# Enter a key
+tcff591bd = キーを入力
+
+# The key was emailed to you, and is on your account's page. Paste it whole: line breaks do not matter. It stays on this device: each of yours takes it once.
+td0b781e2 = キーはメールで届いており、アカウントのページにもあります。改行は気にせず、全体を貼り付けてください。キーはこのデバイスにだけ保存されます。お使いのデバイスごとに 1 回入力してください。
+
+# Activate
+t3b8f0190 = 有効化
+
+# Open the vault to keep a key on this device.
+t72582353 = このデバイスにキーを保存するには、保管庫を開いてください。
+
+# Paste your license key first.
+t3a7a91f5 = 先にライセンスキーを貼り付けてください。
+
 # General
 t5561fd0b = 一般
 
@@ -2796,6 +2886,9 @@ tb016dc00 = { $shell }（現在のシェル）
 
 # e.g. code -n, or /path/to/editor --flag
 t455dc834 = 例：code -n、または /path/to/editor --flag
+
+# Paste your license key
+t3c4da5cf = ライセンスキーを貼り付け
 
 # Keep logs here
 t18df5c77 = ログの保存先
@@ -4242,6 +4335,18 @@ t8589664d = { $path } を保管庫に保存しました：設定 › 設定フ�
 
 # Removing the config files placed…
 tbd123099 = 配置した設定ファイルを削除しています…
+
+# shellwing {plan} is yours on this device.
+t747af1aa = このデバイスで shellwing { $plan } が使えるようになりました。
+
+# The license key is removed from this device.
+t30d0a5c0 = このデバイスからライセンスキーを削除しました。
+
+# The vault is not open: open it to keep a license key.
+tf741233b = 保管庫が開いていません。ライセンスキーを保存するには開いてください。
+
+# Cannot keep the license key: {e}
+t38dd3fb5 = ライセンスキーを保存できません: { $e }
 
 # Open a tab first
 t6460fddf = 先にタブを開いてください

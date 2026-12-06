@@ -2728,6 +2728,96 @@ t13aa6dfa = Các chương trình trong terminal dùng { $key } (như Ctrl+R tìm
 # Press keys…
 t2b545ab4 = Nhấn phím…
 
+# Sync through a folder, WebDAV, S3, Git or a shellwing server; up to {count} hosts given to AI.
+tdb330614 = Đồng bộ qua thư mục, WebDAV, S3, Git hoặc máy chủ shellwing; tối đa { $count } máy chủ được cấp cho AI.
+
+# Sync through Google Drive, OneDrive, iCloud and Dropbox too, and AI and session logs without limits.
+t6ac3c7f4 = Đồng bộ cả qua Google Drive, OneDrive, iCloud và Dropbox, cùng AI và nhật ký phiên không giới hạn.
+
+# Plus, with shellwing cloud.
+tec960429 = Mọi thứ của Plus, thêm shellwing cloud.
+
+# Pro for an organization, by the person.
+td589724e = Pro cho tổ chức, tính theo người.
+
+# Trial, until {day}
+te47bf0ad = Dùng thử, đến { $day }
+
+# Until {day}
+t78539927 = Đến { $day }
+
+# Ended {day}: it keeps working until {until}.
+taa03ef53 = Đã hết hạn { $day }: vẫn dùng được đến { $until }.
+
+# Ended {day}: Free since {since}.
+t2339fb55 = Đã hết hạn { $day }: về gói Free từ { $since }.
+
+# License
+t38e70ee4 = Giấy phép
+
+# shellwing {plan}, a trial
+tba91ceb2 = shellwing { $plan }, bản dùng thử
+
+# shellwing {plan}
+t1473b1a3 = shellwing { $plan }
+
+# Your key
+tef1ffe45 = Khoá của bạn
+
+# Issued to
+t44ef5cad = Cấp cho
+
+# Valid
+td2661011 = Hiệu lực
+
+# Seats
+t8f706321 = Số người dùng
+
+# Manage subscription
+ta4d53e37 = Quản lý gói đăng ký
+
+# Asking for a newer key…
+t4f3129ec = Đang lấy khoá mới hơn…
+
+# The last refresh failed: {why}
+t983c8222 = Lần làm mới gần nhất thất bại: { $why }
+
+# Ask for a newer key once a day
+te0f1a844 = Lấy khoá mới hơn mỗi ngày một lần
+
+# It sends the key alone to the portal it came from, so that a renewal, a change of plan or a cancel reaches this device within a day. Off, the key lasts to its end.
+tea0c1e7d = Chỉ gửi riêng khoá đến portal đã cấp nó, để việc gia hạn, đổi gói hay huỷ đến được thiết bị này trong vòng một ngày. Khi tắt, khoá dùng được đến hết hạn.
+
+# Plans
+t88c56053 = Các gói
+
+# $1.99 a month, or $19.99 a year
+t2b071dec = $1.99 một tháng, hoặc $19.99 một năm
+
+# Coming soon
+t91ee7fb9 = Sắp có
+
+# Buy Plus
+tafc5ca81 = Mua Plus
+
+# Or try it free for 14 days, once, from the same page.
+tc858f7b6 = Hoặc dùng thử miễn phí 14 ngày, một lần, ngay trên trang đó.
+
+# Enter a key
+tcff591bd = Nhập khoá
+
+# The key was emailed to you, and is on your account's page. Paste it whole: line breaks do not matter. It stays on this device: each of yours takes it once.
+td0b781e2 = Khoá đã được gửi qua email cho bạn, và có trên trang tài khoản của bạn. Hãy dán nguyên khoá: xuống dòng không sao cả. Khoá chỉ nằm trên thiết bị này: mỗi thiết bị của bạn nhập một lần.
+
+# Activate
+t3b8f0190 = Kích hoạt
+
+# Open the vault to keep a key on this device.
+t72582353 = Mở kho để lưu khoá trên thiết bị này.
+
+# Paste your license key first.
+t3a7a91f5 = Hãy dán khoá giấy phép trước.
+
 # General
 t5561fd0b = Chung
 
@@ -2796,6 +2886,9 @@ tb016dc00 = { $shell } (của bạn)
 
 # e.g. code -n, or /path/to/editor --flag
 t455dc834 = ví dụ code -n, hoặc /đường/dẫn/trình-soạn-thảo --flag
+
+# Paste your license key
+t3c4da5cf = Dán khoá giấy phép của bạn
 
 # Keep logs here
 t18df5c77 = Lưu nhật ký ở đây
@@ -4242,6 +4335,18 @@ t8589664d = Đã lưu { $path } vào kho: xem Cài đặt › Tệp cấu hình.
 
 # Removing the config files placed…
 tbd123099 = Đang gỡ các tệp cấu hình đã đặt…
+
+# shellwing {plan} is yours on this device.
+t747af1aa = shellwing { $plan } giờ là của bạn trên thiết bị này.
+
+# The license key is removed from this device.
+t30d0a5c0 = Đã gỡ khoá giấy phép khỏi thiết bị này.
+
+# The vault is not open: open it to keep a license key.
+tf741233b = Kho chưa mở: hãy mở kho để lưu khoá giấy phép.
+
+# Cannot keep the license key: {e}
+t38dd3fb5 = Không thể lưu khoá giấy phép: { $e }
 
 # Open a tab first
 t6460fddf = Hãy mở một tab trước
