@@ -1,6 +1,9 @@
 //! Syncing the vault with a folder, a WebDAV server or S3-compatible storage
-//! (the place, [`SyncPlace`]), on a thread of its own: every minute, and
-//! right after something asks (a secret saved or forgotten, Sync now).
+//! (the place, [`SyncPlace`]), on a thread of its own: every minute, right
+//! after something asks (a secret saved or forgotten, Sync now), and when the
+//! app comes back to the front (a phone's app, the desktop's window) unless
+//! it just synced. A push that a place sends, where it can, only wakes it
+//! sooner: without one, the minute's sync still takes every change.
 //!
 //! Pairing goes through the place too: a new device's request to join (see
 //! `shellwing_vault::Ask`), and the answers of a device that syncs. While one
@@ -14,7 +17,7 @@
 
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 use std::collections::BTreeSet;
 
@@ -28,6 +31,9 @@ use shellwing_vault::{
 use crate::secrets::VaultSlot;
 
 const EVERY: Duration = Duration::from_secs(60);
+/// Coming back to the app within this long of a sync syncs no more: a window
+/// clicked back and forth does not sync each time.
+const BACK_GAP: Duration = Duration::from_secs(15);
 /// The settings' record: the same on every device, so they merge into one.
 /// Hex, as synced files' names must start with.
 const SETTINGS_ID: &str = "5e771a65000000000000000000000000";
@@ -269,6 +275,8 @@ enum Cmd {
     Sync,
     /// A sync, then a word back once it is over (or nothing could sync).
     SyncThen(mpsc::Sender<()>),
+    /// The app came back to the front: a sync, unless one just ran.
+    Back,
     /// Ask to join the vault there, as this device.
     Ask(SyncPlace),
     CancelAsk,
@@ -304,6 +312,12 @@ pub fn copy_title(title: &str, device: Option<&str>) -> String {
     }
 }
 
+/// Whether coming back to the app syncs: none yet, or the last longer ago
+/// than [`BACK_GAP`]; a clock set back counts as long ago.
+fn back_syncs(last: Option<SystemTime>, now: SystemTime) -> bool {
+    last.is_none_or(|t| now.duration_since(t).map_or(true, |d| d >= BACK_GAP))
+}
+
 impl SyncWorker {
     pub fn start(
         vault: VaultSlot,
@@ -334,6 +348,10 @@ impl SyncWorker {
                 let mut told: Option<AskState> = None;
                 // Due at once: the first sync runs at start.
                 let mut last_sync: Option<Instant> = None;
+                // The same, by the wall clock, which goes on while the
+                // device sleeps (Apple's Instant does not): what coming back
+                // to the app looks at.
+                let mut last_sync_wall: Option<SystemTime> = None;
                 // The place the last sync went well at: one that holds
                 // another vault later was started over from another device.
                 let mut synced_at: Option<SyncPlace> = None;
@@ -354,10 +372,15 @@ impl SyncWorker {
                         (true, false) => PAIRING,
                         (true, true) => PAIRING_GIT,
                     };
+                    let mut back = false;
                     let mut sync = match woken.recv_timeout(wait) {
                         Ok(Cmd::SyncThen(a)) => {
                             acks.push(a);
                             true
+                        }
+                        Ok(Cmd::Back) => {
+                            back = true;
+                            false
                         }
                         Ok(cmd) => Self::run(
                             cmd,
@@ -376,6 +399,10 @@ impl SyncWorker {
                         if let Cmd::SyncThen(a) = cmd {
                             acks.push(a);
                             sync = true;
+                            continue;
+                        }
+                        if let Cmd::Back = cmd {
+                            back = true;
                             continue;
                         }
                         sync |= Self::run(
@@ -457,10 +484,11 @@ impl SyncWorker {
                         }
                     }
                     let due = last_sync.is_none_or(|t| t.elapsed() >= EVERY);
-                    if !sync && !due {
+                    if !sync && !due && !(back && back_syncs(last_sync_wall, SystemTime::now())) {
                         continue;
                     }
                     last_sync = Some(Instant::now());
+                    last_sync_wall = Some(SystemTime::now());
                     if events.send_blocking(SyncEvent::Started).is_err() {
                         return;
                     }
@@ -536,6 +564,14 @@ impl SyncWorker {
         let _ = self.wake.send(Cmd::Sync);
     }
 
+    /// The app came back to the front (a phone's app from the background,
+    /// the desktop's window focused again): a sync, unless one ran in the
+    /// last few seconds. Changes made elsewhere meanwhile show at once,
+    /// whatever a push did or did not tell.
+    pub fn came_back(&self) {
+        let _ = self.wake.send(Cmd::Back);
+    }
+
     /// Leaves record `id` out of syncs (a note open in its window).
     pub fn hold(&self, id: &str) {
         if let Ok(mut h) = self.held.lock() {
@@ -609,6 +645,8 @@ impl SyncWorker {
         match cmd {
             // (Taken before run, with its word back.)
             Cmd::Sync | Cmd::SyncThen(_) => true,
+            // (Taken before run: it depends on the last sync.)
+            Cmd::Back => false,
             Cmd::Ask(place) => {
                 if let Some((old, _, at)) = asking.take() {
                     let _ = transact(at.as_ref(), |b| old.cancel(b));
@@ -855,6 +893,54 @@ fn write_hosts(store: &Store, vault: &Vault) -> Result<(), String> {
 mod tests {
     use super::*;
     use shellwing_vault::{Folder, MemoryKeys};
+
+    /// Coming back syncs, unless a sync ran in the last few seconds; a clock
+    /// set back since does not hold it off.
+    #[test]
+    fn coming_back_syncs_unless_one_just_ran() {
+        let now = SystemTime::now();
+        assert!(back_syncs(None, now), "never synced");
+        assert!(!back_syncs(Some(now - Duration::from_secs(3)), now));
+        assert!(back_syncs(Some(now - BACK_GAP), now));
+        assert!(back_syncs(Some(now - Duration::from_secs(3600)), now));
+        assert!(
+            back_syncs(Some(now + Duration::from_secs(60)), now),
+            "the clock went back"
+        );
+    }
+
+    /// The worker itself: coming back just after a sync does not sync again,
+    /// while Sync now does.
+    #[test]
+    fn the_worker_does_not_sync_again_on_coming_back_at_once() {
+        let dir = std::env::temp_dir().join(format!("shellwing-back-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("place")).expect("dir");
+        let slot = VaultSlot::open_with(dir.join("vault.db"), MemoryKeys::default());
+        let (tx, rx) = async_channel::unbounded();
+        let worker = SyncWorker::start(slot, None, tx);
+        worker.set_place(Some(SyncPlace::Folder(dir.join("place"))));
+        // Each sync starts, then ends one way or the other.
+        let round = |within: Duration| -> bool {
+            let end = Instant::now() + within;
+            let mut started = false;
+            while Instant::now() < end {
+                match rx.try_recv() {
+                    Ok(SyncEvent::Started) => started = true,
+                    Ok(SyncEvent::Done(_) | SyncEvent::Failed(_)) if started => return true,
+                    Ok(_) => {}
+                    Err(_) => std::thread::sleep(Duration::from_millis(20)),
+                }
+            }
+            started
+        };
+        assert!(round(Duration::from_secs(10)), "the first sync");
+        worker.came_back();
+        assert!(!round(Duration::from_millis(700)), "just synced: not again");
+        worker.now();
+        assert!(round(Duration::from_secs(10)), "Sync now still syncs");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     /// OneDrive's backend renewed its refresh token: kept as the place's
     /// secret, the backend left open; not over one signed in with since.

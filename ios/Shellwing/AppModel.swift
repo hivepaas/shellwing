@@ -117,6 +117,8 @@ final class AppModel: ObservableObject {
     func cameBack() {
         endBackground()
         for s in sessions { s.resumed() }
+        // What other devices changed meanwhile (unless it just synced).
+        core?.cameBack()
     }
 
     private func endBackground() {
