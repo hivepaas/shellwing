@@ -291,6 +291,41 @@ impl Backend for LibGitRepo {
         self.written()
     }
 
+    /// The branch's commit there (the remote's list of refs, one small
+    /// request), against the one last fetched or pushed from here, as
+    /// `git.rs` asks `ls-remote`.
+    fn has_changes(&self) -> Option<io::Result<bool>> {
+        let look = || {
+            let repo = self.repo()?;
+            let theirs = format!("refs/remotes/origin/{}", self.branch);
+            // Never fetched: the sync's first refresh does.
+            let Some(known) = repo.find_reference(&theirs).ok().and_then(|r| r.target()) else {
+                return Ok(false);
+            };
+            let mut remote = repo.find_remote("origin").map_err(said)?;
+            let there = {
+                let conn = remote
+                    .connect_auth(Direction::Fetch, Some(self.callbacks()), None)
+                    .map_err(said)?;
+                let branch = format!("refs/heads/{}", self.branch);
+                conn.list()
+                    .map_err(said)?
+                    .iter()
+                    .find(|h| h.name() == branch)
+                    .map(|h| h.oid())
+            };
+            let changed = there != Some(known);
+            if !changed {
+                let mut state = self.state.lock().map_err(crate::poisoned)?;
+                if !state.pending {
+                    state.fresh = Some(Instant::now());
+                }
+            }
+            Ok(changed)
+        };
+        Some(look())
+    }
+
     fn refresh(&self) -> io::Result<()> {
         let mut state = self.state.lock().map_err(crate::poisoned)?;
         if !state.pending && state.fresh.is_some_and(|t| t.elapsed() < self.fresh_for) {
@@ -437,6 +472,37 @@ mod tests {
         let mut names = b.list("shellwing/records").expect("list");
         names.sort();
         assert_eq!(names, ["three", "two"]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn another_devices_push_is_seen_and_this_ones_own_is_not() {
+        let dir = temp("look");
+        let url = server(&dir);
+        let mut a = clone_of(&dir.join("a"), &url, "", "dev-a");
+        let b = clone_of(&dir.join("b"), &url, "main", "dev-b");
+        let look = |r: &LibGitRepo| r.has_changes().expect("can tell").expect("asked");
+        assert!(!look(&a), "never fetched: the sync's");
+        a.refresh().expect("refresh");
+        a.write("shellwing/records/one", b"1").expect("write");
+        assert!(a.publish().expect("publish"));
+        assert!(!look(&a), "its own push");
+
+        b.refresh().expect("refresh");
+        assert!(!look(&b), "fetched");
+        b.write("shellwing/records/two", b"2").expect("write");
+        assert!(b.publish().expect("publish"));
+        assert!(look(&a), "the other's push");
+        a.refresh().expect("refresh");
+        assert!(!look(&a), "fetched since");
+
+        // Nothing new: the sync right after fetches nothing.
+        a.fresh_for = FRESH_FOR;
+        assert!(!look(&a));
+        let bare = dir.join("server.git");
+        std::fs::rename(&bare, dir.join("away.git")).expect("away");
+        a.refresh().expect("no fetch");
+        std::fs::rename(dir.join("away.git"), &bare).expect("back");
         let _ = std::fs::remove_dir_all(&dir);
     }
 
