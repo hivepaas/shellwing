@@ -1366,6 +1366,28 @@ scenario!(
 );
 
 scenario!(
+    /// Sync now on Settings › Sync: said by the page's title at once, where
+    /// the person looks, not in a notice in its corner; once the round is
+    /// done it goes.
+    sync_now_on_settings_is_said_by_the_title,
+    |ui| {
+        ui.open();
+        let (_shared, _key) = sync_with_a_new_folder(ui);
+        ui.wait_until("the first sync", |ui| {
+            ui.ws(|ws, _, _| ws.last_synced_for_tests().is_some())
+        });
+        sync_page(ui);
+        ui.wait_until("the connected page", |ui| ui.find("sync-now").is_some());
+        ui.click("sync-now");
+        assert!(ui.find("sync-busy").is_some(), "by the title, at once");
+        assert_eq!(ui.ws(|ws, _, _| ws.busy_shown()).as_deref(), Some("Syncing…"));
+        assert_ne!(ui.notice().as_deref(), Some("Syncing…"), "no notice in the corner");
+        ui.advance(std::time::Duration::from_secs(2));
+        assert!(ui.find("sync-busy").is_none(), "gone once the round is done");
+    }
+);
+
+scenario!(
     /// Sync now with no tab open: "Syncing…" is said in place of the terminal
     /// and goes after a moment, as it does over a tab, not kept for good.
     syncing_is_said_and_goes_with_no_tab_open,

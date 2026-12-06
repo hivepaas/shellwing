@@ -80,6 +80,9 @@ const SAVE_BOUNDS: Duration = Duration::from_millis(400);
 const CONFIG_NOTICE: Duration = Duration::from_secs(8);
 /// How long the name of a newly chosen theme stays on screen.
 const THEME_NOTICE: Duration = Duration::from_secs(3);
+/// How long a sync asked for on Settings › Sync is shown as working before
+/// its round starts; past it, the round is not coming (the vault locked).
+const SYNC_ASKED_WAIT: Duration = Duration::from_secs(10);
 /// Edited files moved to Downloads: worth longer than other notices.
 const KEPT_NOTICE: Duration = Duration::from_secs(20);
 
@@ -294,6 +297,10 @@ pub struct Workspace {
     /// cloud and by Settings › Sync's title, and what it was said to be.
     busy: crate::sync_panel::Busy,
     busy_said: String,
+    /// When a sync was asked for on Settings › Sync, until its round ends:
+    /// shown there at once, as working (the worker may take a moment to
+    /// start it).
+    sync_asked: Option<std::time::Instant>,
     /// The split whose divider is being dragged.
     dragging: Option<Rc<SplitState>>,
     /// The window's size and place, waiting to be saved, and which change it is.
@@ -593,6 +600,7 @@ impl Workspace {
             place_doing: String::new(),
             busy: crate::sync_panel::Busy::default(),
             busy_said: String::new(),
+            sync_asked: None,
             dragging: None,
             unsaved_bounds: None,
             bounds_change: 0,
@@ -2834,10 +2842,14 @@ impl Workspace {
             SyncEvent::Started => self.syncing = true,
             SyncEvent::Done(_) => {
                 self.syncing = false;
+                self.sync_asked = None;
                 self.last_synced = Some(std::time::SystemTime::now());
                 self.reload_collections(cx);
             }
-            SyncEvent::Failed(_) | SyncEvent::Replaced(_) => self.syncing = false,
+            SyncEvent::Failed(_) | SyncEvent::Replaced(_) => {
+                self.syncing = false;
+                self.sync_asked = None;
+            }
             _ => {}
         }
         self.follow_busy(cx);
@@ -3630,9 +3642,8 @@ impl Workspace {
                 cx,
             );
         }
-        self.sync_error = None;
-        self.sync.now();
-        self.say(tr!("Syncing…"), THEME_NOTICE, cx);
+        // Asked on Settings › Sync: said there by the title.
+        self.sync_now_on_settings(cx);
     }
 
     /// Saves the secret of a WebDAV server or S3 storage (from Settings ›
@@ -4389,8 +4400,36 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        self.run(action, window, cx);
+        match action {
+            // Said by the page's title, where the person looks, rather than
+            // in a notice in its corner.
+            Action::SyncNow => self.sync_now_on_settings(cx),
+            action => self.run(action, window, cx),
+        }
         self.refresh_settings(cx);
+    }
+
+    /// Syncs now, as asked on Settings › Sync: shown there by the title at
+    /// once, until the round ends.
+    fn sync_now_on_settings(&mut self, cx: &mut Context<Self>) {
+        self.sync_error = None;
+        self.sync.now();
+        let now = std::time::Instant::now();
+        self.sync_asked = Some(now);
+        self.busy_said = tr!("Syncing…");
+        self.busy.show_now(now);
+        self.follow_busy(cx);
+        self.refresh_sync_panel(cx);
+        cx.notify();
+        // A round that never started (the vault locked meanwhile) is not
+        // shown as working for ever.
+        cx.spawn(async move |this, cx| {
+            cx.background_executor()
+                .timer(SYNC_ASKED_WAIT + Duration::from_millis(20))
+                .await;
+            let _ = this.update(cx, |ws, cx| ws.follow_busy(cx));
+        })
+        .detach();
     }
 
     /// Shows the settings page what is true now. Deferred: this may run while
@@ -6524,7 +6563,11 @@ impl Workspace {
     /// or starting over there.
     fn follow_busy(&mut self, cx: &mut Context<Self>) {
         let syncing = self.syncing && self.sync.place().is_some();
-        let busy = syncing || self.place_work > 0;
+        // Asked for, and not started yet: working, for a while at most.
+        let asked = self
+            .sync_asked
+            .is_some_and(|at| at.elapsed() < SYNC_ASKED_WAIT && self.sync.place().is_some());
+        let busy = syncing || asked || self.place_work > 0;
         if busy {
             self.busy_said = if self.place_work > 0 {
                 self.place_doing.clone()

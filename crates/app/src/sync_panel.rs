@@ -154,6 +154,13 @@ impl Busy {
         }
     }
 
+    /// Work a person just asked for (Sync now, on the page that shows it):
+    /// shown at once rather than after [`BUSY_SHOWN_AFTER`], and held as
+    /// any shown work is.
+    pub fn show_now(&mut self, now: Instant) {
+        self.since = Some(now.checked_sub(BUSY_SHOWN_AFTER).unwrap_or(now));
+    }
+
     /// Whether it is shown at `now`.
     pub fn shown(&self, now: Instant) -> bool {
         self.since
@@ -834,6 +841,20 @@ mod tests {
         let end = t0 + Duration::from_secs(5);
         assert_eq!(b.set(false, end), None);
         assert!(!b.shown(end));
+    }
+
+    #[test]
+    fn asked_for_is_shown_at_once_and_held() {
+        let t0 = Instant::now() + Duration::from_secs(10);
+        let mut b = Busy::default();
+        b.show_now(t0);
+        assert!(b.shown(t0));
+        assert_eq!(b.set(true, t0), None, "already following");
+        // A round done at once: still seen a moment.
+        let end = t0 + Duration::from_millis(100);
+        assert_eq!(b.set(false, end), Some(Duration::from_millis(700)));
+        assert!(b.shown(end + Duration::from_millis(600)));
+        assert!(!b.shown(t0 + BUSY_HELD_FOR));
     }
 
     #[test]
