@@ -383,26 +383,19 @@ impl ActivityView {
             ),
             None => String::new(),
         };
-        let small = |b: gpui::Stateful<gpui::Div>| b.h(px(26.)).px(px(10.)).text_size(ui(12.));
-        div()
+        footer()
             .debug_selector(|| "ai-kept".into())
-            .flex()
-            .items_center()
-            .gap(px(8.))
             .px(px(14.))
-            .py(px(8.))
-            .border_t_1()
-            .border_color(rgb(colors().line))
             .child(div().flex_1().min_w_0().child(hint_text(&said)))
             .when_some(path.filter(|p| p.exists()), |d, path| {
                 d.child(
-                    small(outline_button("ai-log-folder", &tr!("Show in folder")))
+                    footer_button(outline_button("ai-log-folder", &tr!("Show in folder")))
                         .on_click(move |_, _, cx| cx.reveal_path(&path)),
                 )
             })
             .when(any || kept.is_some_and(|(size, _)| size > 0), |d| {
                 d.child(
-                    small(outline_button("ai-clear", &tr!("Clear…")))
+                    footer_button(outline_button("ai-clear", &tr!("Clear…")))
                         .on_click(cx.listener(|v, _, window, cx| v.ask_clear(window, cx))),
                 )
             })
@@ -822,14 +815,11 @@ impl ActivityView {
             )
             .when(!a.output.is_empty(), |d| {
                 d.child(
-                    div()
+                    footer()
+                        .debug_selector(|| "ai-output-footer".into())
                         .px(px(22.))
-                        .py(px(10.))
-                        .border_t_1()
-                        .border_color(rgb(colors().line))
                         .child(
-                            outline_button("ai-copy-output", &tr!("Copy output"))
-                                .h(px(28.))
+                            footer_button(outline_button("ai-copy-output", &tr!("Copy output")))
                                 .on_click(move |_, _, cx| {
                                     cx.write_to_clipboard(ClipboardItem::new_string(copy.clone()))
                                 }),
@@ -837,6 +827,27 @@ impl ActivityView {
                 )
             })
     }
+}
+
+/// The height of the footers under the list and under the output: the same,
+/// so their top edges meet in one line across the view.
+const FOOTER_HEIGHT: f32 = 44.;
+
+/// A footer: a line on top, its buttons in the middle of its height.
+fn footer() -> gpui::Div {
+    div()
+        .flex_shrink_0()
+        .h(px(FOOTER_HEIGHT))
+        .flex()
+        .items_center()
+        .gap(px(8.))
+        .border_t_1()
+        .border_color(rgb(colors().line))
+}
+
+/// A button in a footer: small, the same in both.
+fn footer_button(b: gpui::Stateful<gpui::Div>) -> gpui::Stateful<gpui::Div> {
+    b.h(px(26.)).px(px(10.)).text_size(ui(12.))
 }
 
 impl Render for ActivityView {
