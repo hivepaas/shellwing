@@ -17,7 +17,7 @@ use super::*;
 use shellwing_core::license::{self, Answer, License, Plan};
 
 /// The vault's name for the key, as the device's own secret.
-pub(crate) const LICENSE_KEY: &str = "license-key";
+pub(crate) const LICENSE_KEY: &str = license::VAULT_KEY;
 
 /// How often the portal is asked, and how often whether to ask is asked.
 const REFRESH_EVERY: Duration = Duration::from_secs(24 * 60 * 60);

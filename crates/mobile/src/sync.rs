@@ -780,6 +780,9 @@ pub struct SyncStatus {
     /// The collections whose key the last sync replaced here, as somebody
     /// lost access: what they could read is in `key_checklists`.
     pub replaced: Vec<String>,
+    /// Syncing through this service needs Plus, and the key that gave it
+    /// ended: nothing syncs until one is back.
+    pub needs_plus: Option<String>,
 }
 
 /// What the worker said, kept for the app to read.
@@ -813,6 +816,10 @@ impl Syncing {
         let place = store.settings().ok().and_then(|s| s.sync.place());
         let (tx, rx) = async_channel::unbounded::<SyncEvent>();
         let worker = SyncWorker::start(vault, Some(store.clone()), tx);
+        // Through a service, held until the key in the vault says the plan
+        // (license::load).
+        worker
+            .pause(crate::license::LIMITS && place.as_ref().is_some_and(|p| p.service().is_some()));
         worker.set_place(place);
         let state: Arc<Mutex<State>> = Arc::default();
         let kept = state.clone();
@@ -930,7 +937,9 @@ impl Shellwing {
     }
 
     pub fn sync_status(&self) -> SyncStatus {
+        self.load_license();
         let place = self.sync.worker.place();
+        let needs_plus = self.sync_held_for(place.as_ref());
         let s = lock(&self.sync.state);
         SyncStatus {
             said: place.as_ref().map(worker::describe),
@@ -950,6 +959,7 @@ impl Shellwing {
                 })
                 .collect(),
             replaced: s.replaced.clone(),
+            needs_plus,
         }
     }
 
@@ -962,6 +972,14 @@ impl Shellwing {
         secret: Option<String>,
     ) -> Result<Connected, MobileError> {
         let vault = self.open_vault()?;
+        if let Some(service) = place.config().service()
+            && self.sync_needs_plus(&place.config())
+        {
+            return Err(MobileError::Failed(tr!(
+                "Sync through {service} needs Plus",
+                service = service
+            )));
+        }
         vault
             .set_device_secret(worker::PLACE_SECRET, secret.as_deref())
             .map_err(MobileError::of)?;
@@ -1205,6 +1223,8 @@ impl Shellwing {
     /// Syncs at `place` from now on.
     fn sync_at(&self, place: SyncPlace) -> Result<(), MobileError> {
         keep_place(&self.store, Some(&place)).map_err(MobileError::Failed)?;
+        let hold = self.sync_needs_plus(&place);
+        self.sync.worker.pause(hold);
         self.sync.worker.set_place(Some(place));
         self.sync.worker.now();
         Ok(())

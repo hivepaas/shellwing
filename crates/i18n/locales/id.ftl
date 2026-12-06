@@ -2764,30 +2764,6 @@ t13aa6dfa = Program di terminal memakai { $key } (seperti Ctrl+R mencari riwayat
 # Press keys…
 t2b545ab4 = Tekan tombol…
 
-# Sync through a folder, WebDAV, S3, Git or a shellwing server; up to {count} hosts given to AI.
-tdb330614 = Sinkronisasi lewat folder, WebDAV, S3, Git, atau server shellwing; hingga { $count } host diberikan ke AI.
-
-# Sync through Google Drive, OneDrive, iCloud and Dropbox too, and AI and session logs without limits.
-t6ac3c7f4 = Sinkronisasi juga lewat Google Drive, OneDrive, iCloud, dan Dropbox, serta AI dan log sesi tanpa batas.
-
-# Plus, with shellwing cloud.
-tec960429 = Semua dari Plus, ditambah shellwing cloud.
-
-# Pro for an organization, by the person.
-td589724e = Pro untuk organisasi, per orang.
-
-# Trial, until {day}
-te47bf0ad = Uji coba, hingga { $day }
-
-# Until {day}
-t78539927 = Hingga { $day }
-
-# Ended {day}: it keeps working until {until}.
-taa03ef53 = Berakhir { $day }: masih berfungsi sampai { $until }.
-
-# Ended {day}: Free since {since}.
-t2339fb55 = Berakhir { $day }: Free sejak { $since }.
-
 # License
 t38e70ee4 = Lisensi
 
@@ -5490,6 +5466,30 @@ tad4e4b8f = Bastion
 
 # Test
 t2ffcbe05 = Uji
+
+# Sync through a folder, WebDAV, S3, Git or a shellwing server; up to {count} hosts given to AI.
+tdb330614 = Sinkronisasi lewat folder, WebDAV, S3, Git, atau server shellwing; hingga { $count } host diberikan ke AI.
+
+# Sync through Google Drive, OneDrive, iCloud and Dropbox too, and AI and session logs without limits.
+t6ac3c7f4 = Sinkronisasi juga lewat Google Drive, OneDrive, iCloud, dan Dropbox, serta AI dan log sesi tanpa batas.
+
+# Plus, with shellwing cloud.
+tec960429 = Semua dari Plus, ditambah shellwing cloud.
+
+# Pro for an organization, by the person.
+td589724e = Pro untuk organisasi, per orang.
+
+# Trial, until {day}
+te47bf0ad = Uji coba, hingga { $day }
+
+# Until {day}
+t78539927 = Hingga { $day }
+
+# Ended {day}: it keeps working until {until}.
+taa03ef53 = Berakhir { $day }: masih berfungsi sampai { $until }.
+
+# Ended {day}: Free since {since}.
+t2339fb55 = Berakhir { $day }: Free sejak { $since }.
 
 # This is not a valid shellwing license key.
 tb120175c = Ini bukan kunci lisensi shellwing yang valid.

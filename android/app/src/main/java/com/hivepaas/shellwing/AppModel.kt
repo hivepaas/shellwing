@@ -103,6 +103,20 @@ class AppModel(private val app: ShellwingApp) {
         for (s in sessions) s.resumed()
         // What other devices changed meanwhile (unless it just synced).
         core?.cameBack()
+        refreshLicense()
+    }
+
+    /**
+     * Asks the portal for a newer license key, once a day while `[license]
+     * refresh` is on (the core knows when it last did): a renewal, a change
+     * of plan or a cancel reaches the phone. Off the main thread.
+     */
+    private fun refreshLicense() {
+        val c = core ?: return
+        scope.launch {
+            kotlinx.coroutines.withContext(Dispatchers.IO) { c.refreshLicenseIfDue() }
+            refreshSync()
+        }
     }
 
     private fun watchNetwork() {

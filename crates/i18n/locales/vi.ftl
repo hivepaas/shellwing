@@ -2737,30 +2737,6 @@ t13aa6dfa = Các chương trình trong terminal dùng { $key } (như Ctrl+R tìm
 # Press keys…
 t2b545ab4 = Nhấn phím…
 
-# Sync through a folder, WebDAV, S3, Git or a shellwing server; up to {count} hosts given to AI.
-tdb330614 = Đồng bộ qua thư mục, WebDAV, S3, Git hoặc máy chủ shellwing; tối đa { $count } máy chủ được cấp cho AI.
-
-# Sync through Google Drive, OneDrive, iCloud and Dropbox too, and AI and session logs without limits.
-t6ac3c7f4 = Đồng bộ cả qua Google Drive, OneDrive, iCloud và Dropbox, cùng AI và nhật ký phiên không giới hạn.
-
-# Plus, with shellwing cloud.
-tec960429 = Mọi thứ của Plus, thêm shellwing cloud.
-
-# Pro for an organization, by the person.
-td589724e = Pro cho tổ chức, tính theo người.
-
-# Trial, until {day}
-te47bf0ad = Dùng thử, đến { $day }
-
-# Until {day}
-t78539927 = Đến { $day }
-
-# Ended {day}: it keeps working until {until}.
-taa03ef53 = Đã hết hạn { $day }: vẫn dùng được đến { $until }.
-
-# Ended {day}: Free since {since}.
-t2339fb55 = Đã hết hạn { $day }: về gói Free từ { $since }.
-
 # License
 t38e70ee4 = Giấy phép
 
@@ -5403,6 +5379,30 @@ tad4e4b8f = Bastion
 
 # Test
 t2ffcbe05 = Thử nghiệm
+
+# Sync through a folder, WebDAV, S3, Git or a shellwing server; up to {count} hosts given to AI.
+tdb330614 = Đồng bộ qua thư mục, WebDAV, S3, Git hoặc máy chủ shellwing; tối đa { $count } máy chủ được cấp cho AI.
+
+# Sync through Google Drive, OneDrive, iCloud and Dropbox too, and AI and session logs without limits.
+t6ac3c7f4 = Đồng bộ cả qua Google Drive, OneDrive, iCloud và Dropbox, cùng AI và nhật ký phiên không giới hạn.
+
+# Plus, with shellwing cloud.
+tec960429 = Mọi thứ của Plus, thêm shellwing cloud.
+
+# Pro for an organization, by the person.
+td589724e = Pro cho tổ chức, tính theo người.
+
+# Trial, until {day}
+te47bf0ad = Dùng thử, đến { $day }
+
+# Until {day}
+t78539927 = Đến { $day }
+
+# Ended {day}: it keeps working until {until}.
+taa03ef53 = Đã hết hạn { $day }: vẫn dùng được đến { $until }.
+
+# Ended {day}: Free since {since}.
+t2339fb55 = Đã hết hạn { $day }: về gói Free từ { $since }.
 
 # This is not a valid shellwing license key.
 tb120175c = Đây không phải là khoá giấy phép shellwing hợp lệ.

@@ -2842,30 +2842,6 @@ t13aa6dfa = Программы в терминале используют { $key
 # Press keys…
 t2b545ab4 = Нажмите клавиши…
 
-# Sync through a folder, WebDAV, S3, Git or a shellwing server; up to {count} hosts given to AI.
-tdb330614 = Синхронизация через папку, WebDAV, S3, Git или сервер shellwing; AI можно предоставить до { $count } хостов.
-
-# Sync through Google Drive, OneDrive, iCloud and Dropbox too, and AI and session logs without limits.
-t6ac3c7f4 = Синхронизация также через Google Drive, OneDrive, iCloud и Dropbox, а AI и журналы сеансов — без ограничений.
-
-# Plus, with shellwing cloud.
-tec960429 = Всё из Plus, плюс shellwing cloud.
-
-# Pro for an organization, by the person.
-td589724e = Pro для организаций, с оплатой за каждого человека.
-
-# Trial, until {day}
-te47bf0ad = Пробный период, до { $day }
-
-# Until {day}
-t78539927 = До { $day }
-
-# Ended {day}: it keeps working until {until}.
-taa03ef53 = Срок истёк { $day }: работает до { $until }.
-
-# Ended {day}: Free since {since}.
-t2339fb55 = Срок истёк { $day }: Free с { $since }.
-
 # License
 t38e70ee4 = Лицензия
 
@@ -5670,6 +5646,30 @@ tad4e4b8f = Бастион
 
 # Test
 t2ffcbe05 = Тест
+
+# Sync through a folder, WebDAV, S3, Git or a shellwing server; up to {count} hosts given to AI.
+tdb330614 = Синхронизация через папку, WebDAV, S3, Git или сервер shellwing; AI можно предоставить до { $count } хостов.
+
+# Sync through Google Drive, OneDrive, iCloud and Dropbox too, and AI and session logs without limits.
+t6ac3c7f4 = Синхронизация также через Google Drive, OneDrive, iCloud и Dropbox, а AI и журналы сеансов — без ограничений.
+
+# Plus, with shellwing cloud.
+tec960429 = Всё из Plus, плюс shellwing cloud.
+
+# Pro for an organization, by the person.
+td589724e = Pro для организаций, с оплатой за каждого человека.
+
+# Trial, until {day}
+te47bf0ad = Пробный период, до { $day }
+
+# Until {day}
+t78539927 = До { $day }
+
+# Ended {day}: it keeps working until {until}.
+taa03ef53 = Срок истёк { $day }: работает до { $until }.
+
+# Ended {day}: Free since {since}.
+t2339fb55 = Срок истёк { $day }: Free с { $since }.
 
 # This is not a valid shellwing license key.
 tb120175c = Это не действительный лицензионный ключ shellwing.

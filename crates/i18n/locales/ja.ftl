@@ -2737,30 +2737,6 @@ t13aa6dfa = ターミナル内のプログラムは { $key } を使います（C
 # Press keys…
 t2b545ab4 = キーを押してください…
 
-# Sync through a folder, WebDAV, S3, Git or a shellwing server; up to {count} hosts given to AI.
-tdb330614 = フォルダ、WebDAV、S3、Git、shellwing サーバーで同期。AI に許可できるホストは { $count } 台まで。
-
-# Sync through Google Drive, OneDrive, iCloud and Dropbox too, and AI and session logs without limits.
-t6ac3c7f4 = Google Drive、OneDrive、iCloud、Dropbox でも同期でき、AI とセッションログは無制限。
-
-# Plus, with shellwing cloud.
-tec960429 = Plus のすべてに shellwing cloud が加わります。
-
-# Pro for an organization, by the person.
-td589724e = 組織向けの Pro。1 人単位で契約します。
-
-# Trial, until {day}
-te47bf0ad = 試用期間、{ $day } まで
-
-# Until {day}
-t78539927 = { $day } まで
-
-# Ended {day}: it keeps working until {until}.
-taa03ef53 = { $day } に終了。{ $until } までは引き続き使えます。
-
-# Ended {day}: Free since {since}.
-t2339fb55 = { $day } に終了。{ $since } から Free です。
-
 # License
 t38e70ee4 = ライセンス
 
@@ -5403,6 +5379,30 @@ tad4e4b8f = 踏み台
 
 # Test
 t2ffcbe05 = テスト
+
+# Sync through a folder, WebDAV, S3, Git or a shellwing server; up to {count} hosts given to AI.
+tdb330614 = フォルダ、WebDAV、S3、Git、shellwing サーバーで同期。AI に許可できるホストは { $count } 台まで。
+
+# Sync through Google Drive, OneDrive, iCloud and Dropbox too, and AI and session logs without limits.
+t6ac3c7f4 = Google Drive、OneDrive、iCloud、Dropbox でも同期でき、AI とセッションログは無制限。
+
+# Plus, with shellwing cloud.
+tec960429 = Plus のすべてに shellwing cloud が加わります。
+
+# Pro for an organization, by the person.
+td589724e = 組織向けの Pro。1 人単位で契約します。
+
+# Trial, until {day}
+te47bf0ad = 試用期間、{ $day } まで
+
+# Until {day}
+t78539927 = { $day } まで
+
+# Ended {day}: it keeps working until {until}.
+taa03ef53 = { $day } に終了。{ $until } までは引き続き使えます。
+
+# Ended {day}: Free since {since}.
+t2339fb55 = { $day } に終了。{ $since } から Free です。
 
 # This is not a valid shellwing license key.
 tb120175c = 有効な shellwing のライセンスキーではありません。

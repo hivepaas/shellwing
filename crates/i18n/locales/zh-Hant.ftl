@@ -2764,30 +2764,6 @@ t13aa6dfa = 終端機中的程式會用到 { $key }（例如 Ctrl+R 搜尋 shell
 # Press keys…
 t2b545ab4 = 請按下按鍵…
 
-# Sync through a folder, WebDAV, S3, Git or a shellwing server; up to {count} hosts given to AI.
-tdb330614 = 透過資料夾、WebDAV、S3、Git 或 shellwing 伺服器同步；最多 { $count } 台主機授權給 AI。
-
-# Sync through Google Drive, OneDrive, iCloud and Dropbox too, and AI and session logs without limits.
-t6ac3c7f4 = 也能透過 Google Drive、OneDrive、iCloud 和 Dropbox 同步，AI 與工作階段記錄不限量。
-
-# Plus, with shellwing cloud.
-tec960429 = Plus 的全部功能，再加上 shellwing cloud。
-
-# Pro for an organization, by the person.
-td589724e = 適用於組織的 Pro，按人計費。
-
-# Trial, until {day}
-te47bf0ad = 試用，至 { $day }
-
-# Until {day}
-t78539927 = 至 { $day }
-
-# Ended {day}: it keeps working until {until}.
-taa03ef53 = 已於 { $day } 到期：在 { $until } 前仍可使用。
-
-# Ended {day}: Free since {since}.
-t2339fb55 = 已於 { $day } 到期：自 { $since } 起為 Free。
-
 # License
 t38e70ee4 = 授權
 
@@ -5490,6 +5466,30 @@ tad4e4b8f = 跳板機
 
 # Test
 t2ffcbe05 = 測試
+
+# Sync through a folder, WebDAV, S3, Git or a shellwing server; up to {count} hosts given to AI.
+tdb330614 = 透過資料夾、WebDAV、S3、Git 或 shellwing 伺服器同步；最多 { $count } 台主機授權給 AI。
+
+# Sync through Google Drive, OneDrive, iCloud and Dropbox too, and AI and session logs without limits.
+t6ac3c7f4 = 也能透過 Google Drive、OneDrive、iCloud 和 Dropbox 同步，AI 與工作階段記錄不限量。
+
+# Plus, with shellwing cloud.
+tec960429 = Plus 的全部功能，再加上 shellwing cloud。
+
+# Pro for an organization, by the person.
+td589724e = 適用於組織的 Pro，按人計費。
+
+# Trial, until {day}
+te47bf0ad = 試用，至 { $day }
+
+# Until {day}
+t78539927 = 至 { $day }
+
+# Ended {day}: it keeps working until {until}.
+taa03ef53 = 已於 { $day } 到期：在 { $until } 前仍可使用。
+
+# Ended {day}: Free since {since}.
+t2339fb55 = 已於 { $day } 到期：自 { $since } 起為 Free。
 
 # This is not a valid shellwing license key.
 tb120175c = 這不是有效的 shellwing 授權金鑰。

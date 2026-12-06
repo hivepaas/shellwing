@@ -2737,30 +2737,6 @@ t13aa6dfa = 터미널의 프로그램은 { $key }을(를) 사용합니다(예: C
 # Press keys…
 t2b545ab4 = 키를 누르세요…
 
-# Sync through a folder, WebDAV, S3, Git or a shellwing server; up to {count} hosts given to AI.
-tdb330614 = 폴더, WebDAV, S3, Git 또는 shellwing 서버로 동기화. AI에 허용하는 호스트는 최대 { $count }개.
-
-# Sync through Google Drive, OneDrive, iCloud and Dropbox too, and AI and session logs without limits.
-t6ac3c7f4 = Google Drive, OneDrive, iCloud, Dropbox로도 동기화하고, AI와 세션 로그는 무제한.
-
-# Plus, with shellwing cloud.
-tec960429 = Plus의 모든 기능에 shellwing cloud 추가.
-
-# Pro for an organization, by the person.
-td589724e = 조직용 Pro, 사용자당 요금.
-
-# Trial, until {day}
-te47bf0ad = 체험판, { $day }까지
-
-# Until {day}
-t78539927 = { $day }까지
-
-# Ended {day}: it keeps working until {until}.
-taa03ef53 = { $day }에 만료됨: { $until }까지는 계속 작동합니다.
-
-# Ended {day}: Free since {since}.
-t2339fb55 = { $day }에 만료됨: { $since }부터 Free.
-
 # License
 t38e70ee4 = 라이선스
 
@@ -5403,6 +5379,30 @@ tad4e4b8f = 배스천
 
 # Test
 t2ffcbe05 = 테스트
+
+# Sync through a folder, WebDAV, S3, Git or a shellwing server; up to {count} hosts given to AI.
+tdb330614 = 폴더, WebDAV, S3, Git 또는 shellwing 서버로 동기화. AI에 허용하는 호스트는 최대 { $count }개.
+
+# Sync through Google Drive, OneDrive, iCloud and Dropbox too, and AI and session logs without limits.
+t6ac3c7f4 = Google Drive, OneDrive, iCloud, Dropbox로도 동기화하고, AI와 세션 로그는 무제한.
+
+# Plus, with shellwing cloud.
+tec960429 = Plus의 모든 기능에 shellwing cloud 추가.
+
+# Pro for an organization, by the person.
+td589724e = 조직용 Pro, 사용자당 요금.
+
+# Trial, until {day}
+te47bf0ad = 체험판, { $day }까지
+
+# Until {day}
+t78539927 = { $day }까지
+
+# Ended {day}: it keeps working until {until}.
+taa03ef53 = { $day }에 만료됨: { $until }까지는 계속 작동합니다.
+
+# Ended {day}: Free since {since}.
+t2339fb55 = { $day }에 만료됨: { $since }부터 Free.
 
 # This is not a valid shellwing license key.
 tb120175c = 유효한 shellwing 라이선스 키가 아닙니다.
