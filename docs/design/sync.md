@@ -674,9 +674,16 @@ and the file as the body.
   cursor and each name's rev, as OneDrive's keeps its ids.
 - **Waiting for a change: `files/list_folder/longpoll`**, which takes the
   cursor and no token, and answers when something changed (or after its
-  timeout, up to 480 s). Measured: it answered 1.75 s after a write. A
-  device that is open waits there between rounds instead of asking every
-  so often.
+  timeout, up to 480 s). Measured: it answered 1.75 s after a write. Built
+  (`Backend::watch`): while the app syncs there, a thread of its own, with a
+  Dropbox of its own, takes the latest cursor (`get_latest_cursor`, the
+  sync's listing's arguments) and waits there, 30 s at a time (Dropbox adds
+  up to 90 s), so a connection a network dropped is found out soon. A change
+  wakes a sync, and the cursor moves past it (`list_folder/continue`, its
+  entries the sync's to take), so nothing between two waits goes untold. A
+  `backoff` in the answer is waited out. A failure or a `reset` cursor
+  starts it again from the latest cursor after 5 s, twice as long each time
+  up to 5 min, with a sync to catch up. The minute's sync goes on regardless.
 - **Reading** is `files/download`: the content as the body, its metadata
   (with its `rev`) in the `Dropbox-API-Result` header. A missing file is 409
   `path/not_found` (measured), which is `Ok(None)`.
@@ -815,7 +822,8 @@ need. Until measured, a team account is let in and its first sync watched.
    Sync › Dropbox; against the real Dropbox, a vault of 21 hosts started in
    6.6 s, and a second device joined and synced in 7.3 s). Still to do: a
    first sync of a large vault, timed.
-3. The longpoll, so an open device takes a change in seconds.
+3. The longpoll, so an open device takes a change in seconds (built; the
+   real Dropbox's answer is timed in `against_the_real_dropbox`).
 4. Android, then iOS sign-in (built: Settings › Sync › Dropbox on the
    phones), the same redirect as OneDrive.
 5. Production approval, before Dropbox is offered beyond the developers.

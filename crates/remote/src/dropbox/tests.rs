@@ -41,6 +41,8 @@ struct Fake {
     /// Cursors older than this are `reset`.
     reset_before: u64,
     requests: Vec<String>,
+    /// The longpoll asks to wait this long before the next, once.
+    backoff: Option<u64>,
 }
 
 impl Fake {
@@ -59,6 +61,7 @@ impl Fake {
             busy: 0,
             reset_before: 0,
             requests: Vec::new(),
+            backoff: None,
         }
     }
 
@@ -206,6 +209,9 @@ fn serve(fake: &Mutex<Fake>, stream: &mut TcpStream) {
     let Some(r) = read_request(stream) else {
         return;
     };
+    if r.path == "/2/files/list_folder/longpoll" {
+        return longpoll(fake, stream, &r.body);
+    }
     let mut f = fake.lock().expect("fake");
     f.requests.push(r.path.clone());
     if r.path == "/oauth2/token" {
@@ -287,6 +293,10 @@ fn serve(fake: &Mutex<Fake>, stream: &mut TcpStream) {
             f.valid_refresh.clear();
             f.valid_access.clear();
             reply_json(stream, 200, Value::Null)
+        }
+        "/2/files/list_folder/get_latest_cursor" => {
+            assert_eq!(body["recursive"], json!(true));
+            reply_json(stream, 200, json!({ "cursor": format!("{}:0", f.counter) }))
         }
         "/2/files/list_folder" => {
             assert_eq!(body["recursive"], json!(true));
@@ -428,6 +438,45 @@ fn serve(fake: &Mutex<Fake>, stream: &mut TcpStream) {
     }
 }
 
+/// The longpoll, as Dropbox's: no token, and an answer once something
+/// changed after the cursor, or after a while (seconds at Dropbox; a little
+/// here) that nothing did. The fake is not held meanwhile.
+fn longpoll(fake: &Mutex<Fake>, stream: &mut TcpStream, body: &[u8]) {
+    let body: Value = serde_json::from_slice(body).expect("a body of JSON");
+    let cursor = body["cursor"].as_str().unwrap_or_default();
+    let from: u64 = cursor
+        .split_once(':')
+        .map_or(cursor, |(n, _)| n)
+        .parse()
+        .unwrap_or(0);
+    let timeout = body["timeout"].as_u64().unwrap_or(0);
+    assert!(
+        (30..=480).contains(&timeout),
+        "Dropbox takes 30 to 480: {timeout}"
+    );
+    fake.lock()
+        .expect("fake")
+        .requests
+        .push("/2/files/list_folder/longpoll".into());
+    let end = Instant::now() + Duration::from_millis(1500);
+    loop {
+        {
+            let mut f = fake.lock().expect("fake");
+            if from < f.reset_before {
+                return error(stream, 409, "reset/");
+            }
+            if f.counter > from || Instant::now() >= end {
+                let mut said = json!({ "changes": f.counter > from });
+                if let Some(b) = f.backoff.take() {
+                    said["backoff"] = json!(b);
+                }
+                return reply_json(stream, 200, said);
+            }
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    }
+}
+
 fn fake() -> (Endpoints, Arc<Mutex<Fake>>) {
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("bind");
     let base = format!(
@@ -450,6 +499,7 @@ fn fake() -> (Endpoints, Arc<Mutex<Fake>>) {
         token: format!("{base}/oauth2/token"),
         api: format!("{base}/2"),
         content: format!("{base}/2"),
+        notify: format!("{base}/2"),
     };
     (endpoints, state)
 }
@@ -1029,6 +1079,28 @@ fn against_the_real_dropbox() {
         Some("from-a")
     );
 
+    // The longpoll tells of another device's write, and how soon.
+    let heard = Arc::new(AtomicUsize::new(0));
+    let counting = heard.clone();
+    let watching = here
+        .watch(Arc::new(move || {
+            counting.fetch_add(1, Ordering::Relaxed);
+        }))
+        .expect("Dropbox can tell");
+    std::thread::sleep(Duration::from_secs(3));
+    let wrote = Instant::now();
+    there.write("records/told.sw", b"told").expect("write");
+    while heard.load(Ordering::Relaxed) == 0 {
+        assert!(
+            wrote.elapsed() < Duration::from_secs(30),
+            "the longpoll told nothing"
+        );
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    eprintln!("told by the longpoll in {:?}", wrote.elapsed());
+    drop(watching);
+    there.remove("records/told.sw").expect("remove");
+
     assert!(here.replace("records/stale.sw", b"one").expect("new"));
     assert!(
         there
@@ -1054,4 +1126,74 @@ fn against_the_real_dropbox() {
 
     clean(&here);
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Waits up to 5 s for `done`.
+fn soon(what: &str, done: impl Fn() -> bool) {
+    let end = Instant::now() + Duration::from_secs(5);
+    while !done() {
+        assert!(Instant::now() < end, "{what}");
+        std::thread::sleep(Duration::from_millis(20));
+    }
+}
+
+#[test]
+fn the_longpoll_tells_of_changes_until_dropped() {
+    let (endpoints, fake) = fake();
+    let (reader, writer) = devices(&endpoints);
+    let heard = Arc::new(AtomicUsize::new(0));
+    let counting = heard.clone();
+    let watching = reader
+        .watch(Arc::new(move || {
+            counting.fetch_add(1, Ordering::Relaxed);
+        }))
+        .expect("Dropbox can tell");
+    let polls = || count(&fake, "/2/files/list_folder/longpoll");
+    soon("waiting", || polls() >= 1);
+    // Nothing changed: the longpoll ends, and is asked again, telling nothing.
+    soon("asked again", || polls() >= 2);
+    assert_eq!(heard.load(Ordering::Relaxed), 0);
+
+    // Another device writes: told at once, then waiting past it.
+    writer.write("records/a.sw", b"one").expect("write");
+    soon("told of a write", || heard.load(Ordering::Relaxed) == 1);
+    writer.remove("records/a.sw").expect("remove");
+    soon("told of a removal", || heard.load(Ordering::Relaxed) == 2);
+
+    // Dropbox asks for a wait: kept, and nothing is lost by it.
+    fake.lock().expect("fake").backoff = Some(1);
+    let asked = polls();
+    soon("the backoff given", || polls() > asked);
+    writer.write("records/b.sw", b"two").expect("write");
+    soon("told after the backoff", || {
+        heard.load(Ordering::Relaxed) == 3
+    });
+
+    // The cursor is reset: listened to again from the latest, with a sync
+    // to catch up on what changed meanwhile (the write that came with it).
+    {
+        let mut f = fake.lock().expect("fake");
+        f.reset_before = f.counter + 1;
+    }
+    writer.write("records/c.sw", b"three").expect("write");
+    soon("caught up after a reset", || {
+        heard.load(Ordering::Relaxed) >= 4
+    });
+    let now = heard.load(Ordering::Relaxed);
+    writer.write("records/d.sw", b"four").expect("write");
+    soon("told again", || heard.load(Ordering::Relaxed) > now);
+
+    // Dropped: no more asking.
+    drop(watching);
+    std::thread::sleep(Duration::from_millis(1500) + crate::WATCH_POLL);
+    let before = polls();
+    let told = heard.load(Ordering::Relaxed);
+    writer.write("records/e.sw", b"five").expect("write");
+    std::thread::sleep(Duration::from_secs(2));
+    assert_eq!(polls(), before, "not asked again");
+    assert_eq!(
+        heard.load(Ordering::Relaxed),
+        told,
+        "nothing after being dropped"
+    );
 }

@@ -22,6 +22,10 @@
 //! last rev (measured). The feed lists the deletion: a name it says is
 //! gone is written in `add` mode from then on.
 //!
+//! **Changes told at once.** `list_folder/longpoll` waits for a change
+//! after a cursor, and answers as one comes ([`Backend::watch`]): a sync
+//! then comes within seconds, where the minute's would have.
+//!
 //! **Signing in** is the authorization code flow with PKCE, the browser
 //! coming back to a loopback port registered on the app ([`SignIn`]): the
 //! app is a public client, with no secret. Dropbox's refresh token does not
@@ -36,7 +40,7 @@ use std::time::{Duration, Instant};
 use reqwest::{Client, RequestBuilder, Response, StatusCode};
 use serde::Deserialize;
 use serde_json::{Value, json};
-use shellwing_vault::Backend;
+use shellwing_vault::{Backend, Watching};
 
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
@@ -82,6 +86,11 @@ const READS_AT_ONCE: usize = 16;
 /// Upload sessions sent at once: 200 went up in 15 s, 16 at a time, with no
 /// 429 (measured). They are content only; the commit writes.
 const SESSIONS_AT_ONCE: usize = 16;
+/// How long the longpoll asks Dropbox to wait for a change, in seconds: its
+/// least (30 to 480 are taken), so that a connection a network dropped
+/// quietly is found out soon.
+const LONGPOLL_SECS: u64 = 30;
+
 /// The most entries `finish_batch_v2` commits at once.
 const BATCH: usize = 1000;
 
@@ -94,6 +103,8 @@ struct Endpoints {
     api: String,
     /// `https://content.dropboxapi.com/2`: uploads and downloads.
     content: String,
+    /// `https://notify.dropboxapi.com/2`: the longpoll.
+    notify: String,
 }
 
 impl Endpoints {
@@ -103,6 +114,7 @@ impl Endpoints {
             token: "https://api.dropboxapi.com/oauth2/token".into(),
             api: "https://api.dropboxapi.com/2".into(),
             content: "https://content.dropboxapi.com/2".into(),
+            notify: "https://notify.dropboxapi.com/2".into(),
         }
     }
 }
@@ -159,6 +171,21 @@ struct Page {
     cursor: String,
     #[serde(default)]
     has_more: bool,
+}
+
+#[derive(Deserialize)]
+struct Cursor {
+    cursor: String,
+}
+
+/// What the longpoll says: whether something changed, and how long to wait
+/// before asking again, when Dropbox wants that.
+#[derive(Deserialize)]
+struct Longpoll {
+    #[serde(default)]
+    changes: bool,
+    #[serde(default)]
+    backoff: Option<u64>,
 }
 
 #[derive(Deserialize)]
@@ -808,6 +835,102 @@ impl Dropbox {
         Ok(())
     }
 
+    /// Waits for changes after the latest cursor, calling `changed` at each,
+    /// until `stop` or a failure. `catch_up`: listened before, so what
+    /// changed meanwhile went untold: `changed` once listening again.
+    fn longpoll(
+        &self,
+        changed: &shellwing_vault::Changed,
+        stop: &AtomicBool,
+        catch_up: bool,
+        connected: &mut bool,
+    ) -> io::Result<()> {
+        // The same listing as the sync's, so its changes are the ones told.
+        let answer = self.call(
+            "files/list_folder/get_latest_cursor",
+            &json!({ "path": "", "recursive": true, "include_deleted": false }),
+        )?;
+        if !answer.status().is_success() {
+            return Err(self.refused(answer));
+        }
+        let mut cursor = self.json::<Cursor>(answer)?.cursor;
+        *connected = true;
+        if catch_up {
+            changed();
+        }
+        // A client of its own: Dropbox holds the longpoll for its timeout
+        // and up to 90 s more (its documentation), longer than a request
+        // is let take elsewhere.
+        let http = {
+            let _in = self.runtime.enter();
+            Client::builder()
+                .connect_timeout(crate::TIMEOUT)
+                .timeout(Duration::from_secs(LONGPOLL_SECS + 120))
+                .build()
+                .map_err(sent)?
+        };
+        let url = format!("{}/files/list_folder/longpoll", self.endpoints.notify);
+        loop {
+            // No token: the cursor is enough.
+            let request = http
+                .post(&url)
+                .json(&json!({ "cursor": cursor, "timeout": LONGPOLL_SECS }));
+            let answer = self.runtime.block_on(async move {
+                let sent = request.send();
+                tokio::pin!(sent);
+                loop {
+                    tokio::select! {
+                        answer = &mut sent => return Some(answer),
+                        () = tokio::time::sleep(crate::WATCH_POLL) => {
+                            if stop.load(Ordering::Relaxed) {
+                                return None;
+                            }
+                        }
+                    }
+                }
+            });
+            let Some(answer) = answer else {
+                return Ok(());
+            };
+            let answer = answer.map_err(sent)?;
+            if !answer.status().is_success() {
+                // A cursor no longer good (`reset`) among them: listened to
+                // again from the latest, after a sync catches up.
+                return Err(self.refused(answer));
+            }
+            let said: Longpoll = self.json(answer)?;
+            if said.changes {
+                changed();
+                cursor = self.past(cursor)?;
+            }
+            if let Some(seconds) = said.backoff {
+                let until = Instant::now() + Duration::from_secs(seconds);
+                while Instant::now() < until {
+                    if stop.load(Ordering::Relaxed) {
+                        return Ok(());
+                    }
+                    std::thread::sleep(crate::WATCH_POLL);
+                }
+            }
+        }
+    }
+
+    /// The cursor after what changed since `cursor`: what the longpoll
+    /// waits after next. The changes themselves are the sync's to take.
+    fn past(&self, mut cursor: String) -> io::Result<String> {
+        loop {
+            let answer = self.call("files/list_folder/continue", &json!({ "cursor": cursor }))?;
+            if !answer.status().is_success() {
+                return Err(self.refused(answer));
+            }
+            let page: Page = self.json(answer)?;
+            cursor = page.cursor;
+            if !page.has_more {
+                return Ok(cursor);
+            }
+        }
+    }
+
     /// Notes the file as Dropbox described it after this device wrote it.
     fn wrote(&self, entry: Entry, name: &str, data: &[u8]) -> io::Result<()> {
         let mut state = self.state()?;
@@ -1033,6 +1156,24 @@ fn retry_after(answer: &Response) -> Option<Duration> {
 impl Backend for Dropbox {
     fn parallel(&self) -> usize {
         READS_AT_ONCE
+    }
+
+    /// The longpoll, on a thread of its own with a Dropbox of its own: what
+    /// syncs is not held up by it.
+    fn watch(&self, changed: shellwing_vault::Changed) -> Option<Watching> {
+        let (watching, stop) = Watching::new();
+        let (endpoints, client) = (self.endpoints.clone(), self.client.clone());
+        let (refresh_token, account_id) = (self.refresh_token.clone(), self.account_id.clone());
+        std::thread::Builder::new()
+            .name("shellwing-dropbox-longpoll".into())
+            .spawn(move || {
+                crate::keep_watching(&stop, |catch_up, connected| {
+                    Dropbox::open_with(endpoints.clone(), &client, &refresh_token, &account_id)?
+                        .longpoll(&changed, &stop, catch_up, connected)
+                })
+            })
+            .ok()?;
+        Some(watching)
     }
 
     fn batch(&self) -> usize {
