@@ -500,3 +500,42 @@ fn the_platforms_store_is_looked_up_when_needed() {
     assert!(opened.list("records").expect("now it is there").is_empty());
     set_platform_store(None);
 }
+
+#[test]
+fn over_the_web_another_devices_save_is_seen_and_this_ones_own_is_not() {
+    let cloud = fake();
+    let here = icloud(&cloud);
+    let there = icloud(&cloud);
+    let look = |c: &ICloud| c.has_changes().expect("can tell").expect("asked");
+    assert!(!look(&here), "not listed yet: the sync's");
+    here.list("records").expect("list");
+    there.list("records").expect("list");
+    assert!(!look(&here), "nothing yet");
+
+    // Its own saves and removals are no change to it.
+    here.write("records/a.sw", b"one").expect("write");
+    assert!(here.replace("records/b.sw", b"two").expect("new"));
+    here.remove("records/b.sw").expect("remove");
+    assert!(!look(&here), "its own");
+
+    // Another device's are, once.
+    assert!(look(&there), "new there");
+    assert!(!look(&there));
+    assert!(there.replace("records/a.sw", b"three").expect("as seen"));
+    assert!(look(&here), "changed there");
+    there.remove("records/a.sw").expect("remove");
+    assert!(look(&here), "removed there");
+
+    // The round right after a look takes its answer: no call of its own.
+    let before = cloud.lock().expect("fake").calls;
+    here.refresh().expect("refresh");
+    here.list("records").expect("list");
+    assert_eq!(cloud.lock().expect("fake").calls, before);
+}
+
+#[test]
+fn apples_devices_are_told_by_pushes_and_not_asked() {
+    // The platform's store (an Apple device): iCloud's silent pushes tell.
+    let c = ICloud::open("_me").expect("open");
+    assert!(c.has_changes().is_none());
+}

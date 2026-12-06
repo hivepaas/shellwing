@@ -162,6 +162,11 @@ costs a minute at most:
   moves it too, so its own is no change). The same, and nothing written: the
   clone is what the repository has, and the sync right after fetches nothing,
   so a quiet minute costs an `ls-remote` where it cost a fetch.
+- **iCloud on Windows, Linux and Android** (CloudKit Web Services, which has
+  no push) is asked as Drive and OneDrive are (below): the zone's feed from
+  its token, one request, the round right after taking its answer. A
+  `THROTTLED` or `TRY_AGAIN_LATER` lets it be a while, as Drive's quota does.
+  Apple's devices are not asked: iCloud's pushes tell them.
 - **A folder** (iCloud Drive, Syncthing, Dropbox's or OneDrive's app) on the
   desktop: the system's own events (FSEvents, inotify, ReadDirectoryChangesW,
   through `notify`; `Folder::watch`). What the sync tool brings wakes a sync
