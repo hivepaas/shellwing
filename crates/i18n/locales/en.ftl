@@ -2355,7 +2355,5 @@ t1bfce276 = While a session is open, a notification shows it and Android keeps i
 taa2fc90d = Battery use
 tbc0972ef = Unrestricted: Android leaves the sessions alone.
 tfabc103e = Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
-t5dcdd537 = Version
-t1fcb667e = shellwing on GitHub
 te5bb2bfe = Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
 tc61cfef5 = A folder another app keeps in step with your other devices, such as Syncthing or Nextcloud: shellwing keeps its files in a shellwing folder in it, encrypted.

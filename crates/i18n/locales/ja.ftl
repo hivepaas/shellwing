@@ -6355,12 +6355,6 @@ tbc0972ef = 制限なし：Android はセッションを閉じません。
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = 最適化：Android がバックグラウンドでセッションを閉じることがあります。タップして制限なしを許可します。
 
-# Version
-t5dcdd537 = バージョン
-
-# shellwing on GitHub
-t1fcb667e = GitHub の shellwing
-
 # Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
 te5bb2bfe = ほかのデバイスと同じ同期先を選んでください。別の同期先を選ぶと、そこに別の保管庫が作られ、ほかのデバイスからは見えません。
 

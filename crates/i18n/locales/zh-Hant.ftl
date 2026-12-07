@@ -6442,12 +6442,6 @@ tbc0972ef = 不受限制：Android 不會干擾工作階段。
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = 已最佳化：Android 可能會在背景關閉工作階段。點一下以允許不受限制的使用。
 
-# Version
-t5dcdd537 = 版本
-
-# shellwing on GitHub
-t1fcb667e = GitHub 上的 shellwing
-
 # Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
 te5bb2bfe = 請選擇你其他裝置同步的位置。選擇其他位置會在那裡建立另一個獨立的保險庫，其他裝置看不到。
 

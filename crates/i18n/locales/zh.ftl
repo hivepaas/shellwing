@@ -6355,12 +6355,6 @@ tbc0972ef = 不受限制：Android 不会关闭会话。
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = 已优化：Android 可能会在后台关闭会话。点按以允许不受限制地使用。
 
-# Version
-t5dcdd537 = 版本
-
-# shellwing on GitHub
-t1fcb667e = GitHub 上的 shellwing
-
 # Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
 te5bb2bfe = 请选择你其他设备同步的位置。选择其他位置会在那里创建一个独立的保险库，其他设备看不到。
 
