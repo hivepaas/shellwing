@@ -5608,6 +5608,15 @@ t7f6937e9 = iCloud tidak tersedia di sini.
 # The vault is locked: open it in Settings, under Vault.
 t7c6654d9 = Brankas terkunci: buka di Pengaturan, pada Brankas.
 
+# The App Store keeps shellwing up to date.
+tdd0bcfd9 = App Store menjaga shellwing tetap terbaru.
+
+# A native SSH client for iPhone, iPad, Android, Linux, macOS and Windows.
+tbe5acf9e = Klien SSH native untuk iPhone, iPad, Android, Linux, macOS, dan Windows.
+
+# Copied
+t8dc21305 = Disalin
+
 # Unlock shellwing
 t25d6e4bc = Buka kunci shellwing
 
@@ -6025,9 +6034,6 @@ t0f88a146 = Belum selesai
 # Image
 t590ca79a = Gambar
 
-# Copied
-t8dc21305 = Disalin
-
 # Tip
 t1d97162a = Tips
 
@@ -6123,12 +6129,6 @@ t1a5ee459 = Konfigurasi
 
 # hosts.toml, in the app's own folder
 tcdaeae19 = hosts.toml, di folder milik aplikasi
-
-# Version
-t5dcdd537 = Versi
-
-# shellwing on GitHub
-t1fcb667e = shellwing di GitHub
 
 # Problem
 t448c5c7c = Masalah
@@ -6441,6 +6441,12 @@ tbc0972ef = Tidak dibatasi: Android membiarkan sesi apa adanya.
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = Dioptimalkan: Android dapat menutup sesi di latar belakang. Ketuk untuk mengizinkan penggunaan tanpa batasan.
+
+# Version
+t5dcdd537 = Versi
+
+# shellwing on GitHub
+t1fcb667e = shellwing di GitHub
 
 # Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
 te5bb2bfe = Pilih tempat yang dipakai perangkat Anda yang lain untuk sinkron. Tempat lain akan membuat brankas tersendiri di sana, yang tidak mereka lihat.

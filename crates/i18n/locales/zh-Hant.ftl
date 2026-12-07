@@ -5608,6 +5608,15 @@ t7f6937e9 = 這裡無法使用 iCloud。
 # The vault is locked: open it in Settings, under Vault.
 t7c6654d9 = 保險庫已鎖定：請在「設定」的「保險庫」中開啟。
 
+# The App Store keeps shellwing up to date.
+tdd0bcfd9 = App Store 會讓 shellwing 保持最新。
+
+# A native SSH client for iPhone, iPad, Android, Linux, macOS and Windows.
+tbe5acf9e = 適用於 iPhone、iPad、Android、Linux、macOS 和 Windows 的原生 SSH 用戶端。
+
+# Copied
+t8dc21305 = 已複製
+
 # Unlock shellwing
 t25d6e4bc = 解鎖 shellwing
 
@@ -6025,9 +6034,6 @@ t0f88a146 = 未完成
 # Image
 t590ca79a = 圖片
 
-# Copied
-t8dc21305 = 已複製
-
 # Tip
 t1d97162a = 提示
 
@@ -6123,12 +6129,6 @@ t1a5ee459 = 組態
 
 # hosts.toml, in the app's own folder
 tcdaeae19 = hosts.toml，位於 App 自己的資料夾中
-
-# Version
-t5dcdd537 = 版本
-
-# shellwing on GitHub
-t1fcb667e = GitHub 上的 shellwing
 
 # Problem
 t448c5c7c = 問題
@@ -6441,6 +6441,12 @@ tbc0972ef = 不受限制：Android 不會干擾工作階段。
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = 已最佳化：Android 可能會在背景關閉工作階段。點一下以允許不受限制的使用。
+
+# Version
+t5dcdd537 = 版本
+
+# shellwing on GitHub
+t1fcb667e = GitHub 上的 shellwing
 
 # Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
 te5bb2bfe = 請選擇你其他裝置同步的位置。選擇其他位置會在那裡建立另一個獨立的保險庫，其他裝置看不到。

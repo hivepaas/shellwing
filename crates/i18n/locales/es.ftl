@@ -5669,6 +5669,15 @@ t7f6937e9 = iCloud no está disponible aquí.
 # The vault is locked: open it in Settings, under Vault.
 t7c6654d9 = La bóveda está bloqueada: ábrela en Ajustes, en Bóveda.
 
+# The App Store keeps shellwing up to date.
+tdd0bcfd9 = El App Store mantiene shellwing al día.
+
+# A native SSH client for iPhone, iPad, Android, Linux, macOS and Windows.
+tbe5acf9e = Un cliente SSH nativo para iPhone, iPad, Android, Linux, macOS y Windows.
+
+# Copied
+t8dc21305 = Copiada
+
 # Unlock shellwing
 t25d6e4bc = Desbloquear shellwing
 
@@ -6090,9 +6099,6 @@ t0f88a146 = Sin hacer
 # Image
 t590ca79a = Imagen
 
-# Copied
-t8dc21305 = Copiada
-
 # Tip
 t1d97162a = Consejo
 
@@ -6190,12 +6196,6 @@ t1a5ee459 = Configuración
 
 # hosts.toml, in the app's own folder
 tcdaeae19 = hosts.toml, en la carpeta propia de la app
-
-# Version
-t5dcdd537 = Versión
-
-# shellwing on GitHub
-t1fcb667e = shellwing en GitHub
 
 # Problem
 t448c5c7c = Problema
@@ -6510,6 +6510,12 @@ tbc0972ef = Sin restricciones: Android deja las sesiones en paz.
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = Optimizado: Android puede cerrar las sesiones en segundo plano. Toca para permitir el uso sin restricciones.
+
+# Version
+t5dcdd537 = Versión
+
+# shellwing on GitHub
+t1fcb667e = shellwing en GitHub
 
 # Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
 te5bb2bfe = Elige el lugar con el que se sincronizan tus otros dispositivos. Otro lugar crea allí una bóveda propia, que ellos no ven.

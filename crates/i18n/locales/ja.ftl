@@ -5521,6 +5521,15 @@ t7f6937e9 = ここでは iCloud を利用できません。
 # The vault is locked: open it in Settings, under Vault.
 t7c6654d9 = 保管庫はロックされています。設定の「保管庫」で開いてください。
 
+# The App Store keeps shellwing up to date.
+tdd0bcfd9 = shellwing は App Store で最新の状態に保たれます。
+
+# A native SSH client for iPhone, iPad, Android, Linux, macOS and Windows.
+tbe5acf9e = iPhone、iPad、Android、Linux、macOS、Windows 向けのネイティブ SSH クライアント。
+
+# Copied
+t8dc21305 = コピーしました
+
 # Unlock shellwing
 t25d6e4bc = shellwing のロックを解除
 
@@ -5938,9 +5947,6 @@ t0f88a146 = 未完了
 # Image
 t590ca79a = 画像
 
-# Copied
-t8dc21305 = コピーしました
-
 # Tip
 t1d97162a = ヒント
 
@@ -6036,12 +6042,6 @@ t1a5ee459 = 構成
 
 # hosts.toml, in the app's own folder
 tcdaeae19 = hosts.toml（アプリ専用のフォルダ内）
-
-# Version
-t5dcdd537 = バージョン
-
-# shellwing on GitHub
-t1fcb667e = GitHub の shellwing
 
 # Problem
 t448c5c7c = 問題
@@ -6354,6 +6354,12 @@ tbc0972ef = 制限なし：Android はセッションを閉じません。
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = 最適化：Android がバックグラウンドでセッションを閉じることがあります。タップして制限なしを許可します。
+
+# Version
+t5dcdd537 = バージョン
+
+# shellwing on GitHub
+t1fcb667e = GitHub の shellwing
 
 # Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
 te5bb2bfe = ほかのデバイスと同じ同期先を選んでください。別の同期先を選ぶと、そこに別の保管庫が作られ、ほかのデバイスからは見えません。

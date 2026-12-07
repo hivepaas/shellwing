@@ -5669,6 +5669,15 @@ t7f6937e9 = iCloud ist hier nicht verfügbar.
 # The vault is locked: open it in Settings, under Vault.
 t7c6654d9 = Der Tresor ist gesperrt: Öffne ihn in den Einstellungen, unter Tresor.
 
+# The App Store keeps shellwing up to date.
+tdd0bcfd9 = Der App Store hält shellwing auf dem neuesten Stand.
+
+# A native SSH client for iPhone, iPad, Android, Linux, macOS and Windows.
+tbe5acf9e = Ein nativer SSH-Client für iPhone, iPad, Android, Linux, macOS und Windows.
+
+# Copied
+t8dc21305 = Kopiert
+
 # Unlock shellwing
 t25d6e4bc = shellwing entsperren
 
@@ -6090,9 +6099,6 @@ t0f88a146 = Nicht erledigt
 # Image
 t590ca79a = Bild
 
-# Copied
-t8dc21305 = Kopiert
-
 # Tip
 t1d97162a = Tipp
 
@@ -6190,12 +6196,6 @@ t1a5ee459 = Konfiguration
 
 # hosts.toml, in the app's own folder
 tcdaeae19 = hosts.toml, im eigenen Ordner der App
-
-# Version
-t5dcdd537 = Version
-
-# shellwing on GitHub
-t1fcb667e = shellwing auf GitHub
 
 # Problem
 t448c5c7c = Problem
@@ -6510,6 +6510,12 @@ tbc0972ef = Uneingeschränkt: Android lässt die Sitzungen in Ruhe.
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = Optimiert: Android kann die Sitzungen im Hintergrund schließen. Tippen, um uneingeschränkte Nutzung zu erlauben.
+
+# Version
+t5dcdd537 = Version
+
+# shellwing on GitHub
+t1fcb667e = shellwing auf GitHub
 
 # Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
 te5bb2bfe = Wähle den Ort, mit dem deine anderen Geräte synchronisieren. Ein anderer Ort legt dort einen eigenen Tresor an, den sie nicht sehen.
