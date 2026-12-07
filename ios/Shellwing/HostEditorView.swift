@@ -36,8 +36,9 @@ struct HostEditorView: View {
 
     /// The shell kept on the host: tmux's session `shellwing`, made or
     /// joined after each connect (the host's run command, so the desktop
-    /// joins it too); nothing where tmux is not.
-    static let tmux = "command -v tmux >/dev/null && tmux new -A -s shellwing"
+    /// joins it too); nothing where tmux is not. The terminal's suggestion
+    /// sets the same.
+    static let tmux = keepShellCommand()
 
     /// A blank host, for +.
     static func blank() -> HostEdit {

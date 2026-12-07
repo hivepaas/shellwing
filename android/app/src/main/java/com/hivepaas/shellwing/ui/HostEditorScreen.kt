@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hivepaas.shellwing.AppModel
 import com.hivepaas.shellwing.SessionModel
+import com.hivepaas.shellwing.core.keepShellCommand
 import com.hivepaas.shellwing.core.AuthWay
 import com.hivepaas.shellwing.core.HostEdit
 import com.hivepaas.shellwing.core.HostKeyWay
@@ -67,8 +68,8 @@ import com.hivepaas.shellwing.core.hostColors
 import com.hivepaas.shellwing.said
 import com.hivepaas.shellwing.tr
 
-/** The shell kept on the host: tmux's session `shellwing`, as the iOS app sets it. */
-private const val TMUX = "command -v tmux >/dev/null && tmux new -A -s shellwing"
+/** The shell kept on the host: tmux's session `shellwing`, as the terminal's suggestion sets it. */
+private val TMUX = keepShellCommand()
 
 private fun blank() = HostEdit(
     id = null, name = "", alias = null, address = "", port = null, user = null, group = null,

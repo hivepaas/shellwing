@@ -5470,6 +5470,12 @@ t37ca034c = 放置位置：以 / 或 ~/ 开头的文件路径，例如 ~/.kube/c
 # Nothing is at {path}.
 ta5cf42ea = { $path } 处没有任何内容。
 
+# This host is not one of yours to change.
+t0f1f752a = 这台主机不是你的，无法更改。
+
+# This host runs a command after connecting: add tmux to it in the host's settings.
+t0885207b = 这台主机连接后会运行一条命令：请在主机设置中把 tmux 加入该命令。
+
 # They do not wait for its key any more.
 tf982de37 = 对方已不再等待密钥。
 
@@ -5796,6 +5802,42 @@ tffdfd275 = 已保存访问权限。新获授权的人会等待密钥：请通�
 
 # Access saved.
 t59c55f0a = 已保存访问权限。
+
+# The connection was lost: the shell it opened again is a new one, and what ran in the old one has stopped.
+tdd6ae665 = 连接已中断：重新打开的 shell 是新的，旧 shell 中运行的内容已停止。
+
+# Turn it on for this host
+tc65b7761 = 为此主机开启
+
+# Type it into the shell
+t6e43a7cd = 输入到 shell
+
+# Type the first one into the shell
+ta492c163 = 将第一条输入到 shell
+
+# Typed into the shell: press Enter to run it.
+td263f566 = 已输入到 shell：按 Enter 运行。
+
+# Install tmux
+tb7e0554e = 安装 tmux
+
+# On {host}, with its package manager:
+t835c083f = 在 { $host } 上，用它的包管理器：
+
+# On the host, as its system installs it:
+t8201e0c7 = 在主机上，按其系统的安装方式：
+
+# Or another program
+tffd505cb = 或其他程序
+
+# Put its command in the host's Run after connecting.
+t90547ea2 = 将其命令放入主机的“连接后运行”。
+
+# Don't suggest it for this host
+t7fbbe969 = 不再为此主机建议
+
+# From the next connection, {host} opens in tmux.
+t79539125 = 从下次连接起，{ $host } 将在 tmux 中打开。
 
 # the Keychain said {status}
 tc1738579 = 钥匙串返回了 { $status }

@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.Code
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
@@ -54,6 +55,9 @@ import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Keyboard
+import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material.icons.outlined.KeyboardHide
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -91,6 +95,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.hivepaas.shellwing.AppModel
 import com.hivepaas.shellwing.SessionModel
 import com.hivepaas.shellwing.core.Key
+import com.hivepaas.shellwing.core.KeepShell
 import com.hivepaas.shellwing.core.OnDisconnectWay
 import com.hivepaas.shellwing.core.SessionStatus
 import com.hivepaas.shellwing.said
@@ -112,6 +117,8 @@ fun TerminalScreen(
     var menu by remember { mutableStateOf(false) }
     var view by remember { mutableStateOf<TerminalView?>(null) }
     var sheet by remember { mutableStateOf<Sheet?>(null) }
+    // Keeping the shell, as it was suggested when its sheet opened (marked lost or not).
+    var keepHint by remember { mutableStateOf<KeepShell?>(null) }
     var running by remember { mutableStateOf<SnippetRow?>(null) }
     val scope = rememberCoroutineScope()
     val prefs = model.prefs
@@ -187,7 +194,26 @@ fun TerminalScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, tr("Actions")) }
+                    // Where the host does not keep the shell: a phone loses connections in the background.
+                    session.keepShell?.let { hint ->
+                        // Narrower than a button, and close to the menu: the two read as one group.
+                        IconButton(
+                            onClick = {
+                                keepHint = hint
+                                session.keepShellRead()
+                                sheet = Sheet.KeepShell
+                            },
+                            modifier = Modifier.width(32.dp).offset(x = 6.dp),
+                        ) {
+                            BadgedBox(badge = { if (hint.lost) Badge(containerColor = Dusk.bad) }) {
+                                Icon(Icons.Outlined.Lightbulb, tr("Keep the shell on the host (tmux)"), tint = Dusk.amber)
+                            }
+                        }
+                    }
+                    IconButton(
+                        onClick = { menu = true },
+                        modifier = if (session.keepShell != null) Modifier.width(36.dp) else Modifier,
+                    ) { Icon(Icons.Filled.MoreVert, tr("Actions")) }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(text = { Text(tr("Paste")) }, onClick = {
                             menu = false
@@ -359,6 +385,9 @@ fun TerminalScreen(
                 }
                 Sheet.Place -> PlaceConfig(model, session) { said -> close(); say(said) }
                 Sheet.InstallKey -> InstallKey(model, session) { said -> close(); say(said) }
+                Sheet.KeepShell -> keepHint?.let { hint ->
+                    KeepShellSheet(model, session, hint) { said -> close(); say(said) }
+                }
             }
         }
     }
@@ -366,7 +395,7 @@ fun TerminalScreen(
 }
 
 /** What opens over a session from its menu. */
-private enum class Sheet { Snippets, Environments, Notes, Place, InstallKey }
+private enum class Sheet { Snippets, Environments, Notes, Place, InstallKey, KeepShell }
 
 @Composable
 private fun EnvironmentsPick(model: AppModel, onPick: (EnvRow) -> Unit) {

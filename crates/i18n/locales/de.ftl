@@ -5618,6 +5618,12 @@ t37ca034c = Ziel: der Pfad einer Datei ab / oder ab ~/, z. B. ~/.kube/config.
 # Nothing is at {path}.
 ta5cf42ea = Unter { $path } liegt nichts.
 
+# This host is not one of yours to change.
+t0f1f752a = Dieser Host gehört nicht dir: Du kannst ihn nicht ändern.
+
+# This host runs a command after connecting: add tmux to it in the host's settings.
+t0885207b = Dieser Host führt nach dem Verbinden einen Befehl aus: Ergänze ihn in den Einstellungen des Hosts um tmux.
+
 # They do not wait for its key any more.
 tf982de37 = Die Person wartet nicht mehr auf den Schlüssel.
 
@@ -5948,6 +5954,42 @@ tffdfd275 = Zugriff gespeichert. Neu Berechtigte warten auf den Schlüssel: Gib 
 
 # Access saved.
 t59c55f0a = Zugriff gespeichert.
+
+# The connection was lost: the shell it opened again is a new one, and what ran in the old one has stopped.
+tdd6ae665 = Die Verbindung ging verloren: Die wieder geöffnete Shell ist eine neue, und was in der alten lief, ist beendet.
+
+# Turn it on for this host
+tc65b7761 = Für diesen Host einschalten
+
+# Type it into the shell
+t6e43a7cd = In die Shell eingeben
+
+# Type the first one into the shell
+ta492c163 = Den ersten in die Shell eingeben
+
+# Typed into the shell: press Enter to run it.
+td263f566 = In die Shell eingegeben: Drücke Enter, um ihn auszuführen.
+
+# Install tmux
+tb7e0554e = tmux installieren
+
+# On {host}, with its package manager:
+t835c083f = Auf { $host }, mit seinem Paketmanager:
+
+# On the host, as its system installs it:
+t8201e0c7 = Auf dem Host, so wie sein System es installiert:
+
+# Or another program
+tffd505cb = Oder ein anderes Programm
+
+# Put its command in the host's Run after connecting.
+t90547ea2 = Trägt seinen Befehl in „Nach dem Verbinden ausführen“ des Hosts ein.
+
+# Don't suggest it for this host
+t7fbbe969 = Für diesen Host nicht vorschlagen
+
+# From the next connection, {host} opens in tmux.
+t79539125 = Ab der nächsten Verbindung öffnet sich { $host } in tmux.
 
 # the Keychain said {status}
 tc1738579 = der Schlüsselbund meldete { $status }

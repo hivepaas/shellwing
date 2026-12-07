@@ -505,6 +505,38 @@ command's input and output carry the connection. AWS Systems Manager
   `LANG LC_*`. Note that an app opened from the Finder or a desktop launcher
   has fewer variables than a terminal's shell.
 
+**Keeping the shell on the host.** A phone loses its connections in the
+background: iOS suspends the app about half a minute after it leaves the
+screen, and on Android a change of network (Wi-Fi to mobile data), battery
+saving or the phone maker's own cleanup ends them. Connected again (with
+`on_disconnect = "reconnect"`, at once), the session has a new shell, and what
+ran in the old one has stopped. In tmux on the host, a connection made again
+finds the same shell, its programs still running:
+
+```toml
+run = "command -v tmux >/dev/null && tmux new -A -s shellwing"
+```
+
+This joins tmux's session `shellwing`, or makes it; where tmux is not
+installed, the shell is as usual. The phone apps set it with *Keep the shell
+on the host (tmux)* in a host's settings. Where a session's host does not keep
+its shell, the phone's session bar has an orange lightbulb, with a red dot
+once a connection was lost. It opens a sheet with:
+
+- *Turn it on for this host*: the `run` above, for the next connection. Only
+  for a host of one's own (not a collection's) whose `run` is empty.
+- How to install tmux: the host's system's command when it is known (from its
+  icon, or what it was seen running), else the common ones: `apt`, `dnf`,
+  `apk`, `pacman`, `zypper`, `brew`, `pkg`. Each can be copied, or typed into
+  the shell to read and run with Enter.
+- Other programs that do it: `screen -dRR shellwing`, `zellij attach -c
+  shellwing`.
+- *Don't suggest it for this host*, on this phone (`state/keep-shell-hidden.json`).
+
+A `run` with `tmux`, `screen`, `zellij`, `byobu`, `abduco` or `dtach` in it
+keeps the shell already: no lightbulb. Nor for a Windows host. The desktop
+runs the same `run`, so a computer and a phone join the same tmux session.
+
 **Fields not used yet.** `tags` is read but has no effect yet (`id` and
 `local_only` are for sync, below). The `password` and `agent` methods of `auth`
 behave like the default for now: agent, then key files, then a password prompt,

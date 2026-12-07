@@ -13,7 +13,7 @@ use shellwing_ssh::Learned;
 use shellwing_ssh::keys::{self, Installed};
 use shellwing_term::{Event, Frame, Mods, MouseAction, MouseButton, MouseInput, NamedKey, Rgb};
 
-use crate::MobileError;
+use crate::{MobileError, keep_shell};
 
 /// Told when a session has something new to show: a frame, its status, its
 /// title. Called off the main thread; the app reads them on its own.
@@ -156,6 +156,9 @@ pub struct MobileSession {
     held: Mutex<Vec<shellwing_core::collections::Unallowed>>,
     /// The host told what system it runs, not said yet: its tile changes.
     system_seen: std::sync::atomic::AtomicBool,
+    /// A connection that worked was lost since keeping the shell on the
+    /// host was last suggested: the suggestion is marked.
+    lost_unread: std::sync::atomic::AtomicBool,
 }
 
 /// A collection's host that connected without what it asks, and what that
@@ -179,6 +182,16 @@ impl MobileSession {
     #[cfg(test)]
     pub(crate) fn shell_size(&self) -> Option<(u32, u32)> {
         lock(&self.session).writer.size()
+    }
+
+    /// The host's name in hosts.toml (or a collection's id), if it is one.
+    pub(crate) fn entry(&self) -> Option<String> {
+        lock(&self.session).entry.clone()
+    }
+
+    /// Types `run` into the shell from the next connection on.
+    pub(crate) fn set_run(&self, run: Option<String>) {
+        lock(&self.session).set_run(run);
     }
 
     /// What the collections' hosts on the way asked, which it connected
@@ -224,6 +237,7 @@ impl MobileSession {
             placed: Mutex::default(),
             held: Mutex::default(),
             system_seen: Default::default(),
+            lost_unread: Default::default(),
             rt: rt.clone(),
             store,
             retry: Mutex::default(),
@@ -291,6 +305,63 @@ impl MobileSession {
 
     pub fn spec(&self) -> String {
         lock(&self.session).spec.clone()
+    }
+
+    /// Keeping the shell on the host (tmux), suggested: None where the
+    /// host keeps it already, where the suggestion was put aside for it, on
+    /// Windows, and for a shell of this device.
+    pub fn keep_shell(&self) -> Option<keep_shell::KeepShell> {
+        let (spec, entry, run, local) = {
+            let s = lock(&self.session);
+            (
+                s.spec.clone(),
+                s.entry.clone(),
+                s.run().map(str::to_owned),
+                s.is_local(),
+            )
+        };
+        if local
+            || keep_shell::keeps_shell(run.as_deref())
+            || self.store.keep_shell_hidden().contains(&spec)
+        {
+            return None;
+        }
+        let hosts = self.store.hosts().unwrap_or_default();
+        let host = entry.as_deref().and_then(|n| hosts.find(n));
+        // The icon chosen for it, else the system it was seen running.
+        let system = host.and_then(|h| h.icon.clone()).or_else(|| {
+            self.store
+                .systems()
+                .get(&spec)
+                .and_then(|s| s.system.clone())
+        });
+        if !keep_shell::suggested_for(system.as_deref()) {
+            return None;
+        }
+        let mine = host.is_some_and(|h| h.collection.is_none());
+        let runs_a_command = run.is_some();
+        let (installs, system_known) = keep_shell::installs(system.as_deref());
+        Some(keep_shell::KeepShell {
+            lost: self.lost_unread.load(std::sync::atomic::Ordering::Relaxed),
+            can_turn_on: mine && !runs_a_command,
+            runs_a_command,
+            installs,
+            system_known,
+            others: keep_shell::others(),
+        })
+    }
+
+    /// The suggestion to keep the shell was read: no longer marked.
+    pub fn keep_shell_read(&self) {
+        self.lost_unread
+            .store(false, std::sync::atomic::Ordering::Relaxed);
+    }
+
+    /// No longer suggests keeping the shell on this session's host, on this
+    /// device.
+    pub fn hide_keep_shell(&self) -> Result<(), MobileError> {
+        let spec = self.spec();
+        self.store.hide_keep_shell(&spec).map_err(MobileError::of)
     }
 
     pub fn status(&self) -> SessionStatus {
@@ -486,6 +557,8 @@ impl MobileSession {
                     if answer.await.unwrap_or(false) {
                         return;
                     }
+                    me.lost_unread
+                        .store(true, std::sync::atomic::Ordering::Relaxed);
                     if by_itself {
                         me.start_retrying_over();
                         lock(&me.session).reconnect_unanswered();
@@ -627,6 +700,10 @@ impl MobileSession {
     /// after it had worked, it is tried again, waiting longer each time, as
     /// the desktop does.
     fn status_moved(self: &Arc<Self>, status: Status) {
+        if status == Status::Lost && lock(&self.session).ever_connected() {
+            self.lost_unread
+                .store(true, std::sync::atomic::Ordering::Relaxed);
+        }
         match status {
             Status::Connected => {
                 self.start_retrying_over();

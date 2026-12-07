@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.hivepaas.shellwing.core.FrameData
 import com.hivepaas.shellwing.core.HeldBack
+import com.hivepaas.shellwing.core.KeepShell
 import com.hivepaas.shellwing.core.Key
 import com.hivepaas.shellwing.core.LoadedEnvRow
 import com.hivepaas.shellwing.core.MobileSession
@@ -53,6 +54,9 @@ class SessionModel(val spec: String) : SessionListener {
     var retrying by mutableStateOf<Retrying?>(null)
         private set
     var placed by mutableStateOf<List<PlacedRow>>(emptyList())
+
+    /** Keeping the shell on the host (tmux), suggested where it does not; read as the status moves. */
+    var keepShell by mutableStateOf<KeepShell?>(null)
         private set
     /** Ctrl or Alt, pressed on the row above the keyboard: held for the next key. */
     var ctrl by mutableStateOf(false)
@@ -73,6 +77,7 @@ class SessionModel(val spec: String) : SessionListener {
 
     fun attach(session: MobileSession) {
         handle = session
+        keepShell = session.keepShell()
         changed()
     }
 
@@ -88,6 +93,7 @@ class SessionModel(val spec: String) : SessionListener {
         val s = session.status()
         if (s != status) {
             status = s
+            keepShell = session.keepShell()
             if (s == SessionStatus.CONNECTED) connected?.invoke()
             statusChanged?.invoke()
         }
@@ -96,7 +102,10 @@ class SessionModel(val spec: String) : SessionListener {
         session.offer().let { if (it != offer) offer = it }
         session.heldBack().let { if (it != heldBack) heldBack = it }
         session.notice()?.let { notice = it }
-        if (session.takeSystemSeen()) systemSeen?.invoke()
+        if (session.takeSystemSeen()) {
+            keepShell = session.keepShell()
+            systemSeen?.invoke()
+        }
         session.copied()?.let { copied = it }
         session.loadedEnvs().let { if (it != envs) envs = it }
         session.retrying().let { if (it != retrying) retrying = it }
@@ -189,6 +198,27 @@ class SessionModel(val spec: String) : SessionListener {
         heldBack = emptyList()
         core.allowHeldBack(h)
         heldBack = h.heldBack()
+    }
+
+    /** The suggestion to keep the shell, read: no longer marked. */
+    fun keepShellRead() {
+        val h = handle ?: return
+        h.keepShellRead()
+        keepShell = h.keepShell()
+    }
+
+    /** No longer suggests keeping the shell on this host, on this phone. */
+    fun hideKeepShell() {
+        val h = handle ?: return
+        h.hideKeepShell()
+        keepShell = h.keepShell()
+    }
+
+    /** The host runs tmux after connecting, from the next connection on. */
+    fun keepShellOn(core: Shellwing) {
+        val h = handle ?: return
+        core.keepShellOn(h)
+        keepShell = h.keepShell()
     }
 
     val isLive get() = status == SessionStatus.CONNECTED || status == SessionStatus.CONNECTING

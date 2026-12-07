@@ -5618,6 +5618,12 @@ t37ca034c = Dónde va: la ruta de un archivo que empiece por / o por ~/, por eje
 # Nothing is at {path}.
 ta5cf42ea = No hay nada en { $path }.
 
+# This host is not one of yours to change.
+t0f1f752a = Este servidor no es uno de los tuyos: no puedes cambiarlo.
+
+# This host runs a command after connecting: add tmux to it in the host's settings.
+t0885207b = Este servidor ejecuta un comando al conectar: añade tmux a ese comando en los ajustes del servidor.
+
 # They do not wait for its key any more.
 tf982de37 = Ya no espera su clave.
 
@@ -5948,6 +5954,42 @@ tffdfd275 = Acceso guardado. Quien acaba de recibir acceso espera la clave: dás
 
 # Access saved.
 t59c55f0a = Acceso guardado.
+
+# The connection was lost: the shell it opened again is a new one, and what ran in the old one has stopped.
+tdd6ae665 = Se perdió la conexión: la shell que se abrió otra vez es nueva, y lo que corría en la anterior se ha detenido.
+
+# Turn it on for this host
+tc65b7761 = Activarlo para este servidor
+
+# Type it into the shell
+t6e43a7cd = Escribirlo en la shell
+
+# Type the first one into the shell
+ta492c163 = Escribir el primero en la shell
+
+# Typed into the shell: press Enter to run it.
+td263f566 = Escrito en la shell: pulsa Enter para ejecutarlo.
+
+# Install tmux
+tb7e0554e = Instalar tmux
+
+# On {host}, with its package manager:
+t835c083f = En { $host }, con su gestor de paquetes:
+
+# On the host, as its system installs it:
+t8201e0c7 = En el servidor, según como lo instala su sistema:
+
+# Or another program
+tffd505cb = U otro programa
+
+# Put its command in the host's Run after connecting.
+t90547ea2 = Pone su comando en «Ejecutar al conectar» del servidor.
+
+# Don't suggest it for this host
+t7fbbe969 = No sugerirlo para este servidor
+
+# From the next connection, {host} opens in tmux.
+t79539125 = Desde la próxima conexión, { $host } se abre en tmux.
 
 # the Keychain said {status}
 tc1738579 = el Llavero respondió { $status }

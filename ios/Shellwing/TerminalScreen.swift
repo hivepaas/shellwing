@@ -14,6 +14,9 @@ struct TerminalScreen: View {
     @State private var browsing = false
     @State private var placing = false
     @State private var reading = false
+    /// Keeping the shell, as it was suggested when its sheet opened.
+    @State private var keepHint: KeepShell?
+    @State private var keeping = false
     /// What the last thing done said: a key installed, a password kept.
     @State private var said: String?
     /// The window is wider than tall: held sideways. The header then takes
@@ -133,6 +136,16 @@ struct TerminalScreen: View {
             }
             .environmentObject(app)
             .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: $keeping) {
+            if let keepHint {
+                KeepShellSheet(model: model, hint: keepHint) { result in
+                    keeping = false
+                    if let result { show(result) }
+                }
+                .environmentObject(app)
+                .presentationDetents([.medium, .large])
+            }
         }
         .sheet(isPresented: $installing) {
             InstallKeySheet(model: model) { result in
@@ -375,6 +388,29 @@ struct TerminalScreen: View {
                         .lineLimit(1)
                 }
                 .frame(maxWidth: .infinity)
+            }
+            // Where the host does not keep the shell: a phone loses its
+            // connections in the background.
+            if let hint = model.keepShell {
+                Button {
+                    keepHint = hint
+                    model.keepShellRead()
+                    keeping = true
+                } label: {
+                    Image(systemName: "lightbulb")
+                        .font(.system(size: 17, weight: .semibold))
+                        // Narrow, and close to the menu: the two read as one group.
+                        .frame(width: 28, height: oneLine ? 32 : 44)
+                        .overlay(alignment: .topTrailing) {
+                            if hint.lost {
+                                Circle().fill(Dusk.bad).frame(width: 8, height: 8)
+                                    .offset(x: -1, y: oneLine ? 4 : 9)
+                            }
+                        }
+                }
+                .foregroundStyle(Dusk.amber)
+                .padding(.trailing, -6)
+                .accessibilityLabel(tr("Keep the shell on the host (tmux)"))
             }
             Menu {
                 Button(tr("Paste"), systemImage: "doc.on.clipboard") {
