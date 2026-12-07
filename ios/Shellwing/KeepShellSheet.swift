@@ -14,6 +14,8 @@ struct KeepShellSheet: View {
     /// What happened, said; nil when there is nothing to say.
     let done: (String?) -> Void
     @State private var problem: String?
+    /// The command just copied, ticked for a moment: iOS says nothing of a copy.
+    @State private var copied: String?
 
     var body: some View {
         NavigationStack {
@@ -37,6 +39,12 @@ struct KeepShellSheet: View {
                     Text(problem).foregroundStyle(Dusk.badText).listRowBackground(Dusk.badBg)
                 }
                 Section {
+                    // Said before the lines it leads to, as Android does.
+                    Text(hint.systemKnown
+                        ? tr("On {host}, with its package manager:", ["host": model.spec])
+                        : tr("On the host, as its system installs it:"))
+                        .font(.system(size: 14))
+                        .foregroundStyle(Dusk.muted)
                     ForEach(hint.installs, id: \.command) { line in
                         command(line.systems, line.command)
                     }
@@ -49,11 +57,6 @@ struct KeepShellSheet: View {
                     }
                 } header: {
                     SectionHeading(text: tr("Install tmux"))
-                } footer: {
-                    Text(hint.systemKnown
-                        ? tr("On {host}, with its package manager:", ["host": model.spec])
-                        : tr("On the host, as its system installs it:"))
-                        .foregroundStyle(Dusk.muted)
                 }
                 .listRowBackground(Dusk.surface)
                 Section {
@@ -102,11 +105,16 @@ struct KeepShellSheet: View {
                 Spacer()
                 Button {
                     UIPasteboard.general.string = text
+                    copied = text
+                    Task {
+                        try? await Task.sleep(for: .seconds(2))
+                        if copied == text { copied = nil }
+                    }
                 } label: {
-                    Image(systemName: "doc.on.doc")
+                    Image(systemName: copied == text ? "checkmark" : "doc.on.doc")
                 }
                 .buttonStyle(.borderless)
-                .accessibilityLabel(tr("Copy"))
+                .accessibilityLabel(copied == text ? tr("Copied") : tr("Copy"))
             }
         }
     }

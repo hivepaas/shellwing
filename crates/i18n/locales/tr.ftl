@@ -5961,6 +5961,12 @@ tdd6ae665 = Bağlantı koptu: yeniden açılan kabuk yeni bir kabuk ve eskisinde
 # Turn it on for this host
 tc65b7761 = Bu ana makine için aç
 
+# On {host}, with its package manager:
+t835c083f = { $host } üzerinde, paket yöneticisiyle:
+
+# On the host, as its system installs it:
+t8201e0c7 = Ana makinede, sisteminin kurduğu şekilde:
+
 # Type it into the shell
 t6e43a7cd = Kabuğa yaz
 
@@ -5972,12 +5978,6 @@ td263f566 = Kabuğa yazıldı: çalıştırmak için Enter'a basın.
 
 # Install tmux
 tb7e0554e = tmux'u kur
-
-# On {host}, with its package manager:
-t835c083f = { $host } üzerinde, paket yöneticisiyle:
-
-# On the host, as its system installs it:
-t8201e0c7 = Ana makinede, sisteminin kurduğu şekilde:
 
 # Or another program
 tffd505cb = Ya da başka bir program

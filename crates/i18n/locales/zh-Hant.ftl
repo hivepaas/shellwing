@@ -5896,6 +5896,12 @@ tdd6ae665 = 連線已中斷：重新開啟的 shell 是新的，舊 shell 中執
 # Turn it on for this host
 tc65b7761 = 為此主機開啟
 
+# On {host}, with its package manager:
+t835c083f = 在 { $host } 上，使用它的套件管理員：
+
+# On the host, as its system installs it:
+t8201e0c7 = 在主機上，依其系統的安裝方式：
+
 # Type it into the shell
 t6e43a7cd = 輸入到 shell
 
@@ -5907,12 +5913,6 @@ td263f566 = 已輸入到 shell：按 Enter 執行。
 
 # Install tmux
 tb7e0554e = 安裝 tmux
-
-# On {host}, with its package manager:
-t835c083f = 在 { $host } 上，使用它的套件管理員：
-
-# On the host, as its system installs it:
-t8201e0c7 = 在主機上，依其系統的安裝方式：
 
 # Or another program
 tffd505cb = 或其他程式

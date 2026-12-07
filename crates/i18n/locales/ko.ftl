@@ -5809,6 +5809,12 @@ tdd6ae665 = 연결이 끊겼습니다. 다시 연 셸은 새 셸이며, 이전 �
 # Turn it on for this host
 tc65b7761 = 이 호스트에서 켜기
 
+# On {host}, with its package manager:
+t835c083f = { $host }에서 패키지 관리자로:
+
+# On the host, as its system installs it:
+t8201e0c7 = 호스트에서, 그 시스템의 설치 방식대로:
+
 # Type it into the shell
 t6e43a7cd = 셸에 입력
 
@@ -5820,12 +5826,6 @@ td263f566 = 셸에 입력했습니다. 실행하려면 Enter를 누르세요.
 
 # Install tmux
 tb7e0554e = tmux 설치
-
-# On {host}, with its package manager:
-t835c083f = { $host }에서 패키지 관리자로:
-
-# On the host, as its system installs it:
-t8201e0c7 = 호스트에서, 그 시스템의 설치 방식대로:
 
 # Or another program
 tffd505cb = 또는 다른 프로그램

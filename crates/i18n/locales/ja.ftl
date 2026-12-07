@@ -5809,6 +5809,12 @@ tdd6ae665 = 接続が切れました。開き直したシェルは新しいも�
 # Turn it on for this host
 tc65b7761 = このホストでオンにする
 
+# On {host}, with its package manager:
+t835c083f = { $host } で、パッケージマネージャーを使って：
+
+# On the host, as its system installs it:
+t8201e0c7 = ホストで、そのシステムでのインストール方法に従って：
+
 # Type it into the shell
 t6e43a7cd = シェルに入力
 
@@ -5820,12 +5826,6 @@ td263f566 = シェルに入力しました。Enter を押すと実行されま�
 
 # Install tmux
 tb7e0554e = tmux をインストール
-
-# On {host}, with its package manager:
-t835c083f = { $host } で、パッケージマネージャーを使って：
-
-# On the host, as its system installs it:
-t8201e0c7 = ホストで、そのシステムでのインストール方法に従って：
 
 # Or another program
 tffd505cb = または別のプログラム
