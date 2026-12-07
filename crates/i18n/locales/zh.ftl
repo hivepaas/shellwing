@@ -5809,6 +5809,12 @@ tdd6ae665 = 连接已中断：重新打开的 shell 是新的，旧 shell 中运
 # Turn it on for this host
 tc65b7761 = 为此主机开启
 
+# On {host}, with its package manager:
+t835c083f = 在 { $host } 上，用它的包管理器：
+
+# On the host, as its system installs it:
+t8201e0c7 = 在主机上，按其系统的安装方式：
+
 # Type it into the shell
 t6e43a7cd = 输入到 shell
 
@@ -5820,12 +5826,6 @@ td263f566 = 已输入到 shell：按 Enter 运行。
 
 # Install tmux
 tb7e0554e = 安装 tmux
-
-# On {host}, with its package manager:
-t835c083f = 在 { $host } 上，用它的包管理器：
-
-# On the host, as its system installs it:
-t8201e0c7 = 在主机上，按其系统的安装方式：
 
 # Or another program
 tffd505cb = 或其他程序

@@ -5809,6 +5809,12 @@ tdd6ae665 = Mất kết nối: shell được mở lại là shell mới, và nh
 # Turn it on for this host
 tc65b7761 = Bật cho máy chủ này
 
+# On {host}, with its package manager:
+t835c083f = Trên { $host }, bằng trình quản lý gói của nó:
+
+# On the host, as its system installs it:
+t8201e0c7 = Trên máy chủ, theo cách hệ thống của nó cài đặt:
+
 # Type it into the shell
 t6e43a7cd = Gõ vào shell
 
@@ -5820,12 +5826,6 @@ td263f566 = Đã gõ vào shell: nhấn Enter để chạy.
 
 # Install tmux
 tb7e0554e = Cài tmux
-
-# On {host}, with its package manager:
-t835c083f = Trên { $host }, bằng trình quản lý gói của nó:
-
-# On the host, as its system installs it:
-t8201e0c7 = Trên máy chủ, theo cách hệ thống của nó cài đặt:
 
 # Or another program
 tffd505cb = Hoặc một chương trình khác

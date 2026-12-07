@@ -101,6 +101,14 @@ struct TerminalScreen: View {
             if now == .connected, UserDefaults.standard.bool(forKey: "files") { browsing = true }
             if now == .connected, UserDefaults.standard.string(forKey: "script") == "place" { Task { await placeCheck() } }
         }
+        // `-ask keepshell`: keeping the shell's sheet, once it is suggested,
+        // as its lightbulb opens it.
+        .onChange(of: model.keepShell) { _, hint in
+            if let hint, !keeping, UserDefaults.standard.string(forKey: "ask") == "keepshell" {
+                keepHint = hint
+                keeping = true
+            }
+        }
         #endif
         // After `exit`, with the setting Close: the session closes.
         .onChange(of: model.status) { _, now in

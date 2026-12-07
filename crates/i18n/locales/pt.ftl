@@ -5961,6 +5961,12 @@ tdd6ae665 = A conexão foi perdida: o shell aberto de novo é outro, e o que rod
 # Turn it on for this host
 tc65b7761 = Ativar para este servidor
 
+# On {host}, with its package manager:
+t835c083f = Em { $host }, com o gerenciador de pacotes dele:
+
+# On the host, as its system installs it:
+t8201e0c7 = No servidor, do jeito que o sistema dele instala:
+
 # Type it into the shell
 t6e43a7cd = Digitar no shell
 
@@ -5972,12 +5978,6 @@ td263f566 = Digitado no shell: pressione Enter para executá-lo.
 
 # Install tmux
 tb7e0554e = Instalar tmux
-
-# On {host}, with its package manager:
-t835c083f = Em { $host }, com o gerenciador de pacotes dele:
-
-# On the host, as its system installs it:
-t8201e0c7 = No servidor, do jeito que o sistema dele instala:
 
 # Or another program
 tffd505cb = Ou outro programa

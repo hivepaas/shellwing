@@ -6091,6 +6091,12 @@ tdd6ae665 = Соединение потеряно: заново открытая
 # Turn it on for this host
 tc65b7761 = Включить для этого хоста
 
+# On {host}, with its package manager:
+t835c083f = На { $host } — через его менеджер пакетов:
+
+# On the host, as its system installs it:
+t8201e0c7 = На хосте — так, как его устанавливает система:
+
 # Type it into the shell
 t6e43a7cd = Ввести в оболочку
 
@@ -6102,12 +6108,6 @@ td263f566 = Введено в оболочку: нажмите Enter, чтобы
 
 # Install tmux
 tb7e0554e = Установить tmux
-
-# On {host}, with its package manager:
-t835c083f = На { $host } — через его менеджер пакетов:
-
-# On the host, as its system installs it:
-t8201e0c7 = На хосте — так, как его устанавливает система:
 
 # Or another program
 tffd505cb = Или другая программа

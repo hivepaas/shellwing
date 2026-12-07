@@ -5896,6 +5896,12 @@ tdd6ae665 = Koneksi terputus: shell yang dibuka lagi adalah shell baru, dan yang
 # Turn it on for this host
 tc65b7761 = Aktifkan untuk host ini
 
+# On {host}, with its package manager:
+t835c083f = Di { $host }, dengan pengelola paketnya:
+
+# On the host, as its system installs it:
+t8201e0c7 = Di host, sesuai cara sistemnya memasangnya:
+
 # Type it into the shell
 t6e43a7cd = Ketik ke shell
 
@@ -5907,12 +5913,6 @@ td263f566 = Sudah diketik ke shell: tekan Enter untuk menjalankannya.
 
 # Install tmux
 tb7e0554e = Pasang tmux
-
-# On {host}, with its package manager:
-t835c083f = Di { $host }, dengan pengelola paketnya:
-
-# On the host, as its system installs it:
-t8201e0c7 = Di host, sesuai cara sistemnya memasangnya:
 
 # Or another program
 tffd505cb = Atau program lain

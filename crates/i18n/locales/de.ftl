@@ -5961,6 +5961,12 @@ tdd6ae665 = Die Verbindung ging verloren: Die wieder geöffnete Shell ist eine n
 # Turn it on for this host
 tc65b7761 = Für diesen Host einschalten
 
+# On {host}, with its package manager:
+t835c083f = Auf { $host }, mit seinem Paketmanager:
+
+# On the host, as its system installs it:
+t8201e0c7 = Auf dem Host, so wie sein System es installiert:
+
 # Type it into the shell
 t6e43a7cd = In die Shell eingeben
 
@@ -5972,12 +5978,6 @@ td263f566 = In die Shell eingegeben: Drücke Enter, um ihn auszuführen.
 
 # Install tmux
 tb7e0554e = tmux installieren
-
-# On {host}, with its package manager:
-t835c083f = Auf { $host }, mit seinem Paketmanager:
-
-# On the host, as its system installs it:
-t8201e0c7 = Auf dem Host, so wie sein System es installiert:
 
 # Or another program
 tffd505cb = Oder ein anderes Programm
