@@ -88,6 +88,8 @@ sealed interface Screen {
     data object Sync : Screen
     /** The license key this phone holds, and the plans. */
     data object License : Screen
+    /** What shellwing is, its code, and the apps from the same author. */
+    data object About : Screen
     /** The secrets to change in a collection whose key this phone replaced. */
     data class KeyChecklist(val collection: String) : Screen
     /** Who waits for a collection's key, to give it. */
@@ -184,6 +186,7 @@ fun AppRoot(model: AppModel, lock: AppLock, onLockNow: () -> Unit) {
         Screen.SnippetLibrary -> { SnippetLibraryScreen(model, onBack = back); return }
         Screen.Sync -> { SyncScreen(model, onBack = back, onLicense = { open(Screen.License) }); return }
         Screen.License -> { LicenseScreen(model, onBack = back); return }
+        Screen.About -> { AboutScreen(onBack = back); return }
         is Screen.KeyChecklist -> { KeyChecklistScreen(model, top.collection, onBack = back); return }
         is Screen.GiveKey -> { GiveKeyScreen(model, top.collection, onBack = back); return }
         is Screen.Access -> { AccessScreen(model, top.collection, onBack = back); return }

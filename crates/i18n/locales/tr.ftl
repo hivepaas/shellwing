@@ -6511,12 +6511,6 @@ tbc0972ef = Kısıtlanmamış: Android oturumlara dokunmaz.
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = Optimize edilmiş: Android arka plandaki oturumları kapatabilir. Kısıtlanmamış kullanıma izin vermek için dokunun.
 
-# Version
-t5dcdd537 = Sürüm
-
-# shellwing on GitHub
-t1fcb667e = GitHub'da shellwing
-
 # Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
 te5bb2bfe = Diğer cihazlarınızın eşitlendiği konumu seçin. Başka bir konum orada ayrı bir kasa oluşturur ve diğer cihazlar onu görmez.
 

@@ -6355,12 +6355,6 @@ tbc0972ef = Không hạn chế: Android không đóng các phiên.
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = Tối ưu hoá: Android có thể đóng các phiên khi chạy nền. Chạm để cho phép không hạn chế.
 
-# Version
-t5dcdd537 = Phiên bản
-
-# shellwing on GitHub
-t1fcb667e = shellwing trên GitHub
-
 # Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
 te5bb2bfe = Hãy chọn đúng chỗ đồng bộ mà các thiết bị khác của bạn đang dùng. Chọn chỗ khác sẽ tạo ở đó một kho riêng, các thiết bị kia không thấy.
 

@@ -6511,12 +6511,6 @@ tbc0972ef = Uneingeschränkt: Android lässt die Sitzungen in Ruhe.
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = Optimiert: Android kann die Sitzungen im Hintergrund schließen. Tippen, um uneingeschränkte Nutzung zu erlauben.
 
-# Version
-t5dcdd537 = Version
-
-# shellwing on GitHub
-t1fcb667e = shellwing auf GitHub
-
 # Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
 te5bb2bfe = Wähle den Ort, mit dem deine anderen Geräte synchronisieren. Ein anderer Ort legt dort einen eigenen Tresor an, den sie nicht sehen.
 

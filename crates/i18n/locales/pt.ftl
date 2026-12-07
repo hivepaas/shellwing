@@ -6511,12 +6511,6 @@ tbc0972ef = Sem restrições: o Android deixa as sessões em paz.
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = Otimizado: o Android pode fechar as sessões em segundo plano. Toque para permitir o uso sem restrições.
 
-# Version
-t5dcdd537 = Versão
-
-# shellwing on GitHub
-t1fcb667e = shellwing no GitHub
-
 # Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
 te5bb2bfe = Escolha o local com que seus outros dispositivos sincronizam. Outro local cria lá um cofre à parte, que eles não veem.
 

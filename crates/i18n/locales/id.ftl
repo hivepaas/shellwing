@@ -6442,12 +6442,6 @@ tbc0972ef = Tidak dibatasi: Android membiarkan sesi apa adanya.
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = Dioptimalkan: Android dapat menutup sesi di latar belakang. Ketuk untuk mengizinkan penggunaan tanpa batasan.
 
-# Version
-t5dcdd537 = Versi
-
-# shellwing on GitHub
-t1fcb667e = shellwing di GitHub
-
 # Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
 te5bb2bfe = Pilih tempat yang dipakai perangkat Anda yang lain untuk sinkron. Tempat lain akan membuat brankas tersendiri di sana, yang tidak mereka lihat.
 

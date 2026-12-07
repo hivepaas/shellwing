@@ -6355,12 +6355,6 @@ tbc0972ef = 제한 없음: Android가 세션을 닫지 않습니다.
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = 최적화됨: Android가 백그라운드에서 세션을 닫을 수 있습니다. 탭하여 제한 없음을 허용하세요.
 
-# Version
-t5dcdd537 = 버전
-
-# shellwing on GitHub
-t1fcb667e = GitHub의 shellwing
-
 # Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
 te5bb2bfe = 다른 기기가 동기화하는 위치를 고르세요. 다른 위치를 고르면 그곳에 별도의 보관함이 만들어지고, 다른 기기에서는 보이지 않습니다.
 

@@ -6649,12 +6649,6 @@ tbc0972ef = Без обмежень: Android не чіпає сеанси.
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = Оптимізовано: Android може закривати сеанси у фоні. Торкніться, щоб дозволити використання без обмежень.
 
-# Version
-t5dcdd537 = Версія
-
-# shellwing on GitHub
-t1fcb667e = shellwing на GitHub
-
 # Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
 te5bb2bfe = Виберіть місце, з яким синхронізуються ваші інші пристрої. В іншому місці буде створено окреме сховище, якого вони не бачитимуть.
 

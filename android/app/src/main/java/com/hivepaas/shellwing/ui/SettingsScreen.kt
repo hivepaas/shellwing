@@ -188,12 +188,7 @@ fun SettingsScreen(model: AppModel, lock: AppLock, onLockNow: () -> Unit, onOpen
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             Heading(tr("About"), Modifier.padding(start = 16.dp))
-            Row(tr("Version"), BuildConfig.VERSION_NAME) {}
-            Row(tr("shellwing on GitHub"), null) {
-                runCatching {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/hivepaas/shellwing")))
-                }
-            }
+            Row(tr("About"), BuildConfig.VERSION_NAME) { onOpen(Screen.About) }
             model.problem?.let {
                 Heading(tr("Problem"), Modifier.padding(start = 16.dp, top = 8.dp))
                 Text(it, color = Dusk.bad, modifier = Modifier.padding(16.dp))
