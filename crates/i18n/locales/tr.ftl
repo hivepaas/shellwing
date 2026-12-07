@@ -5669,6 +5669,15 @@ t7f6937e9 = iCloud burada kullanılamıyor.
 # The vault is locked: open it in Settings, under Vault.
 t7c6654d9 = Kasa kilitli: Ayarlar'da, Kasa bölümünden açın.
 
+# The App Store keeps shellwing up to date.
+tdd0bcfd9 = App Store, shellwing’i güncel tutar.
+
+# A native SSH client for iPhone, iPad, Android, Linux, macOS and Windows.
+tbe5acf9e = iPhone, iPad, Android, Linux, macOS ve Windows için yerel bir SSH istemcisi.
+
+# Copied
+t8dc21305 = Kopyalandı
+
 # Unlock shellwing
 t25d6e4bc = shellwing'in kilidini aç
 
@@ -6090,9 +6099,6 @@ t0f88a146 = Yapılmadı
 # Image
 t590ca79a = Görsel
 
-# Copied
-t8dc21305 = Kopyalandı
-
 # Tip
 t1d97162a = İpucu
 
@@ -6190,12 +6196,6 @@ t1a5ee459 = Yapılandırma
 
 # hosts.toml, in the app's own folder
 tcdaeae19 = hosts.toml, uygulamanın kendi klasöründe
-
-# Version
-t5dcdd537 = Sürüm
-
-# shellwing on GitHub
-t1fcb667e = GitHub'da shellwing
 
 # Problem
 t448c5c7c = Sorun
@@ -6510,6 +6510,12 @@ tbc0972ef = Kısıtlanmamış: Android oturumlara dokunmaz.
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = Optimize edilmiş: Android arka plandaki oturumları kapatabilir. Kısıtlanmamış kullanıma izin vermek için dokunun.
+
+# Version
+t5dcdd537 = Sürüm
+
+# shellwing on GitHub
+t1fcb667e = GitHub'da shellwing
 
 # Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
 te5bb2bfe = Diğer cihazlarınızın eşitlendiği konumu seçin. Başka bir konum orada ayrı bir kasa oluşturur ve diğer cihazlar onu görmez.

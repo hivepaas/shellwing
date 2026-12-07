@@ -5521,6 +5521,15 @@ t7f6937e9 = iCloud không dùng được ở đây.
 # The vault is locked: open it in Settings, under Vault.
 t7c6654d9 = Kho đang khoá: hãy mở ở Cài đặt, mục Kho.
 
+# The App Store keeps shellwing up to date.
+tdd0bcfd9 = App Store giữ cho shellwing luôn được cập nhật.
+
+# A native SSH client for iPhone, iPad, Android, Linux, macOS and Windows.
+tbe5acf9e = Ứng dụng SSH gốc cho iPhone, iPad, Android, Linux, macOS và Windows.
+
+# Copied
+t8dc21305 = Đã sao chép
+
 # Unlock shellwing
 t25d6e4bc = Mở khoá shellwing
 
@@ -5938,9 +5947,6 @@ t0f88a146 = Chưa xong
 # Image
 t590ca79a = Ảnh
 
-# Copied
-t8dc21305 = Đã sao chép
-
 # Tip
 t1d97162a = Mẹo
 
@@ -6036,12 +6042,6 @@ t1a5ee459 = Cấu hình
 
 # hosts.toml, in the app's own folder
 tcdaeae19 = hosts.toml, trong thư mục riêng của ứng dụng
-
-# Version
-t5dcdd537 = Phiên bản
-
-# shellwing on GitHub
-t1fcb667e = shellwing trên GitHub
 
 # Problem
 t448c5c7c = Sự cố
@@ -6354,6 +6354,12 @@ tbc0972ef = Không hạn chế: Android không đóng các phiên.
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = Tối ưu hoá: Android có thể đóng các phiên khi chạy nền. Chạm để cho phép không hạn chế.
+
+# Version
+t5dcdd537 = Phiên bản
+
+# shellwing on GitHub
+t1fcb667e = shellwing trên GitHub
 
 # Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
 te5bb2bfe = Hãy chọn đúng chỗ đồng bộ mà các thiết bị khác của bạn đang dùng. Chọn chỗ khác sẽ tạo ở đó một kho riêng, các thiết bị kia không thấy.

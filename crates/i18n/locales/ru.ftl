@@ -5791,6 +5791,15 @@ t7f6937e9 = iCloud здесь недоступен.
 # The vault is locked: open it in Settings, under Vault.
 t7c6654d9 = Хранилище заблокировано: откройте его в Настройках, в разделе «Хранилище».
 
+# The App Store keeps shellwing up to date.
+tdd0bcfd9 = App Store поддерживает shellwing в актуальном состоянии.
+
+# A native SSH client for iPhone, iPad, Android, Linux, macOS and Windows.
+tbe5acf9e = Нативный SSH-клиент для iPhone, iPad, Android, Linux, macOS и Windows.
+
+# Copied
+t8dc21305 = Скопировано
+
 # Unlock shellwing
 t25d6e4bc = Разблокировать shellwing
 
@@ -6220,9 +6229,6 @@ t0f88a146 = Не выполнено
 # Image
 t590ca79a = Изображение
 
-# Copied
-t8dc21305 = Скопировано
-
 # Tip
 t1d97162a = Совет
 
@@ -6324,12 +6330,6 @@ t1a5ee459 = Конфигурация
 
 # hosts.toml, in the app's own folder
 tcdaeae19 = hosts.toml, в собственной папке приложения
-
-# Version
-t5dcdd537 = Версия
-
-# shellwing on GitHub
-t1fcb667e = shellwing на GitHub
 
 # Problem
 t448c5c7c = Проблема
@@ -6648,6 +6648,12 @@ tbc0972ef = Без ограничений: Android не трогает сеан�
 
 # Optimized: Android may close the sessions in the background. Tap to allow unrestricted use.
 tfabc103e = Оптимизировано: Android может закрывать сеансы в фоне. Нажмите, чтобы разрешить работу без ограничений.
+
+# Version
+t5dcdd537 = Версия
+
+# shellwing on GitHub
+t1fcb667e = shellwing на GitHub
 
 # Choose the place your other devices sync with. Another place starts a vault of its own there, which they do not see.
 te5bb2bfe = Выберите место, с которым синхронизируются ваши другие устройства. В другом месте будет создано отдельное хранилище, которого они не увидят.

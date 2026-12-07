@@ -174,8 +174,18 @@ struct SettingsView: View {
                 .listRowBackground(Dusk.surface)
 
                 Section {
-                    LabeledContent(tr("Version"), value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
-                    Link(tr("shellwing on GitHub"), destination: URL(string: "https://github.com/hivepaas/shellwing")!)
+                    NavigationLink {
+                        AboutView()
+                    } label: {
+                        HStack(spacing: 12) {
+                            ShellwingLogo(size: 30)
+                            Text(tr("About"))
+                            Spacer()
+                            Text(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
+                                .foregroundStyle(Dusk.muted)
+                        }
+                    }
+                    .accessibilityIdentifier("settings-about")
                 } header: {
                     SectionHeading(text: tr("About"))
                 }
@@ -199,6 +209,11 @@ struct SettingsView: View {
                 get: { debugScreen == "sync" },
                 set: { if !$0 { debugScreen = nil } }
             )) { SyncView() }
+            // `-screen about`: About.
+            .navigationDestination(isPresented: Binding(
+                get: { debugScreen == "about" },
+                set: { if !$0 { debugScreen = nil } }
+            )) { AboutView() }
             #endif
             .onAppear { settings = app.core?.settings() }
             .onChange(of: app.sync?.last) { _, _ in settings = app.core?.settings() }
