@@ -14,6 +14,7 @@ mod config_files;
 mod files;
 mod i18n;
 mod icons;
+mod keep_shell;
 mod library;
 mod license;
 mod markdown;
@@ -1705,6 +1706,46 @@ mod tests {
         s.resize(46, 20, 9, 18);
         assert_eq!(s.shell_size(), Some((46, 20)));
         drop(s);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// Keeping the shell is suggested where a host does not: installing
+    /// tmux as the host's system does, turned on in a tap for one of one's
+    /// own running nothing else, and put aside for a host on this device.
+    #[test]
+    fn keeping_the_shell_is_suggested_where_the_host_does_not() {
+        let (dir, app) = store_with(concat!(
+            "[[host]]\nname = \"db\"\naddress = \"127.0.0.1\"\nport = 1\n",
+            "[[host]]\nname = \"web\"\naddress = \"127.0.0.1\"\nport = 1\nicon = \"ubuntu\"\nrun = \"cd ~/app\"\n",
+            "[[host]]\nname = \"kept\"\naddress = \"127.0.0.1\"\nport = 1\nrun = \"tmux new -A -s main\"\n",
+            "[[host]]\nname = \"win\"\naddress = \"127.0.0.1\"\nport = 1\nicon = \"windows\"\n",
+        ));
+        let open = |spec: &str| app.open(spec.into(), Arc::new(Quiet)).expect("open");
+
+        let db = open("db");
+        let hint = db.keep_shell().expect("suggested");
+        assert!(hint.can_turn_on && !hint.runs_a_command && !hint.lost);
+        assert!(!hint.system_known && hint.installs.len() > 1);
+        app.keep_shell_on(db.clone()).expect("turned on");
+        let host = app.hosts().expect("hosts").find("db").cloned().expect("db");
+        assert_eq!(host.run.as_deref(), Some(keep_shell::TMUX));
+        assert!(db.keep_shell().is_none(), "kept from the next connection");
+
+        let web = open("web");
+        let hint = web.keep_shell().expect("suggested");
+        assert!(hint.runs_a_command && !hint.can_turn_on);
+        assert!(hint.system_known);
+        assert_eq!(hint.installs[0].command, "sudo apt install tmux");
+        assert!(app.keep_shell_on(web.clone()).is_err(), "its command kept");
+        web.hide_keep_shell().expect("hidden");
+        assert!(web.keep_shell().is_none(), "put aside");
+        assert!(
+            open("web").keep_shell().is_none(),
+            "for the host, not the tab"
+        );
+
+        assert!(open("kept").keep_shell().is_none(), "kept by tmux already");
+        assert!(open("win").keep_shell().is_none(), "no tmux on Windows");
         let _ = std::fs::remove_dir_all(dir);
     }
 

@@ -5557,6 +5557,12 @@ t37ca034c = Lokasinya: jalur berkas dari / atau dari ~/, misalnya ~/.kube/config
 # Nothing is at {path}.
 ta5cf42ea = Tidak ada apa pun di { $path }.
 
+# This host is not one of yours to change.
+t0f1f752a = Host ini bukan milik Anda, jadi tidak bisa Anda ubah.
+
+# This host runs a command after connecting: add tmux to it in the host's settings.
+t0885207b = Host ini menjalankan perintah setelah terhubung: tambahkan tmux ke perintah itu di pengaturan host.
+
 # They do not wait for its key any more.
 tf982de37 = Mereka tidak lagi menunggu kuncinya.
 
@@ -5883,6 +5889,42 @@ tffdfd275 = Akses disimpan. Siapa pun yang baru diberi akses menunggu kuncinya: 
 
 # Access saved.
 t59c55f0a = Akses disimpan.
+
+# The connection was lost: the shell it opened again is a new one, and what ran in the old one has stopped.
+tdd6ae665 = Koneksi terputus: shell yang dibuka lagi adalah shell baru, dan yang berjalan di shell lama sudah berhenti.
+
+# Turn it on for this host
+tc65b7761 = Aktifkan untuk host ini
+
+# Type it into the shell
+t6e43a7cd = Ketik ke shell
+
+# Type the first one into the shell
+ta492c163 = Ketik yang pertama ke shell
+
+# Typed into the shell: press Enter to run it.
+td263f566 = Sudah diketik ke shell: tekan Enter untuk menjalankannya.
+
+# Install tmux
+tb7e0554e = Pasang tmux
+
+# On {host}, with its package manager:
+t835c083f = Di { $host }, dengan pengelola paketnya:
+
+# On the host, as its system installs it:
+t8201e0c7 = Di host, sesuai cara sistemnya memasangnya:
+
+# Or another program
+tffd505cb = Atau program lain
+
+# Put its command in the host's Run after connecting.
+t90547ea2 = Memasukkan perintahnya ke Jalankan setelah terhubung milik host.
+
+# Don't suggest it for this host
+t7fbbe969 = Jangan sarankan untuk host ini
+
+# From the next connection, {host} opens in tmux.
+t79539125 = Mulai koneksi berikutnya, { $host } terbuka di tmux.
 
 # the Keychain said {status}
 tc1738579 = Rantai Kunci menjawab { $status }

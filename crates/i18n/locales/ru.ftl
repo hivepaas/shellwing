@@ -5740,6 +5740,12 @@ t37ca034c = Куда он попадёт: путь к файлу, начинаю
 # Nothing is at {path}.
 ta5cf42ea = По пути { $path } ничего нет.
 
+# This host is not one of yours to change.
+t0f1f752a = Этот хост не ваш: изменить его нельзя.
+
+# This host runs a command after connecting: add tmux to it in the host's settings.
+t0885207b = Этот хост выполняет команду после подключения: добавьте в неё tmux в настройках хоста.
+
 # They do not wait for its key any more.
 tf982de37 = Пользователь больше не ждёт ключ.
 
@@ -6078,6 +6084,42 @@ tffdfd275 = Доступ сохранён. Те, кому доступ толь�
 
 # Access saved.
 t59c55f0a = Доступ сохранён.
+
+# The connection was lost: the shell it opened again is a new one, and what ran in the old one has stopped.
+tdd6ae665 = Соединение потеряно: заново открытая оболочка — новая, а то, что работало в старой, остановлено.
+
+# Turn it on for this host
+tc65b7761 = Включить для этого хоста
+
+# Type it into the shell
+t6e43a7cd = Ввести в оболочку
+
+# Type the first one into the shell
+ta492c163 = Ввести первую команду в оболочку
+
+# Typed into the shell: press Enter to run it.
+td263f566 = Введено в оболочку: нажмите Enter, чтобы выполнить.
+
+# Install tmux
+tb7e0554e = Установить tmux
+
+# On {host}, with its package manager:
+t835c083f = На { $host } — через его менеджер пакетов:
+
+# On the host, as its system installs it:
+t8201e0c7 = На хосте — так, как его устанавливает система:
+
+# Or another program
+tffd505cb = Или другая программа
+
+# Put its command in the host's Run after connecting.
+t90547ea2 = Добавляет его команду в «Выполнить после подключения» хоста.
+
+# Don't suggest it for this host
+t7fbbe969 = Не предлагать для этого хоста
+
+# From the next connection, {host} opens in tmux.
+t79539125 = Со следующего подключения { $host } открывается в tmux.
 
 # the Keychain said {status}
 tc1738579 = связка ключей вернула { $status }

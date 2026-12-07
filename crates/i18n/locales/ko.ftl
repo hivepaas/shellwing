@@ -5470,6 +5470,12 @@ t37ca034c = 놓을 위치: /로 시작하거나 ~/로 시작하는 파일 경로
 # Nothing is at {path}.
 ta5cf42ea = { $path }에 아무것도 없습니다.
 
+# This host is not one of yours to change.
+t0f1f752a = 내가 변경할 수 있는 호스트가 아닙니다.
+
+# This host runs a command after connecting: add tmux to it in the host's settings.
+t0885207b = 이 호스트는 연결 후 명령을 실행합니다. 호스트 설정에서 그 명령에 tmux를 추가하세요.
+
 # They do not wait for its key any more.
 tf982de37 = 이 사용자는 더 이상 키를 기다리지 않습니다.
 
@@ -5796,6 +5802,42 @@ tffdfd275 = 접근 권한을 저장했습니다. 새로 권한을 받은 사용�
 
 # Access saved.
 t59c55f0a = 접근 권한을 저장했습니다.
+
+# The connection was lost: the shell it opened again is a new one, and what ran in the old one has stopped.
+tdd6ae665 = 연결이 끊겼습니다. 다시 연 셸은 새 셸이며, 이전 셸에서 실행되던 것은 멈췄습니다.
+
+# Turn it on for this host
+tc65b7761 = 이 호스트에서 켜기
+
+# Type it into the shell
+t6e43a7cd = 셸에 입력
+
+# Type the first one into the shell
+ta492c163 = 첫 번째 명령을 셸에 입력
+
+# Typed into the shell: press Enter to run it.
+td263f566 = 셸에 입력했습니다. 실행하려면 Enter를 누르세요.
+
+# Install tmux
+tb7e0554e = tmux 설치
+
+# On {host}, with its package manager:
+t835c083f = { $host }에서 패키지 관리자로:
+
+# On the host, as its system installs it:
+t8201e0c7 = 호스트에서, 그 시스템의 설치 방식대로:
+
+# Or another program
+tffd505cb = 또는 다른 프로그램
+
+# Put its command in the host's Run after connecting.
+t90547ea2 = 그 명령을 호스트의 '연결 후 실행'에 넣습니다.
+
+# Don't suggest it for this host
+t7fbbe969 = 이 호스트에는 제안하지 않기
+
+# From the next connection, {host} opens in tmux.
+t79539125 = 다음 연결부터 { $host }이(가) tmux에서 열립니다.
 
 # the Keychain said {status}
 tc1738579 = 키체인 응답: { $status }

@@ -467,6 +467,9 @@ final class SessionModel: ObservableObject, SessionListener, Identifiable, @unch
     @MainActor @Published private(set) var retrying: Retrying?
     /// Config files placed on the host until the session ends.
     @MainActor @Published private(set) var placed: [PlacedRow] = []
+    /// Keeping the shell on the host (tmux), suggested where it does not:
+    /// read as the status moves.
+    @MainActor @Published private(set) var keepShell: KeepShell?
     /// Called on the main thread each time the session connects.
     @MainActor var connected: (() -> Void)?
     /// Called on the main thread once the host told what system it runs:
@@ -486,6 +489,7 @@ final class SessionModel: ObservableObject, SessionListener, Identifiable, @unch
 
     func attach(_ session: MobileSession) {
         self.session = session
+        Task { @MainActor in self.keepShell = session.keepShell() }
         changed()
     }
 
@@ -515,6 +519,7 @@ final class SessionModel: ObservableObject, SessionListener, Identifiable, @unch
         let s = session.status()
         if s != status {
             status = s
+            keepShell = session.keepShell()
             if s == .connected { connected?() }
         }
         let t = session.title()
@@ -526,7 +531,10 @@ final class SessionModel: ObservableObject, SessionListener, Identifiable, @unch
         let held = session.heldBack()
         if held != heldBack { heldBack = held }
         if let n = session.notice() { notice = n }
-        if session.takeSystemSeen() { systemSeen?() }
+        if session.takeSystemSeen() {
+            keepShell = session.keepShell()
+            systemSeen?()
+        }
         // A selection copied: its text, on the pasteboard.
         if let copied = session.copied() { UIPasteboard.general.string = copied }
         let loaded = session.loadedEnvs()
@@ -637,6 +645,28 @@ final class SessionModel: ObservableObject, SessionListener, Identifiable, @unch
     func dismissOffer() {
         session?.dismissOffer()
         offer = nil
+    }
+
+    /// The suggestion to keep the shell, read: no longer marked.
+    @MainActor
+    func keepShellRead() {
+        session?.keepShellRead()
+        keepShell = session?.keepShell()
+    }
+
+    /// No longer suggests keeping the shell on this host, on this phone.
+    @MainActor
+    func hideKeepShell() throws {
+        try session?.hideKeepShell()
+        keepShell = session?.keepShell()
+    }
+
+    /// The host runs tmux after connecting, from the next connection on.
+    @MainActor
+    func keepShellOn(_ core: Shellwing) throws {
+        guard let session else { return }
+        try core.keepShellOn(session: session)
+        keepShell = session.keepShell()
     }
 
     /// Not now: it stays connected without what was held back.

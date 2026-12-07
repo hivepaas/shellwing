@@ -5618,6 +5618,12 @@ t37ca034c = Où il va : le chemin d'un fichier commençant par / ou par ~/, par 
 # Nothing is at {path}.
 ta5cf42ea = Il n'y a rien à { $path }.
 
+# This host is not one of yours to change.
+t0f1f752a = Ce serveur ne fait pas partie des vôtres : vous ne pouvez pas le modifier.
+
+# This host runs a command after connecting: add tmux to it in the host's settings.
+t0885207b = Ce serveur exécute une commande après la connexion : ajoutez-y tmux dans les réglages du serveur.
+
 # They do not wait for its key any more.
 tf982de37 = Cette personne n'attend plus sa clé.
 
@@ -5948,6 +5954,42 @@ tffdfd275 = Accès enregistré. Toute personne nouvellement autorisée attend la
 
 # Access saved.
 t59c55f0a = Accès enregistré.
+
+# The connection was lost: the shell it opened again is a new one, and what ran in the old one has stopped.
+tdd6ae665 = La connexion a été perdue : le shell rouvert est un nouveau shell, et ce qui tournait dans l'ancien s'est arrêté.
+
+# Turn it on for this host
+tc65b7761 = L'activer pour ce serveur
+
+# Type it into the shell
+t6e43a7cd = La saisir dans le shell
+
+# Type the first one into the shell
+ta492c163 = Saisir la première dans le shell
+
+# Typed into the shell: press Enter to run it.
+td263f566 = Saisie dans le shell : appuyez sur Enter pour l'exécuter.
+
+# Install tmux
+tb7e0554e = Installer tmux
+
+# On {host}, with its package manager:
+t835c083f = Sur { $host }, avec son gestionnaire de paquets :
+
+# On the host, as its system installs it:
+t8201e0c7 = Sur le serveur, selon la façon dont son système l'installe :
+
+# Or another program
+tffd505cb = Ou un autre programme
+
+# Put its command in the host's Run after connecting.
+t90547ea2 = Met sa commande dans « Exécuter après la connexion » du serveur.
+
+# Don't suggest it for this host
+t7fbbe969 = Ne pas le suggérer pour ce serveur
+
+# From the next connection, {host} opens in tmux.
+t79539125 = Dès la prochaine connexion, { $host } s'ouvre dans tmux.
 
 # the Keychain said {status}
 tc1738579 = le trousseau a répondu { $status }

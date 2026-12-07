@@ -5557,6 +5557,12 @@ t37ca034c = 放置位置：以 / 或 ~/ 開頭的檔案路徑，例如 ~/.kube/c
 # Nothing is at {path}.
 ta5cf42ea = { $path } 處沒有任何內容。
 
+# This host is not one of yours to change.
+t0f1f752a = 這台主機不是你的，無法變更。
+
+# This host runs a command after connecting: add tmux to it in the host's settings.
+t0885207b = 這台主機連線後會執行一個指令：請在主機設定中把 tmux 加入該指令。
+
 # They do not wait for its key any more.
 tf982de37 = 對方已不再等待金鑰。
 
@@ -5883,6 +5889,42 @@ tffdfd275 = 已儲存存取權。新獲授權的人會等待金鑰：請透過�
 
 # Access saved.
 t59c55f0a = 已儲存存取權。
+
+# The connection was lost: the shell it opened again is a new one, and what ran in the old one has stopped.
+tdd6ae665 = 連線已中斷：重新開啟的 shell 是新的，舊 shell 中執行的內容已停止。
+
+# Turn it on for this host
+tc65b7761 = 為此主機開啟
+
+# Type it into the shell
+t6e43a7cd = 輸入到 shell
+
+# Type the first one into the shell
+ta492c163 = 將第一個輸入到 shell
+
+# Typed into the shell: press Enter to run it.
+td263f566 = 已輸入到 shell：按 Enter 執行。
+
+# Install tmux
+tb7e0554e = 安裝 tmux
+
+# On {host}, with its package manager:
+t835c083f = 在 { $host } 上，使用它的套件管理員：
+
+# On the host, as its system installs it:
+t8201e0c7 = 在主機上，依其系統的安裝方式：
+
+# Or another program
+tffd505cb = 或其他程式
+
+# Put its command in the host's Run after connecting.
+t90547ea2 = 將其指令放入主機的「連線後執行」。
+
+# Don't suggest it for this host
+t7fbbe969 = 不再為此主機建議
+
+# From the next connection, {host} opens in tmux.
+t79539125 = 從下次連線起，{ $host } 會在 tmux 中開啟。
 
 # the Keychain said {status}
 tc1738579 = 鑰匙圈回傳了 { $status }

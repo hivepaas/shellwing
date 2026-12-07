@@ -5470,6 +5470,12 @@ t37ca034c = 配置先：/ または ~/ から始まるファイルのパス（�
 # Nothing is at {path}.
 ta5cf42ea = { $path } には何もありません。
 
+# This host is not one of yours to change.
+t0f1f752a = このホストはあなたのものではないため、変更できません。
+
+# This host runs a command after connecting: add tmux to it in the host's settings.
+t0885207b = このホストは接続後にコマンドを実行します。ホストの設定で、そのコマンドに tmux を加えてください。
+
 # They do not wait for its key any more.
 tf982de37 = このユーザーはもう鍵を待っていません。
 
@@ -5796,6 +5802,42 @@ tffdfd275 = アクセス権を保存しました。新たに付与されたユ�
 
 # Access saved.
 t59c55f0a = アクセス権を保存しました。
+
+# The connection was lost: the shell it opened again is a new one, and what ran in the old one has stopped.
+tdd6ae665 = 接続が切れました。開き直したシェルは新しいもので、前のシェルで動いていたものは止まっています。
+
+# Turn it on for this host
+tc65b7761 = このホストでオンにする
+
+# Type it into the shell
+t6e43a7cd = シェルに入力
+
+# Type the first one into the shell
+ta492c163 = 最初のものをシェルに入力
+
+# Typed into the shell: press Enter to run it.
+td263f566 = シェルに入力しました。Enter を押すと実行されます。
+
+# Install tmux
+tb7e0554e = tmux をインストール
+
+# On {host}, with its package manager:
+t835c083f = { $host } で、パッケージマネージャーを使って：
+
+# On the host, as its system installs it:
+t8201e0c7 = ホストで、そのシステムでのインストール方法に従って：
+
+# Or another program
+tffd505cb = または別のプログラム
+
+# Put its command in the host's Run after connecting.
+t90547ea2 = そのコマンドをホストの「接続後に実行」に入れます。
+
+# Don't suggest it for this host
+t7fbbe969 = このホストでは提案しない
+
+# From the next connection, {host} opens in tmux.
+t79539125 = 次の接続から、{ $host } は tmux で開きます。
 
 # the Keychain said {status}
 tc1738579 = キーチェーンの応答：{ $status }

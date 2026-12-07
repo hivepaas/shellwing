@@ -5470,6 +5470,12 @@ t37ca034c = Vị trí đặt: đường dẫn tệp bắt đầu bằng / hoặc
 # Nothing is at {path}.
 ta5cf42ea = Không có gì ở { $path }.
 
+# This host is not one of yours to change.
+t0f1f752a = Máy chủ này không thuộc về bạn nên bạn không thể thay đổi.
+
+# This host runs a command after connecting: add tmux to it in the host's settings.
+t0885207b = Máy chủ này chạy một lệnh sau khi kết nối: hãy thêm tmux vào lệnh đó trong cài đặt của máy chủ.
+
 # They do not wait for its key any more.
 tf982de37 = Họ không còn chờ khoá nữa.
 
@@ -5796,6 +5802,42 @@ tffdfd275 = Đã lưu quyền truy cập. Người mới được cấp quyền 
 
 # Access saved.
 t59c55f0a = Đã lưu quyền truy cập.
+
+# The connection was lost: the shell it opened again is a new one, and what ran in the old one has stopped.
+tdd6ae665 = Mất kết nối: shell được mở lại là shell mới, và những gì đang chạy trong shell cũ đã dừng.
+
+# Turn it on for this host
+tc65b7761 = Bật cho máy chủ này
+
+# Type it into the shell
+t6e43a7cd = Gõ vào shell
+
+# Type the first one into the shell
+ta492c163 = Gõ lệnh đầu tiên vào shell
+
+# Typed into the shell: press Enter to run it.
+td263f566 = Đã gõ vào shell: nhấn Enter để chạy.
+
+# Install tmux
+tb7e0554e = Cài tmux
+
+# On {host}, with its package manager:
+t835c083f = Trên { $host }, bằng trình quản lý gói của nó:
+
+# On the host, as its system installs it:
+t8201e0c7 = Trên máy chủ, theo cách hệ thống của nó cài đặt:
+
+# Or another program
+tffd505cb = Hoặc một chương trình khác
+
+# Put its command in the host's Run after connecting.
+t90547ea2 = Đặt lệnh của nó vào "Chạy sau khi kết nối" của máy chủ.
+
+# Don't suggest it for this host
+t7fbbe969 = Không gợi ý cho máy chủ này
+
+# From the next connection, {host} opens in tmux.
+t79539125 = Từ lần kết nối tiếp theo, { $host } sẽ mở trong tmux.
 
 # the Keychain said {status}
 tc1738579 = Keychain báo { $status }

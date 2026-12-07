@@ -43,6 +43,7 @@ const UPDATES: &str = "updates.json";
 const SYSTEMS: &str = "systems.json";
 const SIDEBAR: &str = "sidebar.json";
 const AI: &str = "ai.json";
+const KEEP_SHELL_HIDDEN: &str = "keep-shell-hidden.json";
 const MAX_RECENT: usize = 10;
 
 /// A file that could not be read or parsed.
@@ -705,6 +706,21 @@ impl Store {
             return Ok(());
         }
         self.save_state(ORGS, orgs)
+    }
+
+    /// What opens the hosts whose sessions no longer suggest keeping the
+    /// shell on the host (tmux), on this device (`state/keep-shell-hidden.json`).
+    pub fn keep_shell_hidden(&self) -> std::collections::BTreeSet<String> {
+        self.load_state(KEEP_SHELL_HIDDEN).unwrap_or_default()
+    }
+
+    /// No longer suggests keeping the shell on what `spec` opens.
+    pub fn hide_keep_shell(&self, spec: &str) -> io::Result<()> {
+        let mut hidden = self.keep_shell_hidden();
+        if !hidden.insert(spec.to_string()) {
+            return Ok(());
+        }
+        self.save_state(KEEP_SHELL_HIDDEN, &hidden)
     }
 
     fn load_state<T: DeserializeOwned>(&self, file: &str) -> Option<T> {

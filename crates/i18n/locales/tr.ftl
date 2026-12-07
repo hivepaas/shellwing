@@ -5618,6 +5618,12 @@ t37ca034c = Konumu: / veya ~/ ile başlayan bir dosya yolu, örneğin ~/.kube/co
 # Nothing is at {path}.
 ta5cf42ea = { $path } konumunda bir şey yok.
 
+# This host is not one of yours to change.
+t0f1f752a = Bu ana makine sizin değil; değiştiremezsiniz.
+
+# This host runs a command after connecting: add tmux to it in the host's settings.
+t0885207b = Bu ana makine bağlandıktan sonra bir komut çalıştırıyor: ana makinenin ayarlarında bu komuta tmux ekleyin.
+
 # They do not wait for its key any more.
 tf982de37 = Artık anahtarı beklemiyor.
 
@@ -5948,6 +5954,42 @@ tffdfd275 = Erişim kaydedildi. Yeni erişim verilen herkes anahtarı bekler: an
 
 # Access saved.
 t59c55f0a = Erişim kaydedildi.
+
+# The connection was lost: the shell it opened again is a new one, and what ran in the old one has stopped.
+tdd6ae665 = Bağlantı koptu: yeniden açılan kabuk yeni bir kabuk ve eskisinde çalışanlar durdu.
+
+# Turn it on for this host
+tc65b7761 = Bu ana makine için aç
+
+# Type it into the shell
+t6e43a7cd = Kabuğa yaz
+
+# Type the first one into the shell
+ta492c163 = İlkini kabuğa yaz
+
+# Typed into the shell: press Enter to run it.
+td263f566 = Kabuğa yazıldı: çalıştırmak için Enter'a basın.
+
+# Install tmux
+tb7e0554e = tmux'u kur
+
+# On {host}, with its package manager:
+t835c083f = { $host } üzerinde, paket yöneticisiyle:
+
+# On the host, as its system installs it:
+t8201e0c7 = Ana makinede, sisteminin kurduğu şekilde:
+
+# Or another program
+tffd505cb = Ya da başka bir program
+
+# Put its command in the host's Run after connecting.
+t90547ea2 = Komutunu ana makinenin "Bağlandıktan sonra çalıştır" ayarına koyar.
+
+# Don't suggest it for this host
+t7fbbe969 = Bu ana makine için önerme
+
+# From the next connection, {host} opens in tmux.
+t79539125 = Sonraki bağlantıdan itibaren { $host } tmux içinde açılır.
 
 # the Keychain said {status}
 tc1738579 = Anahtar Zinciri yanıtı: { $status }

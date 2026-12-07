@@ -547,6 +547,17 @@ impl Session {
         self.restart();
     }
 
+    /// What is typed into the shell once it is ready (the host's `run`).
+    pub fn run(&self) -> Option<&str> {
+        self.run.as_deref()
+    }
+
+    /// Types `run` into the shell from the next connection on; the one
+    /// there now is left as it is.
+    pub fn set_run(&mut self, run: Option<String>) {
+        self.run = run.filter(|r| !r.trim().is_empty());
+    }
+
     /// Connects again to the same target, below what the terminal shows.
     pub fn reconnect(&mut self) {
         if (self.target.is_none() && self.local.is_none())
