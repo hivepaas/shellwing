@@ -422,9 +422,19 @@ impl Store {
                     sync.insert("webdav", inline(&[("url", &w.url), ("user", &w.user)]));
                 }
                 Some(SyncPlaceText::Git(g)) => {
+                    // The system's git is the default: left out.
+                    let engine = match g.engine {
+                        crate::GitEngine::System => "",
+                        crate::GitEngine::Builtin => "builtin",
+                    };
                     sync.insert(
                         "git",
-                        inline(&[("url", &g.url), ("branch", &g.branch), ("user", &g.user)]),
+                        inline(&[
+                            ("url", &g.url),
+                            ("branch", &g.branch),
+                            ("user", &g.user),
+                            ("engine", engine),
+                        ]),
                     );
                 }
                 Some(SyncPlaceText::GoogleDrive(g)) => {
@@ -1068,6 +1078,22 @@ mod tests {
         let sync = s.settings().expect("load").sync;
         assert!(sync.s3.is_none());
         assert_eq!(sync.place(), Some(crate::SyncPlace::Git(git)));
+        let text = std::fs::read_to_string(s.dir().join("config.toml")).expect("read");
+        assert!(
+            !text.contains("engine"),
+            "the system's git is the default\n{text}"
+        );
+        let builtin = crate::GitSync {
+            url: "https://git.example.com/me/vault.git".into(),
+            engine: crate::GitEngine::Builtin,
+            ..Default::default()
+        };
+        s.set_sync_place(Some(&SyncPlaceText::Git(builtin.clone())))
+            .expect("built-in git");
+        let text = std::fs::read_to_string(s.dir().join("config.toml")).expect("read");
+        assert!(text.contains(r#"engine = "builtin""#), "{text}");
+        let sync = s.settings().expect("load").sync;
+        assert_eq!(sync.place(), Some(crate::SyncPlace::Git(builtin)));
         let drive = crate::GoogleDriveSync {
             account: "me@example.com".into(),
             account_id: "01234567890123456789".into(),

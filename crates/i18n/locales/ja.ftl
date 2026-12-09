@@ -2833,6 +2833,9 @@ t367f2cde = https://github.com/you/vault.git、または git@github.com:you/vaul
 # its default
 t7a9ad2ec = 既定値
 
+# one that may push there
+t4399d721 = push できるトークン
+
 # none: git signs in as it does for you
 ta76cffea = なし：git は通常どおりサインインします
 
@@ -2862,6 +2865,12 @@ t64b883b1 = エンドポイントは https:// で始める必要があります�
 
 # Fill in the repository's address.
 t5a34e5a8 = リポジトリのアドレスを入力してください。
+
+# The git built into shellwing reaches a repository over HTTPS: its https:// address.
+tc591a707 = shellwing 内蔵の git は HTTPS でリポジトリに接続します。https:// アドレスを入力してください。
+
+# Fill in a token: the git built into shellwing signs in with one.
+tbeeaf8d8 = トークンを入力してください。shellwing 内蔵の git はトークンでサインインします。
 
 # {shell} (yours)
 tb016dc00 = { $shell }（現在のシェル）
@@ -3283,17 +3292,38 @@ t2589344a = iCloud 内の shellwing 専用の保存領域です。同じ Apple �
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = あなたまたは会社が運用する shellwing サーバーです。ブラウザでサインインします。データは暗号化して保管され、サーバーが鍵を持つことはありません。
 
-# A private repository on GitHub, GitLab, Gitea or your own server, through this system's git: it signs in as it does for you (its credential manager, your SSH keys and agent). Each change is a commit.
-t33e11efe = GitHub、GitLab、Gitea、または自前のサーバー上のプライベートリポジトリを、このシステムの git 経由で使います。git は通常どおりの方法（認証情報マネージャー、SSH 鍵とエージェント）でサインインします。変更はそれぞれ 1 つのコミットになります。
+# This computer's git ({version})
+t3d37179d = このコンピュータの git（{ $version }）
+
+# This computer's git
+t9fe8b3ac = このコンピュータの git
+
+# Built into shellwing
+tf9b92fd6 = shellwing 内蔵
+
+# A private repository on GitHub, GitLab, Gitea or your own server. Each change is a commit.
+t71022442 = GitHub、GitLab、Gitea、または自前のサーバー上のプライベートリポジトリ。変更はそれぞれ 1 つのコミットになります。
 
 # Git keeps every version: images in notes stay in the repository's history, encrypted, even after they are removed, so it only grows.
 t7d448954 = Git はすべての版を残します。ノートの画像は削除した後も暗号化されたままリポジトリの履歴に残るため、リポジトリは大きくなる一方です。
+
+# Git
+tb6b5540b = Git
+
+# shellwing's own git: over HTTPS, signed in with a token. The system's git is not used, even where there is one, nor its sign-ins and SSH keys.
+t1f77937d = shellwing 独自の git：HTTPS 経由で、トークンでサインインします。システムの git は、インストールされていても使わず、そのサインイン情報や SSH 鍵も使いません。
+
+# It signs in as it does for you: its credential manager, your SSH keys and agent.
+tc7858704 = git は通常どおりの方法（認証情報マネージャー、SSH 鍵とエージェント）でサインインします。
 
 # Repository
 te763c8b5 = リポジトリ
 
 # Branch
 ta3e27665 = ブランチ
+
+# Token
+t3a355bd2 = トークン
 
 # Token (if git cannot sign in by itself)
 t7919b94b = トークン（git が自動でサインインできない場合）
@@ -5371,9 +5401,6 @@ t34eddf06 = ストレージ
 # Home network
 t674f73a8 = ホームネットワーク
 
-# Git
-tb6b5540b = Git
-
 # Compute
 t5bc0161a = コンピュート
 
@@ -6183,9 +6210,6 @@ t6689bdf6 = リージョン（空欄：自動）
 
 # Folder in the bucket (optional)
 t7c04f452 = バケット内のフォルダ（任意）
-
-# Token
-t3a355bd2 = トークン
 
 # Choose another folder…
 tcba15eff = 別のフォルダを選択…

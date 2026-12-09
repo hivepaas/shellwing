@@ -77,6 +77,10 @@ pub enum Place {
         /// How this device signs its commits: an id, not its name, since
         /// others may read the repository.
         device: String,
+        /// Through the git built into shellwing (libgit2, HTTPS with a
+        /// token), not the system's, even where there is one. A phone has
+        /// only that one.
+        builtin: bool,
     },
     /// The app's hidden folder in a Google account's Drive. `refresh_token`
     /// is this device's, from signing in ([`gdrive::SignIn`]); `account_id`
@@ -263,29 +267,40 @@ impl Place {
                 user,
                 token,
                 device,
+                builtin,
             } => {
-                let dir = clone_dir(url, branch)?;
+                // Each git its own clone: what one writes in it (its index,
+                // its config) the other need not read.
+                let dir = clone_dir(url, branch, *builtin && !PHONE)?;
                 let token = (!token.is_empty()).then_some((user.as_str(), token.as_str()));
                 // A phone has no git to run: libgit2, over HTTPS.
-                #[cfg(feature = "libgit")]
-                return Ok(Arc::new(LibGitRepo::open(
-                    &dir, url, branch, token, device,
-                )?));
-                #[cfg(not(feature = "libgit"))]
-                {
-                    let git = Git::find()
-                        .map_err(|e| io::Error::new(io::ErrorKind::NotFound, e.to_string()))?;
-                    Ok(Arc::new(GitRepo::open(
-                        git, &dir, url, branch, token, device,
-                    )?))
+                if *builtin || PHONE {
+                    #[cfg(feature = "libgit")]
+                    return Ok(Arc::new(LibGitRepo::open(
+                        &dir, url, branch, token, device,
+                    )?));
+                    #[cfg(not(feature = "libgit"))]
+                    return Err(io::Error::new(
+                        io::ErrorKind::Unsupported,
+                        "this build of shellwing has no git of its own: choose the system's",
+                    ));
                 }
+                let git = Git::find()
+                    .map_err(|e| io::Error::new(io::ErrorKind::NotFound, e.to_string()))?;
+                Ok(Arc::new(GitRepo::open(
+                    git, &dir, url, branch, token, device,
+                )?))
             }
         }
     }
 }
 
-/// Where the clone of a repository goes: a cache, made again if lost.
-fn clone_dir(url: &str, branch: &str) -> io::Result<PathBuf> {
+/// A phone: it has no git to run, only the built-in one.
+const PHONE: bool = cfg!(any(target_os = "ios", target_os = "android"));
+
+/// Where the clone of a repository goes: a cache, made again if lost. The
+/// built-in git's on a computer is another than the system's.
+fn clone_dir(url: &str, branch: &str, builtin: bool) -> io::Result<PathBuf> {
     let cache = dirs::cache_dir()
         .ok_or_else(|| io::Error::other("this system has no cache folder for the clone"))?;
     // FNV-1a: a stable name for the repository and branch.
@@ -293,10 +308,12 @@ fn clone_dir(url: &str, branch: &str) -> io::Result<PathBuf> {
     for b in format!("{}\n{}", url.trim(), branch.trim()).bytes() {
         hash = (hash ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3);
     }
-    Ok(cache
-        .join("shellwing")
-        .join("git")
-        .join(format!("{hash:016x}")))
+    let name = if builtin {
+        format!("{hash:016x}-builtin")
+    } else {
+        format!("{hash:016x}")
+    };
+    Ok(cache.join("shellwing").join("git").join(name))
 }
 
 /// `https://host:port` and the path after it (`/` if none).

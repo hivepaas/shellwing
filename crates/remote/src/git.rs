@@ -211,7 +211,7 @@ fn anonymous_home() -> PathBuf {
 /// `git@host:path`) as `https://host/path`, as GitHub, GitLab, Gitea and the
 /// like serve it. None for what has no such address: a local path, file://,
 /// a path from the SSH user's home.
-fn anonymous_url(url: &str) -> Option<String> {
+pub(crate) fn anonymous_url(url: &str) -> Option<String> {
     let url = url.trim();
     // `user[:password]@` before the host.
     let without_user = |rest: &str| -> String {

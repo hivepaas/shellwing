@@ -2886,6 +2886,9 @@ t367f2cde = https://github.com/you/vault.git, oppure git@github.com:you/vault.gi
 # its default
 t7a9ad2ec = quello predefinito
 
+# one that may push there
+t4399d721 = uno che può fare push lì
+
 # none: git signs in as it does for you
 ta76cffea = nessuno: git accede come fa di solito per te
 
@@ -2915,6 +2918,12 @@ t64b883b1 = L'endpoint inizia con https://.
 
 # Fill in the repository's address.
 t5a34e5a8 = Inserisci l'indirizzo del repository.
+
+# The git built into shellwing reaches a repository over HTTPS: its https:// address.
+tc591a707 = Il git integrato in shellwing raggiunge un repository tramite HTTPS: con il suo indirizzo https://.
+
+# Fill in a token: the git built into shellwing signs in with one.
+tbeeaf8d8 = Inserisci un token: il git integrato in shellwing accede con quello.
 
 # {shell} (yours)
 tb016dc00 = { $shell } (la tua)
@@ -3336,17 +3345,38 @@ t2589344a = Uno spazio tutto di shellwing nel tuo iCloud: i tuoi Mac, iPhone e i
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Un server shellwing gestito da te o dalla tua azienda: accedi nel browser. Conserva i tuoi dati cifrati e non ha mai le tue chiavi.
 
-# A private repository on GitHub, GitLab, Gitea or your own server, through this system's git: it signs in as it does for you (its credential manager, your SSH keys and agent). Each change is a commit.
-t33e11efe = Un repository privato su GitHub, GitLab, Gitea o un tuo server, tramite il git di questo sistema: accede come fa di solito per te (il suo gestore di credenziali, le tue chiavi SSH e l'agent). Ogni modifica è un commit.
+# This computer's git ({version})
+t3d37179d = Il git di questo computer ({ $version })
+
+# This computer's git
+t9fe8b3ac = Il git di questo computer
+
+# Built into shellwing
+tf9b92fd6 = Integrato in shellwing
+
+# A private repository on GitHub, GitLab, Gitea or your own server. Each change is a commit.
+t71022442 = Un repository privato su GitHub, GitLab, Gitea o un tuo server. Ogni modifica è un commit.
 
 # Git keeps every version: images in notes stay in the repository's history, encrypted, even after they are removed, so it only grows.
 t7d448954 = Git conserva ogni versione: le immagini nelle note restano nella cronologia del repository, cifrate, anche dopo essere state rimosse, quindi il repository può solo crescere.
+
+# Git
+tb6b5540b = Git
+
+# shellwing's own git: over HTTPS, signed in with a token. The system's git is not used, even where there is one, nor its sign-ins and SSH keys.
+t1f77937d = Il git di shellwing stesso: tramite HTTPS, con accesso tramite un token. Il git del sistema non viene usato, nemmeno se presente, né i suoi accessi o le sue chiavi SSH.
+
+# It signs in as it does for you: its credential manager, your SSH keys and agent.
+tc7858704 = Accede come fa di solito per te: il suo gestore di credenziali, le tue chiavi SSH e l'agent.
 
 # Repository
 te763c8b5 = Repository
 
 # Branch
 ta3e27665 = Branch
+
+# Token
+t3a355bd2 = Token
 
 # Token (if git cannot sign in by itself)
 t7919b94b = Token (se git non riesce ad accedere da solo)
@@ -5518,9 +5548,6 @@ t34eddf06 = Archiviazione
 # Home network
 t674f73a8 = Rete domestica
 
-# Git
-tb6b5540b = Git
-
 # Compute
 t5bc0161a = Calcolo
 
@@ -6338,9 +6365,6 @@ t6689bdf6 = Regione (vuoto: automatica)
 
 # Folder in the bucket (optional)
 t7c04f452 = Cartella nel bucket (facoltativa)
-
-# Token
-t3a355bd2 = Token
 
 # Choose another folder…
 tcba15eff = Scegli un'altra cartella…

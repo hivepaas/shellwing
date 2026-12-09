@@ -2860,6 +2860,9 @@ t367f2cde = https://github.com/you/vault.git, atau git@github.com:you/vault.git
 # its default
 t7a9ad2ec = bawaannya
 
+# one that may push there
+t4399d721 = token yang boleh melakukan push ke sana
+
 # none: git signs in as it does for you
 ta76cffea = tidak ada: git masuk seperti biasanya untuk Anda
 
@@ -2889,6 +2892,12 @@ t64b883b1 = Endpoint diawali dengan https://.
 
 # Fill in the repository's address.
 t5a34e5a8 = Isi alamat repositori.
+
+# The git built into shellwing reaches a repository over HTTPS: its https:// address.
+tc591a707 = Git bawaan shellwing menjangkau repositori melalui HTTPS: lewat alamat https://-nya.
+
+# Fill in a token: the git built into shellwing signs in with one.
+tbeeaf8d8 = Isi token: git bawaan shellwing masuk dengan token itu.
 
 # {shell} (yours)
 tb016dc00 = { $shell } (milik Anda)
@@ -3310,17 +3319,38 @@ t2589344a = Penyimpanan milik shellwing sendiri di iCloud Anda: Mac, iPhone, dan
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Server shellwing yang dijalankan oleh Anda atau perusahaan Anda: Anda masuk di browser. Server menyimpan data Anda terenkripsi dan tidak pernah memiliki kunci Anda.
 
-# A private repository on GitHub, GitLab, Gitea or your own server, through this system's git: it signs in as it does for you (its credential manager, your SSH keys and agent). Each change is a commit.
-t33e11efe = Repositori privat di GitHub, GitLab, Gitea, atau server Anda sendiri, melalui git di sistem ini: git masuk seperti biasanya untuk Anda (credential manager-nya, kunci dan agen SSH Anda). Setiap perubahan menjadi satu commit.
+# This computer's git ({version})
+t3d37179d = Git komputer ini ({ $version })
+
+# This computer's git
+t9fe8b3ac = Git komputer ini
+
+# Built into shellwing
+tf9b92fd6 = Bawaan shellwing
+
+# A private repository on GitHub, GitLab, Gitea or your own server. Each change is a commit.
+t71022442 = Repositori privat di GitHub, GitLab, Gitea, atau server Anda sendiri. Setiap perubahan menjadi satu commit.
 
 # Git keeps every version: images in notes stay in the repository's history, encrypted, even after they are removed, so it only grows.
 t7d448954 = Git menyimpan setiap versi: gambar di catatan tetap ada di riwayat repositori, terenkripsi, bahkan setelah dihapus, jadi ukurannya terus bertambah.
+
+# Git
+tb6b5540b = Git
+
+# shellwing's own git: over HTTPS, signed in with a token. The system's git is not used, even where there is one, nor its sign-ins and SSH keys.
+t1f77937d = Git milik shellwing sendiri: melalui HTTPS, masuk dengan token. Git sistem tidak dipakai, meskipun ada, begitu pula info masuk dan kunci SSH-nya.
+
+# It signs in as it does for you: its credential manager, your SSH keys and agent.
+tc7858704 = Git masuk seperti biasanya untuk Anda: credential manager-nya, kunci dan agen SSH Anda.
 
 # Repository
 te763c8b5 = Repositori
 
 # Branch
 ta3e27665 = Branch
+
+# Token
+t3a355bd2 = Token
 
 # Token (if git cannot sign in by itself)
 t7919b94b = Token (jika git tidak dapat masuk sendiri)
@@ -5458,9 +5488,6 @@ t34eddf06 = Penyimpanan
 # Home network
 t674f73a8 = Jaringan rumah
 
-# Git
-tb6b5540b = Git
-
 # Compute
 t5bc0161a = Komputasi
 
@@ -6270,9 +6297,6 @@ t6689bdf6 = Region (kosong: otomatis)
 
 # Folder in the bucket (optional)
 t7c04f452 = Folder di bucket (opsional)
-
-# Token
-t3a355bd2 = Token
 
 # Choose another folder…
 tcba15eff = Pilih folder lain…

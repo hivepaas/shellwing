@@ -29,7 +29,10 @@ shellwing-config.workspace = true
 shellwing-import.workspace = true
 shellwing-vault.workspace = true
 shellwing-core.workspace = true
-shellwing-remote.workspace = true
+# The git built into shellwing (libgit2), for syncing without the system's:
+# OpenSSL built in for HTTPS on Linux, so no libssl to find where it runs
+# (Windows and macOS use their own TLS, and never call it).
+shellwing-remote = { workspace = true, features = ["libgit-vendored"] }
 shellwing-i18n.workspace = true
 shellwing-presence.workspace = true
 shellwing-update.workspace = true

@@ -2833,6 +2833,9 @@ t367f2cde = https://github.com/you/vault.git，或 git@github.com:you/vault.git
 # its default
 t7a9ad2ec = 默认分支
 
+# one that may push there
+t4399d721 = 可以推送到那里的令牌
+
 # none: git signs in as it does for you
 ta76cffea = 留空：git 按你平时的方式登录
 
@@ -2862,6 +2865,12 @@ t64b883b1 = 端点须以 https:// 开头。
 
 # Fill in the repository's address.
 t5a34e5a8 = 请填写仓库地址。
+
+# The git built into shellwing reaches a repository over HTTPS: its https:// address.
+tc591a707 = shellwing 内置的 git 通过 HTTPS 访问仓库：请使用其 https:// 地址。
+
+# Fill in a token: the git built into shellwing signs in with one.
+tbeeaf8d8 = 请填写令牌：shellwing 内置的 git 用令牌登录。
 
 # {shell} (yours)
 tb016dc00 = { $shell }（你的）
@@ -3283,17 +3292,38 @@ t2589344a = 你的 iCloud 中专属 shellwing 的存储空间：用同一个 App
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = 由你或公司运营的 shellwing 服务器:在浏览器中登录。它以加密形式保存你的数据,且绝不持有你的密钥。
 
-# A private repository on GitHub, GitLab, Gitea or your own server, through this system's git: it signs in as it does for you (its credential manager, your SSH keys and agent). Each change is a commit.
-t33e11efe = GitHub、GitLab、Gitea 或你自己服务器上的私有仓库，通过本系统的 git 访问：它按你平时的方式登录（凭据管理器、你的 SSH 密钥和代理）。每次更改都是一次提交。
+# This computer's git ({version})
+t3d37179d = 这台电脑的 git（{ $version }）
+
+# This computer's git
+t9fe8b3ac = 这台电脑的 git
+
+# Built into shellwing
+tf9b92fd6 = shellwing 内置
+
+# A private repository on GitHub, GitLab, Gitea or your own server. Each change is a commit.
+t71022442 = GitHub、GitLab、Gitea 或你自己服务器上的私有仓库。每次更改都是一次提交。
 
 # Git keeps every version: images in notes stay in the repository's history, encrypted, even after they are removed, so it only grows.
 t7d448954 = Git 会保留每个版本：笔记中的图片即使被移除，也会以加密形式留在仓库历史中，因此仓库只会越来越大。
+
+# Git
+tb6b5540b = Git
+
+# shellwing's own git: over HTTPS, signed in with a token. The system's git is not used, even where there is one, nor its sign-ins and SSH keys.
+t1f77937d = shellwing 自带的 git：通过 HTTPS，用令牌登录。即使系统装有 git 也不会使用，也不使用它的登录信息和 SSH 密钥。
+
+# It signs in as it does for you: its credential manager, your SSH keys and agent.
+tc7858704 = 它按你平时的方式登录：凭据管理器、你的 SSH 密钥和代理。
 
 # Repository
 te763c8b5 = 仓库
 
 # Branch
 ta3e27665 = 分支
+
+# Token
+t3a355bd2 = 令牌
 
 # Token (if git cannot sign in by itself)
 t7919b94b = 令牌（如果 git 无法自行登录）
@@ -5371,9 +5401,6 @@ t34eddf06 = 存储
 # Home network
 t674f73a8 = 家庭网络
 
-# Git
-tb6b5540b = Git
-
 # Compute
 t5bc0161a = 计算
 
@@ -6183,9 +6210,6 @@ t6689bdf6 = 区域（留空：自动）
 
 # Folder in the bucket (optional)
 t7c04f452 = 存储桶中的文件夹（可选）
-
-# Token
-t3a355bd2 = 令牌
 
 # Choose another folder…
 tcba15eff = 选择其他文件夹…

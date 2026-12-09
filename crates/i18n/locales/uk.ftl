@@ -2938,6 +2938,9 @@ t367f2cde = https://github.com/you/vault.git або git@github.com:you/vault.git
 # its default
 t7a9ad2ec = за замовчуванням
 
+# one that may push there
+t4399d721 = такий, що має право на push туди
+
 # none: git signs in as it does for you
 ta76cffea = немає: git входить так само, як зазвичай у вас
 
@@ -2967,6 +2970,12 @@ t64b883b1 = Endpoint має починатися з https://.
 
 # Fill in the repository's address.
 t5a34e5a8 = Заповніть адресу репозиторію.
+
+# The git built into shellwing reaches a repository over HTTPS: its https:// address.
+tc591a707 = Вбудований у shellwing git звертається до репозиторію через HTTPS: за його адресою https://.
+
+# Fill in a token: the git built into shellwing signs in with one.
+tbeeaf8d8 = Заповніть токен: вбудований у shellwing git входить з ним.
 
 # {shell} (yours)
 tb016dc00 = { $shell } (ваша)
@@ -3388,17 +3397,38 @@ t2589344a = Власне сховище shellwing у вашому iCloud: ваш
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Сервер shellwing, який працює у вас або у вашій компанії: вхід виконується в браузері. Дані зберігаються зашифрованими, а ваших ключів у сервера немає.
 
-# A private repository on GitHub, GitLab, Gitea or your own server, through this system's git: it signs in as it does for you (its credential manager, your SSH keys and agent). Each change is a commit.
-t33e11efe = Приватний репозиторій на GitHub, GitLab, Gitea чи вашому сервері через git цієї системи: він входить так само, як зазвичай у вас (менеджер облікових даних, ваші ключі SSH і агент). Кожна зміна — це коміт.
+# This computer's git ({version})
+t3d37179d = Git цього комп'ютера ({ $version })
+
+# This computer's git
+t9fe8b3ac = Git цього комп'ютера
+
+# Built into shellwing
+tf9b92fd6 = Вбудований у shellwing
+
+# A private repository on GitHub, GitLab, Gitea or your own server. Each change is a commit.
+t71022442 = Приватний репозиторій на GitHub, GitLab, Gitea чи вашому сервері. Кожна зміна — це коміт.
 
 # Git keeps every version: images in notes stay in the repository's history, encrypted, even after they are removed, so it only grows.
 t7d448954 = Git зберігає всі версії: зображення з нотаток залишаються в історії репозиторію в зашифрованому вигляді навіть після видалення, тому він лише росте.
+
+# Git
+tb6b5540b = Git
+
+# shellwing's own git: over HTTPS, signed in with a token. The system's git is not used, even where there is one, nor its sign-ins and SSH keys.
+t1f77937d = Власний git shellwing: через HTTPS, вхід за токеном. Системний git не використовується, навіть якщо він є, як і його дані для входу та ключі SSH.
+
+# It signs in as it does for you: its credential manager, your SSH keys and agent.
+tc7858704 = Він входить так само, як зазвичай у вас: менеджер облікових даних, ваші ключі SSH і агент.
 
 # Repository
 te763c8b5 = Репозиторій
 
 # Branch
 ta3e27665 = Гілка
+
+# Token
+t3a355bd2 = Токен
 
 # Token (if git cannot sign in by itself)
 t7919b94b = Токен (якщо git не може увійти сам)
@@ -5638,9 +5668,6 @@ t34eddf06 = Сховище
 # Home network
 t674f73a8 = Домашня мережа
 
-# Git
-tb6b5540b = Git
-
 # Compute
 t5bc0161a = Обчислення
 
@@ -6474,9 +6501,6 @@ t6689bdf6 = Регіон (порожньо: автоматично)
 
 # Folder in the bucket (optional)
 t7c04f452 = Папка в бакеті (необов'язково)
-
-# Token
-t3a355bd2 = Токен
 
 # Choose another folder…
 tcba15eff = Вибрати іншу папку…
