@@ -63,6 +63,37 @@ pub struct AiState {
     /// [`SUDO_MINUTES`] (docs/design/ai-sudo.md).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sudo_minutes: Option<u32>,
+    /// Clients over MCP's Streamable HTTP, on this computer's loopback
+    /// (docs/design/ai-http.md). None: never turned on.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub http: Option<AiHttp>,
+}
+
+/// The HTTP endpoint for AI clients: whether it listens, and on which port
+/// of 127.0.0.1.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AiHttp {
+    #[serde(default)]
+    pub on: bool,
+    #[serde(default = "default_http_port")]
+    pub port: u16,
+}
+
+/// The port the HTTP endpoint takes unless the person set another: the
+/// same on every computer, so a config pasted into a client keeps working.
+pub const AI_HTTP_PORT: u16 = 27193;
+
+fn default_http_port() -> u16 {
+    AI_HTTP_PORT
+}
+
+impl Default for AiHttp {
+    fn default() -> AiHttp {
+        AiHttp {
+            on: false,
+            port: AI_HTTP_PORT,
+        }
+    }
 }
 
 /// How much AI activity is kept when the person has said nothing, in MB.
@@ -353,6 +384,37 @@ pub enum PaneState {
 #[cfg(test)]
 mod ai_tests {
     use super::*;
+
+    #[test]
+    fn the_http_endpoint_is_off_until_turned_on_and_keeps_its_port() {
+        let none: AiState = serde_json::from_str(r#"{"clients": []}"#).expect("parse");
+        assert_eq!(none.http, None);
+        assert!(
+            !serde_json::to_string(&none)
+                .expect("write")
+                .contains("http")
+        );
+        let on: AiState = serde_json::from_str(r#"{"http": {"on": true}}"#).expect("parse");
+        assert_eq!(
+            on.http,
+            Some(AiHttp {
+                on: true,
+                port: AI_HTTP_PORT
+            })
+        );
+        let moved: AiState =
+            serde_json::from_str(r#"{"http": {"on": false, "port": 27200}}"#).expect("parse");
+        assert_eq!(
+            moved.http,
+            Some(AiHttp {
+                on: false,
+                port: 27200
+            })
+        );
+        let again: AiState =
+            serde_json::from_str(&serde_json::to_string(&moved).expect("write")).expect("parse");
+        assert_eq!(again, moved);
+    }
 
     /// Risky commands wait unless the person says otherwise: for a new
     /// state, and for a grant or a file that says nothing.

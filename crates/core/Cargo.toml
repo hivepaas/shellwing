@@ -43,6 +43,13 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg",
 shellwing-signed.workspace = true
 reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
+# AI clients over MCP's Streamable HTTP, on loopback (ai/http.rs): the
+# hyper reqwest pulls in already, as a server.
+hyper = { version = "1", features = ["server", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+http-body-util = "0.1"
+bytes = "1"
+futures-util = { version = "0.3.34", default-features = false }
 
 # The free space where an AI's download goes (ai/transfers.rs).
 [target.'cfg(unix)'.dependencies]
