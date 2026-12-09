@@ -660,7 +660,13 @@ impl Place {
             }),
             Place::Server { url } => SyncPlace::Server(ServerSync { url }),
             Place::Folder { path } => SyncPlace::Folder(path.into()),
-            Place::Git { url, branch, user } => SyncPlace::Git(GitSync { url, branch, user }),
+            Place::Git { url, branch, user } => SyncPlace::Git(GitSync {
+                url,
+                branch,
+                user,
+                // Not read on a phone: it has only the built-in git.
+                ..Default::default()
+            }),
             Place::GoogleDrive {
                 account,
                 account_id,

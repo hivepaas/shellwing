@@ -340,8 +340,11 @@ Build order:
 
 **Git as built.**
 
-- **The system's git**, not libgit2: it signs in as the user's git does
-  (credential managers, SSH keys and agent), and adds no C library. Found on
+- **The system's git** by default: it signs in as the user's git does
+  (credential managers, SSH keys and agent). A computer may choose
+  libgit2 instead (`engine = "builtin"`, the phones' only git): HTTPS with a
+  token, no git to install; then the system's git is never run, even for
+  the check of a repository anyone can read. Each has its own clone. Found on
   `PATH` and where installers put it (an app started from the desktop has no
   shell `PATH`); `/usr/bin/git` on macOS only with the Command Line Tools, as
   without them it is a stub that opens Apple's install dialog. 2.31 or newer,

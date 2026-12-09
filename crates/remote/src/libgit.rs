@@ -16,8 +16,8 @@ use std::time::{Duration, Instant};
 
 use git2::build::CheckoutBuilder;
 use git2::{
-    Cred, Direction, ErrorClass, ErrorCode, FetchOptions, IndexAddOption, ObjectType, PushOptions,
-    RemoteCallbacks, Repository, ResetType, Signature, Time,
+    Cred, Direction, ErrorClass, ErrorCode, FetchOptions, IndexAddOption, ObjectType, ProxyOptions,
+    PushOptions, RemoteCallbacks, Repository, ResetType, Signature, Time,
 };
 use shellwing_vault::{Backend, Folder};
 
@@ -112,7 +112,7 @@ impl LibGitRepo {
             let mut remote = repo.find_remote("origin").map_err(said)?;
             let found = {
                 let conn = remote
-                    .connect_auth(Direction::Fetch, Some(self.callbacks()), None)
+                    .connect_auth(Direction::Fetch, Some(self.callbacks()), Some(proxy()))
                     .map_err(said)?;
                 // An empty repository has no HEAD to follow.
                 conn.default_branch()
@@ -169,6 +169,7 @@ impl LibGitRepo {
         // and after the first fetch only what is new comes.
         fetch
             .remote_callbacks(self.callbacks())
+            .proxy_options(proxy())
             .prune(git2::FetchPrune::On);
         let refspec = format!("+refs/heads/{}:{theirs}", self.branch);
         remote
@@ -258,7 +259,7 @@ impl LibGitRepo {
             Ok(())
         });
         let mut push = PushOptions::new();
-        push.remote_callbacks(cb);
+        push.remote_callbacks(cb).proxy_options(proxy());
         let refspec = format!("{local}:refs/heads/{}", self.branch);
         match remote.push(&[refspec.as_str()], Some(&mut push)) {
             Ok(()) if refused.get() => Ok(false),
@@ -305,7 +306,7 @@ impl Backend for LibGitRepo {
             let mut remote = repo.find_remote("origin").map_err(said)?;
             let there = {
                 let conn = remote
-                    .connect_auth(Direction::Fetch, Some(self.callbacks()), None)
+                    .connect_auth(Direction::Fetch, Some(self.callbacks()), Some(proxy()))
                     .map_err(said)?;
                 let branch = format!("refs/heads/{}", self.branch);
                 conn.list()
@@ -353,6 +354,37 @@ impl Backend for LibGitRepo {
             state.fresh = Some(Instant::now());
         }
         Ok(pushed)
+    }
+}
+
+/// The proxy the system says, as git would take it: `https_proxy` and the
+/// like, or the clone's `http.proxy`.
+fn proxy() -> ProxyOptions<'static> {
+    let mut p = ProxyOptions::new();
+    p.auto();
+    p
+}
+
+/// Whether anyone may read the repository at `url`, as
+/// [`crate::Git::readable_by_anyone`] says it with the system's git: its
+/// branches are listed to no sign-in at all, a user or password in the
+/// address left out.
+pub fn readable_by_anyone(url: &str) -> bool {
+    let Some(url) = crate::git::anonymous_url(url) else {
+        return false;
+    };
+    // The built-in git reaches a server over HTTP(S) alone.
+    if !(url.starts_with("https://") || url.starts_with("http://")) {
+        return false;
+    }
+    let Ok(mut remote) = git2::Remote::create_detached(url.as_str()) else {
+        return false;
+    };
+    let mut cb = RemoteCallbacks::new();
+    cb.credentials(|_, _, _| Err(git2::Error::from_str("no sign-in")));
+    match remote.connect_auth(Direction::Fetch, Some(cb), Some(proxy())) {
+        Ok(conn) => conn.list().is_ok(),
+        Err(_) => false,
     }
 }
 
@@ -407,6 +439,68 @@ mod tests {
         opts.bare(true).initial_head("main");
         Repository::init_opts(&bare, &opts).expect("bare");
         format!("file://{}", bare.display())
+    }
+
+    /// Lists an empty repository's refs over Git's smart HTTP, as a forge
+    /// answers the first request of a fetch; with `private`, asks every
+    /// request to sign in. The port.
+    fn advertise(private: bool) -> u16 {
+        use std::io::{Read, Write};
+        let pkt = |line: &[u8]| {
+            [
+                format!("{:04x}", line.len() + 4).into_bytes(),
+                line.to_vec(),
+            ]
+            .concat()
+        };
+        let body = [
+            pkt(b"# service=git-upload-pack\n"),
+            b"0000".to_vec(),
+            pkt(b"0000000000000000000000000000000000000000 capabilities^{}\0side-band-64k\n"),
+            b"0000".to_vec(),
+        ]
+        .concat();
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+        let port = listener.local_addr().expect("addr").port();
+        std::thread::spawn(move || {
+            for mut s in listener.incoming().flatten() {
+                let mut buf = [0u8; 8192];
+                let _ = s.read(&mut buf);
+                let answer = if private {
+                    b"HTTP/1.1 401 Unauthorized\r\nWWW-Authenticate: Basic realm=\"git\"\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_vec()
+                } else {
+                    [
+                        format!("HTTP/1.1 200 OK\r\nContent-Type: application/x-git-upload-pack-advertisement\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len()).into_bytes(),
+                        body.clone(),
+                    ]
+                    .concat()
+                };
+                let _ = s.write_all(&answer);
+            }
+        });
+        port
+    }
+
+    #[test]
+    fn a_repository_served_to_anyone_is_found_readable() {
+        let public = advertise(false);
+        let private = advertise(true);
+        assert!(readable_by_anyone(&format!(
+            "http://127.0.0.1:{public}/vault.git"
+        )));
+        assert!(!readable_by_anyone(&format!(
+            "http://127.0.0.1:{private}/vault.git"
+        )));
+        // Never signed in: a password in the address is left out.
+        assert!(!readable_by_anyone(&format!(
+            "http://me:pw@127.0.0.1:{private}/vault.git"
+        )));
+        // Not reached over HTTP(S): never said to be readable.
+        assert!(!readable_by_anyone("/srv/git/vault.git"));
+        assert!(!readable_by_anyone(&format!(
+            "file://{}",
+            temp("anyone").display()
+        )));
     }
 
     /// A clone that always fetches: two of them take turns in a test.

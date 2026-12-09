@@ -2833,6 +2833,9 @@ t367f2cde = https://github.com/you/vault.git 또는 git@github.com:you/vault.git
 # its default
 t7a9ad2ec = 기본값
 
+# one that may push there
+t4399d721 = 그곳에 푸시할 수 있는 토큰
+
 # none: git signs in as it does for you
 ta76cffea = 없음: git이 평소와 같이 인증
 
@@ -2862,6 +2865,12 @@ t64b883b1 = 엔드포인트는 https://로 시작해야 합니다.
 
 # Fill in the repository's address.
 t5a34e5a8 = 저장소 주소를 입력하세요.
+
+# The git built into shellwing reaches a repository over HTTPS: its https:// address.
+tc591a707 = shellwing에 내장된 git은 HTTPS로 저장소에 연결합니다. https:// 주소를 입력하세요.
+
+# Fill in a token: the git built into shellwing signs in with one.
+tbeeaf8d8 = 토큰을 입력하세요. shellwing에 내장된 git은 토큰으로 인증합니다.
 
 # {shell} (yours)
 tb016dc00 = { $shell } (내 셸)
@@ -3283,17 +3292,38 @@ t2589344a = iCloud 안의 shellwing 전용 저장 공간입니다. 같은 Apple 
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = 본인이나 회사가 운영하는 shellwing 서버입니다. 브라우저에서 로그인합니다. 데이터는 암호화되어 보관되며 서버는 키를 갖지 않습니다.
 
-# A private repository on GitHub, GitLab, Gitea or your own server, through this system's git: it signs in as it does for you (its credential manager, your SSH keys and agent). Each change is a commit.
-t33e11efe = GitHub, GitLab, Gitea 또는 자체 서버의 비공개 저장소를 이 시스템의 git으로 사용합니다. git은 평소와 같은 방식(자격 증명 관리자, SSH 키 및 에이전트)으로 인증합니다. 변경 사항마다 커밋이 하나씩 생성됩니다.
+# This computer's git ({version})
+t3d37179d = 이 컴퓨터의 git ({ $version })
+
+# This computer's git
+t9fe8b3ac = 이 컴퓨터의 git
+
+# Built into shellwing
+tf9b92fd6 = shellwing 내장
+
+# A private repository on GitHub, GitLab, Gitea or your own server. Each change is a commit.
+t71022442 = GitHub, GitLab, Gitea 또는 자체 서버의 비공개 저장소입니다. 변경 사항마다 커밋이 하나씩 생성됩니다.
 
 # Git keeps every version: images in notes stay in the repository's history, encrypted, even after they are removed, so it only grows.
 t7d448954 = Git은 모든 버전을 보관합니다. 노트의 이미지는 삭제한 뒤에도 암호화된 채 저장소 기록에 남으므로 저장소는 계속 커지기만 합니다.
+
+# Git
+tb6b5540b = Git
+
+# shellwing's own git: over HTTPS, signed in with a token. The system's git is not used, even where there is one, nor its sign-ins and SSH keys.
+t1f77937d = shellwing 자체 git: HTTPS로 연결하고 토큰으로 인증합니다. 시스템의 git은 설치되어 있더라도 사용하지 않으며, 그 인증 정보와 SSH 키도 사용하지 않습니다.
+
+# It signs in as it does for you: its credential manager, your SSH keys and agent.
+tc7858704 = git은 평소와 같은 방식(자격 증명 관리자, SSH 키 및 에이전트)으로 인증합니다.
 
 # Repository
 te763c8b5 = 저장소
 
 # Branch
 ta3e27665 = 브랜치
+
+# Token
+t3a355bd2 = 토큰
 
 # Token (if git cannot sign in by itself)
 t7919b94b = 토큰 (git이 자체적으로 인증할 수 없는 경우)
@@ -5371,9 +5401,6 @@ t34eddf06 = 스토리지
 # Home network
 t674f73a8 = 홈 네트워크
 
-# Git
-tb6b5540b = Git
-
 # Compute
 t5bc0161a = 컴퓨팅
 
@@ -6183,9 +6210,6 @@ t6689bdf6 = 리전 (비워 두면 자동)
 
 # Folder in the bucket (optional)
 t7c04f452 = 버킷 내 폴더 (선택 사항)
-
-# Token
-t3a355bd2 = 토큰
 
 # Choose another folder…
 tcba15eff = 다른 폴더 선택…

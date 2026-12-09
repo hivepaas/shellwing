@@ -2833,6 +2833,9 @@ t367f2cde = https://github.com/you/vault.git, hoặc git@github.com:you/vault.gi
 # its default
 t7a9ad2ec = mặc định của nó
 
+# one that may push there
+t4399d721 = một token được phép push lên đó
+
 # none: git signs in as it does for you
 ta76cffea = để trống: git đăng nhập như với bạn
 
@@ -2862,6 +2865,12 @@ t64b883b1 = Endpoint bắt đầu bằng https://.
 
 # Fill in the repository's address.
 t5a34e5a8 = Hãy điền địa chỉ của repository.
+
+# The git built into shellwing reaches a repository over HTTPS: its https:// address.
+tc591a707 = Git tích hợp sẵn trong shellwing truy cập repository qua HTTPS: bằng địa chỉ https:// của nó.
+
+# Fill in a token: the git built into shellwing signs in with one.
+tbeeaf8d8 = Hãy điền token: git tích hợp sẵn trong shellwing đăng nhập bằng token.
 
 # {shell} (yours)
 tb016dc00 = { $shell } (của bạn)
@@ -3283,17 +3292,38 @@ t2589344a = Một vùng lưu trữ riêng của shellwing trong iCloud của b�
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Máy chủ shellwing do bạn hoặc công ty bạn vận hành: bạn đăng nhập trong trình duyệt. Máy chủ giữ dữ liệu của bạn ở dạng mã hóa và không bao giờ có khóa của bạn.
 
-# A private repository on GitHub, GitLab, Gitea or your own server, through this system's git: it signs in as it does for you (its credential manager, your SSH keys and agent). Each change is a commit.
-t33e11efe = Một repository riêng tư trên GitHub, GitLab, Gitea hoặc máy chủ của bạn, qua git của hệ thống này: nó đăng nhập như với bạn (trình quản lý thông tin đăng nhập, khoá SSH và agent của bạn). Mỗi thay đổi là một commit.
+# This computer's git ({version})
+t3d37179d = Git của máy tính này ({ $version })
+
+# This computer's git
+t9fe8b3ac = Git của máy tính này
+
+# Built into shellwing
+tf9b92fd6 = Tích hợp sẵn trong shellwing
+
+# A private repository on GitHub, GitLab, Gitea or your own server. Each change is a commit.
+t71022442 = Một repository riêng tư trên GitHub, GitLab, Gitea hoặc máy chủ của bạn. Mỗi thay đổi là một commit.
 
 # Git keeps every version: images in notes stay in the repository's history, encrypted, even after they are removed, so it only grows.
 t7d448954 = Git giữ mọi phiên bản: ảnh trong ghi chú vẫn nằm trong lịch sử của kho, ở dạng mã hoá, kể cả sau khi đã xoá, nên kho chỉ lớn dần.
+
+# Git
+tb6b5540b = Git
+
+# shellwing's own git: over HTTPS, signed in with a token. The system's git is not used, even where there is one, nor its sign-ins and SSH keys.
+t1f77937d = Git riêng của shellwing: qua HTTPS, đăng nhập bằng token. Không dùng git của hệ thống, kể cả khi máy có sẵn, cũng không dùng thông tin đăng nhập và khoá SSH của nó.
+
+# It signs in as it does for you: its credential manager, your SSH keys and agent.
+tc7858704 = Nó đăng nhập như với bạn: trình quản lý thông tin đăng nhập, khoá SSH và agent của bạn.
 
 # Repository
 te763c8b5 = Repository
 
 # Branch
 ta3e27665 = Nhánh
+
+# Token
+t3a355bd2 = Token
 
 # Token (if git cannot sign in by itself)
 t7919b94b = Token (nếu git không tự đăng nhập được)
@@ -5371,9 +5401,6 @@ t34eddf06 = Lưu trữ
 # Home network
 t674f73a8 = Mạng gia đình
 
-# Git
-tb6b5540b = Git
-
 # Compute
 t5bc0161a = Tính toán
 
@@ -6183,9 +6210,6 @@ t6689bdf6 = Region (để trống: tự động)
 
 # Folder in the bucket (optional)
 t7c04f452 = Thư mục trong bucket (không bắt buộc)
-
-# Token
-t3a355bd2 = Token
 
 # Choose another folder…
 tcba15eff = Chọn thư mục khác…

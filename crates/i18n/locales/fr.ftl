@@ -2886,6 +2886,9 @@ t367f2cde = https://github.com/you/vault.git, ou git@github.com:you/vault.git
 # its default
 t7a9ad2ec = sa valeur par défaut
 
+# one that may push there
+t4399d721 = un token autorisé à y pousser
+
 # none: git signs in as it does for you
 ta76cffea = aucun : git s'authentifie comme il le fait pour vous
 
@@ -2915,6 +2918,12 @@ t64b883b1 = L'endpoint commence par https://.
 
 # Fill in the repository's address.
 t5a34e5a8 = Renseignez l'adresse du dépôt.
+
+# The git built into shellwing reaches a repository over HTTPS: its https:// address.
+tc591a707 = Le git intégré à shellwing atteint un dépôt via HTTPS : par son adresse https://.
+
+# Fill in a token: the git built into shellwing signs in with one.
+tbeeaf8d8 = Renseignez un token : le git intégré à shellwing s'authentifie avec.
 
 # {shell} (yours)
 tb016dc00 = { $shell } (le vôtre)
@@ -3336,17 +3345,38 @@ t2589344a = Un espace propre à shellwing dans votre iCloud : vos Mac, iPhone et
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Un serveur shellwing géré par vous ou votre entreprise : vous vous connectez dans le navigateur. Il garde vos données chiffrées et n’a jamais vos clés.
 
-# A private repository on GitHub, GitLab, Gitea or your own server, through this system's git: it signs in as it does for you (its credential manager, your SSH keys and agent). Each change is a commit.
-t33e11efe = Un dépôt privé sur GitHub, GitLab, Gitea ou votre propre serveur, via le git de ce système : il s'authentifie comme il le fait pour vous (son gestionnaire d'identifiants, vos clés SSH et votre agent). Chaque modification est un commit.
+# This computer's git ({version})
+t3d37179d = Le git de cet ordinateur ({ $version })
+
+# This computer's git
+t9fe8b3ac = Le git de cet ordinateur
+
+# Built into shellwing
+tf9b92fd6 = Intégré à shellwing
+
+# A private repository on GitHub, GitLab, Gitea or your own server. Each change is a commit.
+t71022442 = Un dépôt privé sur GitHub, GitLab, Gitea ou votre propre serveur. Chaque modification est un commit.
 
 # Git keeps every version: images in notes stay in the repository's history, encrypted, even after they are removed, so it only grows.
 t7d448954 = Git conserve chaque version : les images des notes restent chiffrées dans l'historique du dépôt, même après leur suppression ; il ne fait donc que grossir.
+
+# Git
+tb6b5540b = Git
+
+# shellwing's own git: over HTTPS, signed in with a token. The system's git is not used, even where there is one, nor its sign-ins and SSH keys.
+t1f77937d = Le git propre à shellwing : via HTTPS, authentifié par un token. Le git du système n'est pas utilisé, même s'il y en a un, ni ses identifiants ni ses clés SSH.
+
+# It signs in as it does for you: its credential manager, your SSH keys and agent.
+tc7858704 = Il s'authentifie comme il le fait pour vous : son gestionnaire d'identifiants, vos clés SSH et votre agent.
 
 # Repository
 te763c8b5 = Dépôt
 
 # Branch
 ta3e27665 = Branche
+
+# Token
+t3a355bd2 = Token
 
 # Token (if git cannot sign in by itself)
 t7919b94b = Token (si git ne peut pas s'authentifier seul)
@@ -5518,9 +5548,6 @@ t34eddf06 = Stockage
 # Home network
 t674f73a8 = Réseau domestique
 
-# Git
-tb6b5540b = Git
-
 # Compute
 t5bc0161a = Calcul
 
@@ -6338,9 +6365,6 @@ t6689bdf6 = Région (vide : auto)
 
 # Folder in the bucket (optional)
 t7c04f452 = Dossier dans le bucket (facultatif)
-
-# Token
-t3a355bd2 = Token
 
 # Choose another folder…
 tcba15eff = Choisir un autre dossier…

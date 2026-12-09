@@ -3837,8 +3837,18 @@ impl Workspace {
             THEME_NOTICE,
             cx,
         );
+        // Asked with the git that syncs: the built-in one where there may
+        // be no other.
+        let builtin = matches!(
+            &place,
+            SyncPlace::Git(g) if g.engine == shellwing_config::GitEngine::Builtin
+        );
         let check = cx.background_spawn(async move {
-            shellwing_remote::Git::find().is_ok_and(|git| git.readable_by_anyone(&url))
+            if builtin {
+                shellwing_remote::libgit::readable_by_anyone(&url)
+            } else {
+                shellwing_remote::Git::find().is_ok_and(|git| git.readable_by_anyone(&url))
+            }
         });
         cx.spawn_in(window, async move |this, cx| {
             let public = check.await;

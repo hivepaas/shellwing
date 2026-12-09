@@ -205,6 +205,85 @@ scenario!(
     }
 );
 
+/// A repository anyone can read, as Git's smart HTTP lists it to the git
+/// built into shellwing (libgit2 reads no dumb protocol): an empty one's
+/// refs, to every request. Its address.
+fn public_repository_listed() -> String {
+    use std::io::{Read, Write};
+    let pkt = |line: &[u8]| {
+        [
+            format!("{:04x}", line.len() + 4).into_bytes(),
+            line.to_vec(),
+        ]
+        .concat()
+    };
+    let body = [
+        pkt(b"# service=git-upload-pack\n"),
+        b"0000".to_vec(),
+        pkt(b"0000000000000000000000000000000000000000 capabilities^{}\0side-band-64k\n"),
+        b"0000".to_vec(),
+    ]
+    .concat();
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+    let port = listener.local_addr().expect("addr").port();
+    std::thread::spawn(move || {
+        for mut s in listener.incoming().flatten() {
+            let mut buf = [0u8; 8192];
+            let _ = s.read(&mut buf);
+            let answer = [
+                format!(
+                    "HTTP/1.1 200 OK\r\nContent-Type: application/x-git-upload-pack-advertisement\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                    body.len()
+                )
+                .into_bytes(),
+                body.clone(),
+            ]
+            .concat();
+            let _ = s.write_all(&answer);
+        }
+    });
+    format!("http://127.0.0.1:{port}/vault.git")
+}
+
+scenario!(
+    /// The git built into shellwing, chosen over the system's: it takes an
+    /// https:// address and a token, says so before connecting, and asks
+    /// about a repository anyone can read as the system's git does.
+    the_built_in_git_takes_https_and_a_token,
+    |ui: &mut Ui| {
+        let url = public_repository_listed();
+        ui.open();
+        ui.wait_until("the vault to open", |ui| ui.vault().is_some());
+        sync_page(ui);
+        ui.click(&git_kind());
+        ui.click("sync-git-engine:1");
+        ui.click("sync-field:Repository");
+        ui.type_text("git@github.com:me/vault.git");
+        ui.click("sync-connect");
+        ui.wait_until("an SSH address refused", |ui| {
+            ui.sync_problem().is_some_and(|p| p.contains("over HTTPS"))
+        });
+        ui.click("sync-field:Repository");
+        ui.keys("secondary-a");
+        ui.type_text(&url);
+        ui.click("sync-connect");
+        ui.wait_until("a token asked for", |ui| {
+            ui.sync_problem().is_some_and(|p| p.starts_with("Fill in a token"))
+        });
+        ui.click("sync-field:Token");
+        ui.type_text("not-a-real-token");
+        ui.click("sync-connect");
+        ui.answer_prompt("Use another repository");
+        ui.wait_until("the reason beside Connect", |ui| {
+            ui.sync_problem()
+                .is_some_and(|p| p.contains("anyone can read this repository"))
+        });
+        let config = std::fs::read_to_string(ui.config_dir().join("config.toml"))
+            .unwrap_or_default();
+        assert!(!config.contains("[sync]"), "{config}");
+    }
+);
+
 scenario!(
     /// Google Drive on the Sync page: a sign-in in the browser, not fields.
     /// A build without Google's client secret says it cannot sign in.

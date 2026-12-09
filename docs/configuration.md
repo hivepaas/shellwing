@@ -1782,10 +1782,22 @@ git = { url = "git@github.com:me/vault.git" }   # or https://…; branch = "…"
   repository only) can be set; it is kept in the vault like a password, and
   given to git in its environment, not on its command line. Gitea needs the
   token's user too.
-- **No git yet?** Connect says so and offers to install it: Apple's Command
-  Line Tools on macOS (in Apple's own dialog), winget on Windows (which asks to
-  allow it), or the command for your distribution on Linux, to run in a
-  terminal. A git that is too old or does not work is said too.
+- **No git yet?** Under *This computer's git*, the page says so and offers to
+  install it: Apple's Command Line Tools on macOS (in Apple's own dialog),
+  winget on Windows (which asks to allow it), or the command for your
+  distribution on Linux, to run in a terminal. A git that is too old or does
+  not work is said too. Where none is found, the page picks *Built into
+  shellwing* instead; the system's git stays a click away.
+- **Built into shellwing** (`engine = "builtin"`) is a git of shellwing's own,
+  as on the phones: HTTPS with a token only, so the repository's `https://`
+  address. The system's git is not used, even where there is one, nor its
+  sign-ins, SSH keys or settings; a proxy is taken from `https_proxy` and the
+  like. Its clone is apart from the system git's.
+
+```toml
+[sync]
+git = { url = "https://github.com/me/vault.git", engine = "builtin" }
+```
 - shellwing keeps a clone of its own in the cache folder and never merges with
   Git: each sync fetches, sets the clone to what the repository has, merges
   field by field as with a folder, then commits (`Sync from <id>`, as

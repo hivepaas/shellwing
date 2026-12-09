@@ -2886,6 +2886,9 @@ t367f2cde = https://github.com/you/vault.git veya git@github.com:you/vault.git
 # its default
 t7a9ad2ec = varsayılanı
 
+# one that may push there
+t4399d721 = oraya push yapabilen bir token
+
 # none: git signs in as it does for you
 ta76cffea = yok: git, sizin için yaptığı gibi giriş yapar
 
@@ -2915,6 +2918,12 @@ t64b883b1 = Uç nokta https:// ile başlamalı.
 
 # Fill in the repository's address.
 t5a34e5a8 = Deponun adresini doldurun.
+
+# The git built into shellwing reaches a repository over HTTPS: its https:// address.
+tc591a707 = shellwing'e yerleşik git, bir depoya HTTPS üzerinden ulaşır: https:// adresiyle.
+
+# Fill in a token: the git built into shellwing signs in with one.
+tbeeaf8d8 = Bir token doldurun: shellwing'e yerleşik git onunla giriş yapar.
 
 # {shell} (yours)
 tb016dc00 = { $shell } (sizinki)
@@ -3336,17 +3345,38 @@ t2589344a = iCloud'unuzda shellwing'e ait bir alan: aynı Apple Kimliği ile otu
 # A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.
 t16c496e4 = Sizin veya şirketinizin çalıştırdığı bir shellwing sunucusu: tarayıcıda oturum açarsınız. Verilerinizi şifreli tutar ve anahtarlarınıza asla sahip olmaz.
 
-# A private repository on GitHub, GitLab, Gitea or your own server, through this system's git: it signs in as it does for you (its credential manager, your SSH keys and agent). Each change is a commit.
-t33e11efe = GitHub, GitLab, Gitea veya kendi sunucunuzdaki özel bir depo, bu sistemin git'i üzerinden: sizin için yaptığı gibi giriş yapar (kimlik bilgisi yöneticisi, SSH anahtarlarınız ve ajanınız). Her değişiklik bir commit olur.
+# This computer's git ({version})
+t3d37179d = Bu bilgisayarın git'i ({ $version })
+
+# This computer's git
+t9fe8b3ac = Bu bilgisayarın git'i
+
+# Built into shellwing
+tf9b92fd6 = shellwing'e yerleşik
+
+# A private repository on GitHub, GitLab, Gitea or your own server. Each change is a commit.
+t71022442 = GitHub, GitLab, Gitea veya kendi sunucunuzdaki özel bir depo. Her değişiklik bir commit olur.
 
 # Git keeps every version: images in notes stay in the repository's history, encrypted, even after they are removed, so it only grows.
 t7d448954 = Git her sürümü saklar: notlardaki görseller silindikten sonra bile deponun geçmişinde şifreli olarak kalır, bu yüzden depo yalnızca büyür.
+
+# Git
+tb6b5540b = Git
+
+# shellwing's own git: over HTTPS, signed in with a token. The system's git is not used, even where there is one, nor its sign-ins and SSH keys.
+t1f77937d = shellwing'in kendi git'i: HTTPS üzerinden, bir token ile giriş yapar. Sistemin git'i, olsa bile kullanılmaz; girişleri ve SSH anahtarları da kullanılmaz.
+
+# It signs in as it does for you: its credential manager, your SSH keys and agent.
+tc7858704 = Sizin için yaptığı gibi giriş yapar: kimlik bilgisi yöneticisi, SSH anahtarlarınız ve ajanınız.
 
 # Repository
 te763c8b5 = Depo
 
 # Branch
 ta3e27665 = Dal
+
+# Token
+t3a355bd2 = Token
 
 # Token (if git cannot sign in by itself)
 t7919b94b = Token (git kendi başına giriş yapamazsa)
@@ -5518,9 +5548,6 @@ t34eddf06 = Depolama
 # Home network
 t674f73a8 = Ev ağı
 
-# Git
-tb6b5540b = Git
-
 # Compute
 t5bc0161a = Hesaplama
 
@@ -6338,9 +6365,6 @@ t6689bdf6 = Bölge (boş: otomatik)
 
 # Folder in the bucket (optional)
 t7c04f452 = Bucket içindeki klasör (isteğe bağlı)
-
-# Token
-t3a355bd2 = Token
 
 # Choose another folder…
 tcba15eff = Başka bir klasör seç…

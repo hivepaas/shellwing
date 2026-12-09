@@ -289,6 +289,21 @@ pub struct GitSync {
     /// Who a token signs in as, where the host needs it (Gitea); empty:
     /// any, as GitHub and GitLab take.
     pub user: String,
+    /// Which git syncs: this computer's, or the one built into shellwing.
+    pub engine: GitEngine,
+}
+
+/// The git a computer syncs through. A phone has only the built-in one.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum GitEngine {
+    /// The system's `git`: it signs in as it does for its user (SSH keys
+    /// and agent, a credential manager).
+    #[default]
+    System,
+    /// libgit2, in shellwing: HTTPS with a token only. The system's git is
+    /// not used, even where there is one.
+    Builtin,
 }
 
 /// `[sync] google_drive`: whose Drive, as Google named the account when

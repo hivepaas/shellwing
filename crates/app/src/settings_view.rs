@@ -13,9 +13,9 @@ use gpui::{
     SharedString, WeakEntity, Window, div, prelude::*, px, rgb, uniform_list,
 };
 use shellwing_config::{
-    Color, ColorMode, CursorStyle, DropboxSync, GitSync, GoogleDriveSync, HostKey, ICloudSync,
-    LogFormat, OnDisconnect, OneDriveSync, S3Sync, Scrollbar, ServerSync, SettingValue, Settings,
-    SyncPlace, Theme, WebDavSync,
+    Color, ColorMode, CursorStyle, DropboxSync, GitEngine, GitSync, GoogleDriveSync, HostKey,
+    ICloudSync, LogFormat, OnDisconnect, OneDriveSync, S3Sync, Scrollbar, ServerSync, SettingValue,
+    Settings, SyncPlace, Theme, WebDavSync,
 };
 
 use shellwing_i18n::{tr, tr_n};
@@ -208,10 +208,20 @@ struct SyncForm {
     icloud_address: Entity<TextInput>,
     /// What is missing, after Connect.
     problem: Option<String>,
-    /// Why git cannot be used here, after Connect, with how to install it.
+    /// Why the system's git cannot be used here, with how to install it:
+    /// once looked for, or after Connect.
     no_git: Option<shellwing_remote::NoGit>,
     /// Installing git now.
     installing: bool,
+    /// Which git syncs, once chosen (the place's, or picked here); else the
+    /// system's where it is found, the built-in one where it is not.
+    git_engine: Option<GitEngine>,
+    /// The system's git, once found: its version.
+    git_version: Option<String>,
+    /// The system's git was looked for (or is being).
+    git_looked: bool,
+    /// The built-in git is shown: the fields' hints say what it takes.
+    builtin_hints: std::rc::Rc<std::cell::Cell<bool>>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -305,9 +315,12 @@ impl SyncForm {
         }
         let dav = sync.webdav.clone().unwrap_or_default();
         let s3 = sync.s3.clone().unwrap_or_default();
+        let git_engine = sync.git.as_ref().map(|g| g.engine);
         let git = sync.git.clone().unwrap_or_default();
         let server = sync.server.clone().unwrap_or_default();
-        SyncForm {
+        let builtin_hints = std::rc::Rc::new(std::cell::Cell::new(false));
+        let (url_hint, token_hint) = (builtin_hints.clone(), builtin_hints.clone());
+        let mut form = SyncForm {
             kind: if sync.icloud.is_some() {
                 SyncKind::ICloud
             } else if sync.google_drive.is_some() {
@@ -357,14 +370,26 @@ impl SyncForm {
             ],
             git: [
                 field(
-                    || tr!("https://github.com/you/vault.git, or git@github.com:you/vault.git"),
+                    move || {
+                        if url_hint.get() {
+                            "https://github.com/you/vault.git".to_string()
+                        } else {
+                            tr!("https://github.com/you/vault.git, or git@github.com:you/vault.git")
+                        }
+                    },
                     &git.url,
                     false,
                     cx,
                 ),
                 field(|| tr!("its default"), &git.branch, false, cx),
                 field(
-                    || tr!("none: git signs in as it does for you"),
+                    move || {
+                        if token_hint.get() {
+                            tr!("one that may push there")
+                        } else {
+                            tr!("none: git signs in as it does for you")
+                        }
+                    },
                     "",
                     true,
                     cx,
@@ -382,7 +407,48 @@ impl SyncForm {
             problem: None,
             no_git: None,
             installing: false,
+            git_engine,
+            git_version: None,
+            git_looked: false,
+            builtin_hints,
+        };
+        if form.kind == SyncKind::Git {
+            form.look_for_git(cx);
         }
+        form
+    }
+
+    /// The git chosen, else the system's where it was found.
+    fn git_engine(&self) -> GitEngine {
+        self.git_engine.unwrap_or(if self.no_git.is_some() {
+            GitEngine::Builtin
+        } else {
+            GitEngine::System
+        })
+    }
+
+    /// Looks for the system's git, once, off the UI thread: its version,
+    /// or how to install it.
+    fn look_for_git(&mut self, cx: &mut Context<SettingsView>) {
+        if std::mem::replace(&mut self.git_looked, true) {
+            return;
+        }
+        let job = cx.background_spawn(async { shellwing_remote::Git::find() });
+        cx.spawn(async move |this, cx| {
+            let found = job.await;
+            let _ = this.update(cx, |v, cx| {
+                let form = &mut v.sync_form;
+                match found {
+                    Ok(git) => {
+                        form.no_git = None;
+                        form.git_version = Some(git.version().to_string());
+                    }
+                    Err(e) => form.no_git = Some(e),
+                }
+                cx.notify();
+            });
+        })
+        .detach();
     }
 
     /// The fields of the place chosen, in order.
@@ -464,11 +530,24 @@ impl SyncForm {
                     url: text(url),
                     branch: text(branch),
                     user: text(user),
+                    engine: self.git_engine(),
                 };
                 if place.url.is_empty() {
                     return Err(tr!("Fill in the repository's address."));
                 }
                 let token = token.read(cx).text().trim().to_string();
+                if place.engine == GitEngine::Builtin {
+                    if !place.url.starts_with("https://") && !place.url.starts_with("http://") {
+                        return Err(tr!(
+                            "The git built into shellwing reaches a repository over HTTPS: its https:// address."
+                        ));
+                    }
+                    if token.is_empty() {
+                        return Err(tr!(
+                            "Fill in a token: the git built into shellwing signs in with one."
+                        ));
+                    }
+                }
                 Ok((SyncPlace::Git(place), (!token.is_empty()).then_some(token)))
             }
         }
@@ -741,13 +820,21 @@ impl SettingsView {
             }
             Ok((place, secret)) => {
                 self.sync_form.problem = None;
-                // Git: the system's, or how to get it, before anything else.
-                self.sync_form.no_git = None;
-                if matches!(place, SyncPlace::Git(_))
-                    && let Err(e) = shellwing_remote::Git::find()
+                // The system's git, or how to get it, before anything else.
+                if let SyncPlace::Git(g) = &place
+                    && g.engine == GitEngine::System
                 {
-                    self.sync_form.no_git = Some(e);
-                    return cx.notify();
+                    match shellwing_remote::Git::find() {
+                        Ok(git) => {
+                            self.sync_form.no_git = None;
+                            self.sync_form.git_version = Some(git.version().to_string());
+                        }
+                        Err(e) => {
+                            self.sync_form.no_git = Some(e);
+                            self.sync_form.git_engine = Some(GitEngine::System);
+                            return cx.notify();
+                        }
+                    }
                 }
                 // Kept in the vault from here on, not in the field.
                 for f in [
@@ -1131,6 +1218,7 @@ impl SettingsView {
                     Ok(Ok(git)) => {
                         form.no_git = None;
                         form.problem = None;
+                        form.git_version = Some(git.version().to_string());
                         v.say(
                             Notice::good(tr!(
                                 "git {version} is installed: Connect again.",
@@ -2692,6 +2780,9 @@ impl SettingsView {
             |v, k, cx| {
                 v.sync_form.kind = k;
                 v.sync_form.problem = None;
+                if k == SyncKind::Git {
+                    v.sync_form.look_for_git(cx);
+                }
                 cx.notify();
             },
             cx,
@@ -2809,25 +2900,64 @@ impl SettingsView {
                 .gap(px(10.))
                 .child(label(&tr!("A shellwing server your company or you run: you sign in in the browser. It keeps your data encrypted and never has your keys.")))
                 .child(field(&tr!("Address"), &form.server[0])),
-            SyncKind::Git => div()
-                .flex()
-                .flex_col()
-                .gap(px(10.))
-                .child(label(&tr!("A private repository on GitHub, GitLab, Gitea or your own server, through this system's git: it signs in as it does for you (its credential manager, your SSH keys and agent). Each change is a commit.")))
-                // Images are large and git forgets nothing (note-images.md).
-                .child(
-                    div()
-                        .text_size(ui(12.5))
-                        .text_color(rgb(colors().warn_text))
-                        .child(tr!(
-                            "Git keeps every version: images in notes stay in the repository's history, encrypted, even after they are removed, so it only grows."
-                        )),
-                )
-                .child(field(&tr!("Repository"), &form.git[0]))
-                .child(field(&tr!("Branch"), &form.git[1]))
-                .child(field(&tr!("Token (if git cannot sign in by itself)"), &form.git[2]))
-                .child(field(&tr!("The token's user"), &form.git[3]))
-                .when_some(form.no_git.clone(), |d, no| d.child(self.no_git(no, cx))),
+            SyncKind::Git => {
+                let engine = form.git_engine();
+                let builtin = engine == GitEngine::Builtin;
+                form.builtin_hints.set(builtin);
+                let system = match &form.git_version {
+                    Some(v) => tr!("This computer's git ({version})", version = v.clone()),
+                    None => tr!("This computer's git"),
+                };
+                let engines = self.pills(
+                    "sync-git-engine",
+                    vec![
+                        (GitEngine::System, system),
+                        (GitEngine::Builtin, tr!("Built into shellwing")),
+                    ],
+                    engine,
+                    |v, e, cx| {
+                        v.sync_form.git_engine = Some(e);
+                        v.sync_form.problem = None;
+                        cx.notify();
+                    },
+                    cx,
+                );
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap(px(10.))
+                    .child(label(&tr!("A private repository on GitHub, GitLab, Gitea or your own server. Each change is a commit.")))
+                    // Images are large and git forgets nothing (note-images.md).
+                    .child(
+                        div()
+                            .text_size(ui(12.5))
+                            .text_color(rgb(colors().warn_text))
+                            .child(tr!(
+                                "Git keeps every version: images in notes stay in the repository's history, encrypted, even after they are removed, so it only grows."
+                            )),
+                    )
+                    .child(labelled(&tr!("Git"), engines))
+                    .child(label(&if builtin {
+                        tr!("shellwing's own git: over HTTPS, signed in with a token. The system's git is not used, even where there is one, nor its sign-ins and SSH keys.")
+                    } else {
+                        tr!("It signs in as it does for you: its credential manager, your SSH keys and agent.")
+                    }))
+                    // How to get it, where it is not: under its own choice.
+                    .when(!builtin, |d| {
+                        d.when_some(form.no_git.clone(), |d, no| d.child(self.no_git(no, cx)))
+                    })
+                    .child(field(&tr!("Repository"), &form.git[0]))
+                    .child(field(&tr!("Branch"), &form.git[1]))
+                    .child(field(
+                        &if builtin {
+                            tr!("Token")
+                        } else {
+                            tr!("Token (if git cannot sign in by itself)")
+                        },
+                        &form.git[2],
+                    ))
+                    .child(field(&tr!("The token's user"), &form.git[3]))
+            }
         };
         let remote = form.kind != SyncKind::Folder;
         div()

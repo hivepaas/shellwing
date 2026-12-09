@@ -190,6 +190,7 @@ pub fn resolve(place: &SyncPlace, vault: &Vault) -> shellwing_vault::Result<Plac
             token: token()?,
             // In every commit: the random id, not the computer's name.
             device: vault.device_id().to_string(),
+            builtin: g.engine == shellwing_config::GitEngine::Builtin,
         },
         // None on Android: Google Play services gives the tokens there.
         SyncPlace::GoogleDrive(g) => Place::GoogleDrive {
@@ -243,6 +244,7 @@ pub fn describe(place: &SyncPlace) -> String {
             user: g.user.clone(),
             token: String::new(),
             device: String::new(),
+            builtin: g.engine == shellwing_config::GitEngine::Builtin,
         },
         SyncPlace::GoogleDrive(g) => Place::GoogleDrive {
             account: g.account.clone(),
