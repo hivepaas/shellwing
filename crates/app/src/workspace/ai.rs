@@ -33,6 +33,17 @@ pub(super) struct AiWork {
     ticking: bool,
     /// The panes the hub was last told of: id, focused, title.
     told_panes: Vec<(String, bool, String)>,
+    /// Clients over HTTP, on loopback (docs/design/ai-http.md): there while
+    /// AI access is, listening only once turned on.
+    pub http: Option<ai::http::Http>,
+    /// What the HTTP endpoint is now.
+    pub http_status: ai::http::Status,
+}
+
+/// The port the HTTP endpoint is to listen on, as `state` has it: none
+/// while it is off.
+fn http_port(state: &AiState) -> Option<u16> {
+    state.http.filter(|h| h.on).map(|h| h.port)
 }
 
 impl Workspace {
@@ -71,6 +82,14 @@ impl Workspace {
                 .is_some_and(|l| l.0),
         );
         let activity = hub.activity().into_iter().map(Arc::new).collect();
+        let http = store.map(|s| {
+            ai::http::Http::start(
+                hub.clone(),
+                &self.rt,
+                ai::socket::config_tag(s.dir()),
+                http_port(&state),
+            )
+        });
         if let Some(dir) = store.map(|s| s.dir().to_path_buf()) {
             let at = ai::socket::Endpoint::for_config(&dir);
             let listening = hub.clone();
@@ -116,6 +135,8 @@ impl Workspace {
             told: None,
             ticking: false,
             told_panes: vec![],
+            http,
+            http_status: ai::http::Status::Off,
         });
     }
 
@@ -128,6 +149,24 @@ impl Workspace {
             return;
         };
         match ev {
+            HubEvent::Http(status) => {
+                use ai::http::Status;
+                // Said where it is seen; Settings › AI shows it too.
+                match &status {
+                    Status::TakenByShellwing { port, config } => eprintln!(
+                        "AI clients over HTTP: port {port} is used by another shellwing (config {config})"
+                    ),
+                    Status::TakenByOther(port) => {
+                        eprintln!("AI clients over HTTP: port {port} is used by another program")
+                    }
+                    Status::Failed { port, why } => {
+                        eprintln!("AI clients over HTTP cannot listen on port {port}: {why}")
+                    }
+                    Status::Off | Status::Listening(_) => {}
+                }
+                ai.http_status = status;
+                cx.notify();
+            }
             HubEvent::Client { id, connected } => {
                 if connected {
                     ai.connected.insert(id);
@@ -409,6 +448,7 @@ impl Workspace {
         let Some(ai) = &mut self.ai else {
             return;
         };
+        let listened = http_port(&ai.state);
         f(&mut ai.state);
         if let Some(store) = self.live.store()
             && let Err(e) = store.save_ai_state(&ai.state)
@@ -416,6 +456,12 @@ impl Workspace {
             eprintln!("cannot save AI access: {e}");
         }
         ai.hub.set_state(ai.state.clone());
+        let listens = http_port(&ai.state);
+        if listens != listened
+            && let Some(http) = &ai.http
+        {
+            http.set(listens);
+        }
         self.refresh_sidebar(cx);
     }
 

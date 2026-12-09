@@ -18,13 +18,19 @@ use super::Hub;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Endpoint(pub PathBuf);
 
+/// A short name for the config directory `dir`, the same each time: the
+/// Windows pipe's, and what the HTTP endpoint says it serves.
+pub fn config_tag(dir: &Path) -> String {
+    use sha2::{Digest, Sha256};
+    let h = Sha256::digest(dir.to_string_lossy().as_bytes());
+    h.iter().take(6).map(|b| format!("{b:02x}")).collect()
+}
+
 impl Endpoint {
     pub fn for_config(dir: &Path) -> Endpoint {
         #[cfg(windows)]
         {
-            use sha2::{Digest, Sha256};
-            let h = Sha256::digest(dir.to_string_lossy().as_bytes());
-            let tag: String = h.iter().take(6).map(|b| format!("{b:02x}")).collect();
+            let tag = config_tag(dir);
             Endpoint(PathBuf::from(format!(r"\\.\pipe\shellwing-mcp-{tag}")))
         }
         #[cfg(not(windows))]
@@ -35,9 +41,7 @@ impl Endpoint {
             if path.as_os_str().len() < 100 {
                 return Endpoint(path);
             }
-            use sha2::{Digest, Sha256};
-            let h = Sha256::digest(dir.to_string_lossy().as_bytes());
-            let tag: String = h.iter().take(6).map(|b| format!("{b:02x}")).collect();
+            let tag = config_tag(dir);
             Endpoint(std::env::temp_dir().join(format!("shellwing-mcp-{tag}.sock")))
         }
     }

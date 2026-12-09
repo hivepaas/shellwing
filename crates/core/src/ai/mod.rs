@@ -8,6 +8,7 @@
 
 pub mod files;
 pub mod history;
+pub mod http;
 pub mod local;
 pub mod log;
 pub mod mcp;
@@ -214,6 +215,9 @@ pub enum HubEvent {
     /// forward, and opens what it was given (`args`, as typed: a host and
     /// its forwards), while the second ends.
     Show { args: Vec<String> },
+    /// The HTTP endpoint for AI clients listens, or cannot, or was turned
+    /// off: what it is now.
+    Http(http::Status),
 }
 
 /// A command an AI started: its output so far, and its end once it came.
@@ -1269,6 +1273,11 @@ impl Hub {
     /// A second shellwing asks this one to come forward, with its `args`.
     pub fn show(&self, args: Vec<String>) {
         let _ = self.events.try_send(HubEvent::Show { args });
+    }
+
+    /// What the HTTP endpoint is now, said to the app.
+    pub fn http_status(&self, status: http::Status) {
+        let _ = self.events.try_send(HubEvent::Http(status));
     }
 
     pub fn client_connected(&self, id: &str, connected: bool) {
