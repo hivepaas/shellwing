@@ -11,6 +11,7 @@ it is implemented yet. Questions still to settle are marked **Open**.
 | [ai-sudo.md](ai-sudo.md) | sudo's password for an AI agent's command, typed by the person, never seen by the agent |
 | [ai-transfers.md](ai-transfers.md) | Files copied between this computer and a host for an AI agent, within folders the person gives |
 | [ai-read-tab.md](ai-read-tab.md) | An AI agent reading a pane's text, allowed per pane for 15 minutes |
+| [ai-http.md](ai-http.md) | AI clients over MCP's Streamable HTTP on loopback, beside stdio: the port, and when it is taken |
 | [collections.md](collections.md) | Hosts and secrets an organization shares, end-to-end encrypted |
 | [collections-format.md](collections-format.md) | Their identities, wrapped keys and records, byte for byte, with test vectors |
 | [config.md](config.md) | Files on disk, their formats, settings precedence |
