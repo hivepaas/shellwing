@@ -119,6 +119,63 @@ SHELLWING_KEYSTORE=/path/to/shellwing-release.jks SHELLWING_KEYSTORE_PASSWORD=�
 SHELLWING_KEY_ALIAS=shellwing SHELLWING_KEY_PASSWORD=… ./gradlew assembleRelease
 ```
 
+## The Mac App Store
+
+The store's build ([design/app-store.md](design/app-store.md): the
+`app-store` feature, in the App Sandbox, Plus by subscription) is packaged by
+the Release workflow's `macos-app-store` job, beside the others but not in the
+GitHub release. A tag sends it to App Store Connect, where it shows in TestFlight
+once Apple has processed it; a run by hand sends it with **app_store_upload**.
+Each upload needs a build number the store has not seen: the count of commits,
+so a commit is sent once.
+
+- **Apple's side**:
+  - the app in App Store Connect, the iPhone app's record with macOS added
+    (one bundle id, `com.hivepaas.shellwing`, for Universal Purchase);
+  - its two subscriptions, `com.hivepaas.shellwing.plus.yearly` and
+    `com.hivepaas.shellwing.plus.monthly`, in one group, *Shellwing Plus*;
+  - the team's **Apple Distribution** and **Mac Installer Distribution**
+    certificates;
+  - a **Mac App Store** provisioning profile for `com.hivepaas.shellwing` with
+    the keychain group, iCloud (`iCloud.com.hivepaas.shellwing`) and push.
+  The API key above uploads.
+- **The repository's secrets**: `MAS_APP_CERTIFICATE` and
+  `MAS_INSTALLER_CERTIFICATE` (the two `.p12`, base64), `MAS_CERTIFICATE_PASSWORD`
+  (one password for both), `MAS_PROVISIONING_PROFILE` (base64), and the
+  `APPLE_API_KEY*` above; and the repository's **variable** `MAS_APPLE_ID`, the
+  app's id in App Store Connect (App Information › Apple ID). Without them the
+  job still builds and checks the package, signed ad hoc and not sendable.
+
+**On a Mac**, with both certificates in a keychain:
+
+```sh
+MAS_APP_IDENTITY="Apple Distribution: Name (TEAMID)" \
+MAS_INSTALLER_IDENTITY="3rd Party Mac Developer Installer: Name (TEAMID)" \
+MAS_PROFILE=shellwing_app_store.provisionprofile [MAS_KEYCHAIN=…] \
+scripts/package_macos_appstore.sh
+```
+
+and `UPLOAD=1`, `APPLE_ID` and the `APPLE_API_KEY_*` variables to send it.
+Before it signs, the script refuses a program that links a private framework or
+a library outside the system, names AppKit's private methods, or lacks StoreKit
+(not built with `--features app-store`).
+
+**Export compliance** is answered in `Info.plist`
+(`ITSAppUsesNonExemptEncryption` = NO): shellwing uses standard algorithms only,
+and is not offered in France, so App Store Connect asks for no documents.
+Offered in France, it needs France's declaration, and that key set to YES with
+its compliance code.
+
+A version is then released from App Store Connect: its page, screenshots, the
+review notes (a host the reviewers can reach, with its account, and what each
+entitlement is for), and the subscriptions sent for review with the first
+version that sells them. The description ends with the links to the terms of
+use and the privacy policy, as subscriptions require.
+
+A tag sends the package, so on a tag the job fails while the repository does
+not have the store's secrets. The GitHub release does not wait for it: its
+draft is made from the other jobs' files all the same.
+
 ## Making one
 
 1. **The version.** `version` under `[workspace.package]` in `Cargo.toml` is
