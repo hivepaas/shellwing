@@ -595,6 +595,9 @@ t37801a34 = Он никогда не видит ни ключа, ни парол
 # {given} of {most} hosts on Free: take one back, or get Plus to give AI as many as you like.
 td4cda0c4 = { $given } из { $most } хостов на Free: отзовите один или перейдите на Plus, чтобы предоставлять AI сколько угодно хостов.
 
+# Subscribe
+t006ab0a3 = Оформить подписку
+
 # Buy Plus
 tafc5ca81 = Купить Plus
 
@@ -2986,6 +2989,60 @@ t2b545ab4 = Нажмите клавиши…
 # License
 t38e70ee4 = Лицензия
 
+# Plus, monthly, from the App Store
+tbaef90af = Plus, на месяц, из App Store
+
+# Plus, yearly, from the App Store
+t0c9b32d6 = Plus, на год, из App Store
+
+# Renews {day}
+t83e9c94f = Продлится { $day }
+
+# Ends {day}
+t34a7f3d3 = Закончится { $day }
+
+# Current
+tb3d0c37a = Действует
+
+# Your subscription
+t28aa1e33 = Ваша подписка
+
+# Manage Subscription
+t11820d57 = Управлять подпиской
+
+# {yearly} a year, or {monthly} a month
+t4341aaa0 = { $yearly } в год или { $monthly } в месяц
+
+# Not sold in your country's App Store
+t589a9b3c = Не продаётся в App Store вашей страны
+
+# Subscribe for a year
+tbd520104 = Подписаться на год
+
+# Subscribe for a month
+tf3cf4d6d = Подписаться на месяц
+
+# Waiting for approval: Plus is yours once it is given.
+t1916aaf7 = Ждёт одобрения: Plus станет вашим, как только его одобрят.
+
+# The App Store found no subscription of yours to restore.
+ta4460358 = App Store не нашёл ваших подписок для восстановления.
+
+# The App Store said: {why}
+t63db2287 = App Store ответил: { $why }
+
+# Plans
+t88c56053 = Тарифы
+
+# Coming soon
+t91ee7fb9 = Скоро
+
+# Restore Purchases
+t8ade61c5 = Восстановить покупки
+
+# Paid through your Apple Account, and renewed until you cancel it in the App Store. Plus bought on your iPhone counts here too.
+t92e6e85d = Оплачивается через ваш аккаунт Apple и продлевается, пока вы не отмените её в App Store. Plus, купленный на iPhone, действует и здесь.
+
 # shellwing {plan}, a trial
 tba91ceb2 = shellwing { $plan }, пробный период
 
@@ -3019,14 +3076,8 @@ te0f1a844 = Запрашивать более новый ключ раз в де
 # It sends the key alone to the portal it came from, so that a renewal, a change of plan or a cancel reaches this device within a day. Off, the key lasts to its end.
 tea0c1e7d = Отправляет только ключ на портал, откуда он получен, чтобы продление, смена тарифа или отмена доходили до этого устройства в течение дня. Если выключено, ключ действует до конца своего срока.
 
-# Plans
-t88c56053 = Тарифы
-
 # $1.99 a month, or $19.99 a year
 t2b071dec = $1.99 в месяц или $19.99 в год
-
-# Coming soon
-t91ee7fb9 = Скоро
 
 # Or try it free for 14 days, once, from the same page.
 tc858f7b6 = Или попробуйте бесплатно 14 дней, один раз, на той же странице.

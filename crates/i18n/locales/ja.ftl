@@ -571,6 +571,9 @@ t37801a34 = クライアントが鍵、パスワード、パスフレーズを�
 # {given} of {most} hosts on Free: take one back, or get Plus to give AI as many as you like.
 td4cda0c4 = Free では { $most } 台中 { $given } 台のホストを許可済みです。1 台を取り消すか、Plus を購入すると AI に何台でも許可できます。
 
+# Subscribe
+t006ab0a3 = 登録する
+
 # Buy Plus
 tafc5ca81 = Plus を購入
 
@@ -2869,6 +2872,60 @@ t2b545ab4 = キーを押してください…
 # License
 t38e70ee4 = ライセンス
 
+# Plus, monthly, from the App Store
+tbaef90af = Plus（月額、App Store）
+
+# Plus, yearly, from the App Store
+t0c9b32d6 = Plus（年額、App Store）
+
+# Renews {day}
+t83e9c94f = { $day } に更新
+
+# Ends {day}
+t34a7f3d3 = { $day } に終了
+
+# Current
+tb3d0c37a = 有効
+
+# Your subscription
+t28aa1e33 = あなたのサブスクリプション
+
+# Manage Subscription
+t11820d57 = サブスクリプションを管理
+
+# {yearly} a year, or {monthly} a month
+t4341aaa0 = 年 { $yearly }、または月 { $monthly }
+
+# Not sold in your country's App Store
+t589a9b3c = お住まいの国の App Store では販売していません
+
+# Subscribe for a year
+tbd520104 = 1年間登録
+
+# Subscribe for a month
+tf3cf4d6d = 1か月登録
+
+# Waiting for approval: Plus is yours once it is given.
+t1916aaf7 = 承認待ちです。承認されると Plus が使えるようになります。
+
+# The App Store found no subscription of yours to restore.
+ta4460358 = 復元できるサブスクリプションが App Store に見つかりませんでした。
+
+# The App Store said: {why}
+t63db2287 = App Store からの応答: { $why }
+
+# Plans
+t88c56053 = プラン
+
+# Coming soon
+t91ee7fb9 = 近日公開
+
+# Restore Purchases
+t8ade61c5 = 購入を復元
+
+# Paid through your Apple Account, and renewed until you cancel it in the App Store. Plus bought on your iPhone counts here too.
+t92e6e85d = Apple アカウントで支払われ、App Store で解約するまで自動更新されます。iPhone で購入した Plus もここで使えます。
+
 # shellwing {plan}, a trial
 tba91ceb2 = shellwing { $plan }（試用版）
 
@@ -2902,14 +2959,8 @@ te0f1a844 = 1 日 1 回新しいキーを要求
 # It sends the key alone to the portal it came from, so that a renewal, a change of plan or a cancel reaches this device within a day. Off, the key lasts to its end.
 tea0c1e7d = 発行元のポータルにキーだけを送ります。これで契約の更新、プランの変更、解約が 1 日以内にこのデバイスに届きます。オフにすると、キーは期限まで有効です。
 
-# Plans
-t88c56053 = プラン
-
 # $1.99 a month, or $19.99 a year
 t2b071dec = 月額 $1.99、または年額 $19.99
-
-# Coming soon
-t91ee7fb9 = 近日公開
 
 # Or try it free for 14 days, once, from the same page.
 tc858f7b6 = または同じページから、14 日間の無料トライアルを 1 回だけ利用できます。

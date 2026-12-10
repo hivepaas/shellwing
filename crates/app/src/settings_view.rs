@@ -3156,12 +3156,15 @@ impl SettingsView {
                         service = service
                     )),
             )
-            .child(
-                small_button("sync-buy", &tr!("Buy Plus"))
-                    .on_click(cx.listener(|_, _, _, cx| {
-                        cx.open_url(&shellwing_core::license::pricing_page())
-                    })),
-            )
+            // The App Store's build sells it on the License page.
+            .child(if crate::store::there() {
+                small_button("sync-buy", &tr!("Subscribe"))
+                    .on_click(cx.listener(|v, _, _, cx| v.go_to(Page::License, cx)))
+            } else {
+                small_button("sync-buy", &tr!("Buy Plus")).on_click(cx.listener(|_, _, _, cx| {
+                    cx.open_url(&shellwing_core::license::pricing_page())
+                }))
+            })
             .child(
                 small_button("sync-enter-key", &tr!("Enter a key"))
                     .on_click(cx.listener(|v, _, _, cx| v.go_to(Page::License, cx))),

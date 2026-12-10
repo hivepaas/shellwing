@@ -8048,6 +8048,7 @@ dependencies = [
  "shellwing-sandbox",
  "shellwing-spawn",
  "shellwing-ssh",
+ "shellwing-store",
  "shellwing-term",
  "shellwing-update",
  "shellwing-vault",
@@ -8269,6 +8270,15 @@ dependencies = [
  "thiserror 2.0.21",
  "tokio",
  "zeroize",
+]
+
+[[package]]
+name = "shellwing-store"
+version = "0.5.0"
+dependencies = [
+ "futures",
+ "futures-channel",
+ "serde_json",
 ]
 
 [[package]]

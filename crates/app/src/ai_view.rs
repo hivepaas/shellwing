@@ -2308,13 +2308,22 @@ impl AiView {
                                     most = most.to_string()
                                 )),
                         )
-                        .child(
+                        // The App Store's build sells it on the License page.
+                        .child(if crate::store::there() {
+                            outline_button("ai-give-plus", &tr!("Subscribe")).on_click(
+                                cx.listener(|v, _, window, cx| {
+                                    let _ = v.workspace.update(cx, |ws, cx| {
+                                        ws.open_settings(crate::settings_view::Page::License, window, cx)
+                                    });
+                                }),
+                            )
+                        } else {
                             outline_button("ai-give-plus", &tr!("Buy Plus")).on_click(
                                 cx.listener(|_, _, _, cx| {
                                     cx.open_url(&shellwing_core::license::pricing_page())
                                 }),
-                            ),
-                        ),
+                            )
+                        }),
                 )
             })
             .child(
