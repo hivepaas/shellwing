@@ -131,6 +131,9 @@ A page of its own, just before About, as packwing's:
 - The key is kept in the vault, as the device's own, and **does not sync**:
   each device takes it once.
 
+The Mac App Store's build sells Plus as an App Store subscription and still
+takes a key; its page is in [app-store.md](app-store.md).
+
 Android has the same page under Settings, through the mobile crate. The iPhone
 app does not ship, and gets it with the rest when it does.
 
