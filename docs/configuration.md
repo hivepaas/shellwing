@@ -1257,9 +1257,16 @@ Context Protocol (MCP). An agent never sees a key, a password or a passphrase:
 shellwing signs in for it.
 
 **Letting a client in.** *Settings › AI › Add client*, then the client: Claude
-Code, Claude Desktop, Cursor, VS Code, Windsurf, Zed, Codex CLI, Gemini CLI,
-Cline, or another that starts its MCP server itself. shellwing shows the
-config to paste into that client, with a token of its own.
+Code, Claude Desktop, Cursor, VS Code, Devin Desktop (Windsurf until June
+2026), Zed, Codex CLI, Gemini CLI, Cline, or another that starts its MCP
+server itself. shellwing shows the config to paste into that client, with a
+token of its own. Devin Desktop takes it in `~/.config/devin/mcp_config.json`
+(`%AppData%\devin\mcp_config.json` on Windows), and reads it once you press
+refresh in *Customize › MCPs*. VS Code takes it in
+`~/.copilot/mcp-config.json`, Copilot's own file (Copilot CLI reads it too):
+VS Code's `mcp.json` belongs to its Local harness, which is deprecated and
+goes by February 2027. A shellwing entry put in `mcp.json` before goes on
+working until then; move it to Copilot's file, under `mcpServers`.
 
 - The token shows that once. shellwing keeps only its SHA-256, in
   `state/ai.json`, which only you may read.

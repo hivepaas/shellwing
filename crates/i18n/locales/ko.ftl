@@ -184,14 +184,17 @@ t46c09cc3 = 아직 연결되지 않음: 클라이언트는 시작할 때 MCP 서
 # Not connected yet: {client} reads its MCP servers when it starts. Start it again once this config is in.
 t2551707a = 아직 연결되지 않음: { $client }은(는) 시작할 때 MCP 서버를 읽습니다. 이 설정을 넣은 뒤 다시 시작하세요.
 
+# Add this to {file}:
+t314ece69 = { $file }에 다음을 추가하세요:
+
+# Add this to {file}, then press refresh in Customize › MCPs:
+tca9c40e7 = 이것을 { $file }에 추가한 뒤 Customize › MCPs에서 새로 고침을 누르세요:
+
 # Run this once in a terminal:
 t2a18fdaf = 터미널에서 다음을 한 번 실행하세요:
 
 # In Claude Desktop, Settings › Developer › Edit Config, add this to claude_desktop_config.json:
 td57f67eb = Claude Desktop의 Settings › Developer › Edit Config에서 claude_desktop_config.json에 다음을 추가하세요:
-
-# Add this to {file}:
-t314ece69 = { $file }에 다음을 추가하세요:
 
 # In Cline, MCP Servers › Configure, add this to cline_mcp_settings.json:
 t0ff991db = Cline의 MCP Servers › Configure에서 cline_mcp_settings.json에 다음을 추가하세요:

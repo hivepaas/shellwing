@@ -27,7 +27,7 @@ pub const KINDS: [(&str, &str); 10] = [
     ("claude-desktop", "Claude Desktop"),
     ("cursor", "Cursor"),
     ("vscode", "VS Code"),
-    ("windsurf", "Windsurf"),
+    ("windsurf", "Devin Desktop (Windsurf)"),
     ("zed", "Zed"),
     ("codex", "Codex CLI"),
     ("gemini", "Gemini CLI"),
@@ -116,6 +116,36 @@ fn connect_hint(kind: &str) -> String {
     }
 }
 
+/// Where VS Code takes MCP servers for good: Copilot's file, shared with
+/// Copilot CLI. Its own `mcp.json` (`servers`, MCP: Open User
+/// Configuration) belongs to the Local harness, deprecated and gone by
+/// February 2027; the Local harness reads Copilot's file too (MCP
+/// discovery, on by default). Each server lists its tools: all of them.
+fn copilot_where() -> String {
+    tr!(
+        "Add this to {file}:",
+        file = if cfg!(windows) {
+            r"%USERPROFILE%\.copilot\mcp-config.json"
+        } else {
+            "~/.copilot/mcp-config.json"
+        }
+    )
+}
+
+/// Where Devin Desktop (Windsurf until June 2026) takes MCP servers: a
+/// file per user, under its config folder; the editor's own
+/// `~/.codeium/windsurf/mcp_config.json` is no longer the one it opens.
+fn devin_where() -> String {
+    tr!(
+        "Add this to {file}, then press refresh in Customize › MCPs:",
+        file = if cfg!(windows) {
+            r"%AppData%\devin\mcp_config.json"
+        } else {
+            "~/.config/devin/mcp_config.json"
+        }
+    )
+}
+
 /// Where a client of `kind` takes its config, and the config: shellwing at
 /// `exe` (the full path: an app started from a dock has no PATH), its
 /// token in the environment, never on a command line. `dir`: the app's
@@ -162,21 +192,10 @@ pub fn config_for(kind: &str, exe: &str, token: &str, dir: Option<&str>) -> (Str
         "vscode" => {
             let mut e = entry;
             e["type"] = json!("stdio");
-            (
-                tr!(
-                    "Add this to {file}:",
-                    file = "mcp.json (MCP: Open User Configuration)"
-                ),
-                wrapped("servers", e),
-            )
+            e["tools"] = json!(["*"]);
+            (copilot_where(), wrapped("mcpServers", e))
         }
-        "windsurf" => (
-            tr!(
-                "Add this to {file}:",
-                file = "~/.codeium/windsurf/mcp_config.json"
-            ),
-            wrapped("mcpServers", entry),
-        ),
+        "windsurf" => (devin_where(), wrapped("mcpServers", entry)),
         "zed" => (
             tr!("Add this to {file}:", file = "Zed's settings.json"),
             wrapped("context_servers", entry),
@@ -252,21 +271,15 @@ pub fn http_config_for(kind: &str, url: &str, token: &str) -> Option<(String, St
             wrapped("mcpServers", json!({"url": url, "headers": headers})),
         ),
         "vscode" => (
-            tr!(
-                "Add this to {file}:",
-                file = "mcp.json (MCP: Open User Configuration)"
-            ),
+            copilot_where(),
             wrapped(
-                "servers",
-                json!({"type": "http", "url": url, "headers": headers}),
+                "mcpServers",
+                json!({"type": "http", "url": url, "headers": headers, "tools": ["*"]}),
             ),
         ),
         "windsurf" => (
-            tr!(
-                "Add this to {file}:",
-                file = "~/.codeium/windsurf/mcp_config.json"
-            ),
-            wrapped("mcpServers", json!({"serverUrl": url, "headers": headers})),
+            devin_where(),
+            wrapped("mcpServers", json!({"url": url, "headers": headers})),
         ),
         "zed" => (
             tr!("Add this to {file}:", file = "Zed's settings.json"),
@@ -2841,11 +2854,14 @@ mod tests {
                 _ => {
                     let v: serde_json::Value = serde_json::from_str(&text).expect("json");
                     let key = match kind {
-                        "vscode" => "servers",
                         "zed" => "context_servers",
                         _ => "mcpServers",
                     };
                     assert_eq!(v[key]["shellwing"]["command"], exe, "{kind}");
+                    if kind == "vscode" {
+                        assert_eq!(v[key]["shellwing"]["type"], "stdio");
+                        assert_eq!(v[key]["shellwing"]["tools"], json!(["*"]));
+                    }
                     assert_eq!(v[key]["shellwing"]["args"][0], "mcp");
                     assert_eq!(v[key]["shellwing"]["env"]["SHELLWING_TOKEN"], "shw_abc");
                 }
@@ -2963,9 +2979,7 @@ mod tests {
                 _ => {
                     let v: serde_json::Value = serde_json::from_str(&text).expect("json");
                     let (key, at) = match kind {
-                        "vscode" => ("servers", "url"),
                         "zed" => ("context_servers", "url"),
-                        "windsurf" => ("mcpServers", "serverUrl"),
                         "gemini" => ("mcpServers", "httpUrl"),
                         _ => ("mcpServers", "url"),
                     };
@@ -2979,6 +2993,9 @@ mod tests {
                     };
                     assert_eq!(s["type"].as_str(), kind_said, "{kind}");
                     assert!(s.get("command").is_none(), "{kind}");
+                    if kind == "vscode" {
+                        assert_eq!(s["tools"], json!(["*"]));
+                    }
                 }
             }
         }
@@ -3010,7 +3027,6 @@ mod tests {
                 _ => {
                     let v: serde_json::Value = serde_json::from_str(&text).expect("json");
                     let key = match kind {
-                        "vscode" => "servers",
                         "zed" => "context_servers",
                         _ => "mcpServers",
                     };

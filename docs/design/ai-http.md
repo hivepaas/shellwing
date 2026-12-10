@@ -170,8 +170,8 @@ Connection   [ Started by the client (stdio) | HTTP ]
 | --- | --- |
 | Claude Code | `claude mcp add --transport http --scope user shellwing <url> --header "Authorization: Bearer <token>"` |
 | Cursor | `mcpServers.shellwing = {url, headers}` |
-| VS Code | `servers.shellwing = {type: "http", url, headers}` |
-| Windsurf | `mcpServers.shellwing = {serverUrl, headers}` |
+| VS Code | `mcpServers.shellwing = {type: "http", url, headers, tools: ["*"]}`, in `~/.copilot/mcp-config.json` (its `mcp.json`, `servers`, is the deprecated Local harness's, gone by February 2027) |
+| Devin Desktop (Windsurf) | `mcpServers.shellwing = {url, headers}`, in `~/.config/devin/mcp_config.json` (its docs take `serverUrl` too, but Devin's reference lists `url` alone) |
 | Zed | `context_servers.shellwing = {url, headers}` |
 | Codex CLI | `[mcp_servers.shellwing] url`, the token from an environment variable (`bearer_token_env_var`) |
 | Gemini CLI | `mcpServers.shellwing = {httpUrl, headers}` |
