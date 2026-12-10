@@ -152,6 +152,12 @@ Connection   [ Started by the client (stdio) | HTTP ]
 
 - **HTTP** shows the config with the URL and the bearer header in it. With
   the endpoint off, it says so, with *Turn it on* beside it.
+  Under it, a line says what HTTP costs (*Up while the app is closed*,
+  above): shellwing has to be open when the client starts, or the client has
+  no shellwing tools until it reconnects; over stdio it has them always.
+- Each client's line says how it is connected now (*over stdio*, *over
+  HTTP*, or both), counted per session, else when it was last seen
+  (`last_seen` in `state/ai.json`).
 - The choice is remembered per client only to know whose config changed
   with the port (above); the token is the same either way.
 - **Not offered** to a client whose local config takes no URL: Claude

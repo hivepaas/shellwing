@@ -1264,6 +1264,13 @@ config to paste into that client, with a token of its own.
 - The token shows that once. shellwing keeps only its SHA-256, in
   `state/ai.json`, which only you may read.
 - *Remove* takes a client's token back, and the hosts given to it.
+- Each client's line says whether it is connected now, and how (*connected
+  over stdio*, *over HTTP*, or both), else when it was last seen. A client
+  connected in several sessions stays connected until the last one goes.
+  Until it connects, its config says what connects it: a client reads its
+  MCP servers when it starts, so a config pasted into an open one waits for
+  the next start.
+- A second client of a kind is named apart: *Claude Code 2*, and so on.
 - **Local folders**, under each client: the folders on this computer it may
   copy files from and to (`upload`, `download`). None until you add one with
   *Add folder…*; ✕ takes one away.
@@ -1298,9 +1305,16 @@ HTTP instead (docs/design/ai-http.md):
   given to clients name it. *Use another port* takes the next free one; each
   client whose HTTP config named the old one is marked *its config changed:
   copy it again* until you copy it. A port typed that is in use is not kept.
-- While shellwing is closed, nothing answers there: a client over stdio
-  waits for it instead. On a computer shared with others, use stdio: any
-  program here can reach a port, while only you can open stdio's socket.
+- **shellwing has to be open when the client starts.** A client reads its
+  MCP servers as it starts (Claude Code: as a session starts). Started while
+  shellwing is closed, a client over HTTP finds nothing there and has no
+  shellwing tools until it reconnects (Claude Code: `/mcp`, then reconnect
+  `shellwing`), even once shellwing is open. A client over stdio has its
+  tools all along: while shellwing is closed, each call is told to open it.
+  So stdio is the one to use where a client can start a program, and HTTP
+  where it cannot. The config says so under *HTTP*.
+- On a computer shared with others, use stdio: any program here can reach a
+  port, while only you can open stdio's socket.
 
 **Giving hosts.** *Hosts given › Give hosts…*: tick the hosts (or a whole
 group, with *Select all*), choose the client, for how long (until you take it

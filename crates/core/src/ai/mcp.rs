@@ -64,7 +64,7 @@ where
             }
         }
     });
-    hub.client_connected(&client.id, true);
+    hub.client_connected(&client.id, super::Via::Stdio, true);
     let mut lines = reader.lines();
     while let Ok(Some(line)) = lines.next_line().await {
         if line.trim().is_empty() {
@@ -91,7 +91,7 @@ where
             });
         }
     }
-    hub.client_connected(&client.id, false);
+    hub.client_connected(&client.id, super::Via::Stdio, false);
     drop(tx);
     let _ = writing.await;
 }
@@ -977,6 +977,7 @@ mod tests {
             paused: false,
             folders: vec![],
             http_port: None,
+            last_seen: None,
         }
     }
 

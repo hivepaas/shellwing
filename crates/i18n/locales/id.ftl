@@ -145,6 +145,15 @@ t4b7f7705 = Hentikan
 # Copy output
 t64749f61 = Salin keluaran
 
+# connected over stdio and HTTP
+t97b6d512 = terhubung lewat stdio dan HTTP
+
+# connected over HTTP
+td155a9e6 = terhubung lewat HTTP
+
+# connected over stdio
+tbe5f3c4f = terhubung lewat stdio
+
 # Not connected yet: Claude Code reads its MCP servers when a session starts. Start a new session, or run /mcp in an open one and reconnect shellwing.
 tafc1b3da = Belum terhubung: Claude Code membaca server MCP-nya saat sesi dimulai. Mulai sesi baru, atau jalankan /mcp di sesi yang terbuka lalu sambungkan ulang shellwing.
 
@@ -244,8 +253,8 @@ t7717ce5b = konfigurasinya berubah: salin lagi
 # paused
 t0a1997cb = dijeda
 
-# connected now
-t432c5c88 = terhubung sekarang
+# last seen {when}
+ta3577b28 = terakhir terlihat · { $when }
 
 # not connected
 tb83f675d = tidak terhubung
@@ -273,6 +282,9 @@ t09ea4ff9 = Koneksi
 
 # Started by the client (stdio)
 t382762d3 = Dijalankan oleh klien (stdio)
+
+# Over HTTP, shellwing has to be open when the client starts: if it is not, the client has no shellwing tools until it reconnects. Started by the client (stdio), it always has them, and is told to open shellwing.
+t18e68d3c = Lewat HTTP, shellwing harus terbuka saat klien dijalankan: jika tidak, klien tidak punya alat shellwing sampai tersambung ulang. Dijalankan oleh klien (stdio), alat itu selalu ada, dan klien diminta membuka shellwing.
 
 # The HTTP endpoint is off: no client reaches it until it is on.
 t4fd418c8 = Endpoint HTTP mati: tidak ada klien yang dapat menjangkaunya sampai endpoint ini dinyalakan.

@@ -145,6 +145,15 @@ t4b7f7705 = Dừng
 # Copy output
 t64749f61 = Sao chép đầu ra
 
+# connected over stdio and HTTP
+t97b6d512 = đang kết nối qua stdio và HTTP
+
+# connected over HTTP
+td155a9e6 = đang kết nối qua HTTP
+
+# connected over stdio
+tbe5f3c4f = đang kết nối qua stdio
+
 # Not connected yet: Claude Code reads its MCP servers when a session starts. Start a new session, or run /mcp in an open one and reconnect shellwing.
 tafc1b3da = Chưa kết nối: Claude Code đọc các MCP server khi một phiên bắt đầu. Hãy mở phiên mới, hoặc chạy /mcp trong phiên đang mở và kết nối lại shellwing.
 
@@ -244,8 +253,8 @@ t7717ce5b = cấu hình của nó đã đổi: hãy sao chép lại
 # paused
 t0a1997cb = đang tạm dừng
 
-# connected now
-t432c5c88 = đã kết nối
+# last seen {when}
+ta3577b28 = lần cuối thấy · { $when }
 
 # not connected
 tb83f675d = chưa kết nối
@@ -273,6 +282,9 @@ t09ea4ff9 = Kết nối
 
 # Started by the client (stdio)
 t382762d3 = Do client khởi chạy (stdio)
+
+# Over HTTP, shellwing has to be open when the client starts: if it is not, the client has no shellwing tools until it reconnects. Started by the client (stdio), it always has them, and is told to open shellwing.
+t18e68d3c = Qua HTTP, shellwing phải đang mở khi client khởi động: nếu không, client không có công cụ shellwing cho tới khi kết nối lại. Do client khởi chạy (stdio) thì luôn có, và client được nhắc mở shellwing.
 
 # The HTTP endpoint is off: no client reaches it until it is on.
 t4fd418c8 = Endpoint HTTP đang tắt: không client nào truy cập được cho tới khi bật lên.

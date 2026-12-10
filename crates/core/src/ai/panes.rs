@@ -90,6 +90,7 @@ mod tests {
             paused,
             folders: vec![],
             http_port: None,
+            last_seen: None,
         }
     }
 

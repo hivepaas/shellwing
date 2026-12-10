@@ -2,7 +2,7 @@
 //! to paste into it, and the hosts given them (docs/configuration.md, AI
 //! access).
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use gpui::{
     App, AppContext, ClipboardItem, Context, Entity, FocusHandle, Focusable, FontWeight,
@@ -68,6 +68,35 @@ fn kind_name(kind: &str) -> String {
         .iter()
         .find(|(k, _)| *k == kind)
         .map_or_else(|| kind.to_string(), |(_, n)| n.to_string())
+}
+
+/// Counts a client's connection `via` one way coming (`up`) or going: a
+/// client is in `connected` while any lasts, so one of its sessions going
+/// leaves it connected while another stays.
+pub(crate) fn count_connection(
+    connected: &mut BTreeMap<String, BTreeMap<ai::Via, usize>>,
+    id: &str,
+    via: ai::Via,
+    up: bool,
+) {
+    let vias = connected.entry(id.to_string()).or_default();
+    let n = vias.entry(via).or_default();
+    *n = if up { *n + 1 } else { n.saturating_sub(1) };
+    vias.retain(|_, n| *n > 0);
+    if vias.is_empty() {
+        connected.remove(id);
+    }
+}
+
+/// How a client is connected now: stdio, HTTP, or both.
+fn connected_said(vias: &BTreeMap<ai::Via, usize>) -> String {
+    let stdio = vias.contains_key(&ai::Via::Stdio);
+    let http = vias.contains_key(&ai::Via::Http);
+    match (stdio, http) {
+        (true, true) => tr!("connected over stdio and HTTP"),
+        (false, true) => tr!("connected over HTTP"),
+        _ => tr!("connected over stdio"),
+    }
 }
 
 /// What connects a client of `kind` once its config is in: a client reads
@@ -186,8 +215,8 @@ pub fn config_for(kind: &str, exe: &str, token: &str, dir: Option<&str>) -> (Str
 /// What the page shows, from the workspace.
 pub struct AiSnap {
     pub state: AiState,
-    /// Clients connected now, by id.
-    pub connected: BTreeSet<String>,
+    /// Clients connected now, by id: how many times each way.
+    pub connected: BTreeMap<String, BTreeMap<ai::Via, usize>>,
     pub picks: Vec<Pick>,
     /// shellwing itself, for the configs.
     pub exe: String,
@@ -645,6 +674,7 @@ impl AiView {
             paused: false,
             folders: vec![],
             http_port: None,
+            last_seen: None,
         };
         self.change(cx, |s| {
             client.name = name_apart(&client.name, &s.clients);
@@ -873,7 +903,8 @@ impl AiView {
             );
         }
         for c in &snap.state.clients {
-            let on = snap.connected.contains(&c.id) && !c.paused;
+            let vias = snap.connected.get(&c.id);
+            let on = vias.is_some() && !c.paused;
             let (id, id2, id3, id4) = (c.id.clone(), c.id.clone(), c.id.clone(), c.id.clone());
             let paused = c.paused;
             let shown = self.showing.as_ref() == Some(&c.id)
@@ -926,6 +957,18 @@ impl AiView {
                     )
                     .child(
                         div()
+                            .debug_selector({
+                                let said = match (paused, vias, c.last_seen) {
+                                    (true, _, _) => "paused",
+                                    (_, Some(v), _) if v.len() > 1 => "both",
+                                    (_, Some(v), _) if v.contains_key(&ai::Via::Http) => "http",
+                                    (_, Some(_), _) => "stdio",
+                                    (_, None, Some(_)) => "seen",
+                                    (_, None, None) => "never",
+                                };
+                                let n = c.name.clone();
+                                move || format!("ai-client-status:{n}:{said}")
+                            })
                             .flex()
                             .items_center()
                             .gap(px(6.))
@@ -942,8 +985,15 @@ impl AiView {
                             })))
                             .child(if paused {
                                 tr!("paused")
-                            } else if on {
-                                tr!("connected now")
+                            } else if let Some(vias) = vias {
+                                connected_said(vias)
+                            } else if let Some(t) = c.last_seen {
+                                tr!(
+                                    "last seen {when}",
+                                    when = crate::sync_panel::ago(
+                                        std::time::UNIX_EPOCH + std::time::Duration::from_secs(t)
+                                    )
+                                )
                             } else {
                                 tr!("not connected")
                             }),
@@ -1083,6 +1133,15 @@ impl AiView {
             .border_color(rgb(colors().line))
             .bg(rgb(colors().page))
             .when(offered, |d| d.child(connection))
+            .when(over_http, |d| {
+                d.child(
+                    div()
+                        .debug_selector(|| "ai-http-open-hint".into())
+                        .child(hint_text(&tr!(
+                            "Over HTTP, shellwing has to be open when the client starts: if it is not, the client has no shellwing tools until it reconnects. Started by the client (stdio), it always has them, and is told to open shellwing."
+                        ))),
+                )
+            })
             .when(over_http && !http.on, |d| {
                 d.child(
                     div()
@@ -1148,7 +1207,7 @@ impl AiView {
                         tr!("The token is not kept, only its hash: to see one again, remove the client and add it again.")
                     })),
             )
-            .when(!c.paused && !snap.connected.contains(&c.id), |d| {
+            .when(!c.paused && !snap.connected.contains_key(&c.id), |d| {
                 d.child(
                     div()
                         .debug_selector(|| "ai-connect-hint".into())
@@ -2807,6 +2866,7 @@ mod tests {
                 paused: false,
                 folders: vec![],
                 http_port: None,
+                last_seen: None,
             })
             .collect()
     }
@@ -2838,6 +2898,29 @@ mod tests {
     /// Each client's config over HTTP parses as its own format, with the
     /// address and the token as a bearer where the client reads them (as
     /// each one's documentation says, 2026-12-10); Claude Desktop has none.
+    #[test]
+    fn a_client_stays_connected_while_any_session_lasts() {
+        use ai::Via::{Http, Stdio};
+        let mut connected = BTreeMap::new();
+        count_connection(&mut connected, "a", Stdio, true);
+        count_connection(&mut connected, "a", Stdio, true);
+        count_connection(&mut connected, "a", Http, true);
+        count_connection(&mut connected, "a", Stdio, false);
+        assert_eq!(connected["a"].len(), 2, "one stdio session left, and HTTP");
+        assert_eq!(
+            connected_said(&connected["a"]),
+            "connected over stdio and HTTP"
+        );
+        count_connection(&mut connected, "a", Stdio, false);
+        assert_eq!(connected_said(&connected["a"]), "connected over HTTP");
+        count_connection(&mut connected, "a", Http, false);
+        assert!(connected.is_empty(), "{connected:?}");
+        // A going never heard coming (the app opened after it) counts
+        // nothing.
+        count_connection(&mut connected, "b", Stdio, false);
+        assert!(connected.is_empty(), "{connected:?}");
+    }
+
     #[test]
     fn every_kind_is_told_how_it_connects() {
         assert!(connect_hint("claude-code").contains("/mcp"));

@@ -206,6 +206,10 @@ pub struct AiClient {
     /// now: its config is to be copied again.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub http_port: Option<u16>,
+    /// When it last connected or went, seconds since 1970; None: never
+    /// seen.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_seen: Option<u64>,
 }
 
 /// A host given to a client.

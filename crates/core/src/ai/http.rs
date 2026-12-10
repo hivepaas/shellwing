@@ -231,7 +231,8 @@ impl Shared {
         );
         drop(sessions);
         if first {
-            self.hub.client_connected(&client.id, true);
+            self.hub
+                .client_connected(&client.id, super::Via::Http, true);
         }
         id
     }
@@ -272,7 +273,7 @@ impl Shared {
             gone
         };
         for client in gone {
-            self.hub.client_connected(&client, false);
+            self.hub.client_connected(&client, super::Via::Http, false);
         }
     }
 
@@ -630,6 +631,7 @@ mod tests {
                 paused: false,
                 folders: vec![],
                 http_port: None,
+                last_seen: None,
             }],
             ..AiState::default()
         });
