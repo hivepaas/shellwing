@@ -146,6 +146,15 @@ t4b7f7705 = Stoppen
 # Copy output
 t64749f61 = Ausgabe kopieren
 
+# Not connected yet: Claude Code reads its MCP servers when a session starts. Start a new session, or run /mcp in an open one and reconnect shellwing.
+tafc1b3da = Noch nicht verbunden: Claude Code liest seine MCP-Server beim Start einer Sitzung. Starte eine neue Sitzung oder führe in einer offenen /mcp aus und verbinde shellwing neu.
+
+# Not connected yet: a client reads its MCP servers when it starts. Start it again once this config is in.
+t46c09cc3 = Noch nicht verbunden: Ein Client liest seine MCP-Server beim Start. Starte ihn neu, sobald diese Konfiguration eingetragen ist.
+
+# Not connected yet: {client} reads its MCP servers when it starts. Start it again once this config is in.
+t2551707a = Noch nicht verbunden: { $client } liest seine MCP-Server beim Start. Starte ihn neu, sobald diese Konfiguration eingetragen ist.
+
 # Run this once in a terminal:
 t2a18fdaf = Führe dies einmal in einem Terminal aus:
 

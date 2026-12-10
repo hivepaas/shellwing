@@ -145,6 +145,15 @@ t4b7f7705 = Dừng
 # Copy output
 t64749f61 = Sao chép đầu ra
 
+# Not connected yet: Claude Code reads its MCP servers when a session starts. Start a new session, or run /mcp in an open one and reconnect shellwing.
+tafc1b3da = Chưa kết nối: Claude Code đọc các MCP server khi một phiên bắt đầu. Hãy mở phiên mới, hoặc chạy /mcp trong phiên đang mở và kết nối lại shellwing.
+
+# Not connected yet: a client reads its MCP servers when it starts. Start it again once this config is in.
+t46c09cc3 = Chưa kết nối: client đọc các MCP server khi khởi động. Hãy khởi động lại client sau khi đã đặt config này vào.
+
+# Not connected yet: {client} reads its MCP servers when it starts. Start it again once this config is in.
+t2551707a = Chưa kết nối: { $client } đọc các MCP server khi khởi động. Hãy khởi động lại sau khi đã đặt config này vào.
+
 # Run this once in a terminal:
 t2a18fdaf = Chạy lệnh này một lần trong terminal:
 

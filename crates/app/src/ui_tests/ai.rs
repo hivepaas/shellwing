@@ -2079,11 +2079,18 @@ scenario!(
             .expect("a token")
             .to_string();
         assert!(token.starts_with("shw_"), "{config}");
+        assert!(
+            ui.find("ai-connect-hint").is_some(),
+            "says how a client not connected yet connects"
+        );
         let (status, session) = http_initialize(port, &token);
         assert_eq!(status, 200);
         assert!(session.is_some(), "a session");
         ui.wait_until("the client to count as connected", |ui| {
             ui.ws(|ws, _, cx| !ws.ai_snapshot(cx).connected.is_empty())
+        });
+        ui.wait_until("the hint gone once it connected", |ui| {
+            ui.find("ai-connect-hint").is_none()
         });
         assert_eq!(http_initialize(port, "shw_nope").0, 401);
 
@@ -2124,5 +2131,61 @@ scenario!(
         );
         assert!(ui.find("ai-config-stale:Cursor").is_none(), "copied again");
         drop((held, squatter));
+    }
+);
+
+scenario!(
+    /// Two clients of a kind: kept from before under one name, they are
+    /// named apart when the app opens, and each one's buttons act on it
+    /// alone (their buttons shared an id, and took each other's clicks). A
+    /// second one added is named apart too.
+    two_clients_of_a_kind_are_told_apart,
+    |ui: &mut Ui| {
+        std::fs::create_dir_all(ui.config_dir().join("state")).expect("state");
+        let client = |id: &str| {
+            json!({"id": id, "kind": "claude-code", "name": "Claude Code",
+                   "token_sha256": shellwing_core::ai::token_hash(&format!("shw_{id}"))})
+        };
+        ui.config_file(
+            "state/ai.json",
+            &json!({"clients": [client("first"), client("second")]}).to_string(),
+        );
+        ui.open();
+        let names = |ui: &mut Ui| -> Vec<String> {
+            ui.ws(|ws, _, cx| {
+                ws.ai_snapshot(cx)
+                    .state
+                    .clients
+                    .iter()
+                    .map(|c| c.name.clone())
+                    .collect()
+            })
+        };
+        assert_eq!(names(ui), ["Claude Code", "Claude Code 2"]);
+        let saved = std::fs::read_to_string(ui.config_dir().join("state/ai.json")).expect("ai.json");
+        assert!(saved.contains("Claude Code 2"), "kept so: {saved}");
+
+        ui.ws(|ws, window, cx| ws.open_settings(Page::Ai, window, cx));
+        let paused = |ui: &mut Ui| -> Vec<bool> {
+            ui.ws(|ws, _, cx| ws.ai_snapshot(cx).state.clients.iter().map(|c| c.paused).collect())
+        };
+        ui.click("ai-pause-client:Claude Code 2");
+        assert_eq!(paused(ui), [false, true], "the second alone");
+        ui.click("ai-pause-client:Claude Code");
+        assert_eq!(paused(ui), [true, true]);
+        ui.click("ai-pause-client:Claude Code 2");
+        assert_eq!(paused(ui), [true, false]);
+
+        ui.click("ai-config:Claude Code 2");
+        assert!(ui.find("ai-config").is_some(), "its config shows");
+        ui.click("ai-remove:Claude Code 2");
+        assert_eq!(names(ui), ["Claude Code"], "the second alone went");
+        let ids: Vec<String> =
+            ui.ws(|ws, _, cx| ws.ai_snapshot(cx).state.clients.iter().map(|c| c.id.clone()).collect());
+        assert_eq!(ids, ["first"]);
+
+        ui.click("ai-add-client");
+        ui.click("ai-kind:claude-code");
+        assert_eq!(names(ui), ["Claude Code", "Claude Code 2"], "a new one named apart");
     }
 );

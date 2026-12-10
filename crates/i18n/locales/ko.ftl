@@ -145,6 +145,15 @@ t4b7f7705 = 중지
 # Copy output
 t64749f61 = 출력 복사
 
+# Not connected yet: Claude Code reads its MCP servers when a session starts. Start a new session, or run /mcp in an open one and reconnect shellwing.
+tafc1b3da = 아직 연결되지 않음: Claude Code는 세션을 시작할 때 MCP 서버를 읽습니다. 새 세션을 시작하거나, 열린 세션에서 /mcp를 실행해 shellwing을 다시 연결하세요.
+
+# Not connected yet: a client reads its MCP servers when it starts. Start it again once this config is in.
+t46c09cc3 = 아직 연결되지 않음: 클라이언트는 시작할 때 MCP 서버를 읽습니다. 이 설정을 넣은 뒤 다시 시작하세요.
+
+# Not connected yet: {client} reads its MCP servers when it starts. Start it again once this config is in.
+t2551707a = 아직 연결되지 않음: { $client }은(는) 시작할 때 MCP 서버를 읽습니다. 이 설정을 넣은 뒤 다시 시작하세요.
+
 # Run this once in a terminal:
 t2a18fdaf = 터미널에서 다음을 한 번 실행하세요:
 
