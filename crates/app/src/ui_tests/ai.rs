@@ -206,8 +206,12 @@ scenario!(
         let (said, error) = c.tool("run", json!({"host": "web", "command": "true"}));
         assert!(error && said.contains("not one of the hosts"), "{said}");
         let log = std::fs::read_to_string(ui.config_dir().join("state/ai-activity.jsonl")).expect("log");
-        assert_eq!(log.lines().count(), 2, "each command kept: {log}");
+        assert_eq!(log.lines().count(), 3, "each command kept, and the token refused: {log}");
         assert!(log.contains("echo first"));
+        assert!(
+            log.lines().next().is_some_and(|l| l.contains(r#""refused":{"calls":1,"via":"stdio"}"#)),
+            "{log}"
+        );
     }
 );
 
@@ -945,6 +949,7 @@ scenario!(
                     client_id: None,
                     spec: None,
                     ran: None,
+                    refused: None,
                 })
                 .expect("json")
                     + "\n"
@@ -2102,6 +2107,24 @@ scenario!(
             "says it is connected over HTTP"
         );
         assert_eq!(http_initialize(port, "shw_nope").0, 401);
+        // The token refused is in AI activity: no client's, and said so.
+        ui.wait_until("the refused call in the activity", |ui| {
+            ui.ws(|ws, _, _| ws.ai_activity().iter().any(|a| a.refused.is_some()))
+        });
+        let refused = ui.ws(|ws, _, _| {
+            let all = ws.ai_activity();
+            let a = all.iter().find(|a| a.refused.is_some()).expect("refused");
+            assert_eq!(a.client_id, None);
+            assert_eq!(a.refused.as_ref().map(|r| (r.via, r.calls)), Some((shellwing_core::ai::Via::Http, 1)));
+            a.id.clone()
+        });
+        ui.ws(|ws, window, cx| ws.open_activity(window, cx));
+        ui.click(&format!("ai-row:{refused}"));
+        assert!(ui.find("ai-refused").is_some(), "says what to do about it");
+        ui.ws(|ws, window, cx| ws.open_settings(Page::Ai, window, cx));
+        if ui.find("ai-copy-config").is_none() {
+            ui.click("ai-config:Cursor");
+        }
 
         // A port typed that another program holds: not kept.
         let held = std::net::TcpListener::bind(("127.0.0.1", 0)).expect("bind");

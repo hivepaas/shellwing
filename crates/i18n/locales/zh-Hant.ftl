@@ -1,6 +1,21 @@
 # shellwing in traditional Chinese (Taiwan). Each message is found by its English, the
 # comment above it; scripts/i18n.py keeps this file in step with the code.
 
+# unknown client
+t2b53b71c = 未知用戶端
+
+# over stdio
+t33a24392 = 透過 stdio
+
+# over HTTP
+tca59252d = 透過 HTTP
+
+# {n} call refused: no token, or one not known | {n} calls refused: no token, or one not known
+t5601443e = 已拒絕 { $n } 次呼叫：沒有權杖，或權杖不明
+
+# token not known
+tea390748 = 權杖不明
+
 # waiting for you
 t49268f5c = 正在等你
 
@@ -69,6 +84,12 @@ t1d96272a = 清除 AI 活動？
 
 # The commands AI ran and what they printed go, from this computer too. Those running or waiting for you stay.
 t812504dc = AI 執行過的命令及其輸出將被刪除，包括本機上的紀錄。正在執行或等待你處理的命令會保留。
+
+# {place} · from {from} to {to}
+tc55cf2fb = { $place } · 從 { $from } 到 { $to }
+
+# A client called shellwing with no token, or with one shellwing does not know: most often a client removed in Settings › AI whose config still has its old token, or a session started before its client was added again. Copy the client's config into it again and start it again, or take shellwing out of its config. Refused calls are kept here once a minute at most.
+ta15d479a = 有用戶端在沒有權杖、或使用 shellwing 不認得的權杖的情況下呼叫了 shellwing：通常是在 設定 › AI 中移除的用戶端，其設定裡仍留著舊權杖；或是在用戶端重新加入之前就已開始的工作階段。請把該用戶端的設定重新複製進去並重新啟動它，或從其設定中移除 shellwing。被拒絕的呼叫最多每分鐘在此記錄一次。
 
 # {client} · {host} · started {when} · {job}
 tafbed557 = { $client } · { $host } · 開始於 { $when } · { $job }

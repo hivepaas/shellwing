@@ -9,7 +9,7 @@ use gpui::{
 };
 use std::sync::Arc;
 
-use shellwing_core::ai::{Activity, Approval, End};
+use shellwing_core::ai::{Activity, Approval, End, Via};
 use shellwing_i18n::{tr, tr_n};
 
 use crate::colors::colors;
@@ -68,9 +68,36 @@ impl Focusable for ActivityView {
     }
 }
 
+/// What a row says of an entry: whose, where, and its line. Calls refused
+/// for their token are no client's: they say how they came, and how many.
+fn row_said(a: &Activity) -> (String, String, String) {
+    match &a.refused {
+        Some(r) => (
+            tr!("unknown client"),
+            match r.via {
+                Via::Stdio => tr!("over stdio"),
+                Via::Http => tr!("over HTTP"),
+            },
+            tr_n!(
+                r.calls,
+                "{n} call refused: no token, or one not known",
+                "{n} calls refused: no token, or one not known"
+            ),
+        ),
+        None => (
+            a.client.clone(),
+            a.host.clone(),
+            a.command.lines().next().unwrap_or("").to_string(),
+        ),
+    }
+}
+
 /// How a command stands: its words, and its color.
 fn standing(a: &Activity) -> (String, u32) {
     let c = colors();
+    if a.refused.is_some() {
+        return (tr!("token not known"), c.bad);
+    }
     match (&a.waiting, &a.end) {
         (Some(_), _) => (tr!("waiting for you"), c.warn),
         (None, None) => (tr!("running"), c.accent),
@@ -262,6 +289,7 @@ impl ActivityView {
         for a in shown_list {
             let on = shown == Some(a.id.as_str());
             let (state, color) = standing(a);
+            let (whose, place, line) = row_said(a);
             let id = a.id.clone();
             rows = rows.child(
                 div()
@@ -299,13 +327,13 @@ impl ActivityView {
                                     .bg(rgb(crate::sidebar::AI_MARK))
                                     .text_color(rgb(colors().on_accent))
                                     .text_size(ui(11.))
-                                    .child(a.client.clone()),
+                                    .child(whose),
                             )
                             .child(
                                 div()
                                     .font_weight(FontWeight::MEDIUM)
                                     .text_color(rgb(colors().text))
-                                    .child(a.host.clone()),
+                                    .child(place),
                             )
                             .child(div().flex_1())
                             .child(when(a.started)),
@@ -317,7 +345,7 @@ impl ActivityView {
                             .whitespace_nowrap()
                             .font_family(self.mono.clone())
                             .text_size(ui(12.5))
-                            .child(a.command.lines().next().unwrap_or("").to_string()),
+                            .child(line),
                     )
                     .child(
                         div()
@@ -424,6 +452,50 @@ impl ActivityView {
             });
         })
         .detach();
+    }
+
+    /// Calls refused for their token: how many, when, and what to do.
+    fn refused_detail(&self, a: &Activity) -> gpui::Div {
+        let (_, place, line) = row_said(a);
+        let (state, color) = standing(a);
+        div()
+            .debug_selector(|| "ai-refused".into())
+            .flex_1()
+            .min_w_0()
+            .flex()
+            .flex_col()
+            .gap(px(10.))
+            .px(px(22.))
+            .py(px(14.))
+            .child(hint_text(&tr!(
+                "{place} · from {from} to {to}",
+                place = place,
+                from = when(a.started),
+                to = when(a.ended.unwrap_or(a.started))
+            )))
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(px(8.))
+                    .text_size(ui(12.5))
+                    .text_color(rgb(color))
+                    .child(div().size(px(8.)).rounded_full().bg(rgb(color)))
+                    .child(format!("{state} · {line}")),
+            )
+            .child(
+                div()
+                    .px(px(12.))
+                    .py(px(10.))
+                    .rounded(px(8.))
+                    .bg(rgb(colors().warn_bg))
+                    .border_1()
+                    .border_color(rgb(colors().warn_edge))
+                    .text_color(rgb(colors().warn_text))
+                    .child(tr!(
+                        "A client called shellwing with no token, or with one shellwing does not know: most often a client removed in Settings › AI whose config still has its old token, or a session started before its client was added again. Copy the client's config into it again and start it again, or take shellwing out of its config. Refused calls are kept here once a minute at most."
+                    )),
+            )
     }
 
     fn detail(&mut self, a: &Activity, cx: &mut Context<Self>) -> gpui::Div {
@@ -870,7 +942,13 @@ impl Render for ActivityView {
         let detail = shown
             .as_ref()
             .and_then(|id| all.iter().find(|a| a.id == *id))
-            .map(|a| self.detail(a, cx));
+            .map(|a| {
+                if a.refused.is_some() {
+                    self.refused_detail(a)
+                } else {
+                    self.detail(a, cx)
+                }
+            });
         if std::mem::take(&mut self.save_after_drag) {
             cx.defer_in(window, |v, window, cx| v.save_width(window, cx));
         }

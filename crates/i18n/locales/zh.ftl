@@ -1,6 +1,21 @@
 # shellwing in zh. Each message is found by its English, the
 # comment above it; scripts/i18n.py keeps this file in step with the code.
 
+# unknown client
+t2b53b71c = 未知客户端
+
+# over stdio
+t33a24392 = 通过 stdio
+
+# over HTTP
+tca59252d = 通过 HTTP
+
+# {n} call refused: no token, or one not known | {n} calls refused: no token, or one not known
+t5601443e = 已拒绝 { $n } 次调用：没有令牌，或令牌未知
+
+# token not known
+tea390748 = 令牌未知
+
 # waiting for you
 t49268f5c = 等你确认
 
@@ -69,6 +84,12 @@ t1d96272a = 清除 AI 活动？
 
 # The commands AI ran and what they printed go, from this computer too. Those running or waiting for you stay.
 t812504dc = AI 运行过的命令及其输出将被删除，包括本机上的记录。正在运行或等待你处理的命令会保留。
+
+# {place} · from {from} to {to}
+tc55cf2fb = { $place } · 从 { $from } 到 { $to }
+
+# A client called shellwing with no token, or with one shellwing does not know: most often a client removed in Settings › AI whose config still has its old token, or a session started before its client was added again. Copy the client's config into it again and start it again, or take shellwing out of its config. Refused calls are kept here once a minute at most.
+ta15d479a = 有客户端在没有令牌、或使用 shellwing 不认识的令牌的情况下调用了 shellwing：通常是在 设置 › AI 中移除的客户端，其配置里仍留着旧令牌；或是在客户端重新添加之前就已开始的会话。请把该客户端的配置重新复制进去并重启它，或从其配置中移除 shellwing。被拒绝的调用最多每分钟在此记录一次。
 
 # {client} · {host} · started {when} · {job}
 tafbed557 = { $client } · { $host } · 开始于 { $when } · { $job }

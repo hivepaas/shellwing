@@ -1,6 +1,21 @@
 # shellwing in ko. Each message is found by its English, the
 # comment above it; scripts/i18n.py keeps this file in step with the code.
 
+# unknown client
+t2b53b71c = 알 수 없는 클라이언트
+
+# over stdio
+t33a24392 = stdio로
+
+# over HTTP
+tca59252d = HTTP로
+
+# {n} call refused: no token, or one not known | {n} calls refused: no token, or one not known
+t5601443e = 호출 { $n }건 거부: 토큰이 없거나 알 수 없는 토큰
+
+# token not known
+tea390748 = 알 수 없는 토큰
+
 # waiting for you
 t49268f5c = 확인 대기 중
 
@@ -69,6 +84,12 @@ t1d96272a = AI 활동을 지울까요?
 
 # The commands AI ran and what they printed go, from this computer too. Those running or waiting for you stay.
 t812504dc = AI가 실행한 명령과 출력이 이 컴퓨터에서도 사라집니다. 실행 중이거나 승인을 기다리는 명령은 남습니다.
+
+# {place} · from {from} to {to}
+tc55cf2fb = { $place } · { $from }부터 { $to }까지
+
+# A client called shellwing with no token, or with one shellwing does not know: most often a client removed in Settings › AI whose config still has its old token, or a session started before its client was added again. Copy the client's config into it again and start it again, or take shellwing out of its config. Refused calls are kept here once a minute at most.
+ta15d479a = 어떤 클라이언트가 토큰 없이, 또는 shellwing이 모르는 토큰으로 shellwing을 호출했습니다. 대개 설정 › AI에서 삭제한 클라이언트의 설정에 예전 토큰이 남아 있거나, 클라이언트를 다시 추가하기 전에 시작한 세션입니다. 클라이언트의 설정을 다시 복사해 넣고 다시 시작하거나, 설정에서 shellwing을 빼세요. 거부된 호출은 여기에 최대 1분에 한 번 기록됩니다.
 
 # {client} · {host} · started {when} · {job}
 tafbed557 = { $client } · { $host } · { $when } 시작 · { $job }

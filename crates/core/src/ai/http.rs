@@ -420,6 +420,7 @@ async fn client_of(
     if let Some(client) = token.as_deref().and_then(|t| shared.hub.client(t)) {
         return Ok(client);
     }
+    shared.hub.token_refused(super::Via::Http);
     shared.refused().await;
     let why = if token.is_none() {
         "this client has no token: send the one Settings › AI gave it as `Authorization: Bearer …`"

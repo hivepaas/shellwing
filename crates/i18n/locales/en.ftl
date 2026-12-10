@@ -1,6 +1,15 @@
 # shellwing's English, from the code (scripts/i18n.py update writes it:
 # do not edit). The source for translations.
 
+t2b53b71c = unknown client
+t33a24392 = over stdio
+tca59252d = over HTTP
+t5601443e =
+    { $n ->
+        [one] { $n } call refused: no token, or one not known
+       *[other] { $n } calls refused: no token, or one not known
+    }
+tea390748 = token not known
 t49268f5c = waiting for you
 t147eb74c = running
 tf83c441d = exit 0
@@ -24,6 +33,8 @@ t80bab37b = Clear activity
 t35afca3b = Cancel
 t1d96272a = Clear AI activity?
 t812504dc = The commands AI ran and what they printed go, from this computer too. Those running or waiting for you stay.
+tc55cf2fb = { $place } · from { $from } to { $to }
+ta15d479a = A client called shellwing with no token, or with one shellwing does not know: most often a client removed in Settings › AI whose config still has its old token, or a session started before its client was added again. Copy the client's config into it again and start it again, or take shellwing out of its config. Refused calls are kept here once a minute at most.
 tafbed557 = { $client } · { $host } · started { $when } · { $job }
 t6e8860fa = The snippet { $name }
 t8595135e = { $client } wants to reach { $host }, and { $shows } shows a host key not in known_hosts. Trust it only if it is that host's key, as its owner gave it to you: it is kept in known_hosts, and what waits for it goes on.

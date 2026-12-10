@@ -1,6 +1,21 @@
 # shellwing in Turkish. Each message is found by its English, the
 # comment above it; scripts/i18n.py keeps this file in step with the code.
 
+# unknown client
+t2b53b71c = bilinmeyen istemci
+
+# over stdio
+t33a24392 = stdio üzerinden
+
+# over HTTP
+tca59252d = HTTP üzerinden
+
+# {n} call refused: no token, or one not known | {n} calls refused: no token, or one not known
+t5601443e = { $n } çağrı reddedildi: token yok ya da bilinmeyen bir token
+
+# token not known
+tea390748 = token bilinmiyor
+
 # waiting for you
 t49268f5c = sizi bekliyor
 
@@ -69,6 +84,12 @@ t1d96272a = AI etkinliği temizlensin mi?
 
 # The commands AI ran and what they printed go, from this computer too. Those running or waiting for you stay.
 t812504dc = AI’ın çalıştırdığı komutlar ve çıktıları bu bilgisayardan da silinir. Çalışanlar ve sizi bekleyenler kalır.
+
+# {place} · from {from} to {to}
+tc55cf2fb = { $place } · { $from } ile { $to } arası
+
+# A client called shellwing with no token, or with one shellwing does not know: most often a client removed in Settings › AI whose config still has its old token, or a session started before its client was added again. Copy the client's config into it again and start it again, or take shellwing out of its config. Refused calls are kept here once a minute at most.
+ta15d479a = Bir istemci shellwing'i token olmadan ya da shellwing'in tanımadığı bir token ile çağırdı: çoğunlukla Ayarlar › AI'da kaldırılmış ama yapılandırmasında hâlâ eski token'ı olan bir istemci ya da istemci yeniden eklenmeden önce başlatılmış bir oturum. İstemcinin yapılandırmasını yeniden içine kopyalayıp onu yeniden başlatın ya da shellwing'i yapılandırmasından çıkarın. Reddedilen çağrılar burada en fazla dakikada bir kaydedilir.
 
 # {client} · {host} · started {when} · {job}
 tafbed557 = { $client } · { $host } · başladı: { $when } · { $job }

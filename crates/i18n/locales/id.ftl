@@ -1,6 +1,21 @@
 # shellwing in Indonesian. Each message is found by its English, the
 # comment above it; scripts/i18n.py keeps this file in step with the code.
 
+# unknown client
+t2b53b71c = klien tak dikenal
+
+# over stdio
+t33a24392 = lewat stdio
+
+# over HTTP
+tca59252d = lewat HTTP
+
+# {n} call refused: no token, or one not known | {n} calls refused: no token, or one not known
+t5601443e = { $n } panggilan ditolak: tanpa token, atau token yang tidak dikenal
+
+# token not known
+tea390748 = token tidak dikenal
+
 # waiting for you
 t49268f5c = menunggu Anda
 
@@ -69,6 +84,12 @@ t1d96272a = Kosongkan Aktivitas AI?
 
 # The commands AI ran and what they printed go, from this computer too. Those running or waiting for you stay.
 t812504dc = Perintah yang dijalankan AI dan keluarannya dihapus, dari komputer ini juga. Yang sedang berjalan atau menunggu Anda tetap ada.
+
+# {place} · from {from} to {to}
+tc55cf2fb = { $place } · dari { $from } sampai { $to }
+
+# A client called shellwing with no token, or with one shellwing does not know: most often a client removed in Settings › AI whose config still has its old token, or a session started before its client was added again. Copy the client's config into it again and start it again, or take shellwing out of its config. Refused calls are kept here once a minute at most.
+ta15d479a = Sebuah klien memanggil shellwing tanpa token, atau dengan token yang tidak dikenal shellwing: biasanya klien yang dihapus di Pengaturan › AI tetapi konfigurasinya masih memuat token lama, atau sesi yang dimulai sebelum kliennya ditambahkan lagi. Salin lagi konfigurasi klien ke dalamnya lalu jalankan ulang, atau hapus shellwing dari konfigurasinya. Panggilan yang ditolak dicatat di sini paling sering sekali semenit.
 
 # {client} · {host} · started {when} · {job}
 tafbed557 = { $client } · { $host } · dimulai { $when } · { $job }
