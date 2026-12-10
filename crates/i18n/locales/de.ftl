@@ -161,6 +161,18 @@ t0ff991db = Füge in Cline unter MCP Servers › Configure dies zu cline_mcp_set
 # A client that starts its MCP server itself, over stdio:
 td4ff0be4 = Ein Client, der seinen MCP-Server selbst startet, über stdio:
 
+# A client that takes an MCP server's address, over Streamable HTTP:
+t5f0eb008 = Ein Client, der die Adresse eines MCP-Servers annimmt, über Streamable HTTP:
+
+# Port {port} is used by another shellwing (its config: {config}): AI clients cannot reach this one over HTTP.
+tb0328ba4 = Port { $port } wird von einem anderen shellwing verwendet (seine Konfiguration: { $config }): AI-Clients erreichen dieses nicht über HTTP.
+
+# Port {port} is used by another program: AI clients cannot reach shellwing over HTTP.
+t82d31e03 = Port { $port } wird von einem anderen Programm verwendet: AI-Clients erreichen shellwing nicht über HTTP.
+
+# AI clients cannot reach shellwing over HTTP, on port {port}: {why}
+t559ddcef = AI-Clients erreichen shellwing nicht über HTTP, auf Port { $port }: { $why }
+
 # Run freely
 t77cb7aab = Frei ausführen
 
@@ -218,6 +230,9 @@ t6815a21c = Noch kein Client: Client hinzufügen lässt einen herein.
 # token …{end}
 t4a145d1b = Token …{ $end }
 
+# its config changed: copy it again
+t7717ce5b = seine Konfiguration hat sich geändert: kopiere sie erneut
+
 # paused
 t0a1997cb = pausiert
 
@@ -245,6 +260,18 @@ t00a3399a = Pausieren hält einen Client vorerst an und behält sein Token und d
 # (the token shown when it was added)
 t9375386f = (das beim Hinzufügen gezeigte Token)
 
+# Connection
+t09ea4ff9 = Verbindung
+
+# Started by the client (stdio)
+t382762d3 = Vom Client gestartet (stdio)
+
+# The HTTP endpoint is off: no client reaches it until it is on.
+t4fd418c8 = Der HTTP-Endpoint ist aus: Kein Client erreicht ihn, bis er an ist.
+
+# Turn it on
+t931c2d84 = Einschalten
+
 # Copy
 t658f3664 = Kopieren
 
@@ -253,6 +280,48 @@ t6ebf1609 = Das Token wird nur dieses eine Mal gezeigt: shellwing behält nur se
 
 # The token is not kept, only its hash: to see one again, remove the client and add it again.
 tf69e6847 = Das Token wird nicht gespeichert, nur sein Hash: Um wieder eines zu sehen, entferne den Client und füge ihn erneut hinzu.
+
+# Listening at {url}
+td11f0ae6 = Lauscht auf { $url }
+
+# Off: AI clients reach shellwing over stdio only.
+ta723113b = Aus: AI-Clients erreichen shellwing nur über stdio.
+
+# Starting…
+t73727cef = Wird gestartet…
+
+# HTTP endpoint
+t47bbeda2 = HTTP-Endpoint
+
+# For a client that takes a URL, or that runs where shellwing cannot be started (WSL, a container): MCP over HTTP, at this computer's 127.0.0.1. Each client still needs its token.
+tedf80962 = Für einen Client, der eine URL annimmt oder dort läuft, wo shellwing nicht gestartet werden kann (WSL, ein Container): MCP über HTTP, unter 127.0.0.1 dieses Computers. Jeder Client braucht weiterhin sein Token.
+
+# Off
+t0dc6b4aa = Aus
+
+# On
+t60e47df0 = An
+
+# Try again
+t213e90fa = Erneut versuchen
+
+# Use another port
+t2f3ad9d6 = Anderen Port verwenden
+
+# Port
+te2c53cc6 = Port
+
+# Use it
+t1e77da81 = Verwenden
+
+# A port from 1024 to 65535.
+tfd235465 = Ein Port von 1024 bis 65535.
+
+# On a computer shared with others, use stdio: any program here can reach a port, while only you can open stdio's socket.
+t0658f1b7 = Auf einem Computer, den du mit anderen teilst, verwende stdio: Jedes Programm hier kann einen Port erreichen, den Socket von stdio kannst dagegen nur du öffnen.
+
+# Port {port} is in use: it was not kept.
+ta354086e = Port { $port } ist belegt: Er wurde nicht übernommen.
 
 # {given} of {most} hosts on Free
 t6f4267ba = { $given } von { $most } Hosts mit Free
@@ -778,9 +847,6 @@ t6c4d75a4 = SFTP wird geöffnet…
 # Loading…
 tc4e2f181 = Lädt…
 
-# Try again
-t213e90fa = Erneut versuchen
-
 # Empty folder.
 t56515154 = Leerer Ordner.
 
@@ -1041,17 +1107,11 @@ t5c18d08d = Neuer Host
 # Saved in hosts.toml
 teae7befe = In hosts.toml gespeichert
 
-# Connection
-t09ea4ff9 = Verbindung
-
 # Alias for the command line
 ted5013c8 = Alias für die Befehlszeile
 
 # Address
 t700560f3 = Adresse
-
-# Port
-te2c53cc6 = Port
 
 # User
 te0a63e12 = Benutzer
@@ -1274,9 +1334,6 @@ td33b1f40 = X11-Fenster
 
 # As ~/.ssh/config
 tff363503 = Wie in ~/.ssh/config
-
-# Off
-t0dc6b4aa = Aus
 
 # Untrusted
 tb69519d9 = Nicht vertrauenswürdig
@@ -2948,9 +3005,6 @@ tbe35dd99 = Darin ist keine iCloud-Anmeldung: Füge die ganze Adresse ein, die d
 
 # If the browser did not come back to shellwing after you signed in, copy the address it shows and paste it here.
 t7822a154 = Wenn der Browser nach der Anmeldung nicht zu shellwing zurückgekehrt ist, kopiere die Adresse, die er zeigt, und füge sie hier ein.
-
-# Use it
-t1e77da81 = Verwenden
 
 # git {version} is installed: Connect again.
 t92082827 = git { $version } ist installiert: Klicke erneut auf Verbinden.

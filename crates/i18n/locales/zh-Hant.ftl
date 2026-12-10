@@ -160,6 +160,18 @@ t0ff991db = 在 Cline 的 MCP Servers › Configure 中，將以下內容加入 
 # A client that starts its MCP server itself, over stdio:
 td4ff0be4 = 自行透過 stdio 啟動其 MCP 伺服器的用戶端：
 
+# A client that takes an MCP server's address, over Streamable HTTP:
+t5f0eb008 = 接受 MCP 伺服器位址的用戶端，透過 Streamable HTTP：
+
+# Port {port} is used by another shellwing (its config: {config}): AI clients cannot reach this one over HTTP.
+tb0328ba4 = 連接埠 { $port } 已被另一個 shellwing 使用（其設定：{ $config }）：AI 用戶端無法透過 HTTP 連到這一個。
+
+# Port {port} is used by another program: AI clients cannot reach shellwing over HTTP.
+t82d31e03 = 連接埠 { $port } 已被其他程式使用：AI 用戶端無法透過 HTTP 連到 shellwing。
+
+# AI clients cannot reach shellwing over HTTP, on port {port}: {why}
+t559ddcef = AI 用戶端無法透過 HTTP 在連接埠 { $port } 連到 shellwing：{ $why }
+
 # Run freely
 t77cb7aab = 自由執行
 
@@ -217,6 +229,9 @@ t6815a21c = 還沒有用戶端：「新增用戶端」可讓一個用戶端加�
 # token …{end}
 t4a145d1b = 權杖 …{ $end }
 
+# its config changed: copy it again
+t7717ce5b = 其設定已變更：請重新複製
+
 # paused
 t0a1997cb = 已暫停
 
@@ -244,6 +259,18 @@ t00a3399a = 暫停會讓用戶端暫時停用，並保留其權杖與已授權�
 # (the token shown when it was added)
 t9375386f = （新增時顯示的權杖）
 
+# Connection
+t09ea4ff9 = 連線
+
+# Started by the client (stdio)
+t382762d3 = 由用戶端啟動（stdio）
+
+# The HTTP endpoint is off: no client reaches it until it is on.
+t4fd418c8 = HTTP 端點已關閉：開啟之前，沒有用戶端能連到它。
+
+# Turn it on
+t931c2d84 = 開啟
+
 # Copy
 t658f3664 = 複製
 
@@ -252,6 +279,48 @@ t6ebf1609 = 權杖只會顯示這一次：shellwing 只保留其雜湊值。「�
 
 # The token is not kept, only its hash: to see one again, remove the client and add it again.
 tf69e6847 = 權杖不會保留，只保留其雜湊值：若要再次查看，請移除用戶端後重新新增。
+
+# Listening at {url}
+td11f0ae6 = 正在監聽 { $url }
+
+# Off: AI clients reach shellwing over stdio only.
+ta723113b = 關閉：AI 用戶端只能透過 stdio 連到 shellwing。
+
+# Starting…
+t73727cef = 正在啟動…
+
+# HTTP endpoint
+t47bbeda2 = HTTP 端點
+
+# For a client that takes a URL, or that runs where shellwing cannot be started (WSL, a container): MCP over HTTP, at this computer's 127.0.0.1. Each client still needs its token.
+tedf80962 = 適用於接受 URL 的用戶端，或在無法啟動 shellwing 的地方（WSL、容器）執行的用戶端：透過 HTTP 的 MCP，位於這台電腦的 127.0.0.1。每個用戶端仍需要自己的權杖。
+
+# Off
+t0dc6b4aa = 關閉
+
+# On
+t60e47df0 = 開啟
+
+# Try again
+t213e90fa = 再試一次
+
+# Use another port
+t2f3ad9d6 = 使用其他連接埠
+
+# Port
+te2c53cc6 = 連接埠
+
+# Use it
+t1e77da81 = 使用
+
+# A port from 1024 to 65535.
+tfd235465 = 1024 到 65535 之間的連接埠。
+
+# On a computer shared with others, use stdio: any program here can reach a port, while only you can open stdio's socket.
+t0658f1b7 = 在與他人共用的電腦上，請使用 stdio：這裡的任何程式都能連到連接埠，而 stdio 的通訊端只有你能開啟。
+
+# Port {port} is in use: it was not kept.
+ta354086e = 連接埠 { $port } 正在使用中：未予保留。
 
 # {given} of {most} hosts on Free
 t6f4267ba = Free：已授權 { $given }/{ $most } 台主機
@@ -772,9 +841,6 @@ t6c4d75a4 = 正在開啟 SFTP…
 # Loading…
 tc4e2f181 = 正在載入…
 
-# Try again
-t213e90fa = 再試一次
-
 # Empty folder.
 t56515154 = 空資料夾。
 
@@ -1033,17 +1099,11 @@ t5c18d08d = 新增主機
 # Saved in hosts.toml
 teae7befe = 儲存在 hosts.toml 中
 
-# Connection
-t09ea4ff9 = 連線
-
 # Alias for the command line
 ted5013c8 = 命令列別名
 
 # Address
 t700560f3 = 位址
-
-# Port
-te2c53cc6 = 連接埠
 
 # User
 te0a63e12 = 使用者
@@ -1266,9 +1326,6 @@ td33b1f40 = X11 視窗
 
 # As ~/.ssh/config
 tff363503 = 依 ~/.ssh/config
-
-# Off
-t0dc6b4aa = 關閉
 
 # Untrusted
 tb69519d9 = 不信任
@@ -2922,9 +2979,6 @@ tbe35dd99 = 其中沒有 iCloud 登入資訊：請貼上登入後瀏覽器顯示
 
 # If the browser did not come back to shellwing after you signed in, copy the address it shows and paste it here.
 t7822a154 = 如果登入後瀏覽器沒有回到 shellwing，請複製它顯示的網址並貼到這裡。
-
-# Use it
-t1e77da81 = 使用
 
 # git {version} is installed: Connect again.
 t92082827 = 已安裝 git { $version }：請重新連線。

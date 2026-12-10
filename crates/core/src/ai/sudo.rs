@@ -204,6 +204,7 @@ mod tests {
             added_at: 0,
             paused: false,
             folders: vec![],
+            http_port: None,
         }
     }
 

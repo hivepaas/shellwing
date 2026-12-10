@@ -1276,6 +1276,32 @@ config to paste into that client, with a token of its own.
   in the config too, so `shellwing mcp` reaches it and not the app on the
   usual directory.
 
+**Over HTTP.** A client that takes a URL, or that runs where shellwing
+cannot be started (WSL with mirrored networking, a container on Docker
+Desktop at `host.docker.internal`), reaches shellwing over MCP's Streamable
+HTTP instead (docs/design/ai-http.md):
+
+- *Settings › AI › HTTP endpoint* turns it on. It is off until then, and
+  listens only at this computer's `127.0.0.1`, on port **27193** unless you
+  set another (`state/ai.json`: `"http": {"on": true, "port": 27193}`).
+- A client's *Config* offers *Started by the client (stdio)* or *HTTP*: over
+  HTTP, its config has `http://127.0.0.1:27193/mcp` and its token as
+  `Authorization: Bearer …`, the same token either way. Claude Desktop takes
+  no local URL (its connectors are reached from Anthropic's servers), so it
+  shows stdio alone.
+- Only a client's token lets a call in; a call from a browser (one with an
+  `Origin`), or to another name than `127.0.0.1` or `localhost`, is refused,
+  and tokens guessed slow down after ten in a minute.
+- **The port taken** by another program, or another shellwing: the page
+  says which, in red, and a notice says it once. shellwing tries again every
+  30 seconds and never moves to another port by itself, since the configs
+  given to clients name it. *Use another port* takes the next free one; each
+  client whose HTTP config named the old one is marked *its config changed:
+  copy it again* until you copy it. A port typed that is in use is not kept.
+- While shellwing is closed, nothing answers there: a client over stdio
+  waits for it instead. On a computer shared with others, use stdio: any
+  program here can reach a port, while only you can open stdio's socket.
+
 **Giving hosts.** *Hosts given › Give hosts…*: tick the hosts (or a whole
 group, with *Select all*), choose the client, for how long (until you take it
 back, while shellwing stays open, 1 hour or 8 hours), what it may do, and what

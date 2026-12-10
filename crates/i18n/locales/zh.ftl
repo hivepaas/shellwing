@@ -160,6 +160,18 @@ t0ff991db = 在 Cline 的 MCP Servers › Configure 中，将以下内容添加�
 # A client that starts its MCP server itself, over stdio:
 td4ff0be4 = 自行启动 MCP 服务器的客户端，通过 stdio：
 
+# A client that takes an MCP server's address, over Streamable HTTP:
+t5f0eb008 = 接受 MCP 服务器地址的客户端，通过 Streamable HTTP：
+
+# Port {port} is used by another shellwing (its config: {config}): AI clients cannot reach this one over HTTP.
+tb0328ba4 = 端口 { $port } 已被另一个 shellwing 占用（其配置：{ $config }）：AI 客户端无法通过 HTTP 访问这个 shellwing。
+
+# Port {port} is used by another program: AI clients cannot reach shellwing over HTTP.
+t82d31e03 = 端口 { $port } 已被其他程序占用：AI 客户端无法通过 HTTP 访问 shellwing。
+
+# AI clients cannot reach shellwing over HTTP, on port {port}: {why}
+t559ddcef = AI 客户端无法通过 HTTP 在端口 { $port } 访问 shellwing：{ $why }
+
 # Run freely
 t77cb7aab = 直接运行
 
@@ -217,6 +229,9 @@ t6815a21c = 还没有客户端：用“添加客户端”接入一个。
 # token …{end}
 t4a145d1b = 令牌 …{ $end }
 
+# its config changed: copy it again
+t7717ce5b = 其配置已变更：请重新复制
+
 # paused
 t0a1997cb = 已暂停
 
@@ -244,6 +259,18 @@ t00a3399a = 暂停会让客户端暂时停用，并保留其令牌和已授权�
 # (the token shown when it was added)
 t9375386f = （添加时显示的令牌）
 
+# Connection
+t09ea4ff9 = 连接
+
+# Started by the client (stdio)
+t382762d3 = 由客户端启动（stdio）
+
+# The HTTP endpoint is off: no client reaches it until it is on.
+t4fd418c8 = HTTP 端点已关闭：开启之前，任何客户端都无法访问它。
+
+# Turn it on
+t931c2d84 = 开启
+
 # Copy
 t658f3664 = 复制
 
@@ -252,6 +279,48 @@ t6ebf1609 = 令牌仅显示这一次：shellwing 只保存其哈希值。“移�
 
 # The token is not kept, only its hash: to see one again, remove the client and add it again.
 tf69e6847 = 令牌不会被保存，只保存其哈希值：要再次查看，请移除该客户端后重新添加。
+
+# Listening at {url}
+td11f0ae6 = 正在监听 { $url }
+
+# Off: AI clients reach shellwing over stdio only.
+ta723113b = 关闭：AI 客户端只能通过 stdio 访问 shellwing。
+
+# Starting…
+t73727cef = 正在启动…
+
+# HTTP endpoint
+t47bbeda2 = HTTP 端点
+
+# For a client that takes a URL, or that runs where shellwing cannot be started (WSL, a container): MCP over HTTP, at this computer's 127.0.0.1. Each client still needs its token.
+tedf80962 = 适用于接受 URL 的客户端，或运行在无法启动 shellwing 之处（WSL、容器）的客户端：通过 HTTP 的 MCP，位于此计算机的 127.0.0.1。每个客户端仍需要自己的令牌。
+
+# Off
+t0dc6b4aa = 关闭
+
+# On
+t60e47df0 = 开启
+
+# Try again
+t213e90fa = 再试一次
+
+# Use another port
+t2f3ad9d6 = 使用其他端口
+
+# Port
+te2c53cc6 = 端口
+
+# Use it
+t1e77da81 = 使用
+
+# A port from 1024 to 65535.
+tfd235465 = 1024 到 65535 之间的端口。
+
+# On a computer shared with others, use stdio: any program here can reach a port, while only you can open stdio's socket.
+t0658f1b7 = 在与他人共用的计算机上，请使用 stdio：这里的任何程序都能访问端口，而 stdio 的套接字只有你能打开。
+
+# Port {port} is in use: it was not kept.
+ta354086e = 端口 { $port } 已被占用：未保留。
 
 # {given} of {most} hosts on Free
 t6f4267ba = Free：已授权 { $given }/{ $most } 台主机
@@ -766,9 +835,6 @@ t6c4d75a4 = 正在打开 SFTP…
 # Loading…
 tc4e2f181 = 正在加载…
 
-# Try again
-t213e90fa = 再试一次
-
 # Empty folder.
 t56515154 = 空文件夹。
 
@@ -1021,17 +1087,11 @@ t5c18d08d = 新建主机
 # Saved in hosts.toml
 teae7befe = 保存在 hosts.toml 中
 
-# Connection
-t09ea4ff9 = 连接
-
 # Alias for the command line
 ted5013c8 = 命令行别名
 
 # Address
 t700560f3 = 地址
-
-# Port
-te2c53cc6 = 端口
 
 # User
 te0a63e12 = 用户
@@ -1254,9 +1314,6 @@ td33b1f40 = X11 窗口
 
 # As ~/.ssh/config
 tff363503 = 按 ~/.ssh/config
-
-# Off
-t0dc6b4aa = 关闭
 
 # Untrusted
 tb69519d9 = 不信任
@@ -2895,9 +2952,6 @@ tbe35dd99 = 其中没有 iCloud 登录信息：请粘贴登录后浏览器显示
 
 # If the browser did not come back to shellwing after you signed in, copy the address it shows and paste it here.
 t7822a154 = 如果登录后浏览器没有回到 shellwing，请复制它显示的地址并粘贴到这里。
-
-# Use it
-t1e77da81 = 使用
 
 # git {version} is installed: Connect again.
 t92082827 = 已安装 git { $version }：请重新连接。

@@ -161,6 +161,18 @@ t0ff991db = Cline'da, MCP Servers › Configure içinde, bunu cline_mcp_settings
 # A client that starts its MCP server itself, over stdio:
 td4ff0be4 = MCP sunucusunu stdio üzerinden kendisi başlatan bir istemci:
 
+# A client that takes an MCP server's address, over Streamable HTTP:
+t5f0eb008 = Bir MCP sunucusunun adresini alan bir istemci, Streamable HTTP üzerinden:
+
+# Port {port} is used by another shellwing (its config: {config}): AI clients cannot reach this one over HTTP.
+tb0328ba4 = { $port } portunu başka bir shellwing kullanıyor (yapılandırması: { $config }): AI istemcileri bu shellwing'e HTTP üzerinden ulaşamaz.
+
+# Port {port} is used by another program: AI clients cannot reach shellwing over HTTP.
+t82d31e03 = { $port } portunu başka bir program kullanıyor: AI istemcileri shellwing'e HTTP üzerinden ulaşamaz.
+
+# AI clients cannot reach shellwing over HTTP, on port {port}: {why}
+t559ddcef = AI istemcileri { $port } portunda HTTP üzerinden shellwing'e ulaşamıyor: { $why }
+
 # Run freely
 t77cb7aab = Serbestçe çalıştır
 
@@ -218,6 +230,9 @@ t6815a21c = Henüz istemci yok: İstemci ekle ile bir tane içeri alın.
 # token …{end}
 t4a145d1b = token …{ $end }
 
+# its config changed: copy it again
+t7717ce5b = yapılandırması değişti: yeniden kopyalayın
+
 # paused
 t0a1997cb = duraklatıldı
 
@@ -245,6 +260,18 @@ t00a3399a = Duraklatmak bir istemciyi şimdilik durdurur; token'ını ve ona ver
 # (the token shown when it was added)
 t9375386f = (eklendiğinde gösterilen token)
 
+# Connection
+t09ea4ff9 = Bağlantı
+
+# Started by the client (stdio)
+t382762d3 = İstemci başlatır (stdio)
+
+# The HTTP endpoint is off: no client reaches it until it is on.
+t4fd418c8 = HTTP uç noktası kapalı: açılana kadar hiçbir istemci ona ulaşamaz.
+
+# Turn it on
+t931c2d84 = Aç
+
 # Copy
 t658f3664 = Kopyala
 
@@ -253,6 +280,48 @@ t6ebf1609 = Token yalnızca bu kez gösterilir: shellwing yalnızca karmasını 
 
 # The token is not kept, only its hash: to see one again, remove the client and add it again.
 tf69e6847 = Token'ın kendisi saklanmaz, yalnızca karması: yeniden görmek için istemciyi kaldırıp tekrar ekleyin.
+
+# Listening at {url}
+td11f0ae6 = { $url } adresinde dinleniyor
+
+# Off: AI clients reach shellwing over stdio only.
+ta723113b = Kapalı: AI istemcileri shellwing'e yalnızca stdio üzerinden ulaşır.
+
+# Starting…
+t73727cef = Başlatılıyor…
+
+# HTTP endpoint
+t47bbeda2 = HTTP uç noktası
+
+# For a client that takes a URL, or that runs where shellwing cannot be started (WSL, a container): MCP over HTTP, at this computer's 127.0.0.1. Each client still needs its token.
+tedf80962 = URL alan ya da shellwing'in başlatılamadığı bir yerde (WSL, bir kapsayıcı) çalışan bir istemci için: bu bilgisayarın 127.0.0.1 adresinde HTTP üzerinden MCP. Her istemcinin yine de kendi token'ı gerekir.
+
+# Off
+t0dc6b4aa = Kapalı
+
+# On
+t60e47df0 = Açık
+
+# Try again
+t213e90fa = Tekrar dene
+
+# Use another port
+t2f3ad9d6 = Başka bir port kullan
+
+# Port
+te2c53cc6 = Port
+
+# Use it
+t1e77da81 = Kullan
+
+# A port from 1024 to 65535.
+tfd235465 = 1024 ile 65535 arasında bir port.
+
+# On a computer shared with others, use stdio: any program here can reach a port, while only you can open stdio's socket.
+t0658f1b7 = Başkalarıyla paylaşılan bir bilgisayarda stdio kullanın: buradaki her program bir porta ulaşabilir, stdio'nun soketini ise yalnızca siz açabilirsiniz.
+
+# Port {port} is in use: it was not kept.
+ta354086e = { $port } portu kullanımda: kaydedilmedi.
 
 # {given} of {most} hosts on Free
 t6f4267ba = Free: { $most } ana makineden { $given } tanesi verildi
@@ -778,9 +847,6 @@ t6c4d75a4 = SFTP açılıyor…
 # Loading…
 tc4e2f181 = Yükleniyor…
 
-# Try again
-t213e90fa = Tekrar dene
-
 # Empty folder.
 t56515154 = Boş klasör.
 
@@ -1041,17 +1107,11 @@ t5c18d08d = Yeni ana makine
 # Saved in hosts.toml
 teae7befe = hosts.toml içinde kayıtlı
 
-# Connection
-t09ea4ff9 = Bağlantı
-
 # Alias for the command line
 ted5013c8 = Komut satırı için takma ad
 
 # Address
 t700560f3 = Adres
-
-# Port
-te2c53cc6 = Port
 
 # User
 te0a63e12 = Kullanıcı
@@ -1274,9 +1334,6 @@ td33b1f40 = X11 pencereleri
 
 # As ~/.ssh/config
 tff363503 = ~/.ssh/config gibi
-
-# Off
-t0dc6b4aa = Kapalı
 
 # Untrusted
 tb69519d9 = Güvenilmeyen
@@ -2948,9 +3005,6 @@ tbe35dd99 = Bunda bir iCloud oturumu yok: oturum açtıktan sonra tarayıcının
 
 # If the browser did not come back to shellwing after you signed in, copy the address it shows and paste it here.
 t7822a154 = Oturum açtıktan sonra tarayıcı shellwing'e dönmediyse, gösterdiği adresi kopyalayıp buraya yapıştırın.
-
-# Use it
-t1e77da81 = Kullan
 
 # git {version} is installed: Connect again.
 t92082827 = git { $version } kuruldu: tekrar Bağlan'a tıklayın.

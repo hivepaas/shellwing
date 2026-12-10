@@ -160,6 +160,18 @@ t0ff991db = Di Cline, buka MCP Servers › Configure, lalu tambahkan ini ke clin
 # A client that starts its MCP server itself, over stdio:
 td4ff0be4 = Klien yang menjalankan server MCP-nya sendiri, lewat stdio:
 
+# A client that takes an MCP server's address, over Streamable HTTP:
+t5f0eb008 = Klien yang menerima alamat server MCP, lewat Streamable HTTP:
+
+# Port {port} is used by another shellwing (its config: {config}): AI clients cannot reach this one over HTTP.
+tb0328ba4 = Port { $port } dipakai oleh shellwing lain (konfigurasinya: { $config }): klien AI tidak dapat menjangkau shellwing ini lewat HTTP.
+
+# Port {port} is used by another program: AI clients cannot reach shellwing over HTTP.
+t82d31e03 = Port { $port } dipakai oleh program lain: klien AI tidak dapat menjangkau shellwing lewat HTTP.
+
+# AI clients cannot reach shellwing over HTTP, on port {port}: {why}
+t559ddcef = Klien AI tidak dapat menjangkau shellwing lewat HTTP, di port { $port }: { $why }
+
 # Run freely
 t77cb7aab = Jalankan bebas
 
@@ -217,6 +229,9 @@ t6815a21c = Belum ada klien: Tambah klien memberi akses ke satu klien.
 # token …{end}
 t4a145d1b = token …{ $end }
 
+# its config changed: copy it again
+t7717ce5b = konfigurasinya berubah: salin lagi
+
 # paused
 t0a1997cb = dijeda
 
@@ -244,6 +259,18 @@ t00a3399a = Jeda menghentikan klien untuk sementara, dan menyimpan tokennya sert
 # (the token shown when it was added)
 t9375386f = (token yang ditampilkan saat klien ditambahkan)
 
+# Connection
+t09ea4ff9 = Koneksi
+
+# Started by the client (stdio)
+t382762d3 = Dijalankan oleh klien (stdio)
+
+# The HTTP endpoint is off: no client reaches it until it is on.
+t4fd418c8 = Endpoint HTTP mati: tidak ada klien yang dapat menjangkaunya sampai endpoint ini dinyalakan.
+
+# Turn it on
+t931c2d84 = Nyalakan
+
 # Copy
 t658f3664 = Salin
 
@@ -252,6 +279,48 @@ t6ebf1609 = Token hanya ditampilkan sekali ini: shellwing hanya menyimpan hash-n
 
 # The token is not kept, only its hash: to see one again, remove the client and add it again.
 tf69e6847 = Token tidak disimpan, hanya hash-nya: untuk melihat token lagi, hapus klien lalu tambahkan lagi.
+
+# Listening at {url}
+td11f0ae6 = Mendengarkan di { $url }
+
+# Off: AI clients reach shellwing over stdio only.
+ta723113b = Mati: klien AI menjangkau shellwing hanya lewat stdio.
+
+# Starting…
+t73727cef = Memulai…
+
+# HTTP endpoint
+t47bbeda2 = Endpoint HTTP
+
+# For a client that takes a URL, or that runs where shellwing cannot be started (WSL, a container): MCP over HTTP, at this computer's 127.0.0.1. Each client still needs its token.
+tedf80962 = Untuk klien yang menerima URL, atau yang berjalan di tempat shellwing tidak bisa dijalankan (WSL, kontainer): MCP lewat HTTP, di 127.0.0.1 komputer ini. Setiap klien tetap memerlukan tokennya.
+
+# Off
+t0dc6b4aa = Mati
+
+# On
+t60e47df0 = Nyala
+
+# Try again
+t213e90fa = Coba lagi
+
+# Use another port
+t2f3ad9d6 = Gunakan port lain
+
+# Port
+te2c53cc6 = Port
+
+# Use it
+t1e77da81 = Gunakan
+
+# A port from 1024 to 65535.
+tfd235465 = Port dari 1024 sampai 65535.
+
+# On a computer shared with others, use stdio: any program here can reach a port, while only you can open stdio's socket.
+t0658f1b7 = Di komputer yang dipakai bersama orang lain, gunakan stdio: program apa pun di sini dapat menjangkau sebuah port, sedangkan socket stdio hanya dapat dibuka oleh Anda.
+
+# Port {port} is in use: it was not kept.
+ta354086e = Port { $port } sedang dipakai: port ini tidak disimpan.
 
 # {given} of {most} hosts on Free
 t6f4267ba = { $given } dari { $most } host di Free
@@ -772,9 +841,6 @@ t6c4d75a4 = Membuka SFTP…
 # Loading…
 tc4e2f181 = Memuat…
 
-# Try again
-t213e90fa = Coba lagi
-
 # Empty folder.
 t56515154 = Folder kosong.
 
@@ -1033,17 +1099,11 @@ t5c18d08d = Host baru
 # Saved in hosts.toml
 teae7befe = Disimpan di hosts.toml
 
-# Connection
-t09ea4ff9 = Koneksi
-
 # Alias for the command line
 ted5013c8 = Alias untuk baris perintah
 
 # Address
 t700560f3 = Alamat
-
-# Port
-te2c53cc6 = Port
 
 # User
 te0a63e12 = Pengguna
@@ -1266,9 +1326,6 @@ td33b1f40 = Jendela X11
 
 # As ~/.ssh/config
 tff363503 = Seperti ~/.ssh/config
-
-# Off
-t0dc6b4aa = Mati
 
 # Untrusted
 tb69519d9 = Tidak tepercaya
@@ -2922,9 +2979,6 @@ tbe35dd99 = Tidak ada sesi masuk iCloud di situ: tempel seluruh alamat yang dita
 
 # If the browser did not come back to shellwing after you signed in, copy the address it shows and paste it here.
 t7822a154 = Jika browser tidak kembali ke shellwing setelah Anda masuk, salin alamat yang ditampilkannya dan tempel di sini.
-
-# Use it
-t1e77da81 = Gunakan
 
 # git {version} is installed: Connect again.
 t92082827 = git { $version } terpasang: Hubungkan lagi.

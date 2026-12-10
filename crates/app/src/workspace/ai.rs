@@ -150,21 +150,14 @@ impl Workspace {
         };
         match ev {
             HubEvent::Http(status) => {
-                use ai::http::Status;
-                // Said where it is seen; Settings › AI shows it too.
-                match &status {
-                    Status::TakenByShellwing { port, config } => eprintln!(
-                        "AI clients over HTTP: port {port} is used by another shellwing (config {config})"
-                    ),
-                    Status::TakenByOther(port) => {
-                        eprintln!("AI clients over HTTP: port {port} is used by another program")
-                    }
-                    Status::Failed { port, why } => {
-                        eprintln!("AI clients over HTTP cannot listen on port {port}: {why}")
-                    }
-                    Status::Off | Status::Listening(_) => {}
-                }
+                // Said once, as it comes; Settings › AI shows it while it
+                // lasts.
+                let said = crate::ai_view::http_said(&status);
                 ai.http_status = status;
+                if let Some(said) = said {
+                    eprintln!("AI clients over HTTP: {said}");
+                    self.say(Notice::bad(said), AI_NOTICE, cx);
+                }
                 cx.notify();
             }
             HubEvent::Client { id, connected } => {
@@ -429,6 +422,10 @@ impl Workspace {
             None => Default::default(),
         };
         crate::ai_view::AiSnap {
+            http_status: self
+                .ai
+                .as_ref()
+                .map_or(ai::http::Status::Off, |a| a.http_status.clone()),
             state,
             connected,
             picks: self
@@ -440,6 +437,13 @@ impl Workspace {
             exe: std::env::current_exe()
                 .map(|p| p.to_string_lossy().into_owned())
                 .unwrap_or_else(|_| "shellwing".into()),
+        }
+    }
+
+    /// Tries the HTTP endpoint's port again now.
+    pub fn retry_ai_http(&self) {
+        if let Some(http) = self.ai.as_ref().and_then(|a| a.http.as_ref()) {
+            http.retry();
         }
     }
 

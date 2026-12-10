@@ -160,6 +160,18 @@ t0ff991db = Cline의 MCP Servers › Configure에서 cline_mcp_settings.json에 
 # A client that starts its MCP server itself, over stdio:
 td4ff0be4 = MCP 서버를 직접 시작하는 클라이언트(stdio 사용):
 
+# A client that takes an MCP server's address, over Streamable HTTP:
+t5f0eb008 = MCP 서버의 주소를 받는 클라이언트(Streamable HTTP 사용):
+
+# Port {port} is used by another shellwing (its config: {config}): AI clients cannot reach this one over HTTP.
+tb0328ba4 = 포트 { $port }을(를) 다른 shellwing이 사용 중입니다(그 설정: { $config }). AI 클라이언트가 HTTP로 이 shellwing에 접근할 수 없습니다.
+
+# Port {port} is used by another program: AI clients cannot reach shellwing over HTTP.
+t82d31e03 = 포트 { $port }을(를) 다른 프로그램이 사용 중입니다. AI 클라이언트가 HTTP로 shellwing에 접근할 수 없습니다.
+
+# AI clients cannot reach shellwing over HTTP, on port {port}: {why}
+t559ddcef = AI 클라이언트가 포트 { $port }에서 HTTP로 shellwing에 접근할 수 없습니다: { $why }
+
 # Run freely
 t77cb7aab = 자유롭게 실행
 
@@ -217,6 +229,9 @@ t6815a21c = 아직 클라이언트가 없습니다. '클라이언트 추가'로 
 # token …{end}
 t4a145d1b = 토큰 …{ $end }
 
+# its config changed: copy it again
+t7717ce5b = 설정이 바뀌었습니다. 다시 복사하세요
+
 # paused
 t0a1997cb = 일시 중지됨
 
@@ -244,6 +259,18 @@ t00a3399a = 일시 중지하면 토큰과 허용된 호스트는 그대로 두�
 # (the token shown when it was added)
 t9375386f = (추가할 때 표시된 토큰)
 
+# Connection
+t09ea4ff9 = 연결
+
+# Started by the client (stdio)
+t382762d3 = 클라이언트가 시작(stdio)
+
+# The HTTP endpoint is off: no client reaches it until it is on.
+t4fd418c8 = HTTP 엔드포인트가 꺼져 있습니다. 켤 때까지 어떤 클라이언트도 접근할 수 없습니다.
+
+# Turn it on
+t931c2d84 = 켜기
+
 # Copy
 t658f3664 = 복사
 
@@ -252,6 +279,48 @@ t6ebf1609 = 토큰은 이번 한 번만 표시됩니다. shellwing은 해시만 
 
 # The token is not kept, only its hash: to see one again, remove the client and add it again.
 tf69e6847 = 토큰은 보관되지 않고 해시만 남습니다. 다시 보려면 클라이언트를 제거한 뒤 다시 추가하세요.
+
+# Listening at {url}
+td11f0ae6 = { $url }에서 수신 대기 중
+
+# Off: AI clients reach shellwing over stdio only.
+ta723113b = 끔: AI 클라이언트는 stdio로만 shellwing에 접근합니다.
+
+# Starting…
+t73727cef = 시작하는 중…
+
+# HTTP endpoint
+t47bbeda2 = HTTP 엔드포인트
+
+# For a client that takes a URL, or that runs where shellwing cannot be started (WSL, a container): MCP over HTTP, at this computer's 127.0.0.1. Each client still needs its token.
+tedf80962 = URL을 받는 클라이언트나, shellwing을 시작할 수 없는 곳(WSL, 컨테이너)에서 실행되는 클라이언트용: 이 컴퓨터의 127.0.0.1에서 HTTP로 MCP를 사용합니다. 각 클라이언트에는 여전히 토큰이 필요합니다.
+
+# Off
+t0dc6b4aa = 끔
+
+# On
+t60e47df0 = 켬
+
+# Try again
+t213e90fa = 다시 시도
+
+# Use another port
+t2f3ad9d6 = 다른 포트 사용
+
+# Port
+te2c53cc6 = 포트
+
+# Use it
+t1e77da81 = 사용
+
+# A port from 1024 to 65535.
+tfd235465 = 1024부터 65535까지의 포트입니다.
+
+# On a computer shared with others, use stdio: any program here can reach a port, while only you can open stdio's socket.
+t0658f1b7 = 다른 사람과 함께 쓰는 컴퓨터에서는 stdio를 사용하세요. 이곳의 모든 프로그램이 포트에 접근할 수 있지만, stdio의 소켓은 본인만 열 수 있습니다.
+
+# Port {port} is in use: it was not kept.
+ta354086e = 포트 { $port }은(는) 사용 중이라 저장되지 않았습니다.
 
 # {given} of {most} hosts on Free
 t6f4267ba = Free: 호스트 { $most }개 중 { $given }개 허용됨
@@ -766,9 +835,6 @@ t6c4d75a4 = SFTP 여는 중…
 # Loading…
 tc4e2f181 = 불러오는 중…
 
-# Try again
-t213e90fa = 다시 시도
-
 # Empty folder.
 t56515154 = 빈 폴더입니다.
 
@@ -1021,17 +1087,11 @@ t5c18d08d = 새 호스트
 # Saved in hosts.toml
 teae7befe = hosts.toml에 저장됨
 
-# Connection
-t09ea4ff9 = 연결
-
 # Alias for the command line
 ted5013c8 = 명령줄 별칭
 
 # Address
 t700560f3 = 주소
-
-# Port
-te2c53cc6 = 포트
 
 # User
 te0a63e12 = 사용자
@@ -1254,9 +1314,6 @@ td33b1f40 = X11 창
 
 # As ~/.ssh/config
 tff363503 = ~/.ssh/config 따름
-
-# Off
-t0dc6b4aa = 끔
 
 # Untrusted
 tb69519d9 = 신뢰 안 함
@@ -2895,9 +2952,6 @@ tbe35dd99 = iCloud 로그인 정보가 없습니다. 로그인한 뒤 브라우�
 
 # If the browser did not come back to shellwing after you signed in, copy the address it shows and paste it here.
 t7822a154 = 로그인한 뒤 브라우저가 shellwing으로 돌아오지 않았다면, 표시된 주소를 복사해 여기에 붙여 넣으세요.
-
-# Use it
-t1e77da81 = 사용
 
 # git {version} is installed: Connect again.
 t92082827 = git { $version }이(가) 설치되었습니다. 다시 연결하세요.

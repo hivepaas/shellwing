@@ -201,6 +201,11 @@ pub struct AiClient {
     /// (docs/design/ai-transfers.md); none unless the person adds one.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub folders: Vec<String>,
+    /// The port its config named, last shown over HTTP
+    /// (docs/design/ai-http.md); None: its config is stdio's. Another port
+    /// now: its config is to be copied again.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub http_port: Option<u16>,
 }
 
 /// A host given to a client.

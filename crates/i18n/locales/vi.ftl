@@ -160,6 +160,18 @@ t0ff991db = Trong Cline, MCP Servers › Configure, thêm đoạn này vào clin
 # A client that starts its MCP server itself, over stdio:
 td4ff0be4 = Client tự khởi chạy MCP server của nó, qua stdio:
 
+# A client that takes an MCP server's address, over Streamable HTTP:
+t5f0eb008 = Client nhận địa chỉ của MCP server, qua Streamable HTTP:
+
+# Port {port} is used by another shellwing (its config: {config}): AI clients cannot reach this one over HTTP.
+tb0328ba4 = Cổng { $port } đang được một shellwing khác dùng (cấu hình của nó: { $config }): client AI không truy cập được shellwing này qua HTTP.
+
+# Port {port} is used by another program: AI clients cannot reach shellwing over HTTP.
+t82d31e03 = Cổng { $port } đang được một chương trình khác dùng: client AI không truy cập được shellwing qua HTTP.
+
+# AI clients cannot reach shellwing over HTTP, on port {port}: {why}
+t559ddcef = Client AI không truy cập được shellwing qua HTTP, trên cổng { $port }: { $why }
+
 # Run freely
 t77cb7aab = Chạy tự do
 
@@ -217,6 +229,9 @@ t6815a21c = Chưa có client nào: Thêm client sẽ cho một client vào.
 # token …{end}
 t4a145d1b = token …{ $end }
 
+# its config changed: copy it again
+t7717ce5b = cấu hình của nó đã đổi: hãy sao chép lại
+
 # paused
 t0a1997cb = đang tạm dừng
 
@@ -244,6 +259,18 @@ t00a3399a = Tạm dừng sẽ ngừng client trong lúc này, vẫn giữ token 
 # (the token shown when it was added)
 t9375386f = (token đã hiện khi thêm)
 
+# Connection
+t09ea4ff9 = Kết nối
+
+# Started by the client (stdio)
+t382762d3 = Do client khởi chạy (stdio)
+
+# The HTTP endpoint is off: no client reaches it until it is on.
+t4fd418c8 = Endpoint HTTP đang tắt: không client nào truy cập được cho tới khi bật lên.
+
+# Turn it on
+t931c2d84 = Bật lên
+
 # Copy
 t658f3664 = Sao chép
 
@@ -252,6 +279,48 @@ t6ebf1609 = Token chỉ hiện lần này: shellwing chỉ giữ mã băm của 
 
 # The token is not kept, only its hash: to see one again, remove the client and add it again.
 tf69e6847 = Token không được giữ, chỉ giữ mã băm: muốn thấy lại token, hãy gỡ client rồi thêm lại.
+
+# Listening at {url}
+td11f0ae6 = Đang lắng nghe tại { $url }
+
+# Off: AI clients reach shellwing over stdio only.
+ta723113b = Tắt: client AI chỉ truy cập shellwing qua stdio.
+
+# Starting…
+t73727cef = Đang khởi động…
+
+# HTTP endpoint
+t47bbeda2 = Endpoint HTTP
+
+# For a client that takes a URL, or that runs where shellwing cannot be started (WSL, a container): MCP over HTTP, at this computer's 127.0.0.1. Each client still needs its token.
+tedf80962 = Cho client nhận một URL, hoặc chạy ở nơi shellwing không khởi chạy được (WSL, một container): MCP qua HTTP, tại 127.0.0.1 của máy tính này. Mỗi client vẫn cần token của nó.
+
+# Off
+t0dc6b4aa = Tắt
+
+# On
+t60e47df0 = Bật
+
+# Try again
+t213e90fa = Thử lại
+
+# Use another port
+t2f3ad9d6 = Dùng cổng khác
+
+# Port
+te2c53cc6 = Cổng
+
+# Use it
+t1e77da81 = Dùng
+
+# A port from 1024 to 65535.
+tfd235465 = Một cổng từ 1024 đến 65535.
+
+# On a computer shared with others, use stdio: any program here can reach a port, while only you can open stdio's socket.
+t0658f1b7 = Trên máy tính dùng chung với người khác, hãy dùng stdio: mọi chương trình ở đây đều truy cập được một cổng, còn socket của stdio thì chỉ bạn mở được.
+
+# Port {port} is in use: it was not kept.
+ta354086e = Cổng { $port } đang được dùng: cổng này không được giữ.
 
 # {given} of {most} hosts on Free
 t6f4267ba = { $given } trên { $most } máy chủ với gói Free
@@ -766,9 +835,6 @@ t6c4d75a4 = Đang mở SFTP…
 # Loading…
 tc4e2f181 = Đang tải…
 
-# Try again
-t213e90fa = Thử lại
-
 # Empty folder.
 t56515154 = Thư mục trống.
 
@@ -1021,17 +1087,11 @@ t5c18d08d = Máy chủ mới
 # Saved in hosts.toml
 teae7befe = Lưu trong hosts.toml
 
-# Connection
-t09ea4ff9 = Kết nối
-
 # Alias for the command line
 ted5013c8 = Tên gọi trên dòng lệnh
 
 # Address
 t700560f3 = Địa chỉ
-
-# Port
-te2c53cc6 = Cổng
 
 # User
 te0a63e12 = Người dùng
@@ -1254,9 +1314,6 @@ td33b1f40 = Cửa sổ X11
 
 # As ~/.ssh/config
 tff363503 = Theo ~/.ssh/config
-
-# Off
-t0dc6b4aa = Tắt
 
 # Untrusted
 tb69519d9 = Không tin cậy
@@ -2895,9 +2952,6 @@ tbe35dd99 = Không có phiên đăng nhập iCloud nào trong đó: hãy dán to
 
 # If the browser did not come back to shellwing after you signed in, copy the address it shows and paste it here.
 t7822a154 = Nếu trình duyệt không quay lại shellwing sau khi bạn đăng nhập, hãy chép địa chỉ nó đang hiện và dán vào đây.
-
-# Use it
-t1e77da81 = Dùng
 
 # git {version} is installed: Connect again.
 t92082827 = Đã cài git { $version }: hãy Kết nối lại.

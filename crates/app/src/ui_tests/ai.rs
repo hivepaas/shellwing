@@ -2008,3 +2008,121 @@ scenario!(
         ui.wait_for("typed: 42");
     }
 );
+
+/// Whether something listens on `port` of 127.0.0.1.
+fn listens(port: u16) -> bool {
+    std::net::TcpStream::connect(("127.0.0.1", port)).is_ok()
+}
+
+/// The app's HTTP endpoint at `port` asked to start a session for
+/// `token`: the status, and the session's id.
+fn http_initialize(port: u16, token: &str) -> (u16, Option<String>) {
+    use std::io::Read;
+    let body = r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"t"}}}"#;
+    let mut s = std::net::TcpStream::connect(("127.0.0.1", port)).expect("connect");
+    s.set_read_timeout(Some(Duration::from_secs(20)))
+        .expect("timeout");
+    write!(
+        s,
+        "POST /mcp HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: Bearer {token}\r\nContent-Type: application/json\r\nConnection: close\r\nContent-Length: {}\r\n\r\n{body}",
+        body.len()
+    )
+    .expect("send");
+    let mut got = String::new();
+    s.read_to_string(&mut got).expect("read");
+    let status = got
+        .split_whitespace()
+        .nth(1)
+        .and_then(|c| c.parse().ok())
+        .unwrap_or(0);
+    let session = got
+        .lines()
+        .find_map(|l| {
+            l.split_once(':')
+                .filter(|(n, _)| n.eq_ignore_ascii_case("mcp-session-id"))
+        })
+        .map(|(_, v)| v.trim().to_string());
+    (status, session)
+}
+
+scenario!(
+    /// The HTTP endpoint, turned on in Settings › AI on a port of its own: a
+    /// client's config over HTTP reaches the app with its token, and counts
+    /// as connected. A port typed that is in use is not kept. The endpoint's
+    /// port taken by another program is said; Use another port moves it,
+    /// and the client's config is marked to be copied again until it is.
+    ai_clients_reach_the_app_over_http,
+    |ui: &mut Ui| {
+        ui.open();
+        ui.ws(|ws, window, cx| ws.open_settings(Page::Ai, window, cx));
+        let port = crate::ui_tests::free_port();
+        ui.click("ai-http-port");
+        ui.keys("secondary-a");
+        ui.type_text(&port.to_string());
+        ui.click("ai-http-use-port");
+        ui.click("ai-http:on");
+        ui.wait_until("the endpoint to listen", |_| listens(port));
+
+        ui.click("ai-add-client");
+        ui.click("ai-kind:cursor");
+        ui.click("ai-connection:http");
+        ui.click("ai-copy-config");
+        let config = ui.clipboard().expect("the config");
+        assert!(
+            config.contains(&format!("\"url\": \"http://127.0.0.1:{port}/mcp\"")),
+            "{config}"
+        );
+        let token = config
+            .split("Bearer ")
+            .nth(1)
+            .and_then(|t| t.split('"').next())
+            .expect("a token")
+            .to_string();
+        assert!(token.starts_with("shw_"), "{config}");
+        let (status, session) = http_initialize(port, &token);
+        assert_eq!(status, 200);
+        assert!(session.is_some(), "a session");
+        ui.wait_until("the client to count as connected", |ui| {
+            ui.ws(|ws, _, cx| !ws.ai_snapshot(cx).connected.is_empty())
+        });
+        assert_eq!(http_initialize(port, "shw_nope").0, 401);
+
+        // A port typed that another program holds: not kept.
+        let held = std::net::TcpListener::bind(("127.0.0.1", 0)).expect("bind");
+        let busy = held.local_addr().expect("addr").port();
+        ui.click("ai-http-port");
+        ui.keys("secondary-a");
+        ui.type_text(&busy.to_string());
+        ui.click("ai-http-use-port");
+        let kept = |ui: &mut Ui| {
+            ui.ws(|ws, _, cx| ws.ai_snapshot(cx).state.http.expect("http").port)
+        };
+        assert_eq!(kept(ui), port, "a port in use is not kept");
+
+        // The endpoint's own port, taken while it was off.
+        ui.click("ai-http:off");
+        ui.wait_until("the port let go", |_| {
+            std::net::TcpListener::bind(("127.0.0.1", port)).is_ok()
+        });
+        let squatter = std::net::TcpListener::bind(("127.0.0.1", port)).expect("take it");
+        ui.click("ai-http:on");
+        ui.wait_until_within(
+            "the port said taken",
+            Duration::from_secs(20),
+            |ui| ui.find("ai-http-other-port").is_some(),
+        );
+        ui.wait_for_notice("is used by another program");
+        ui.click("ai-http-other-port");
+        let moved = kept(ui);
+        assert!(moved > port, "{moved}");
+        ui.wait_until("the endpoint on the other port", |_| listens(moved));
+        assert!(ui.find("ai-config-stale:Cursor").is_some(), "its config names the old port");
+        ui.click("ai-copy-config");
+        assert!(
+            ui.clipboard()
+                .is_some_and(|c| c.contains(&format!("127.0.0.1:{moved}/mcp")))
+        );
+        assert!(ui.find("ai-config-stale:Cursor").is_none(), "copied again");
+        drop((held, squatter));
+    }
+);
