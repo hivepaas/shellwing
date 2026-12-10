@@ -1,6 +1,12 @@
 # shellwing in Indonesian. Each message is found by its English, the
 # comment above it; scripts/i18n.py keeps this file in step with the code.
 
+# shellwing saves the files you download from your hosts in this folder.
+te769830e = shellwing menyimpan berkas yang kamu unduh dari host di folder ini.
+
+# Allow
+t546d19d2 = Izinkan
+
 # unknown client
 t2b53b71c = klien tak dikenal
 
@@ -3073,6 +3079,30 @@ t494aba4f = Tab, daftar host, palet, panel, dan halaman ini.
 # Size
 ta6478e7c = Ukuran
 
+# Given
+t6aa6fc16 = Diberikan
+
+# Not given
+t36c438c3 = Belum diberikan
+
+# Forget
+t6e3fab8c = Lupakan
+
+# Forgotten: shellwing asks for it again at its next start.
+t1e7b87f0 = Dilupakan: shellwing akan memintanya lagi saat mulai berikutnya.
+
+# Give access…
+t2944867e = Beri akses…
+
+# Folders
+t542fed8a = Folder
+
+# The App Store's shellwing reaches only the folders you give it, and keeps them from one start to the next.
+t7b03139b = shellwing dari App Store hanya menjangkau folder yang kamu berikan, dan menyimpannya dari satu kali mulai ke berikutnya.
+
+# Downloads
+t539307de = Unduhan
+
 # The system's
 t520575b7 = Milik sistem
 
@@ -3672,6 +3702,9 @@ tbbe50baa = Belum ada host. Tambahkan satu, atau tambahkan blok Host ke ~/.ssh/c
 
 # Import hosts from another app…
 tb00d665f = Impor host dari aplikasi lain…
+
+# Give access to ~/.ssh…
+te934cb9e = Beri akses ke ~/.ssh…
 
 # + Host
 t0e963f08 = + Host
@@ -4635,6 +4668,9 @@ t5f2231e7 = Berikan kuncinya…
 
 # Secrets to change…
 tdba41f83 = Rahasia yang perlu diganti…
+
+# shellwing reads your SSH config and keys from this folder, and adds the hosts you trust to known_hosts.
+tca1caced = shellwing membaca konfigurasi SSH dan kunci kamu dari folder ini, dan menambahkan host yang kamu percayai ke known_hosts.
 
 # Over SSH only
 t14e43465 = Hanya melalui SSH
@@ -6330,9 +6366,6 @@ ta5bda1d5 = Belum ada kunci host yang dikenal: kunci host disimpan saat pertama 
 
 # A hashed name
 t97c138ac = Nama yang di-hash
-
-# Forget
-t6e3fab8c = Lupakan
 
 # Forget the key of {host}?
 t25034152 = Lupakan kunci { $host }?

@@ -1,6 +1,12 @@
 # shellwing in Turkish. Each message is found by its English, the
 # comment above it; scripts/i18n.py keeps this file in step with the code.
 
+# shellwing saves the files you download from your hosts in this folder.
+te769830e = shellwing, host’larından indirdiğin dosyaları bu klasöre kaydeder.
+
+# Allow
+t546d19d2 = İzin ver
+
 # unknown client
 t2b53b71c = bilinmeyen istemci
 
@@ -3101,6 +3107,30 @@ t494aba4f = Sekmeler, ana makine listesi, palet, paneller ve bu sayfa.
 # Size
 ta6478e7c = Boyut
 
+# Given
+t6aa6fc16 = Verildi
+
+# Not given
+t36c438c3 = Verilmedi
+
+# Forget
+t6e3fab8c = Unut
+
+# Forgotten: shellwing asks for it again at its next start.
+t1e7b87f0 = Unutuldu: shellwing bir sonraki açılışta yeniden soracak.
+
+# Give access…
+t2944867e = Erişim ver…
+
+# Folders
+t542fed8a = Klasörler
+
+# The App Store's shellwing reaches only the folders you give it, and keeps them from one start to the next.
+t7b03139b = App Store’daki shellwing yalnızca ona verdiğin klasörlere ulaşır ve bunları bir açılıştan diğerine saklar.
+
+# Downloads
+t539307de = İndirilenler
+
 # The system's
 t520575b7 = Sistemin
 
@@ -3702,6 +3732,9 @@ tbbe50baa = Henüz ana makine yok. Bir tane ekleyin ya da ~/.ssh/config dosyası
 
 # Import hosts from another app…
 tb00d665f = Başka bir uygulamadan ana makineleri içe aktar…
+
+# Give access to ~/.ssh…
+te934cb9e = ~/.ssh’ye erişim ver…
 
 # + Host
 t0e963f08 = + Ana makine
@@ -4686,6 +4719,9 @@ t5f2231e7 = Anahtarını ver…
 
 # Secrets to change…
 tdba41f83 = Değiştirilecek gizli bilgiler…
+
+# shellwing reads your SSH config and keys from this folder, and adds the hosts you trust to known_hosts.
+tca1caced = shellwing SSH yapılandırmanı ve anahtarlarını bu klasörden okur, güvendiğin host’ları known_hosts’a ekler.
 
 # Over SSH only
 t14e43465 = Yalnızca SSH üzerinden
@@ -6399,9 +6435,6 @@ ta5bda1d5 = Henüz bilinen ana makine anahtarı yok: bir ana makinenin anahtarı
 
 # A hashed name
 t97c138ac = Karmalanmış ad
-
-# Forget
-t6e3fab8c = Unut
 
 # Forget the key of {host}?
 t25034152 = { $host } için anahtar unutulsun mu?

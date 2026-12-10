@@ -1,6 +1,8 @@
 # shellwing's English, from the code (scripts/i18n.py update writes it:
 # do not edit). The source for translations.
 
+te769830e = shellwing saves the files you download from your hosts in this folder.
+t546d19d2 = Allow
 t2b53b71c = unknown client
 t33a24392 = over stdio
 tca59252d = over HTTP
@@ -1113,6 +1115,14 @@ ta77a5eb0 = Font
 t3b9aa6d3 = App text
 t494aba4f = Tabs, the host list, the palette, panels and this page.
 ta6478e7c = Size
+t6aa6fc16 = Given
+t36c438c3 = Not given
+t6e3fab8c = Forget
+t1e7b87f0 = Forgotten: shellwing asks for it again at its next start.
+t2944867e = Give access…
+t542fed8a = Folders
+t7b03139b = The App Store's shellwing reaches only the folders you give it, and keeps them from one start to the next.
+t539307de = Downloads
 t520575b7 = The system's
 ta391dade = Custom…
 tdd20b80e = The file's path is added at the end. Enter saves.
@@ -1319,6 +1329,7 @@ ta58f36ff = No hosts yet
 t2a8f8871 = No host matches.
 tbbe50baa = No hosts yet. Add one, or Host blocks to ~/.ssh/config.
 tb00d665f = Import hosts from another app…
+te934cb9e = Give access to ~/.ssh…
 t0e963f08 = + Host
 t9585c651 = + Group
 t884dc61f = About shellwing
@@ -1703,6 +1714,7 @@ t13806b73 = New host…
 t4003f650 = Manage access…
 t5f2231e7 = Give its key…
 tdba41f83 = Secrets to change…
+tca1caced = shellwing reads your SSH config and keys from this folder, and adds the hosts you trust to known_hosts.
 t14e43465 = Over SSH only
 t85f58d76 = Snippets · { $category }
 t3bbceccc =
@@ -2322,7 +2334,6 @@ tcdaeae19 = hosts.toml, in the app's own folder
 t448c5c7c = Problem
 ta5bda1d5 = No host keys known yet: a host's is kept the first time you connect.
 t97c138ac = A hashed name
-t6e3fab8c = Forget
 t25034152 = Forget the key of { $host }?
 t51c13890 = It is shown to check again the next time you connect.
 tbcb12ca7 = Filter by name

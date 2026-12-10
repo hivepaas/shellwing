@@ -214,7 +214,7 @@ pub fn replace(path: &Path, host: &str, port: u16, key: &str) -> Result<(), crat
 pub fn default_path() -> Option<PathBuf> {
     std::env::var_os("SHELLWING_KNOWN_HOSTS")
         .map(PathBuf::from)
-        .or_else(|| std::env::home_dir().map(|h| h.join(".ssh").join("known_hosts")))
+        .or_else(|| shellwing_sandbox::home().map(|h| h.join(".ssh").join("known_hosts")))
 }
 
 #[cfg(test)]

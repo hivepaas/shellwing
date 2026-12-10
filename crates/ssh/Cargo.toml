@@ -8,6 +8,8 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+# The person's home, where ~/.ssh is, in the Mac App Store's sandbox too.
+shellwing-sandbox.workspace = true
 russh.workspace = true
 tokio = { workspace = true, features = ["io-util", "fs", "process"] }
 # ProxyCommand: started with no signals blocked.

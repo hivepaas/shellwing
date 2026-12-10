@@ -1,6 +1,12 @@
 # shellwing in fr. Each message is found by its English, the
 # comment above it; scripts/i18n.py keeps this file in step with the code.
 
+# shellwing saves the files you download from your hosts in this folder.
+te769830e = shellwing enregistre dans ce dossier les fichiers que tu télécharges depuis tes hôtes.
+
+# Allow
+t546d19d2 = Autoriser
+
 # unknown client
 t2b53b71c = client inconnu
 
@@ -3105,6 +3111,30 @@ t494aba4f = Les onglets, la liste des serveurs, la palette, les panneaux et cett
 # Size
 ta6478e7c = Taille
 
+# Given
+t6aa6fc16 = Accordé
+
+# Not given
+t36c438c3 = Non accordé
+
+# Forget
+t6e3fab8c = Oublier
+
+# Forgotten: shellwing asks for it again at its next start.
+t1e7b87f0 = Oublié : shellwing le redemandera à son prochain démarrage.
+
+# Give access…
+t2944867e = Donner l’accès…
+
+# Folders
+t542fed8a = Dossiers
+
+# The App Store's shellwing reaches only the folders you give it, and keeps them from one start to the next.
+t7b03139b = Le shellwing de l’App Store n’atteint que les dossiers que tu lui donnes, et les garde d’un démarrage à l’autre.
+
+# Downloads
+t539307de = Téléchargements
+
 # The system's
 t520575b7 = Celui du système
 
@@ -3706,6 +3736,9 @@ tbbe50baa = Aucun serveur pour l'instant. Ajoutez-en un, ou ajoutez des blocs Ho
 
 # Import hosts from another app…
 tb00d665f = Importer des serveurs d'une autre appli…
+
+# Give access to ~/.ssh…
+te934cb9e = Donner l’accès à ~/.ssh…
 
 # + Host
 t0e963f08 = + Serveur
@@ -4690,6 +4723,9 @@ t5f2231e7 = Donner sa clé…
 
 # Secrets to change…
 tdba41f83 = Secrets à changer…
+
+# shellwing reads your SSH config and keys from this folder, and adds the hosts you trust to known_hosts.
+tca1caced = shellwing lit ta configuration SSH et tes clés dans ce dossier, et ajoute à known_hosts les hôtes auxquels tu fais confiance.
 
 # Over SSH only
 t14e43465 = Par SSH uniquement
@@ -6403,9 +6439,6 @@ ta5bda1d5 = Aucune clé de serveur connue pour l'instant : celle d'un serveur es
 
 # A hashed name
 t97c138ac = Un nom haché
-
-# Forget
-t6e3fab8c = Oublier
 
 # Forget the key of {host}?
 t25034152 = Oublier la clé de { $host } ?

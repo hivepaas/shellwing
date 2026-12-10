@@ -1,6 +1,12 @@
 # shellwing in de. Each message is found by its English, the
 # comment above it; scripts/i18n.py keeps this file in step with the code.
 
+# shellwing saves the files you download from your hosts in this folder.
+te769830e = shellwing speichert die Dateien, die du von deinen Hosts lädst, in diesem Ordner.
+
+# Allow
+t546d19d2 = Erlauben
+
 # unknown client
 t2b53b71c = unbekannter Client
 
@@ -3105,6 +3111,30 @@ t494aba4f = Tabs, die Hostliste, die Palette, Panels und diese Seite.
 # Size
 ta6478e7c = Größe
 
+# Given
+t6aa6fc16 = Freigegeben
+
+# Not given
+t36c438c3 = Nicht freigegeben
+
+# Forget
+t6e3fab8c = Vergessen
+
+# Forgotten: shellwing asks for it again at its next start.
+t1e7b87f0 = Vergessen: shellwing fragt beim nächsten Start wieder danach.
+
+# Give access…
+t2944867e = Zugriff geben…
+
+# Folders
+t542fed8a = Ordner
+
+# The App Store's shellwing reaches only the folders you give it, and keeps them from one start to the next.
+t7b03139b = Das shellwing aus dem App Store erreicht nur die Ordner, die du ihm gibst, und behält sie von einem Start zum nächsten.
+
+# Downloads
+t539307de = Downloads
+
 # The system's
 t520575b7 = System
 
@@ -3706,6 +3736,9 @@ tbbe50baa = Noch keine Hosts. Füge einen hinzu oder Host-Blöcke in ~/.ssh/conf
 
 # Import hosts from another app…
 tb00d665f = Hosts aus einer anderen App importieren…
+
+# Give access to ~/.ssh…
+te934cb9e = Zugriff auf ~/.ssh geben…
 
 # + Host
 t0e963f08 = + Host
@@ -4690,6 +4723,9 @@ t5f2231e7 = Schlüssel weitergeben…
 
 # Secrets to change…
 tdba41f83 = Zu ändernde Geheimnisse…
+
+# shellwing reads your SSH config and keys from this folder, and adds the hosts you trust to known_hosts.
+tca1caced = shellwing liest deine SSH-Konfiguration und Schlüssel aus diesem Ordner und trägt die Hosts, denen du vertraust, in known_hosts ein.
 
 # Over SSH only
 t14e43465 = Nur über SSH
@@ -6403,9 +6439,6 @@ ta5bda1d5 = Noch keine bekannten Host-Schlüssel: Der eines Hosts wird bei der e
 
 # A hashed name
 t97c138ac = Ein gehashter Name
-
-# Forget
-t6e3fab8c = Vergessen
 
 # Forget the key of {host}?
 t25034152 = Den Schlüssel von { $host } vergessen?

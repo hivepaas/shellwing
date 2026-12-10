@@ -8045,6 +8045,7 @@ dependencies = [
  "shellwing-note-editor",
  "shellwing-presence",
  "shellwing-remote",
+ "shellwing-sandbox",
  "shellwing-spawn",
  "shellwing-ssh",
  "shellwing-term",
@@ -8113,6 +8114,7 @@ dependencies = [
  "shellwing-i18n",
  "shellwing-presence",
  "shellwing-remote",
+ "shellwing-sandbox",
  "shellwing-signed",
  "shellwing-ssh",
  "shellwing-term",
@@ -8219,6 +8221,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "shellwing-sandbox"
+version = "0.5.0"
+dependencies = [
+ "block2 0.6.2",
+ "futures-channel",
+ "libc",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "tempfile",
+]
+
+[[package]]
 name = "shellwing-signed"
 version = "0.5.0"
 dependencies = [
@@ -8248,6 +8263,7 @@ dependencies = [
  "russh",
  "russh-sftp",
  "sha1 0.11.0",
+ "shellwing-sandbox",
  "shellwing-spawn",
  "thiserror 2.0.21",
  "tokio",

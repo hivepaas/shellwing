@@ -1,6 +1,12 @@
 # shellwing in Vietnamese. Each message is found by its English, the
 # comment above it; scripts/i18n.py keeps this file in step with the code.
 
+# shellwing saves the files you download from your hosts in this folder.
+te769830e = shellwing lưu các file bạn tải từ host vào thư mục này.
+
+# Allow
+t546d19d2 = Cho phép
+
 # unknown client
 t2b53b71c = client không rõ
 
@@ -3046,6 +3052,30 @@ t494aba4f = Tab, danh sách máy chủ, bảng lệnh, các bảng và trang nà
 # Size
 ta6478e7c = Cỡ chữ
 
+# Given
+t6aa6fc16 = Đã cho phép
+
+# Not given
+t36c438c3 = Chưa cho phép
+
+# Forget
+t6e3fab8c = Quên
+
+# Forgotten: shellwing asks for it again at its next start.
+t1e7b87f0 = Đã bỏ: shellwing sẽ hỏi lại ở lần mở sau.
+
+# Give access…
+t2944867e = Cho phép truy cập…
+
+# Folders
+t542fed8a = Thư mục
+
+# The App Store's shellwing reaches only the folders you give it, and keeps them from one start to the next.
+t7b03139b = shellwing bản App Store chỉ truy cập được các thư mục bạn cho phép, và giữ chúng cho những lần mở sau.
+
+# Downloads
+t539307de = Downloads
+
 # The system's
 t520575b7 = Của hệ thống
 
@@ -3642,6 +3672,9 @@ tbbe50baa = Chưa có máy chủ. Hãy thêm một máy chủ, hoặc các khố
 
 # Import hosts from another app…
 tb00d665f = Nhập máy chủ từ app khác…
+
+# Give access to ~/.ssh…
+te934cb9e = Cho phép truy cập ~/.ssh…
 
 # + Host
 t0e963f08 = + Máy chủ
@@ -4578,6 +4611,9 @@ t5f2231e7 = Trao khoá…
 
 # Secrets to change…
 tdba41f83 = Bí mật cần đổi…
+
+# shellwing reads your SSH config and keys from this folder, and adds the hosts you trust to known_hosts.
+tca1caced = shellwing đọc cấu hình SSH và key của bạn từ thư mục này, và thêm các host bạn tin cậy vào known_hosts.
 
 # Over SSH only
 t14e43465 = Chỉ qua SSH
@@ -6243,9 +6279,6 @@ ta5bda1d5 = Chưa biết khoá máy chủ nào: khoá của một máy chủ đ�
 
 # A hashed name
 t97c138ac = Một tên đã băm
-
-# Forget
-t6e3fab8c = Quên
 
 # Forget the key of {host}?
 t25034152 = Quên khoá của { $host }?

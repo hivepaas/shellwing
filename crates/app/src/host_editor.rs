@@ -199,7 +199,7 @@ fn opt(s: String) -> Option<String> {
 
 /// `~/…` for paths in the home folder, as people write them in hosts.toml.
 fn tilde(path: &std::path::Path) -> String {
-    match std::env::home_dir().and_then(|h| path.strip_prefix(&h).ok().map(|p| p.to_owned())) {
+    match shellwing_sandbox::home().and_then(|h| path.strip_prefix(&h).ok().map(|p| p.to_owned())) {
         Some(rest) => format!("~/{}", rest.display()),
         None => path.display().to_string(),
     }
@@ -2846,7 +2846,7 @@ mod tests {
 
     #[test]
     fn home_paths_are_written_with_a_tilde() {
-        if let Some(home) = std::env::home_dir() {
+        if let Some(home) = shellwing_sandbox::home() {
             assert_eq!(tilde(&home.join(".ssh/id_ed25519")), "~/.ssh/id_ed25519");
         }
         assert_eq!(tilde(std::path::Path::new("/etc/keys/k")), "/etc/keys/k");

@@ -1,6 +1,12 @@
 # shellwing in Ukrainian. Each message is found by its English, the
 # comment above it; scripts/i18n.py keeps this file in step with the code.
 
+# shellwing saves the files you download from your hosts in this folder.
+te769830e = shellwing зберігає в цю теку файли, які ви завантажуєте з хостів.
+
+# Allow
+t546d19d2 = Дозволити
+
 # unknown client
 t2b53b71c = невідомий клієнт
 
@@ -3163,6 +3169,30 @@ t494aba4f = Вкладки, список хостів, палітра, пане�
 # Size
 ta6478e7c = Розмір
 
+# Given
+t6aa6fc16 = Доступ надано
+
+# Not given
+t36c438c3 = Доступу немає
+
+# Forget
+t6e3fab8c = Забути
+
+# Forgotten: shellwing asks for it again at its next start.
+t1e7b87f0 = Забуто: shellwing знову спитає під час наступного запуску.
+
+# Give access…
+t2944867e = Надати доступ…
+
+# Folders
+t542fed8a = Теки
+
+# The App Store's shellwing reaches only the folders you give it, and keeps them from one start to the next.
+t7b03139b = shellwing з App Store бачить лише ті теки, які ви йому дали, і пам’ятає їх між запусками.
+
+# Downloads
+t539307de = Завантаження
+
 # The system's
 t520575b7 = Системний
 
@@ -3768,6 +3798,9 @@ tbbe50baa = Хостів поки немає. Додайте хост або б�
 
 # Import hosts from another app…
 tb00d665f = Імпортувати хости з іншого застосунку…
+
+# Give access to ~/.ssh…
+te934cb9e = Надати доступ до ~/.ssh…
 
 # + Host
 t0e963f08 = + Хост
@@ -4794,6 +4827,9 @@ t5f2231e7 = Передати ключ…
 
 # Secrets to change…
 tdba41f83 = Секрети для зміни…
+
+# shellwing reads your SSH config and keys from this folder, and adds the hosts you trust to known_hosts.
+tca1caced = shellwing читає з цієї теки ваш конфіг SSH і ключі та додає до known_hosts хости, яким ви довіряєте.
 
 # Over SSH only
 t14e43465 = Лише через SSH
@@ -6543,9 +6579,6 @@ ta5bda1d5 = Відомих ключів хостів поки немає: клю
 
 # A hashed name
 t97c138ac = Хешоване ім'я
-
-# Forget
-t6e3fab8c = Забути
 
 # Forget the key of {host}?
 t25034152 = Забути ключ { $host }?

@@ -1662,6 +1662,30 @@ impl Render for Sidebar {
                             let _ = ws.update(cx, |ws, cx| ws.open_import(window, cx));
                         })
                         .child(tr!("Import hosts from another app…")),
+                )
+                // The App Store's build reads ~/.ssh/config once it is given.
+                .when(
+                    crate::access::asks()
+                        && crate::access::ssh_dir().is_some_and(|d| {
+                            d.is_dir() && !crate::access::allows(&d, crate::access::Need::Read)
+                        }),
+                    |d| {
+                        let ws = self.workspace.clone();
+                        d.child(
+                            div()
+                                .id("give-ssh")
+                                .debug_selector(|| "give-ssh".into())
+                                .mx_3()
+                                .mt_2()
+                                .text_color(rgb(colors().accent))
+                                .cursor_pointer()
+                                .hover(|s| s.underline())
+                                .on_click(move |_, _, cx| {
+                                    let _ = ws.update(cx, |ws, cx| ws.ask_for_ssh(cx));
+                                })
+                                .child(tr!("Give access to ~/.ssh…")),
+                        )
+                    },
                 );
         }
         let (workspace, for_group, for_about) = (

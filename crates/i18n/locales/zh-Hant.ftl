@@ -1,6 +1,12 @@
 # shellwing in traditional Chinese (Taiwan). Each message is found by its English, the
 # comment above it; scripts/i18n.py keeps this file in step with the code.
 
+# shellwing saves the files you download from your hosts in this folder.
+te769830e = shellwing 會把你從主機下載的檔案存到這個資料夾。
+
+# Allow
+t546d19d2 = 允許
+
 # unknown client
 t2b53b71c = 未知用戶端
 
@@ -3073,6 +3079,30 @@ t494aba4f = 分頁、主機清單、命令面板、各面板以及此頁面。
 # Size
 ta6478e7c = 大小
 
+# Given
+t6aa6fc16 = 已允許
+
+# Not given
+t36c438c3 = 未允許
+
+# Forget
+t6e3fab8c = 忘記
+
+# Forgotten: shellwing asks for it again at its next start.
+t1e7b87f0 = 已移除：shellwing 下次啟動時會再詢問。
+
+# Give access…
+t2944867e = 允許存取…
+
+# Folders
+t542fed8a = 資料夾
+
+# The App Store's shellwing reaches only the folders you give it, and keeps them from one start to the next.
+t7b03139b = App Store 版的 shellwing 只能存取你允許的資料夾，並在之後每次啟動時保留。
+
+# Downloads
+t539307de = 下載項目
+
 # The system's
 t520575b7 = 系統預設
 
@@ -3672,6 +3702,9 @@ tbbe50baa = 還沒有主機。請新增一台，或在 ~/.ssh/config 中加入 H
 
 # Import hosts from another app…
 tb00d665f = 從其他應用程式匯入主機…
+
+# Give access to ~/.ssh…
+te934cb9e = 允許存取 ~/.ssh…
 
 # + Host
 t0e963f08 = + 主機
@@ -4635,6 +4668,9 @@ t5f2231e7 = 發放金鑰…
 
 # Secrets to change…
 tdba41f83 = 需變更的機密…
+
+# shellwing reads your SSH config and keys from this folder, and adds the hosts you trust to known_hosts.
+tca1caced = shellwing 會從這個資料夾讀取你的 SSH 設定與金鑰，並把你信任的主機加入 known_hosts。
 
 # Over SSH only
 t14e43465 = 僅限 SSH
@@ -6330,9 +6366,6 @@ ta5bda1d5 = 還沒有已知的主機金鑰：首次連線時會儲存主機的�
 
 # A hashed name
 t97c138ac = 已雜湊的名稱
-
-# Forget
-t6e3fab8c = 忘記
 
 # Forget the key of {host}?
 t25034152 = 要忘記 { $host } 的金鑰嗎？

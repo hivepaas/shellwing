@@ -126,7 +126,7 @@ pub struct KeysView {
 }
 
 fn ssh_dir() -> Option<PathBuf> {
-    std::env::home_dir().map(|h| h.join(".ssh"))
+    shellwing_sandbox::home().map(|h| h.join(".ssh"))
 }
 
 /// This computer's name, for a new key's name and comment.
@@ -223,7 +223,7 @@ pub(crate) fn user() -> String {
 }
 
 fn tilde(p: &Path) -> String {
-    match std::env::home_dir().and_then(|h| p.strip_prefix(&h).ok().map(Path::to_path_buf)) {
+    match shellwing_sandbox::home().and_then(|h| p.strip_prefix(&h).ok().map(Path::to_path_buf)) {
         Some(rest) => format!("~/{}", rest.display()),
         None => p.display().to_string(),
     }

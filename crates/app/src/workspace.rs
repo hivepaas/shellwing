@@ -668,6 +668,17 @@ impl Workspace {
         ws.share_settings(cx);
         ws.start_update_checks(cx);
         ws.start_license(cx);
+        // The App Store's build, started for the first time: ~/.ssh, asked
+        // for once; after that, from the host list or Settings.
+        if cx
+            .try_global::<crate::access::Access>()
+            .is_some_and(|a| a.first_start())
+        {
+            cx.defer(|cx| {
+                let _ = cx;
+            });
+            ws.ask_for_ssh(cx);
+        }
         // The system editor's name is read from the desktop: once, off the UI thread.
         std::thread::spawn(crate::editors::system_name);
         // Edited copies an earlier run left behind: those holding changes
@@ -691,6 +702,51 @@ impl Workspace {
     /// The rail's search button: the palette, to find a host by typing.
     pub fn open_palette_from_rail(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.open_palette(window, cx);
+    }
+
+    /// Asks for `~/.ssh`, in the App Store's build: its config, keys and
+    /// known hosts, which the sandbox keeps from shellwing until given.
+    pub(crate) fn ask_for_ssh(&mut self, cx: &mut Context<Self>) {
+        let Some(dir) = crate::access::ssh_dir().filter(|d| d.is_dir()) else {
+            return;
+        };
+        let message = tr!(
+            "shellwing reads your SSH config and keys from this folder, and adds the hosts you trust to known_hosts."
+        );
+        let asked = crate::access::ensure(dir, crate::access::Need::Write, message, cx);
+        cx.spawn(async move |this, cx| {
+            if asked.await {
+                let _ = this.update(cx, |ws, cx| ws.ssh_given(cx));
+            }
+        })
+        .detach();
+    }
+
+    /// `~/.ssh` was given: its hosts and keys are read again.
+    fn ssh_given(&mut self, cx: &mut Context<Self>) {
+        self.ssh_aliases = ssh_config::aliases(ssh_config::default_config_path().as_deref());
+        self.refresh_settings(cx);
+        self.refresh_sidebar(cx);
+    }
+
+    /// Asks for Downloads, in the App Store's build, where SFTP downloads
+    /// go.
+    pub(crate) fn ask_for_downloads(&mut self, cx: &mut Context<Self>) {
+        let Some(dir) = crate::access::downloads() else {
+            return;
+        };
+        let asked = crate::access::ensure(
+            dir,
+            crate::access::Need::Write,
+            crate::access::downloads_message(),
+            cx,
+        );
+        cx.spawn(async move |this, cx| {
+            if asked.await {
+                let _ = this.update(cx, |ws, cx| ws.refresh_settings(cx));
+            }
+        })
+        .detach();
     }
 
     /// Keeps what the host list has folded, for the next start.
@@ -4104,7 +4160,7 @@ impl Workspace {
             config_dir: self.live.store().map(|s| s.dir().to_path_buf()),
             known_hosts: std::env::var_os("SHELLWING_KNOWN_HOSTS")
                 .map(Into::into)
-                .or_else(|| std::env::home_dir().map(|h| h.join(".ssh").join("known_hosts"))),
+                .or_else(|| shellwing_sandbox::home().map(|h| h.join(".ssh").join("known_hosts"))),
             ssh_config: ssh_config::default_config_path(),
             vault_locked: self.vault.locked().is_some(),
             vault_passphrase: self
@@ -4257,7 +4313,7 @@ impl Workspace {
                 })
             })
             .collect();
-        let home = std::env::home_dir();
+        let home = shellwing_sandbox::home();
         if let Some(dir) = home.as_ref().map(|h| h.join(".ssh")) {
             for f in keys::key_files(&dir) {
                 let value = match home.as_ref().and_then(|h| f.path.strip_prefix(h).ok()) {
