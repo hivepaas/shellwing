@@ -587,6 +587,57 @@ scenario!(
     }
 );
 
+scenario!(
+    /// "Pick all" ticks every command shown that was not added yet, and
+    /// again takes them all off; Add then adds each of them.
+    every_command_shown_is_picked_at_once,
+    |ui| {
+        ui.open();
+        ui.wait_until("the vault to open", |ui| ui.vault().is_some());
+        ui.palette("Snippet library");
+        ui.wait_until("the library", |ui| ui.library_window().is_some());
+        let lib = ui.library_window().expect("library");
+        let window = lib.into();
+        ui.type_in(window, "postgresql");
+        let shown = ui
+            .cx
+            .read(|cx| lib.read(cx).expect("library").shown_ids(cx));
+        assert!(shown.len() > 5, "{shown:?}");
+        let ticked = |ui: &mut Ui| {
+            let mut t = ui.cx.read(|cx| lib.read(cx).expect("library").at(cx).1);
+            t.sort();
+            t
+        };
+
+        ui.click_in(window, &format!("library-check:{}", shown[0]));
+        ui.click_in(window, &format!("library-check:{}", shown[0]));
+        ui.click_in(window, &format!("library-check:{}", shown[1]));
+        ui.click_in(window, "library-pick-all");
+        let mut want = shown.clone();
+        want.sort();
+        assert_eq!(ticked(ui), want);
+        ui.click_in(window, "library-pick-all");
+        assert!(ticked(ui).is_empty());
+
+        // One added already is left out.
+        ui.click_in(window, &format!("library-check:{}", shown[0]));
+        ui.click_in(window, "library-add");
+        ui.wait_until("the snippet in the vault", |ui| added(ui, &shown[0]));
+        ui.click_in(window, "library-pick-all");
+        let rest: Vec<String> = want.iter().filter(|id| **id != shown[0]).cloned().collect();
+        assert_eq!(ticked(ui), rest);
+        ui.click_in(window, "library-add");
+        ui.wait_until("every one in the vault", |ui| {
+            shown.iter().all(|id| added(ui, id))
+        });
+        assert_eq!(snippet_names(ui).len(), shown.len());
+
+        // Every one shown added: it picks them all, to add again.
+        ui.click_in(window, "library-pick-all");
+        assert_eq!(ticked(ui), want);
+    }
+);
+
 /// The names of the user's snippets.
 fn snippet_names(ui: &mut Ui) -> Vec<String> {
     ui.vault()

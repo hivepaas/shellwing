@@ -1945,6 +1945,18 @@ tb35c3185 = 已添加
 # Nothing here: try other words, or every task.
 ta46c06a7 = 这里什么都没有：换个词试试，或选择所有任务。
 
+# Pick the {n} not added yet | Pick all {n} not added yet
+tb7c21d1f =
+    { $n ->
+       *[other] 选择全部 { $n } 个尚未添加的
+    }
+
+# Pick the {n} shown | Pick all {n} shown
+tbaef77d7 =
+    { $n ->
+       *[other] 选择显示的全部 { $n } 个
+    }
+
 # Makes changes
 te471188d = 会做出更改
 

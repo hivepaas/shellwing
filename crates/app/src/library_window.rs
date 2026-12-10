@@ -254,6 +254,16 @@ impl LibraryWindow {
         )
     }
 
+    /// The commands the list shows.
+    #[cfg(all(test, feature = "ui-tests"))]
+    pub fn shown_ids(&self, cx: &App) -> Vec<String> {
+        let items = library::items();
+        self.shown(cx)
+            .into_iter()
+            .map(|n| items[n].id.clone())
+            .collect()
+    }
+
     /// What was added, and the environments, as the vault has them now.
     fn refresh(&mut self, cx: &mut Context<Self>) {
         self.added.clear();
@@ -302,6 +312,36 @@ impl LibraryWindow {
             })
             .map(|(n, _)| n)
             .collect()
+    }
+
+    /// What "pick all" picks: those shown not added yet, or, when every one
+    /// shown was added already, all of them.
+    fn pickable(&self, shown: &[usize]) -> Vec<usize> {
+        let items = library::items();
+        let fresh: Vec<usize> = shown
+            .iter()
+            .copied()
+            .filter(|n| self.added_count(&items[*n]) == 0)
+            .collect();
+        if fresh.is_empty() {
+            shown.to_vec()
+        } else {
+            fresh
+        }
+    }
+
+    /// Picks every one of `pickable`, or, when each is picked already,
+    /// none of them.
+    fn pick_all(&mut self, pickable: &[usize], cx: &mut Context<Self>) {
+        if pickable.iter().all(|n| self.checked.contains(n)) {
+            for n in pickable {
+                self.checked.remove(n);
+            }
+        } else {
+            self.checked.extend(pickable.iter().copied());
+        }
+        self.notice = None;
+        cx.notify();
     }
 
     fn choice(&self, n: usize) -> Choice {
@@ -631,8 +671,43 @@ impl LibraryWindow {
                     .child(tr!("Nothing here: try other words, or every task.")),
             );
         }
+        let pickable = self.pickable(&shown);
+        let count = pickable.len();
+        let fresh = count < shown.len();
+        let picked = pickable.iter().filter(|n| self.checked.contains(n)).count();
+        let tick = if picked > 0 && picked < count {
+            some_picked()
+        } else {
+            checkbox(count > 0 && picked == count)
+        };
+        let all = div()
+            .id("library-pick-all")
+            .debug_selector(|| "library-pick-all".into())
+            .flex()
+            .flex_shrink_0()
+            .items_center()
+            .gap(px(12.))
+            .px(px(16.))
+            .py(px(8.))
+            .border_b_1()
+            .border_color(rgb(colors().line))
+            .text_size(ui(12.))
+            .text_color(rgb(colors().soft))
+            .cursor_pointer()
+            .hover(|s| s.bg(rgb(colors().hover)))
+            .on_click(cx.listener(move |v, _, _, cx| v.pick_all(&pickable, cx)))
+            .child(tick)
+            .child(if fresh {
+                tr_n!(
+                    count,
+                    "Pick the {n} not added yet",
+                    "Pick all {n} not added yet"
+                )
+            } else {
+                tr_n!(count, "Pick the {n} shown", "Pick all {n} shown")
+            });
         let mut tool = "";
-        for n in shown {
+        for n in shown.iter().copied() {
             let i = &library::items()[n];
             if i.tool != tool {
                 tool = &i.tool;
@@ -726,11 +801,11 @@ impl LibraryWindow {
         div()
             .flex_1()
             .min_w_0()
-            .relative()
-            .child(list)
-            .child(crate::scrollbar::overlay(
-                self.list.clone(),
-                self.list_drag.clone(),
+            .flex()
+            .flex_col()
+            .when(count > 0, |d| d.child(all))
+            .child(div().flex_1().min_h_0().relative().child(list).child(
+                crate::scrollbar::overlay(self.list.clone(), self.list_drag.clone()),
             ))
     }
 
@@ -1172,6 +1247,20 @@ impl LibraryWindow {
             .child(under)
             .child(add)
     }
+}
+
+/// A box some of whose commands are ticked, not all.
+fn some_picked() -> gpui::Div {
+    div()
+        .size(px(16.))
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded(px(4.))
+        .border_1()
+        .border_color(rgb(colors().accent))
+        .bg(rgb(colors().accent))
+        .child(div().w(px(8.)).h(px(2.)).bg(rgb(colors().on_accent)))
 }
 
 impl Focusable for LibraryWindow {

@@ -1945,6 +1945,18 @@ tb35c3185 = 추가됨
 # Nothing here: try other words, or every task.
 ta46c06a7 = 결과 없음: 다른 단어를 입력하거나 모든 작업에서 찾아보세요.
 
+# Pick the {n} not added yet | Pick all {n} not added yet
+tb7c21d1f =
+    { $n ->
+       *[other] 아직 추가하지 않은 { $n }개 모두 선택
+    }
+
+# Pick the {n} shown | Pick all {n} shown
+tbaef77d7 =
+    { $n ->
+       *[other] 표시된 { $n }개 모두 선택
+    }
+
 # Makes changes
 te471188d = 변경 작업
 

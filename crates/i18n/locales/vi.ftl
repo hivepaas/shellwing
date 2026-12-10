@@ -1945,6 +1945,18 @@ tb35c3185 = Đã thêm
 # Nothing here: try other words, or every task.
 ta46c06a7 = Không có gì: thử từ khác, hoặc chọn mọi việc.
 
+# Pick the {n} not added yet | Pick all {n} not added yet
+tb7c21d1f =
+    { $n ->
+       *[other] Chọn cả { $n } lệnh chưa thêm
+    }
+
+# Pick the {n} shown | Pick all {n} shown
+tbaef77d7 =
+    { $n ->
+       *[other] Chọn cả { $n } lệnh đang hiện
+    }
+
 # Makes changes
 te471188d = Có thay đổi
 

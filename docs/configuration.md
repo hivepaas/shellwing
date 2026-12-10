@@ -939,7 +939,10 @@ Logs, Maintenance, Deploy, Backup, Database, Data, Testing), with a search:
 - **Backups and clouds:** restic, Borg, AWS, Google Cloud, Azure; load tests. Tick those you want and
 **Add to my snippets**: each becomes a snippet of your own, to edit as any
 other. What was added is marked *Added* (and listed under *Added*); a command
-can be added again, as another copy.
+can be added again, as another copy. **Pick all**, above the list, ticks every
+command shown that was not added yet (all of them when each was added
+already), and a second click takes them off: narrow the list by tool, task or
+words first, then pick all and add.
 
 - **Before adding**, the one shown on the right can be adjusted: its options
   (the tool's flags it does not take by default), **sudo** (on for what needs

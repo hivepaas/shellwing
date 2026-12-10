@@ -1990,6 +1990,20 @@ tb35c3185 = Ajoutées
 # Nothing here: try other words, or every task.
 ta46c06a7 = Rien ici : essayez d'autres mots, ou toutes les tâches.
 
+# Pick the {n} not added yet | Pick all {n} not added yet
+tb7c21d1f =
+    { $n ->
+        [one] Sélectionner la { $n } pas encore ajoutée
+       *[other] Sélectionner les { $n } pas encore ajoutées
+    }
+
+# Pick the {n} shown | Pick all {n} shown
+tbaef77d7 =
+    { $n ->
+        [one] Sélectionner la { $n } affichée
+       *[other] Sélectionner les { $n } affichées
+    }
+
 # Makes changes
 te471188d = Apporte des changements
 

@@ -704,6 +704,16 @@ t18e34a9e = Not added yet
 t72ff8f76 = Every tool
 tb35c3185 = Added
 ta46c06a7 = Nothing here: try other words, or every task.
+tb7c21d1f =
+    { $n ->
+        [one] Pick the { $n } not added yet
+       *[other] Pick all { $n } not added yet
+    }
+tbaef77d7 =
+    { $n ->
+        [one] Pick the { $n } shown
+       *[other] Pick all { $n } shown
+    }
 te471188d = Makes changes
 t27d1ed36 = Added ✓
 t9e411fdf = Added ×{ $n }
