@@ -193,14 +193,17 @@ t46c09cc3 = Ще не підключено: клієнт читає свої MCP
 # Not connected yet: {client} reads its MCP servers when it starts. Start it again once this config is in.
 t2551707a = Ще не підключено: { $client } читає свої MCP-сервери під час запуску. Перезапустіть його, коли ця конфігурація буде на місці.
 
+# Add this to {file}:
+t314ece69 = Додайте це до { $file }:
+
+# Add this to {file}, then press refresh in Customize › MCPs:
+tca9c40e7 = Додайте це до { $file }, а потім натисніть оновити в Customize › MCPs:
+
 # Run this once in a terminal:
 t2a18fdaf = Виконайте це один раз у терміналі:
 
 # In Claude Desktop, Settings › Developer › Edit Config, add this to claude_desktop_config.json:
 td57f67eb = У Claude Desktop, Settings › Developer › Edit Config, додайте це до claude_desktop_config.json:
-
-# Add this to {file}:
-t314ece69 = Додайте це до { $file }:
 
 # In Cline, MCP Servers › Configure, add this to cline_mcp_settings.json:
 t0ff991db = У Cline, MCP Servers › Configure, додайте це до cline_mcp_settings.json:

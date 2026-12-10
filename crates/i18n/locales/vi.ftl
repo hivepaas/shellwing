@@ -184,14 +184,17 @@ t46c09cc3 = Chưa kết nối: client đọc các MCP server khi khởi động.
 # Not connected yet: {client} reads its MCP servers when it starts. Start it again once this config is in.
 t2551707a = Chưa kết nối: { $client } đọc các MCP server khi khởi động. Hãy khởi động lại sau khi đã đặt config này vào.
 
+# Add this to {file}:
+t314ece69 = Thêm đoạn này vào { $file }:
+
+# Add this to {file}, then press refresh in Customize › MCPs:
+tca9c40e7 = Thêm đoạn này vào { $file }, rồi bấm làm mới trong Customize › MCPs:
+
 # Run this once in a terminal:
 t2a18fdaf = Chạy lệnh này một lần trong terminal:
 
 # In Claude Desktop, Settings › Developer › Edit Config, add this to claude_desktop_config.json:
 td57f67eb = Trong Claude Desktop, Settings › Developer › Edit Config, thêm đoạn này vào claude_desktop_config.json:
-
-# Add this to {file}:
-t314ece69 = Thêm đoạn này vào { $file }:
 
 # In Cline, MCP Servers › Configure, add this to cline_mcp_settings.json:
 t0ff991db = Trong Cline, MCP Servers › Configure, thêm đoạn này vào cline_mcp_settings.json:

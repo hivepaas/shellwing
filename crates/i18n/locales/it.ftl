@@ -189,14 +189,17 @@ t46c09cc3 = Non ancora connesso: un client legge i suoi server MCP all'avvio. Ri
 # Not connected yet: {client} reads its MCP servers when it starts. Start it again once this config is in.
 t2551707a = Non ancora connesso: { $client } legge i suoi server MCP all'avvio. Riavvialo dopo aver inserito questa configurazione.
 
+# Add this to {file}:
+t314ece69 = Aggiungi questo a { $file }:
+
+# Add this to {file}, then press refresh in Customize › MCPs:
+tca9c40e7 = Aggiungi questo a { $file }, poi premi aggiorna in Customize › MCPs:
+
 # Run this once in a terminal:
 t2a18fdaf = Esegui questo comando una volta in un terminale:
 
 # In Claude Desktop, Settings › Developer › Edit Config, add this to claude_desktop_config.json:
 td57f67eb = In Claude Desktop, da Settings › Developer › Edit Config, aggiungi questo a claude_desktop_config.json:
-
-# Add this to {file}:
-t314ece69 = Aggiungi questo a { $file }:
 
 # In Cline, MCP Servers › Configure, add this to cline_mcp_settings.json:
 t0ff991db = In Cline, da MCP Servers › Configure, aggiungi questo a cline_mcp_settings.json:

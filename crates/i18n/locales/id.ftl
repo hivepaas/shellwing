@@ -184,14 +184,17 @@ t46c09cc3 = Belum terhubung: klien membaca server MCP-nya saat dijalankan. Jalan
 # Not connected yet: {client} reads its MCP servers when it starts. Start it again once this config is in.
 t2551707a = Belum terhubung: { $client } membaca server MCP-nya saat dijalankan. Jalankan ulang setelah konfigurasi ini dipasang.
 
+# Add this to {file}:
+t314ece69 = Tambahkan ini ke { $file }:
+
+# Add this to {file}, then press refresh in Customize › MCPs:
+tca9c40e7 = Tambahkan ini ke { $file }, lalu tekan refresh di Customize › MCPs:
+
 # Run this once in a terminal:
 t2a18fdaf = Jalankan ini sekali di terminal:
 
 # In Claude Desktop, Settings › Developer › Edit Config, add this to claude_desktop_config.json:
 td57f67eb = Di Claude Desktop, buka Settings › Developer › Edit Config, lalu tambahkan ini ke claude_desktop_config.json:
-
-# Add this to {file}:
-t314ece69 = Tambahkan ini ke { $file }:
 
 # In Cline, MCP Servers › Configure, add this to cline_mcp_settings.json:
 t0ff991db = Di Cline, buka MCP Servers › Configure, lalu tambahkan ini ke cline_mcp_settings.json:

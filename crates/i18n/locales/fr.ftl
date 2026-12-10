@@ -189,14 +189,17 @@ t46c09cc3 = Pas encore connecté : un client lit ses serveurs MCP au démarrage.
 # Not connected yet: {client} reads its MCP servers when it starts. Start it again once this config is in.
 t2551707a = Pas encore connecté : { $client } lit ses serveurs MCP au démarrage. Relancez-le une fois cette configuration en place.
 
+# Add this to {file}:
+t314ece69 = Ajoutez ceci à { $file } :
+
+# Add this to {file}, then press refresh in Customize › MCPs:
+tca9c40e7 = Ajoutez ceci à { $file }, puis appuyez sur actualiser dans Customize › MCPs :
+
 # Run this once in a terminal:
 t2a18fdaf = Exécutez ceci une fois dans un terminal :
 
 # In Claude Desktop, Settings › Developer › Edit Config, add this to claude_desktop_config.json:
 td57f67eb = Dans Claude Desktop, Settings › Developer › Edit Config, ajoutez ceci à claude_desktop_config.json :
-
-# Add this to {file}:
-t314ece69 = Ajoutez ceci à { $file } :
 
 # In Cline, MCP Servers › Configure, add this to cline_mcp_settings.json:
 t0ff991db = Dans Cline, MCP Servers › Configure, ajoutez ceci à cline_mcp_settings.json :

@@ -184,14 +184,17 @@ t46c09cc3 = 尚未连接：客户端在启动时读取其 MCP 服务器。放入
 # Not connected yet: {client} reads its MCP servers when it starts. Start it again once this config is in.
 t2551707a = 尚未连接：{ $client } 在启动时读取其 MCP 服务器。放入此配置后，请重新启动它。
 
+# Add this to {file}:
+t314ece69 = 将以下内容添加到 { $file }：
+
+# Add this to {file}, then press refresh in Customize › MCPs:
+tca9c40e7 = 将此添加到 { $file }，然后在 Customize › MCPs 中点击刷新：
+
 # Run this once in a terminal:
 t2a18fdaf = 在终端中运行一次以下命令：
 
 # In Claude Desktop, Settings › Developer › Edit Config, add this to claude_desktop_config.json:
 td57f67eb = 在 Claude Desktop 的 Settings › Developer › Edit Config 中，将以下内容添加到 claude_desktop_config.json：
-
-# Add this to {file}:
-t314ece69 = 将以下内容添加到 { $file }：
 
 # In Cline, MCP Servers › Configure, add this to cline_mcp_settings.json:
 t0ff991db = 在 Cline 的 MCP Servers › Configure 中，将以下内容添加到 cline_mcp_settings.json：

@@ -185,14 +185,17 @@ t46c09cc3 = Henüz bağlı değil: bir istemci MCP sunucularını başlarken oku
 # Not connected yet: {client} reads its MCP servers when it starts. Start it again once this config is in.
 t2551707a = Henüz bağlı değil: { $client } MCP sunucularını başlarken okur. Bu yapılandırmayı ekledikten sonra yeniden başlatın.
 
+# Add this to {file}:
+t314ece69 = Bunu { $file } dosyasına ekleyin:
+
+# Add this to {file}, then press refresh in Customize › MCPs:
+tca9c40e7 = Bunu { $file } dosyasına ekleyin, ardından Customize › MCPs içinde yenile'ye basın:
+
 # Run this once in a terminal:
 t2a18fdaf = Bunu bir terminalde bir kez çalıştırın:
 
 # In Claude Desktop, Settings › Developer › Edit Config, add this to claude_desktop_config.json:
 td57f67eb = Claude Desktop'ta, Settings › Developer › Edit Config içinde, bunu claude_desktop_config.json dosyasına ekleyin:
-
-# Add this to {file}:
-t314ece69 = Bunu { $file } dosyasına ekleyin:
 
 # In Cline, MCP Servers › Configure, add this to cline_mcp_settings.json:
 t0ff991db = Cline'da, MCP Servers › Configure içinde, bunu cline_mcp_settings.json dosyasına ekleyin:
