@@ -1972,6 +1972,18 @@ tb35c3185 = Ditambahkan
 # Nothing here: try other words, or every task.
 ta46c06a7 = Tidak ada apa-apa di sini: coba kata lain, atau semua tugas.
 
+# Pick the {n} not added yet | Pick all {n} not added yet
+tb7c21d1f =
+    { $n ->
+       *[other] Pilih semua { $n } yang belum ditambahkan
+    }
+
+# Pick the {n} shown | Pick all {n} shown
+tbaef77d7 =
+    { $n ->
+       *[other] Pilih semua { $n } yang ditampilkan
+    }
+
 # Makes changes
 te471188d = Membuat perubahan
 

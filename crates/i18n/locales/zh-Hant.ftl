@@ -1972,6 +1972,18 @@ tb35c3185 = 已新增
 # Nothing here: try other words, or every task.
 ta46c06a7 = 這裡什麼都沒有：換個關鍵字試試，或選擇所有任務。
 
+# Pick the {n} not added yet | Pick all {n} not added yet
+tb7c21d1f =
+    { $n ->
+       *[other] 選取全部 { $n } 個尚未新增的
+    }
+
+# Pick the {n} shown | Pick all {n} shown
+tbaef77d7 =
+    { $n ->
+       *[other] 選取顯示的全部 { $n } 個
+    }
+
 # Makes changes
 te471188d = 會進行變更
 

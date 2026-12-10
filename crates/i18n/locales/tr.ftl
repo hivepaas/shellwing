@@ -1986,6 +1986,20 @@ tb35c3185 = Eklendi
 # Nothing here: try other words, or every task.
 ta46c06a7 = Burada bir şey yok: başka sözcükler deneyin veya tüm görevlere bakın.
 
+# Pick the {n} not added yet | Pick all {n} not added yet
+tb7c21d1f =
+    { $n ->
+        [one] Henüz eklenmemiş { $n } komutu seç
+       *[other] Henüz eklenmemiş { $n } komutun hepsini seç
+    }
+
+# Pick the {n} shown | Pick all {n} shown
+tbaef77d7 =
+    { $n ->
+        [one] Gösterilen { $n } komutu seç
+       *[other] Gösterilen { $n } komutun hepsini seç
+    }
+
 # Makes changes
 te471188d = Değişiklik yapar
 

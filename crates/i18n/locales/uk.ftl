@@ -2020,6 +2020,24 @@ tb35c3185 = Додані
 # Nothing here: try other words, or every task.
 ta46c06a7 = Нічого немає: спробуйте інші слова або всі завдання.
 
+# Pick the {n} not added yet | Pick all {n} not added yet
+tb7c21d1f =
+    { $n ->
+        [one] Вибрати всі ще не додані: { $n }
+        [few] Вибрати всі ще не додані: { $n }
+        [many] Вибрати всі ще не додані: { $n }
+       *[other] Вибрати всі ще не додані: { $n }
+    }
+
+# Pick the {n} shown | Pick all {n} shown
+tbaef77d7 =
+    { $n ->
+        [one] Вибрати всі показані: { $n }
+        [few] Вибрати всі показані: { $n }
+        [many] Вибрати всі показані: { $n }
+       *[other] Вибрати всі показані: { $n }
+    }
+
 # Makes changes
 te471188d = Вносить зміни
 

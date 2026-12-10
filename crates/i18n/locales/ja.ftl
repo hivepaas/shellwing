@@ -1945,6 +1945,18 @@ tb35c3185 = 追加済み
 # Nothing here: try other words, or every task.
 ta46c06a7 = 見つかりません：別の言葉を試すか、すべてのタスクから探してください。
 
+# Pick the {n} not added yet | Pick all {n} not added yet
+tb7c21d1f =
+    { $n ->
+       *[other] 未追加の { $n } 件をすべて選択
+    }
+
+# Pick the {n} shown | Pick all {n} shown
+tbaef77d7 =
+    { $n ->
+       *[other] 表示中の { $n } 件をすべて選択
+    }
+
 # Makes changes
 te471188d = 変更を伴う
 
