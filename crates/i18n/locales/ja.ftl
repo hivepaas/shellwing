@@ -145,6 +145,15 @@ t4b7f7705 = 停止
 # Copy output
 t64749f61 = 出力をコピー
 
+# connected over stdio and HTTP
+t97b6d512 = stdio と HTTP で接続中
+
+# connected over HTTP
+td155a9e6 = HTTP で接続中
+
+# connected over stdio
+tbe5f3c4f = stdio で接続中
+
 # Not connected yet: Claude Code reads its MCP servers when a session starts. Start a new session, or run /mcp in an open one and reconnect shellwing.
 tafc1b3da = まだ接続されていません。Claude Code はセッション開始時に MCP サーバーを読み込みます。新しいセッションを始めるか、開いているセッションで /mcp を実行して shellwing を再接続してください。
 
@@ -244,8 +253,8 @@ t7717ce5b = 設定が変わりました。もう一度コピーしてくださ�
 # paused
 t0a1997cb = 一時停止中
 
-# connected now
-t432c5c88 = 接続済み
+# last seen {when}
+ta3577b28 = 最終接続 · { $when }
 
 # not connected
 tb83f675d = 未接続
@@ -273,6 +282,9 @@ t09ea4ff9 = 接続
 
 # Started by the client (stdio)
 t382762d3 = クライアントが起動（stdio）
+
+# Over HTTP, shellwing has to be open when the client starts: if it is not, the client has no shellwing tools until it reconnects. Started by the client (stdio), it always has them, and is told to open shellwing.
+t18e68d3c = HTTP の場合、クライアントの起動時に shellwing が開いている必要があります。開いていないと、再接続するまでクライアントは shellwing のツールを使えません。クライアントが起動（stdio）なら常に使え、shellwing を開くよう案内されます。
 
 # The HTTP endpoint is off: no client reaches it until it is on.
 t4fd418c8 = HTTP エンドポイントはオフです。オンにするまで、どのクライアントもアクセスできません。

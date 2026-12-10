@@ -146,6 +146,15 @@ t4b7f7705 = Interrompi
 # Copy output
 t64749f61 = Copia output
 
+# connected over stdio and HTTP
+t97b6d512 = connesso via stdio e HTTP
+
+# connected over HTTP
+td155a9e6 = connesso via HTTP
+
+# connected over stdio
+tbe5f3c4f = connesso via stdio
+
 # Not connected yet: Claude Code reads its MCP servers when a session starts. Start a new session, or run /mcp in an open one and reconnect shellwing.
 tafc1b3da = Non ancora connesso: Claude Code legge i suoi server MCP all'avvio di una sessione. Avvia una nuova sessione, oppure esegui /mcp in una aperta e riconnetti shellwing.
 
@@ -245,8 +254,8 @@ t7717ce5b = la sua configurazione è cambiata: copiala di nuovo
 # paused
 t0a1997cb = in pausa
 
-# connected now
-t432c5c88 = connesso ora
+# last seen {when}
+ta3577b28 = visto l'ultima volta · { $when }
 
 # not connected
 tb83f675d = non connesso
@@ -274,6 +283,9 @@ t09ea4ff9 = Connessione
 
 # Started by the client (stdio)
 t382762d3 = Avviato dal client (stdio)
+
+# Over HTTP, shellwing has to be open when the client starts: if it is not, the client has no shellwing tools until it reconnects. Started by the client (stdio), it always has them, and is told to open shellwing.
+t18e68d3c = Via HTTP, shellwing deve essere aperto quando il client si avvia: altrimenti il client non ha gli strumenti di shellwing finché non si riconnette. Avviato dal client (stdio), li ha sempre, e gli viene chiesto di aprire shellwing.
 
 # The HTTP endpoint is off: no client reaches it until it is on.
 t4fd418c8 = L'endpoint HTTP è disattivato: nessun client lo raggiunge finché non è attivato.

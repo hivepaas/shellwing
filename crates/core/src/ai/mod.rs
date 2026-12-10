@@ -183,13 +183,27 @@ pub use risky::{UNREADABLE, risky};
 /// hosts: the app has 200 ms in all.
 pub const QUIT_STOP_WAIT: Duration = Duration::from_millis(150);
 
+/// How a client reaches the app.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Via {
+    /// Through `shellwing mcp`, which the client starts.
+    Stdio,
+    /// At the HTTP endpoint (http.rs).
+    Http,
+}
+
 /// What the app hears from the hub.
 #[derive(Clone, Debug)]
 pub enum HubEvent {
     /// A command started, or printed, or ended: the activity's entry now.
     Changed(Activity),
-    /// A client connected (true) or went (false).
-    Client { id: String, connected: bool },
+    /// A client connected (true) or went (false), `via` stdio or HTTP. A
+    /// client may be connected more than once at a time (a session each).
+    Client {
+        id: String,
+        via: Via,
+        connected: bool,
+    },
     /// A command for a host given through a tab, allowed: the app types it
     /// there ([`tab::wrap`]) and hands back what it prints
     /// ([`Hub::tab_print`], [`Hub::tab_end`]).
@@ -1280,9 +1294,10 @@ impl Hub {
         let _ = self.events.try_send(HubEvent::Http(status));
     }
 
-    pub fn client_connected(&self, id: &str, connected: bool) {
+    pub fn client_connected(&self, id: &str, via: Via, connected: bool) {
         let _ = self.events.try_send(HubEvent::Client {
             id: id.to_string(),
+            via,
             connected,
         });
     }
@@ -1446,6 +1461,7 @@ mod tests {
             paused: false,
             folders: vec![],
             http_port: None,
+            last_seen: None,
         }
     }
 

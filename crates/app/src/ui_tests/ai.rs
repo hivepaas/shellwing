@@ -2066,6 +2066,11 @@ scenario!(
         ui.click("ai-add-client");
         ui.click("ai-kind:cursor");
         ui.click("ai-connection:http");
+        assert!(
+            ui.find("ai-http-open-hint").is_some(),
+            "says the app has to be open when the client starts"
+        );
+        assert!(ui.find("ai-client-status:Cursor:never").is_some());
         ui.click("ai-copy-config");
         let config = ui.clipboard().expect("the config");
         assert!(
@@ -2092,6 +2097,10 @@ scenario!(
         ui.wait_until("the hint gone once it connected", |ui| {
             ui.find("ai-connect-hint").is_none()
         });
+        assert!(
+            ui.find("ai-client-status:Cursor:http").is_some(),
+            "says it is connected over HTTP"
+        );
         assert_eq!(http_initialize(port, "shw_nope").0, 401);
 
         // A port typed that another program holds: not kept.
@@ -2108,6 +2117,13 @@ scenario!(
 
         // The endpoint's own port, taken while it was off.
         ui.click("ai-http:off");
+        ui.wait_until("the client gone with the endpoint, and when said", |ui| {
+            ui.find("ai-client-status:Cursor:seen").is_some()
+        });
+        assert!(
+            ui.ws(|ws, _, cx| ws.ai_snapshot(cx).state.clients[0].last_seen.is_some()),
+            "when it was last seen is kept"
+        );
         ui.wait_until("the port let go", |_| {
             std::net::TcpListener::bind(("127.0.0.1", port)).is_ok()
         });

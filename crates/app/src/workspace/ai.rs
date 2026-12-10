@@ -14,7 +14,9 @@ use shellwing_core::ai::{self, Hub, HubEvent};
 pub(super) struct AiWork {
     pub hub: Arc<Hub>,
     pub state: AiState,
-    pub connected: BTreeSet<String>,
+    /// The clients connected now, by id: how many times each way (a
+    /// session each), none kept at 0.
+    pub connected: BTreeMap<String, BTreeMap<ai::Via, usize>>,
     /// What AI clients ran, oldest first, as the hub says it.
     pub activity: Vec<Arc<ai::Activity>>,
     /// Commands for hosts given through a tab, not typed yet: no tab to
@@ -128,7 +130,7 @@ impl Workspace {
         self.ai = Some(AiWork {
             hub,
             state,
-            connected: BTreeSet::new(),
+            connected: BTreeMap::new(),
             activity,
             queued: vec![],
             typing: BTreeMap::new(),
@@ -162,11 +164,18 @@ impl Workspace {
                 }
                 cx.notify();
             }
-            HubEvent::Client { id, connected } => {
-                if connected {
-                    ai.connected.insert(id);
-                } else {
-                    ai.connected.remove(&id);
+            HubEvent::Client { id, via, connected } => {
+                crate::ai_view::count_connection(&mut ai.connected, &id, via, connected);
+                if ai.state.clients.iter().any(|c| c.id == id) {
+                    let now = ai::now();
+                    self.change_ai(
+                        |s| {
+                            for c in s.clients.iter_mut().filter(|c| c.id == id) {
+                                c.last_seen = Some(now);
+                            }
+                        },
+                        cx,
+                    );
                 }
                 cx.notify();
             }

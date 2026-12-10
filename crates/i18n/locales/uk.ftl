@@ -148,6 +148,15 @@ t4b7f7705 = Зупинити
 # Copy output
 t64749f61 = Копіювати вивід
 
+# connected over stdio and HTTP
+t97b6d512 = підключено через stdio і HTTP
+
+# connected over HTTP
+td155a9e6 = підключено через HTTP
+
+# connected over stdio
+tbe5f3c4f = підключено через stdio
+
 # Not connected yet: Claude Code reads its MCP servers when a session starts. Start a new session, or run /mcp in an open one and reconnect shellwing.
 tafc1b3da = Ще не підключено: Claude Code читає свої MCP-сервери на початку сеансу. Почніть новий сеанс або виконайте /mcp у відкритому й перепідключіть shellwing.
 
@@ -247,8 +256,8 @@ t7717ce5b = його конфігурація змінилася: скопіюй
 # paused
 t0a1997cb = призупинено
 
-# connected now
-t432c5c88 = зараз підключено
+# last seen {when}
+ta3577b28 = востаннє підключався · { $when }
 
 # not connected
 tb83f675d = не підключено
@@ -276,6 +285,9 @@ t09ea4ff9 = Підключення
 
 # Started by the client (stdio)
 t382762d3 = Запускається клієнтом (stdio)
+
+# Over HTTP, shellwing has to be open when the client starts: if it is not, the client has no shellwing tools until it reconnects. Started by the client (stdio), it always has them, and is told to open shellwing.
+t18e68d3c = Через HTTP shellwing має бути відкритий, коли клієнт запускається: інакше клієнт не має інструментів shellwing, доки не перепідключиться. Якщо клієнт запускає його сам (stdio), інструменти є завжди, і йому пропонують відкрити shellwing.
 
 # The HTTP endpoint is off: no client reaches it until it is on.
 t4fd418c8 = HTTP-endpoint вимкнено: жоден клієнт не підключиться до нього, доки його не ввімкнено.

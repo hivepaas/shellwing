@@ -145,6 +145,15 @@ t4b7f7705 = 중지
 # Copy output
 t64749f61 = 출력 복사
 
+# connected over stdio and HTTP
+t97b6d512 = stdio와 HTTP로 연결됨
+
+# connected over HTTP
+td155a9e6 = HTTP로 연결됨
+
+# connected over stdio
+tbe5f3c4f = stdio로 연결됨
+
 # Not connected yet: Claude Code reads its MCP servers when a session starts. Start a new session, or run /mcp in an open one and reconnect shellwing.
 tafc1b3da = 아직 연결되지 않음: Claude Code는 세션을 시작할 때 MCP 서버를 읽습니다. 새 세션을 시작하거나, 열린 세션에서 /mcp를 실행해 shellwing을 다시 연결하세요.
 
@@ -244,8 +253,8 @@ t7717ce5b = 설정이 바뀌었습니다. 다시 복사하세요
 # paused
 t0a1997cb = 일시 중지됨
 
-# connected now
-t432c5c88 = 연결됨
+# last seen {when}
+ta3577b28 = 마지막 연결 · { $when }
 
 # not connected
 tb83f675d = 연결되지 않음
@@ -273,6 +282,9 @@ t09ea4ff9 = 연결
 
 # Started by the client (stdio)
 t382762d3 = 클라이언트가 시작(stdio)
+
+# Over HTTP, shellwing has to be open when the client starts: if it is not, the client has no shellwing tools until it reconnects. Started by the client (stdio), it always has them, and is told to open shellwing.
+t18e68d3c = HTTP에서는 클라이언트가 시작할 때 shellwing이 열려 있어야 합니다. 그렇지 않으면 다시 연결할 때까지 클라이언트에 shellwing 도구가 없습니다. 클라이언트가 시작(stdio)하면 도구가 항상 있으며, shellwing을 열라는 안내를 받습니다.
 
 # The HTTP endpoint is off: no client reaches it until it is on.
 t4fd418c8 = HTTP 엔드포인트가 꺼져 있습니다. 켤 때까지 어떤 클라이언트도 접근할 수 없습니다.

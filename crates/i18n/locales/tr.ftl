@@ -146,6 +146,15 @@ t4b7f7705 = Durdur
 # Copy output
 t64749f61 = Çıktıyı kopyala
 
+# connected over stdio and HTTP
+t97b6d512 = stdio ve HTTP üzerinden bağlı
+
+# connected over HTTP
+td155a9e6 = HTTP üzerinden bağlı
+
+# connected over stdio
+tbe5f3c4f = stdio üzerinden bağlı
+
 # Not connected yet: Claude Code reads its MCP servers when a session starts. Start a new session, or run /mcp in an open one and reconnect shellwing.
 tafc1b3da = Henüz bağlı değil: Claude Code MCP sunucularını bir oturum başlarken okur. Yeni bir oturum başlatın ya da açık bir oturumda /mcp çalıştırıp shellwing'i yeniden bağlayın.
 
@@ -245,8 +254,8 @@ t7717ce5b = yapılandırması değişti: yeniden kopyalayın
 # paused
 t0a1997cb = duraklatıldı
 
-# connected now
-t432c5c88 = şu an bağlı
+# last seen {when}
+ta3577b28 = son görülme · { $when }
 
 # not connected
 tb83f675d = bağlı değil
@@ -274,6 +283,9 @@ t09ea4ff9 = Bağlantı
 
 # Started by the client (stdio)
 t382762d3 = İstemci başlatır (stdio)
+
+# Over HTTP, shellwing has to be open when the client starts: if it is not, the client has no shellwing tools until it reconnects. Started by the client (stdio), it always has them, and is told to open shellwing.
+t18e68d3c = HTTP üzerinden, istemci başlarken shellwing açık olmalıdır: açık değilse istemci, yeniden bağlanana kadar shellwing araçlarına sahip olmaz. İstemci başlatırsa (stdio) araçlar her zaman vardır ve shellwing'i açması söylenir.
 
 # The HTTP endpoint is off: no client reaches it until it is on.
 t4fd418c8 = HTTP uç noktası kapalı: açılana kadar hiçbir istemci ona ulaşamaz.

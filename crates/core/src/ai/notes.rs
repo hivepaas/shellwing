@@ -838,6 +838,7 @@ mod tests {
             paused: false,
             folders: vec![],
             http_port: None,
+            last_seen: None,
         }
     }
 

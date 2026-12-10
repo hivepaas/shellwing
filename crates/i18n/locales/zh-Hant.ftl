@@ -145,6 +145,15 @@ t4b7f7705 = 停止
 # Copy output
 t64749f61 = 複製輸出
 
+# connected over stdio and HTTP
+t97b6d512 = 已透過 stdio 和 HTTP 連線
+
+# connected over HTTP
+td155a9e6 = 已透過 HTTP 連線
+
+# connected over stdio
+tbe5f3c4f = 已透過 stdio 連線
+
 # Not connected yet: Claude Code reads its MCP servers when a session starts. Start a new session, or run /mcp in an open one and reconnect shellwing.
 tafc1b3da = 尚未連線：Claude Code 在工作階段開始時讀取其 MCP 伺服器。請開始新的工作階段，或在已開啟的工作階段中執行 /mcp 並重新連線 shellwing。
 
@@ -244,8 +253,8 @@ t7717ce5b = 其設定已變更：請重新複製
 # paused
 t0a1997cb = 已暫停
 
-# connected now
-t432c5c88 = 目前已連線
+# last seen {when}
+ta3577b28 = 上次連線 · { $when }
 
 # not connected
 tb83f675d = 未連線
@@ -273,6 +282,9 @@ t09ea4ff9 = 連線
 
 # Started by the client (stdio)
 t382762d3 = 由用戶端啟動（stdio）
+
+# Over HTTP, shellwing has to be open when the client starts: if it is not, the client has no shellwing tools until it reconnects. Started by the client (stdio), it always has them, and is told to open shellwing.
+t18e68d3c = 使用 HTTP 時，用戶端啟動時 shellwing 必須已開啟：否則在重新連線之前，用戶端沒有 shellwing 的工具。由用戶端啟動（stdio）則一律可用，並會提示開啟 shellwing。
 
 # The HTTP endpoint is off: no client reaches it until it is on.
 t4fd418c8 = HTTP 端點已關閉：開啟之前，沒有用戶端能連到它。

@@ -519,6 +519,7 @@ mod through {
                 paused: false,
                 folders: vec![],
                 http_port: None,
+                last_seen: None,
             }],
             ..Default::default()
         });
