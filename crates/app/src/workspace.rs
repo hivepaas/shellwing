@@ -1858,6 +1858,15 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> Option<Entity<TermView>> {
         let local = spec == crate::local::SPEC;
+        // A shell in the App Sandbox is not this computer's: none is opened.
+        if local && crate::app_store::BUILD {
+            self.say(
+                Notice::warn(crate::app_store::no_local_terminal()),
+                CONFIG_NOTICE,
+                cx,
+            );
+            return None;
+        }
         // A collection's hosts on the way connect without what they ask until
         // the person allows it: others wrote it, and it acts here.
         let held = if local { None } else { self.held_back(spec) };
@@ -4131,7 +4140,12 @@ impl Workspace {
         if self.palette.is_some() {
             self.close_palette(window, cx);
         }
-        self.editors = crate::editors::installed();
+        // The App Store's build starts no editor: files open in their app.
+        self.editors = if crate::app_store::BUILD {
+            vec![]
+        } else {
+            crate::editors::installed()
+        };
         let installed = window.text_system().all_font_names();
         self.fonts = (
             settings_view::mono_fonts(&installed),
@@ -7354,26 +7368,29 @@ impl Workspace {
         let mut sections = vec![];
         let shell = crate::local::shell(self.live.settings().terminal.local_shell.as_deref());
         let shell_name = crate::local::shell_name(&shell);
-        sections.push(Section {
-            title: tr!("This computer").into(),
-            rows: vec![Row {
-                name: tr!("Local terminal").into(),
-                detail: shell_name.clone().into(),
-                spec: crate::local::SPEC.into(),
-                status: self.host_status(cx, Session::is_local),
-                edit: EditTarget::Local,
-                color: None,
-                icon: None,
-                active: active_spec.as_deref() == Some(crate::local::SPEC),
-                search: format!(
-                    "{} {} local terminal this computer shell {shell_name}",
-                    tr!("Local terminal"),
-                    tr!("this computer")
-                ),
-                ai: false,
-            }],
-            ..Default::default()
-        });
+        // The App Store's build has no local terminal, nor AI on it.
+        if !crate::app_store::BUILD {
+            sections.push(Section {
+                title: tr!("This computer").into(),
+                rows: vec![Row {
+                    name: tr!("Local terminal").into(),
+                    detail: shell_name.clone().into(),
+                    spec: crate::local::SPEC.into(),
+                    status: self.host_status(cx, Session::is_local),
+                    edit: EditTarget::Local,
+                    color: None,
+                    icon: None,
+                    active: active_spec.as_deref() == Some(crate::local::SPEC),
+                    search: format!(
+                        "{} {} local terminal this computer shell {shell_name}",
+                        tr!("Local terminal"),
+                        tr!("this computer")
+                    ),
+                    ai: false,
+                }],
+                ..Default::default()
+            });
+        }
         // hosts.toml's: a collection's have a section of their own.
         let own = |h: &&Host| h.collection.is_none();
         let mut mine = vec![];

@@ -664,6 +664,12 @@ t2348e42c = Dein Anmeldepasswort
 # shellwing is locked: unlock it in its main window.
 tf4ae07e3 = shellwing ist gesperrt: Entsperre es in seinem Hauptfenster.
 
+# {what} is not in the App Store's shellwing.
+t26a3e825 = { $what } gibt es im shellwing aus dem App Store nicht.
+
+# The local terminal
+t3c0a6ff9 = Das lokale Terminal
+
 # Daylight
 t29cc3b47 = Tageslicht
 
@@ -3249,6 +3255,12 @@ t0b750ede = Neu verbinden versucht es selbst erneut und wartet jedes Mal länger
 
 # Local shell
 tef7cec6a = Lokale Shell
+
+# The App Store's shellwing has no local terminal: macOS keeps it in a sandbox, where a shell would not see this Mac's files. The shellwing downloaded from shellwing.app has one.
+tba8e7b20 = Das shellwing aus dem App Store hat kein lokales Terminal: macOS hält es in einer Sandbox, in der eine Shell die Dateien dieses Macs nicht sähe. Das von shellwing.app heruntergeladene shellwing hat eines.
+
+# Not in the App Store's shellwing
+tabc20fb7 = Nicht im shellwing aus dem App Store
 
 # What a local terminal runs (This computer, in the host list), with its arguments. Empty: your own shell. Enter saves; new local tabs get it.
 t235223ca = Was ein lokales Terminal (Dieser Computer, in der Hostliste) mit seinen Argumenten ausführt. Leer: deine eigene Shell. Enter speichert; gilt für neue lokale Tabs.

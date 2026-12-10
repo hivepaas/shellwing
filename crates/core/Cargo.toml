@@ -55,8 +55,9 @@ futures-util = { version = "0.3.34", default-features = false }
 [features]
 # The Mac App Store's build, in the App Sandbox (docs/design/app-store.md): the
 # MCP socket in the container's home, where the app and `shellwing mcp` both
-# find it.
-app-store = []
+# find it; no file read as an administrator (it runs osascript); and SSH
+# without what runs the person's programs or reaches their agent.
+app-store = ["shellwing-ssh/app-store"]
 
 [target.'cfg(unix)'.dependencies]
 # Stopping a command an AI runs here, and what it started (ai/local.rs).

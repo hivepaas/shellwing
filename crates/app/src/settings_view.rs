@@ -1763,11 +1763,15 @@ impl SettingsView {
                 &tr!("shellwing's own words: menus, Settings, questions and notices. What the terminal shows is the server's. This device's own: it does not sync."),
                 language,
             ))
-            .child(setting(
-                &tr!("Text editor for remote files"),
-                &tr!("Edit in text editor, in the Files panel, opens a copy with it and writes the file back each time you save. The system's is the desktop's app for plain text."),
-                editor_box,
-            ))
+            // The App Store's build opens a file in its own app, and has no
+            // other to choose.
+            .when(!crate::app_store::BUILD, |d| {
+                d.child(setting(
+                    &tr!("Text editor for remote files"),
+                    &tr!("Edit in text editor, in the Files panel, opens a copy with it and writes the file back each time you save. The system's is the desktop's app for plain text."),
+                    editor_box,
+                ))
+            })
             .child(toggle(
             "restore-tabs",
             restore,
@@ -2380,23 +2384,49 @@ impl SettingsView {
                     v.change(&["terminal", "on_disconnect"], Some(SettingValue::Str(name.into())), cx)
                 }, cx),
             ))
-            .child(setting(
-                &tr!("Local shell"),
-                &tr!("What a local terminal runs (This computer, in the host list), with its arguments. Empty: your own shell. Enter saves; new local tabs get it."),
-                div().w(px(320.)).child(
-                    div()
-                        .h(px(30.))
-                        .px(px(10.))
-                        .flex()
-                        .items_center()
-                        .rounded(px(6.))
-                        .border_1()
-                        .border_color(rgb(colors().field_edge))
-                        .bg(rgb(colors().page))
-                        .text_size(ui(13.))
-                        .child(self.shell_input.clone()),
-                ),
-            ))
+            .child(if crate::app_store::BUILD {
+                // The App Store's build has no local terminal: the setting is
+                // shown locked, with where to get one.
+                setting(
+                    &tr!("Local shell"),
+                    &tr!("The App Store's shellwing has no local terminal: macOS keeps it in a sandbox, where a shell would not see this Mac's files. The shellwing downloaded from shellwing.app has one."),
+                    div().w(px(320.)).child(
+                        div()
+                            .debug_selector(|| "local-shell-locked".into())
+                            .h(px(30.))
+                            .px(px(10.))
+                            .flex()
+                            .items_center()
+                            .rounded(px(6.))
+                            .border_1()
+                            .border_color(rgb(colors().field_edge))
+                            .bg(rgb(colors().page))
+                            .opacity(0.5)
+                            .cursor_not_allowed()
+                            .text_size(ui(13.))
+                            .text_color(rgb(colors().muted))
+                            .child(tr!("Not in the App Store's shellwing")),
+                    ),
+                )
+            } else {
+                setting(
+                    &tr!("Local shell"),
+                    &tr!("What a local terminal runs (This computer, in the host list), with its arguments. Empty: your own shell. Enter saves; new local tabs get it."),
+                    div().w(px(320.)).child(
+                        div()
+                            .h(px(30.))
+                            .px(px(10.))
+                            .flex()
+                            .items_center()
+                            .rounded(px(6.))
+                            .border_1()
+                            .border_color(rgb(colors().field_edge))
+                            .bg(rgb(colors().page))
+                            .text_size(ui(13.))
+                            .child(self.shell_input.clone()),
+                    ),
+                )
+            })
             .child(self.logs(cx))
     }
 

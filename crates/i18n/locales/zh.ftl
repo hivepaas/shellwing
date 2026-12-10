@@ -652,6 +652,12 @@ t2348e42c = 你的登录密码
 # shellwing is locked: unlock it in its main window.
 tf4ae07e3 = shellwing 已锁定：请在其主窗口中解锁。
 
+# {what} is not in the App Store's shellwing.
+t26a3e825 = App Store 版的 shellwing 没有{ $what }。
+
+# The local terminal
+t3c0a6ff9 = 本地终端
+
 # Daylight
 t29cc3b47 = 日光
 
@@ -3192,6 +3198,12 @@ t0b750ede = “重新连接”会自动重试，每次等待更久。退出后�
 
 # Local shell
 tef7cec6a = 本地 shell
+
+# The App Store's shellwing has no local terminal: macOS keeps it in a sandbox, where a shell would not see this Mac's files. The shellwing downloaded from shellwing.app has one.
+tba8e7b20 = App Store 版的 shellwing 没有本地终端：macOS 把它放在沙盒里，shell 在那里看不到这台 Mac 的文件。从 shellwing.app 下载的 shellwing 有。
+
+# Not in the App Store's shellwing
+tabc20fb7 = App Store 版的 shellwing 没有
 
 # What a local terminal runs (This computer, in the host list), with its arguments. Empty: your own shell. Enter saves; new local tabs get it.
 t235223ca = 本地终端（主机列表中的“此计算机”）运行的程序及其参数。留空：使用你自己的 shell。按 Enter 保存；对新的本地标签页生效。

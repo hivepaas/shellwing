@@ -961,6 +961,7 @@ async fn proxy_jump_checks_and_authenticates_each_hop() {
 
 /// A ProxyCommand that relays to 127.0.0.1 at the port `%p` stands for,
 /// where this system has one: nc on Unix, PowerShell on Windows.
+#[cfg(not(feature = "app-store"))]
 fn relay_command() -> Option<String> {
     if cfg!(windows) {
         return Some(
@@ -974,6 +975,8 @@ fn relay_command() -> Option<String> {
     nc.then(|| "nc 127.0.0.1 %p".into())
 }
 
+// The App Store's build runs no ProxyCommand (src/proxy.rs tests that).
+#[cfg(not(feature = "app-store"))]
 #[tokio::test(flavor = "multi_thread")]
 async fn a_proxy_command_carries_the_connection_and_ends_with_it() {
     let Some(relay) = relay_command() else {
@@ -1013,7 +1016,7 @@ async fn a_proxy_command_carries_the_connection_and_ends_with_it() {
 }
 
 /// Whether the process `pid` names still runs.
-#[cfg(unix)]
+#[cfg(all(unix, not(feature = "app-store")))]
 async fn stops(pid: &str) -> bool {
     for _ in 0..200 {
         let running = std::process::Command::new("kill")
@@ -1029,7 +1032,7 @@ async fn stops(pid: &str) -> bool {
     false
 }
 
-#[cfg(unix)]
+#[cfg(all(unix, not(feature = "app-store")))]
 #[tokio::test(flavor = "multi_thread")]
 async fn a_proxy_command_is_stopped_when_connecting_is_given_up() {
     let fx = Fixture::new("proxyhang");
@@ -1047,6 +1050,8 @@ async fn a_proxy_command_is_stopped_when_connecting_is_given_up() {
     assert!(stops(&pid).await, "the command still runs");
 }
 
+// The App Store's build runs no ProxyCommand (src/proxy.rs tests that).
+#[cfg(not(feature = "app-store"))]
 #[tokio::test(flavor = "multi_thread")]
 async fn a_proxy_command_that_fails_says_why() {
     let fx = Fixture::new("proxyfail");
@@ -2077,7 +2082,8 @@ async fn agent_answer(name: &str, forward: bool, rogue: bool) -> (Result<Vec<u8>
     panic!("the server never heard back about the agent");
 }
 
-#[cfg(unix)]
+// The App Store's build reaches no agent, and lends none.
+#[cfg(all(unix, not(feature = "app-store")))]
 #[tokio::test(flavor = "multi_thread")]
 async fn a_forwarded_agent_answers_the_server() {
     let (answer, served) = agent_answer("agent-fwd", true, false).await;

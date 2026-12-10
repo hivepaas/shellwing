@@ -2226,20 +2226,24 @@ impl Render for HostEditor {
         if let Some(p) = self.problem(Field::Jump) {
             route = route.child(problem_text(p));
         }
-        route = route
-            .child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .gap(px(4.))
-                    .child(label_text(&tr!("Or through a command")))
-                    .child(self.input_box(&i.proxy, self.problem(Field::Proxy).is_some(), window, cx)),
-            )
-            .child(hint_text(&tr!(
-                "Its input and output carry the connection, as ssh's ProxyCommand: %h, %p, %r and %n are the host, port, user and name. It runs on computers, not phones."
-            )));
-        if let Some(p) = self.problem(Field::Proxy) {
-            route = route.child(problem_text(p));
+        // A command is a program of the person's, which the App Store's
+        // build does not run: kept as it is, not shown.
+        if !crate::app_store::BUILD {
+            route = route
+                .child(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .gap(px(4.))
+                        .child(label_text(&tr!("Or through a command")))
+                        .child(self.input_box(&i.proxy, self.problem(Field::Proxy).is_some(), window, cx)),
+                )
+                .child(hint_text(&tr!(
+                    "Its input and output carry the connection, as ssh's ProxyCommand: %h, %p, %r and %n are the host, port, user and name. It runs on computers, not phones."
+                )));
+            if let Some(p) = self.problem(Field::Proxy) {
+                route = route.child(problem_text(p));
+            }
         }
 
         let mut forwards = div().flex().flex_wrap().items_center().gap(px(6.));
@@ -2662,8 +2666,10 @@ impl Render for HostEditor {
         if let Some(p) = self.problem(Field::Keepalive) {
             advanced = advanced.child(problem_text(p));
         }
-        let advanced = advanced
-            .child(
+        // The App Store's build reaches no agent and runs no xauth: kept as
+        // they are, not shown.
+        let advanced = advanced.when(!crate::app_store::BUILD, |d| {
+            d.child(
                 div()
                     .id("forward-agent")
                     .debug_selector(|| "forward-agent".into())
@@ -2698,7 +2704,8 @@ impl Render for HostEditor {
             ))
             .child(hint_text(&tr!(
                 "Lets programs on the host open windows here, on an X server. Untrusted ones are kept from your other windows and keyboard; trusted ones are not, so only for hosts you trust."
-            )));
+            )))
+        });
 
         let mut footer = div()
             .flex_shrink_0()

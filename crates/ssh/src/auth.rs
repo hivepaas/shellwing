@@ -33,6 +33,11 @@ type Agent = AgentClient<Box<dyn AgentStream + Send + Unpin + 'static>>;
 /// then Pageant.
 pub(crate) async fn agents(socket: Option<&std::path::Path>) -> Vec<Agent> {
     let mut found = Vec::new();
+    // In the App Sandbox, an agent's socket is outside the container.
+    if crate::APP_STORE {
+        let _ = socket;
+        return found;
+    }
     #[cfg(unix)]
     {
         let agent = match socket {

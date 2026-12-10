@@ -5,6 +5,17 @@
 /// Whether this is the Mac App Store's build.
 pub const BUILD: bool = cfg!(feature = "app-store");
 
+/// What a feature the App Store's build leaves out says, with its name.
+pub fn not_here(what: &str) -> String {
+    shellwing_i18n::tr!("{what} is not in the App Store's shellwing.", what = what)
+}
+
+/// What opening a local terminal says in the App Store's build: a shell in
+/// the sandbox would not see this computer's files.
+pub fn no_local_terminal() -> String {
+    not_here(&shellwing_i18n::tr!("The local terminal"))
+}
+
 /// Makes `$HOME` and `$TMPDIR` the sandbox's container, as the rest of
 /// shellwing reads them (the config directory, the MCP socket). The app has
 /// them so when macOS starts it, but `shellwing mcp`, started by an AI client,

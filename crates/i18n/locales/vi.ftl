@@ -652,6 +652,12 @@ t2348e42c = Mật khẩu đăng nhập của bạn
 # shellwing is locked: unlock it in its main window.
 tf4ae07e3 = shellwing đang khoá: hãy mở khoá ở cửa sổ chính của nó.
 
+# {what} is not in the App Store's shellwing.
+t26a3e825 = { $what } không có trong shellwing bản App Store.
+
+# The local terminal
+t3c0a6ff9 = Terminal cục bộ
+
 # Daylight
 t29cc3b47 = Ánh ngày
 
@@ -3192,6 +3198,12 @@ t0b750ede = Kết nối lại sẽ tự thử lại, mỗi lần chờ lâu hơn
 
 # Local shell
 tef7cec6a = Shell cục bộ
+
+# The App Store's shellwing has no local terminal: macOS keeps it in a sandbox, where a shell would not see this Mac's files. The shellwing downloaded from shellwing.app has one.
+tba8e7b20 = shellwing bản App Store không có terminal cục bộ: macOS đặt app trong sandbox, nơi shell không thấy được file của máy Mac này. shellwing tải từ shellwing.app thì có.
+
+# Not in the App Store's shellwing
+tabc20fb7 = Không có trong shellwing bản App Store
 
 # What a local terminal runs (This computer, in the host list), with its arguments. Empty: your own shell. Enter saves; new local tabs get it.
 t235223ca = Lệnh mà terminal cục bộ chạy (Máy tính này, trong danh sách máy chủ), kèm tham số. Để trống: shell của bạn. Enter để lưu; tab cục bộ mới sẽ dùng nó.
