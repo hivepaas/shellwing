@@ -518,10 +518,12 @@ pub fn host_name() -> Option<String> {
         let from_env = std::env::var("COMPUTERNAME").or_else(|_| std::env::var("HOSTNAME"));
         let name = from_env.ok().or_else(|| {
             std::fs::read_to_string("/etc/hostname").ok().or_else(|| {
-                std::process::Command::new("hostname")
-                    .output()
+                #[cfg(unix)]
+                return nix::unistd::gethostname()
                     .ok()
-                    .and_then(|o| String::from_utf8(o.stdout).ok())
+                    .and_then(|n| n.into_string().ok());
+                #[cfg(not(unix))]
+                None
             })
         });
         name.map(|n| n.trim().to_string()).filter(|n| !n.is_empty())

@@ -3309,8 +3309,6 @@ dependencies = [
 [[package]]
 name = "gpui-pre-macos"
 version = "0.3.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c7c988b7e49775cc8542dbe48d5a10e073d8e898a023ef3ff3d24f33363e9863"
 dependencies = [
  "accesskit",
  "accesskit_macos",
@@ -8028,8 +8026,10 @@ dependencies = [
  "dirs 7.0.0",
  "futures",
  "gpui-pre",
+ "gpui-pre-macos",
  "gpui-pre-platform",
  "image",
+ "objc2-foundation 0.3.2",
  "rand 0.10.3",
  "reqwest",
  "russh",
@@ -8293,6 +8293,7 @@ dependencies = [
  "getrandom 0.3.4",
  "hkdf 0.12.4",
  "keyring",
+ "nix 0.31.3",
  "notify",
  "objc2-foundation 0.3.2",
  "rusqlite",

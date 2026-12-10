@@ -2734,11 +2734,14 @@ impl Workspace {
                 String::new(),
             );
         }
-        setting(
-            Action::CheckUpdates,
-            tr!("Check for updates"),
-            String::new(),
-        );
+        // The App Store updates its build.
+        if !crate::app_store::BUILD {
+            setting(
+                Action::CheckUpdates,
+                tr!("Check for updates"),
+                String::new(),
+            );
+        }
         action(Action::NewHost, tr!("New host…"), String::new());
         action(Action::NewGroup, tr!("New group…"), String::new());
         action(
@@ -3839,10 +3842,11 @@ impl Workspace {
         );
         // Asked with the git that syncs: the built-in one where there may
         // be no other.
-        let builtin = matches!(
-            &place,
-            SyncPlace::Git(g) if g.engine == shellwing_config::GitEngine::Builtin
-        );
+        let builtin = shellwing_remote::BUILTIN_ONLY
+            || matches!(
+                &place,
+                SyncPlace::Git(g) if g.engine == shellwing_config::GitEngine::Builtin
+            );
         let check = cx.background_spawn(async move {
             if builtin {
                 shellwing_remote::libgit::readable_by_anyone(&url)

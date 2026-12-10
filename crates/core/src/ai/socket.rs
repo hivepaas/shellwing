@@ -42,6 +42,12 @@ impl Endpoint {
                 return Endpoint(path);
             }
             let tag = config_tag(dir);
+            // In the App Sandbox, the container's home: its temp folder
+            // (`…/Data/tmp`) is too deep for a socket with a long user name.
+            #[cfg(feature = "app-store")]
+            if let Some(home) = std::env::home_dir() {
+                return Endpoint(home.join(format!("mcp-{tag}.sock")));
+            }
             Endpoint(std::env::temp_dir().join(format!("shellwing-mcp-{tag}.sock")))
         }
     }
