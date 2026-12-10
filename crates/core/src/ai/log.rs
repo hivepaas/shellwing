@@ -54,10 +54,7 @@ impl Log {
             let Ok(text) = std::fs::read_to_string(&file) else {
                 continue;
             };
-            let lines: Vec<Activity> = text
-                .lines()
-                .filter_map(|l| serde_json::from_str(l).ok())
-                .collect();
+            let lines: Vec<Activity> = text.lines().flat_map(entries).collect();
             newest_first.extend(lines.into_iter().rev());
         }
         newest_first.truncate(ACTIVITY);
@@ -161,6 +158,31 @@ impl Log {
 /// Adds `line` to the file at `path`, made for its owner alone: in one
 /// write, so a second shellwing on the same config adding at once does not
 /// put its line in the middle of this one.
+/// The commands a line of the log holds: one, as each is written; or
+/// several on one line, as a log from before #285 may have them (writes
+/// that ran into each other), or after one cut short (the computer stopped
+/// mid-write) and the next written on after it. Each entry starts as an
+/// `Activity` is written, with its id; what is not a whole one is passed.
+fn entries(line: &str) -> Vec<Activity> {
+    if let Ok(a) = serde_json::from_str(line) {
+        return vec![a];
+    }
+    let mut found = vec![];
+    let mut rest = line;
+    while let Some(at) = rest.find("{\"id\":") {
+        rest = &rest[at..];
+        let mut one = serde_json::Deserializer::from_str(rest).into_iter::<Activity>();
+        match one.next() {
+            Some(Ok(a)) => {
+                found.push(a);
+                rest = &rest[one.byte_offset()..];
+            }
+            _ => rest = &rest[1..],
+        }
+    }
+    found
+}
+
 fn append(path: &Path, line: &str) -> bool {
     use std::io::Write;
     let mut open = std::fs::OpenOptions::new();
@@ -335,6 +357,31 @@ mod tests {
             bad.first()
         );
         assert_eq!(text.lines().count(), 1000);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A log with commands run into one line (written before #285), and
+    /// one cut short with the next written on after it: every whole one is
+    /// read back, in its order; empty lines and the part cut short pass.
+    #[test]
+    fn commands_run_into_one_line_are_read_apart() {
+        let dir = scratch("run-together");
+        let path = dir.join("ai-activity.jsonl");
+        let cut = command(5, 3);
+        let text = format!(
+            "{}\n{}{}{}\n\n\n{}{}\n{}\n",
+            command(1, 1),
+            command(2, 1),
+            command(3, 1),
+            command(4, 1),
+            &cut[..cut.len() / 2],
+            command(6, 1),
+            command(7, 1),
+        );
+        std::fs::write(&path, text).expect("write");
+        let (_, read) = Log::open(path);
+        let ids: Vec<&str> = read.iter().map(|a| a.id.as_str()).collect();
+        assert_eq!(ids, ["j-1", "j-2", "j-3", "j-4", "j-6", "j-7"]);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
