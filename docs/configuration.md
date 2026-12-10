@@ -1665,6 +1665,14 @@ palette, opens a tab with every command AI clients ran:
   - The agent is told it waits, and `job_output` tells it once you chose.
   - A notice says when one comes in, and *Actions* counts those waiting, even
     while folded.
+  - The yellow button in the title bar counts them too. It, and *AI
+    activity* in the host list while it counts some, open AI activity at the
+    one that has waited longest, whatever it showed before: a filter that
+    would hide it goes back to *All*, and the list scrolls to it.
+  - Once you answer one, the next that waits is shown, the longest waiting
+    first; with none left, the one you answered stays, its output coming.
+    Clicking a command in the list shows that one until you answer or click
+    another.
 
 The activity is kept on this computer, as plain text (only you may read the
 files), in `state/`: `ai-activity.jsonl`, a line for each command that ended,

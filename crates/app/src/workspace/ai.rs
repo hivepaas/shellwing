@@ -401,6 +401,31 @@ impl Workspace {
         self.activate(self.tabs.len() - 1, window, cx);
     }
 
+    /// AI activity, at what has waited longest for the person, whatever it
+    /// showed before: the yellow button's, and the AI tile's while it
+    /// counts some waiting. Where nothing waits, AI activity as it was.
+    pub fn open_waiting(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.open_activity(window, cx);
+        let view = self.tabs.iter().find_map(|t| match &t.page {
+            Some(TabPage::Activity(v)) => Some(v.clone()),
+            _ => None,
+        });
+        if let Some(view) = view {
+            let all = self.ai_activity();
+            view.update(cx, |v, cx| v.show_waiting(&all, cx));
+        }
+    }
+
+    /// The command AI activity shows now: for the UI tests.
+    #[cfg(all(test, feature = "ui-tests"))]
+    pub fn activity_shown(&self, cx: &gpui::App) -> Option<String> {
+        let all = self.ai_activity();
+        self.tabs.iter().find_map(|t| match &t.page {
+            Some(TabPage::Activity(v)) => v.read(cx).shown_id(&all),
+            _ => None,
+        })
+    }
+
     /// The output AI activity shows now, as its terminal has it: for the UI
     /// tests.
     #[cfg(all(test, feature = "ui-tests"))]
