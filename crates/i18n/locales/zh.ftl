@@ -571,6 +571,9 @@ t37801a34 = 它永远看不到密钥、密码或密码短语：需要其中任�
 # {given} of {most} hosts on Free: take one back, or get Plus to give AI as many as you like.
 td4cda0c4 = Free：已授权 { $given }/{ $most } 台主机。收回一台，或购买 Plus，即可向 AI 授权任意数量的主机。
 
+# Subscribe
+t006ab0a3 = 订阅
+
 # Buy Plus
 tafc5ca81 = 购买 Plus
 
@@ -2869,6 +2872,60 @@ t2b545ab4 = 请按键…
 # License
 t38e70ee4 = 许可证
 
+# Plus, monthly, from the App Store
+tbaef90af = Plus，按月，来自 App Store
+
+# Plus, yearly, from the App Store
+t0c9b32d6 = Plus，按年，来自 App Store
+
+# Renews {day}
+t83e9c94f = { $day } 续订
+
+# Ends {day}
+t34a7f3d3 = { $day } 结束
+
+# Current
+tb3d0c37a = 有效
+
+# Your subscription
+t28aa1e33 = 你的订阅
+
+# Manage Subscription
+t11820d57 = 管理订阅
+
+# {yearly} a year, or {monthly} a month
+t4341aaa0 = 每年 { $yearly }，或每月 { $monthly }
+
+# Not sold in your country's App Store
+t589a9b3c = 你所在国家或地区的 App Store 未销售
+
+# Subscribe for a year
+tbd520104 = 订阅一年
+
+# Subscribe for a month
+tf3cf4d6d = 订阅一个月
+
+# Waiting for approval: Plus is yours once it is given.
+t1916aaf7 = 等待批准：批准后即可使用 Plus。
+
+# The App Store found no subscription of yours to restore.
+ta4460358 = App Store 没有找到可恢复的订阅。
+
+# The App Store said: {why}
+t63db2287 = App Store 回复：{ $why }
+
+# Plans
+t88c56053 = 方案
+
+# Coming soon
+t91ee7fb9 = 即将推出
+
+# Restore Purchases
+t8ade61c5 = 恢复购买
+
+# Paid through your Apple Account, and renewed until you cancel it in the App Store. Plus bought on your iPhone counts here too.
+t92e6e85d = 通过你的 Apple 账户付款，并持续续订，直到你在 App Store 取消。在 iPhone 上购买的 Plus 在这里也有效。
+
 # shellwing {plan}, a trial
 tba91ceb2 = shellwing { $plan }（试用）
 
@@ -2902,14 +2959,8 @@ te0f1a844 = 每天请求一次更新的密钥
 # It sends the key alone to the portal it came from, so that a renewal, a change of plan or a cancel reaches this device within a day. Off, the key lasts to its end.
 tea0c1e7d = 只会把密钥发送到签发它的门户，这样续订、更换方案或取消订阅会在一天内反映到此设备。关闭后，密钥一直有效到期满。
 
-# Plans
-t88c56053 = 方案
-
 # $1.99 a month, or $19.99 a year
 t2b071dec = 每月 $1.99，或每年 $19.99
-
-# Coming soon
-t91ee7fb9 = 即将推出
 
 # Or try it free for 14 days, once, from the same page.
 tc858f7b6 = 也可以在同一页面免费试用 14 天，仅限一次。

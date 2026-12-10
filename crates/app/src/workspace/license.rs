@@ -50,6 +50,8 @@ pub(crate) struct Licensing {
     problem: Option<String>,
     /// Where the portal is: [`license::portal`], or a UI test's.
     portal: Option<String>,
+    /// The App Store's subscription, in its build (store.rs).
+    store: Option<crate::store::Held>,
 }
 
 /// What Settings › License shows.
@@ -74,6 +76,18 @@ fn now_secs() -> u64 {
 impl Workspace {
     /// The key in the vault, once it opens, and the asks to come.
     pub(super) fn start_license(&mut self, cx: &mut Context<Self>) {
+        // The App Store's subscription, in its build: Plus while it is held.
+        if crate::store::there() {
+            crate::store::start(cx);
+            cx.observe_global::<crate::store::Store>(|ws, cx| {
+                let held = crate::store::read(cx).held;
+                if held != ws.licensing.store {
+                    ws.licensing.store = held;
+                    ws.apply_plan(cx);
+                }
+            })
+            .detach();
+        }
         let vault = self.vault.clone();
         let waiting = self.rt.spawn_blocking(move || vault.get().is_some());
         cx.spawn(async move |this, cx| {
@@ -165,10 +179,17 @@ impl Workspace {
     /// What this device's key gives now: Free without one, or past its end
     /// and its grace.
     pub(crate) fn plan(&self) -> Plan {
-        self.licensing
+        let key = self
+            .licensing
             .held
             .as_ref()
-            .map_or(Plan::Free, |(l, _)| l.plan(chrono::Utc::now()))
+            .map_or(Plan::Free, |(l, _)| l.plan(chrono::Utc::now()));
+        // The App Store's subscription is Plus; a key may give more.
+        if self.licensing.store.is_some() {
+            key.max(Plan::Plus)
+        } else {
+            key
+        }
     }
 
     /// Takes `text` as this device's key, if it is one: kept in the vault in

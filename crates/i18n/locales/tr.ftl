@@ -579,6 +579,9 @@ t37801a34 = Hiçbir zaman bir anahtar, parola veya parola ifadesi görmez: bunla
 # {given} of {most} hosts on Free: take one back, or get Plus to give AI as many as you like.
 td4cda0c4 = Free: { $most } ana makineden { $given } tanesi verildi. Birinin erişimini kaldırın veya AI'a istediğiniz kadar ana makine vermek için Plus alın.
 
+# Subscribe
+t006ab0a3 = Abone ol
+
 # Buy Plus
 tafc5ca81 = Plus satın al
 
@@ -2924,6 +2927,60 @@ t2b545ab4 = Tuşlara basın…
 # License
 t38e70ee4 = Lisans
 
+# Plus, monthly, from the App Store
+tbaef90af = Plus, aylık, App Store'dan
+
+# Plus, yearly, from the App Store
+t0c9b32d6 = Plus, yıllık, App Store'dan
+
+# Renews {day}
+t83e9c94f = { $day } tarihinde yenilenir
+
+# Ends {day}
+t34a7f3d3 = { $day } tarihinde biter
+
+# Current
+tb3d0c37a = Etkin
+
+# Your subscription
+t28aa1e33 = Aboneliğiniz
+
+# Manage Subscription
+t11820d57 = Aboneliği Yönet
+
+# {yearly} a year, or {monthly} a month
+t4341aaa0 = Yılda { $yearly } veya ayda { $monthly }
+
+# Not sold in your country's App Store
+t589a9b3c = Ülkenizin App Store'unda satılmıyor
+
+# Subscribe for a year
+tbd520104 = Bir yıllığına abone ol
+
+# Subscribe for a month
+tf3cf4d6d = Bir aylığına abone ol
+
+# Waiting for approval: Plus is yours once it is given.
+t1916aaf7 = Onay bekleniyor: onay verilince Plus sizin olur.
+
+# The App Store found no subscription of yours to restore.
+ta4460358 = App Store geri yüklenecek bir aboneliğinizi bulamadı.
+
+# The App Store said: {why}
+t63db2287 = App Store şunu söyledi: { $why }
+
+# Plans
+t88c56053 = Planlar
+
+# Coming soon
+t91ee7fb9 = Yakında
+
+# Restore Purchases
+t8ade61c5 = Satın Alımları Geri Yükle
+
+# Paid through your Apple Account, and renewed until you cancel it in the App Store. Plus bought on your iPhone counts here too.
+t92e6e85d = Apple Hesabınızdan ödenir ve App Store'da iptal edene kadar yenilenir. iPhone'unuzda satın aldığınız Plus burada da geçerlidir.
+
 # shellwing {plan}, a trial
 tba91ceb2 = shellwing { $plan }, deneme
 
@@ -2957,14 +3014,8 @@ te0f1a844 = Daha yeni anahtarı günde bir kez iste
 # It sends the key alone to the portal it came from, so that a renewal, a change of plan or a cancel reaches this device within a day. Off, the key lasts to its end.
 tea0c1e7d = Yalnızca anahtarı, geldiği portala gönderir; böylece bir yenileme, plan değişikliği veya iptal bir gün içinde bu cihaza ulaşır. Kapalıyken anahtar süresinin sonuna kadar geçerlidir.
 
-# Plans
-t88c56053 = Planlar
-
 # $1.99 a month, or $19.99 a year
 t2b071dec = Aylık $1.99 veya yıllık $19.99
-
-# Coming soon
-t91ee7fb9 = Yakında
 
 # Or try it free for 14 days, once, from the same page.
 tc858f7b6 = Ya da aynı sayfadan bir kereliğine 14 gün ücretsiz deneyin.

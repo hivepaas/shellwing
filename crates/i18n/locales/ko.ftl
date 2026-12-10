@@ -571,6 +571,9 @@ t37801a34 = 클라이언트는 키, 비밀번호, 암호 문구를 볼 수 없�
 # {given} of {most} hosts on Free: take one back, or get Plus to give AI as many as you like.
 td4cda0c4 = Free에서는 호스트 { $most }개 중 { $given }개가 허용되었습니다. 하나를 회수하거나, Plus를 구매하면 AI에 원하는 만큼 허용할 수 있습니다.
 
+# Subscribe
+t006ab0a3 = 구독하기
+
 # Buy Plus
 tafc5ca81 = Plus 구매
 
@@ -2869,6 +2872,60 @@ t2b545ab4 = 키를 누르세요…
 # License
 t38e70ee4 = 라이선스
 
+# Plus, monthly, from the App Store
+tbaef90af = Plus, 월간, App Store
+
+# Plus, yearly, from the App Store
+t0c9b32d6 = Plus, 연간, App Store
+
+# Renews {day}
+t83e9c94f = { $day }에 갱신
+
+# Ends {day}
+t34a7f3d3 = { $day }에 종료
+
+# Current
+tb3d0c37a = 사용 중
+
+# Your subscription
+t28aa1e33 = 내 구독
+
+# Manage Subscription
+t11820d57 = 구독 관리
+
+# {yearly} a year, or {monthly} a month
+t4341aaa0 = 연 { $yearly } 또는 월 { $monthly }
+
+# Not sold in your country's App Store
+t589a9b3c = 해당 국가의 App Store에서는 판매하지 않습니다
+
+# Subscribe for a year
+tbd520104 = 1년 구독하기
+
+# Subscribe for a month
+tf3cf4d6d = 1개월 구독하기
+
+# Waiting for approval: Plus is yours once it is given.
+t1916aaf7 = 승인 대기 중: 승인되면 Plus를 사용할 수 있습니다.
+
+# The App Store found no subscription of yours to restore.
+ta4460358 = App Store에서 복원할 구독을 찾지 못했습니다.
+
+# The App Store said: {why}
+t63db2287 = App Store 응답: { $why }
+
+# Plans
+t88c56053 = 요금제
+
+# Coming soon
+t91ee7fb9 = 곧 출시
+
+# Restore Purchases
+t8ade61c5 = 구입 내역 복원
+
+# Paid through your Apple Account, and renewed until you cancel it in the App Store. Plus bought on your iPhone counts here too.
+t92e6e85d = Apple 계정으로 결제되며, App Store에서 취소할 때까지 갱신됩니다. iPhone에서 구입한 Plus도 여기서 사용할 수 있습니다.
+
 # shellwing {plan}, a trial
 tba91ceb2 = shellwing { $plan } 체험판
 
@@ -2902,14 +2959,8 @@ te0f1a844 = 하루에 한 번 새 키 요청
 # It sends the key alone to the portal it came from, so that a renewal, a change of plan or a cancel reaches this device within a day. Off, the key lasts to its end.
 tea0c1e7d = 키만 발급처 포털로 보내므로, 갱신, 요금제 변경, 해지가 하루 안에 이 기기에 반영됩니다. 끄면 키는 만료될 때까지 유효합니다.
 
-# Plans
-t88c56053 = 요금제
-
 # $1.99 a month, or $19.99 a year
 t2b071dec = 월 $1.99 또는 연 $19.99
-
-# Coming soon
-t91ee7fb9 = 곧 출시
 
 # Or try it free for 14 days, once, from the same page.
 tc858f7b6 = 또는 같은 페이지에서 14일 무료 체험을 한 번 할 수 있습니다.

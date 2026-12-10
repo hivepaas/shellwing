@@ -574,6 +574,9 @@ t37801a34 = Klien tidak pernah melihat kunci, kata sandi, atau frasa sandi: host
 # {given} of {most} hosts on Free: take one back, or get Plus to give AI as many as you like.
 td4cda0c4 = { $given } dari { $most } host di Free: cabut satu, atau dapatkan Plus untuk memberikan host ke AI sebanyak yang Anda mau.
 
+# Subscribe
+t006ab0a3 = Berlangganan
+
 # Buy Plus
 tafc5ca81 = Beli Plus
 
@@ -2896,6 +2899,60 @@ t2b545ab4 = Tekan tombol…
 # License
 t38e70ee4 = Lisensi
 
+# Plus, monthly, from the App Store
+tbaef90af = Plus, bulanan, dari App Store
+
+# Plus, yearly, from the App Store
+t0c9b32d6 = Plus, tahunan, dari App Store
+
+# Renews {day}
+t83e9c94f = Diperpanjang { $day }
+
+# Ends {day}
+t34a7f3d3 = Berakhir { $day }
+
+# Current
+tb3d0c37a = Aktif
+
+# Your subscription
+t28aa1e33 = Langganan Anda
+
+# Manage Subscription
+t11820d57 = Kelola Langganan
+
+# {yearly} a year, or {monthly} a month
+t4341aaa0 = { $yearly } per tahun, atau { $monthly } per bulan
+
+# Not sold in your country's App Store
+t589a9b3c = Tidak dijual di App Store negara Anda
+
+# Subscribe for a year
+tbd520104 = Berlangganan setahun
+
+# Subscribe for a month
+tf3cf4d6d = Berlangganan sebulan
+
+# Waiting for approval: Plus is yours once it is given.
+t1916aaf7 = Menunggu persetujuan: Plus menjadi milik Anda setelah disetujui.
+
+# The App Store found no subscription of yours to restore.
+ta4460358 = App Store tidak menemukan langganan Anda untuk dipulihkan.
+
+# The App Store said: {why}
+t63db2287 = App Store mengatakan: { $why }
+
+# Plans
+t88c56053 = Paket
+
+# Coming soon
+t91ee7fb9 = Segera hadir
+
+# Restore Purchases
+t8ade61c5 = Pulihkan Pembelian
+
+# Paid through your Apple Account, and renewed until you cancel it in the App Store. Plus bought on your iPhone counts here too.
+t92e6e85d = Dibayar lewat Akun Apple Anda, dan diperpanjang sampai Anda membatalkannya di App Store. Plus yang dibeli di iPhone Anda juga berlaku di sini.
+
 # shellwing {plan}, a trial
 tba91ceb2 = shellwing { $plan }, uji coba
 
@@ -2929,14 +2986,8 @@ te0f1a844 = Minta kunci yang lebih baru sekali sehari
 # It sends the key alone to the portal it came from, so that a renewal, a change of plan or a cancel reaches this device within a day. Off, the key lasts to its end.
 tea0c1e7d = Hanya kunci yang dikirim ke portal asalnya, agar perpanjangan, perubahan paket, atau pembatalan sampai ke perangkat ini dalam sehari. Jika dimatikan, kunci berlaku sampai masanya habis.
 
-# Plans
-t88c56053 = Paket
-
 # $1.99 a month, or $19.99 a year
 t2b071dec = $1.99 per bulan, atau $19.99 per tahun
-
-# Coming soon
-t91ee7fb9 = Segera hadir
 
 # Or try it free for 14 days, once, from the same page.
 tc858f7b6 = Atau coba gratis selama 14 hari, sekali, dari halaman yang sama.

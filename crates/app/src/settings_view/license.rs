@@ -20,12 +20,149 @@ impl SettingsView {
     pub(super) fn license_page(&self, cx: &mut Context<Self>) -> gpui::Div {
         let s = &self.snap.license;
         let held = s.license.clone();
+        // The App Store's build sells Plus there (store.rs), and still takes
+        // a key.
+        let store = crate::store::there().then(|| crate::store::read(cx));
+        let subscribed = store.as_ref().and_then(|s| s.held);
         page(&tr!("License"))
             .child(self.license_plan(cx))
+            .when_some(subscribed, |d, h| d.child(self.store_held(h, cx)))
             .when_some(held, |d, l| d.child(self.license_held(&l, cx)))
-            .when(s.license.is_none(), |d| {
-                d.child(self.license_plans(cx))
-                    .child(self.license_enter(cx))
+            .when(s.license.is_none() && subscribed.is_none(), |d| {
+                d.child(match &store {
+                    Some(store) => self.store_plans(store, cx),
+                    None => self.license_plans(cx),
+                })
+                .child(self.license_enter(cx))
+            })
+    }
+
+    /// The App Store's subscription held: its plan, when it renews or ends,
+    /// and the App Store's page to manage it.
+    fn store_held(&self, h: crate::store::Held, cx: &mut Context<Self>) -> gpui::Div {
+        use crate::store::Plan as StorePlan;
+        let period = match h.plan {
+            StorePlan::Monthly => tr!("Plus, monthly, from the App Store"),
+            StorePlan::Yearly => tr!("Plus, yearly, from the App Store"),
+        };
+        let until = h.until.map(day_of);
+        let valid = match (until, h.renews) {
+            (Some(day), true) => tr!("Renews {day}", day = day),
+            (Some(day), false) => tr!("Ends {day}", day = day),
+            (None, _) => tr!("Current"),
+        };
+        div()
+            .debug_selector(|| "store-held".into())
+            .flex()
+            .flex_col()
+            .gap(px(10.))
+            .child(heading(&tr!("Your subscription")))
+            .child(label(&period))
+            .child(div().debug_selector(|| "store-valid".into()).child(valid))
+            .child(
+                div().flex().child(
+                    small_button("store-manage", &tr!("Manage Subscription"))
+                        .on_click(cx.listener(|_, _, _, cx| cx.open_url(crate::store::MANAGE))),
+                ),
+            )
+    }
+
+    /// The plans with the App Store's prices, Subscribe and Restore
+    /// Purchases: the App Store's build, where nothing is held.
+    fn store_plans(&self, store: &crate::store::Store, cx: &mut Context<Self>) -> gpui::Div {
+        use crate::store::{Plan as StorePlan, Said};
+        let row = |name: &str, price: String, what: String, soon: bool| {
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(3.))
+                .py(px(8.))
+                .border_b_1()
+                .border_color(rgb(colors().line))
+                .child(
+                    div()
+                        .flex()
+                        .gap(px(8.))
+                        .items_baseline()
+                        .child(
+                            div()
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .child(name.to_string()),
+                        )
+                        .child(
+                            div()
+                                .text_size(ui(12.))
+                                .text_color(rgb(if soon { colors().muted } else { colors().soft }))
+                                .child(price),
+                        ),
+                )
+                .child(label(&what))
+        };
+        let plus_price = match (&store.yearly, &store.monthly, store.sold) {
+            (Some(y), Some(m), _) => tr!(
+                "{yearly} a year, or {monthly} a month",
+                yearly = y.clone(),
+                monthly = m.clone()
+            ),
+            (_, _, Some(false)) => tr!("Not sold in your country's App Store"),
+            _ => "…".to_string(),
+        };
+        let busy = store.busy;
+        let subscribe = |plan: StorePlan, cx: &mut Context<Self>| {
+            let (id, title) = match plan {
+                StorePlan::Yearly => ("store-buy-yearly", tr!("Subscribe for a year")),
+                StorePlan::Monthly => ("store-buy-monthly", tr!("Subscribe for a month")),
+            };
+            let there = store.price(plan).is_some();
+            small_button(id, &title)
+                .when(busy || !there, |d| d.opacity(0.5))
+                .when(there, |d| {
+                    d.on_click(cx.listener(move |_, _, _, cx| crate::store::buy(plan, cx)))
+                })
+        };
+        let said = store.said.clone().map(|s| match s {
+            Said::Pending => tr!("Waiting for approval: Plus is yours once it is given."),
+            Said::NothingToRestore => {
+                tr!("The App Store found no subscription of yours to restore.")
+            }
+            Said::Failed(why) => tr!("The App Store said: {why}", why = why),
+        });
+        div()
+            .debug_selector(|| "store-plans".into())
+            .flex()
+            .flex_col()
+            .gap(px(4.))
+            .child(heading(&tr!("Plans")))
+            .child(row("Free", String::new(), gives(Plan::Free), false))
+            .child(row("Plus", plus_price, gives(Plan::Plus), false))
+            .child(row("Pro", tr!("Coming soon"), gives(Plan::Pro), true))
+            .child(row("Business", tr!("Coming soon"), gives(Plan::Business), true))
+            .child(
+                div()
+                    .pt(px(8.))
+                    .flex()
+                    .flex_wrap()
+                    .items_center()
+                    .gap(px(10.))
+                    .child(subscribe(StorePlan::Yearly, cx))
+                    .child(subscribe(StorePlan::Monthly, cx))
+                    .child(
+                        small_button("store-restore", &tr!("Restore Purchases"))
+                            .when(busy, |d| d.opacity(0.5))
+                            .on_click(cx.listener(|_, _, _, cx| crate::store::restore(cx))),
+                    ),
+            )
+            .child(label(&tr!(
+                "Paid through your Apple Account, and renewed until you cancel it in the App Store. Plus bought on your iPhone counts here too."
+            )))
+            .when_some(said, |d, said| {
+                d.child(
+                    div()
+                        .debug_selector(|| "store-said".into())
+                        .text_size(ui(12.))
+                        .text_color(rgb(colors().warn_text))
+                        .child(said),
+                )
             })
     }
 
@@ -98,12 +235,16 @@ impl SettingsView {
                                 let _ = v.workspace.update(cx, |ws, cx| ws.refresh_license(cx));
                             })),
                     )
-                    .child(
-                        small_button("license-manage", &tr!("Manage subscription"))
-                            .on_click(cx.listener(|_, _, _, cx| {
-                                cx.open_url(&license::subscriptions_page())
-                            })),
-                    )
+                    // The portal's page sells and manages; not from the App
+                    // Store's build (App Review Guideline 3.1.1).
+                    .when(!crate::store::there(), |d| {
+                        d.child(
+                            small_button("license-manage", &tr!("Manage subscription"))
+                                .on_click(cx.listener(|_, _, _, cx| {
+                                    cx.open_url(&license::subscriptions_page())
+                                })),
+                        )
+                    })
                     .child(
                         small_button("license-remove", &tr!("Remove"))
                             .on_click(cx.listener(|v, _, _, cx| {
@@ -275,4 +416,15 @@ impl SettingsView {
         }
         cx.notify();
     }
+}
+
+/// A day, as this device's clock writes it, from seconds since 1970.
+fn day_of(secs: i64) -> String {
+    chrono::DateTime::from_timestamp(secs, 0)
+        .map(|t| {
+            t.with_timezone(&chrono::Local)
+                .format("%Y-%m-%d")
+                .to_string()
+        })
+        .unwrap_or_default()
 }

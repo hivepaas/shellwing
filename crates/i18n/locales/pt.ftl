@@ -583,6 +583,9 @@ t37801a34 = Ele nunca vê uma chave, uma senha ou uma frase secreta: um servidor
 # {given} of {most} hosts on Free: take one back, or get Plus to give AI as many as you like.
 td4cda0c4 = { $given } de { $most } servidores no Free: revogue um, ou assine o Plus para conceder à AI quantos quiser.
 
+# Subscribe
+t006ab0a3 = Assinar
+
 # Buy Plus
 tafc5ca81 = Comprar Plus
 
@@ -2928,6 +2931,60 @@ t2b545ab4 = Pressione as teclas…
 # License
 t38e70ee4 = Licença
 
+# Plus, monthly, from the App Store
+tbaef90af = Plus, mensal, da App Store
+
+# Plus, yearly, from the App Store
+t0c9b32d6 = Plus, anual, da App Store
+
+# Renews {day}
+t83e9c94f = Renova em { $day }
+
+# Ends {day}
+t34a7f3d3 = Termina em { $day }
+
+# Current
+tb3d0c37a = Ativa
+
+# Your subscription
+t28aa1e33 = Sua assinatura
+
+# Manage Subscription
+t11820d57 = Gerenciar assinatura
+
+# {yearly} a year, or {monthly} a month
+t4341aaa0 = { $yearly } por ano, ou { $monthly } por mês
+
+# Not sold in your country's App Store
+t589a9b3c = Não vendido na App Store do seu país
+
+# Subscribe for a year
+tbd520104 = Assinar por um ano
+
+# Subscribe for a month
+tf3cf4d6d = Assinar por um mês
+
+# Waiting for approval: Plus is yours once it is given.
+t1916aaf7 = Aguardando aprovação: o Plus será seu assim que ela vier.
+
+# The App Store found no subscription of yours to restore.
+ta4460358 = A App Store não encontrou nenhuma assinatura sua para restaurar.
+
+# The App Store said: {why}
+t63db2287 = A App Store disse: { $why }
+
+# Plans
+t88c56053 = Planos
+
+# Coming soon
+t91ee7fb9 = Em breve
+
+# Restore Purchases
+t8ade61c5 = Restaurar compras
+
+# Paid through your Apple Account, and renewed until you cancel it in the App Store. Plus bought on your iPhone counts here too.
+t92e6e85d = Pago pela sua Conta Apple e renovado até você cancelar na App Store. O Plus comprado no seu iPhone também vale aqui.
+
 # shellwing {plan}, a trial
 tba91ceb2 = shellwing { $plan }, em teste
 
@@ -2961,14 +3018,8 @@ te0f1a844 = Pedir uma chave mais recente uma vez por dia
 # It sends the key alone to the portal it came from, so that a renewal, a change of plan or a cancel reaches this device within a day. Off, the key lasts to its end.
 tea0c1e7d = Envia só a chave ao portal de onde ela veio, para que uma renovação, uma mudança de plano ou um cancelamento chegue a este dispositivo em até um dia. Desligado, a chave dura até o fim.
 
-# Plans
-t88c56053 = Planos
-
 # $1.99 a month, or $19.99 a year
 t2b071dec = $1.99 por mês, ou $19.99 por ano
-
-# Coming soon
-t91ee7fb9 = Em breve
 
 # Or try it free for 14 days, once, from the same page.
 tc858f7b6 = Ou teste grátis por 14 dias, uma vez, na mesma página.

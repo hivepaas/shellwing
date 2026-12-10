@@ -28,6 +28,7 @@ app-store = [
     "shellwing-remote/app-store",
     "shellwing-core/app-store",
     "shellwing-config/app-store",
+    "shellwing-store/storekit",
 ]
 # The UI tests (src/ui_tests): longer than the unit tests, so CI runs them
 # daily and by hand. `cargo test -p shellwing --features ui-tests ui_tests`.
@@ -38,6 +39,9 @@ shellwing-spawn.workspace = true
 shellwing-term.workspace = true
 shellwing-ssh.workspace = true
 shellwing-sandbox.workspace = true
+# Plus by subscription in the Mac App Store (store.rs); StoreKit itself with
+# the app-store feature only.
+shellwing-store.workspace = true
 shellwing-config.workspace = true
 shellwing-import.workspace = true
 shellwing-vault.workspace = true

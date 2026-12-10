@@ -595,6 +595,9 @@ t37801a34 = Він ніколи не бачить ні ключа, ні паро
 # {given} of {most} hosts on Free: take one back, or get Plus to give AI as many as you like.
 td4cda0c4 = { $given } з { $most } хостів на Free: відкличте один або перейдіть на Plus, щоб надавати AI скільки завгодно хостів.
 
+# Subscribe
+t006ab0a3 = Оформити підписку
+
 # Buy Plus
 tafc5ca81 = Купити Plus
 
@@ -2986,6 +2989,60 @@ t2b545ab4 = Натисніть клавіші…
 # License
 t38e70ee4 = Ліцензія
 
+# Plus, monthly, from the App Store
+tbaef90af = Plus, на місяць, з App Store
+
+# Plus, yearly, from the App Store
+t0c9b32d6 = Plus, на рік, з App Store
+
+# Renews {day}
+t83e9c94f = Продовжиться { $day }
+
+# Ends {day}
+t34a7f3d3 = Закінчиться { $day }
+
+# Current
+tb3d0c37a = Діє
+
+# Your subscription
+t28aa1e33 = Ваша підписка
+
+# Manage Subscription
+t11820d57 = Керувати підпискою
+
+# {yearly} a year, or {monthly} a month
+t4341aaa0 = { $yearly } на рік або { $monthly } на місяць
+
+# Not sold in your country's App Store
+t589a9b3c = Не продається в App Store вашої країни
+
+# Subscribe for a year
+tbd520104 = Підписатися на рік
+
+# Subscribe for a month
+tf3cf4d6d = Підписатися на місяць
+
+# Waiting for approval: Plus is yours once it is given.
+t1916aaf7 = Чекає схвалення: Plus стане вашим, щойно його схвалять.
+
+# The App Store found no subscription of yours to restore.
+ta4460358 = App Store не знайшов ваших підписок для відновлення.
+
+# The App Store said: {why}
+t63db2287 = App Store відповів: { $why }
+
+# Plans
+t88c56053 = Тарифи
+
+# Coming soon
+t91ee7fb9 = Незабаром
+
+# Restore Purchases
+t8ade61c5 = Відновити покупки
+
+# Paid through your Apple Account, and renewed until you cancel it in the App Store. Plus bought on your iPhone counts here too.
+t92e6e85d = Оплачується через ваш обліковий запис Apple і продовжується, доки ви не скасуєте її в App Store. Plus, куплений на iPhone, діє і тут.
+
 # shellwing {plan}, a trial
 tba91ceb2 = shellwing { $plan }, пробний період
 
@@ -3019,14 +3076,8 @@ te0f1a844 = Запитувати новіший ключ раз на день
 # It sends the key alone to the portal it came from, so that a renewal, a change of plan or a cancel reaches this device within a day. Off, the key lasts to its end.
 tea0c1e7d = Надсилає лише ключ на портал, звідки його отримано, щоб продовження, зміна тарифу чи скасування доходили до цього пристрою протягом дня. Якщо вимкнено, ключ діє до кінця свого терміну.
 
-# Plans
-t88c56053 = Тарифи
-
 # $1.99 a month, or $19.99 a year
 t2b071dec = $1.99 на місяць або $19.99 на рік
-
-# Coming soon
-t91ee7fb9 = Незабаром
 
 # Or try it free for 14 days, once, from the same page.
 tc858f7b6 = Або спробуйте безплатно 14 днів, один раз, на тій самій сторінці.

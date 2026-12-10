@@ -51,6 +51,7 @@ mod shell_syntax;
 mod sidebar;
 mod snippet_window;
 mod snippets_view;
+mod store;
 mod sync_panel;
 mod tab_overview;
 mod term_viewer;

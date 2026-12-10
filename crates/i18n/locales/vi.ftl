@@ -571,6 +571,9 @@ t37801a34 = Nó không bao giờ thấy khoá, mật khẩu hay cụm mật kh�
 # {given} of {most} hosts on Free: take one back, or get Plus to give AI as many as you like.
 td4cda0c4 = { $given } trên { $most } máy chủ với gói Free: hãy thu hồi một máy chủ, hoặc mua Plus để cấp cho AI bao nhiêu tuỳ thích.
 
+# Subscribe
+t006ab0a3 = Đăng ký
+
 # Buy Plus
 tafc5ca81 = Mua Plus
 
@@ -2869,6 +2872,60 @@ t2b545ab4 = Nhấn phím…
 # License
 t38e70ee4 = Giấy phép
 
+# Plus, monthly, from the App Store
+tbaef90af = Plus, theo tháng, từ App Store
+
+# Plus, yearly, from the App Store
+t0c9b32d6 = Plus, theo năm, từ App Store
+
+# Renews {day}
+t83e9c94f = Gia hạn ngày { $day }
+
+# Ends {day}
+t34a7f3d3 = Kết thúc ngày { $day }
+
+# Current
+tb3d0c37a = Đang dùng
+
+# Your subscription
+t28aa1e33 = Gói đăng ký của bạn
+
+# Manage Subscription
+t11820d57 = Quản lý gói đăng ký
+
+# {yearly} a year, or {monthly} a month
+t4341aaa0 = { $yearly } một năm, hoặc { $monthly } một tháng
+
+# Not sold in your country's App Store
+t589a9b3c = Không bán trên App Store ở quốc gia của bạn
+
+# Subscribe for a year
+tbd520104 = Đăng ký một năm
+
+# Subscribe for a month
+tf3cf4d6d = Đăng ký một tháng
+
+# Waiting for approval: Plus is yours once it is given.
+t1916aaf7 = Đang chờ phê duyệt: Plus là của bạn ngay khi được duyệt.
+
+# The App Store found no subscription of yours to restore.
+ta4460358 = App Store không tìm thấy gói đăng ký nào của bạn để khôi phục.
+
+# The App Store said: {why}
+t63db2287 = App Store báo: { $why }
+
+# Plans
+t88c56053 = Các gói
+
+# Coming soon
+t91ee7fb9 = Sắp có
+
+# Restore Purchases
+t8ade61c5 = Khôi phục giao dịch mua
+
+# Paid through your Apple Account, and renewed until you cancel it in the App Store. Plus bought on your iPhone counts here too.
+t92e6e85d = Thanh toán qua Tài khoản Apple của bạn, và tự gia hạn cho đến khi bạn huỷ trong App Store. Plus mua trên iPhone cũng dùng được ở đây.
+
 # shellwing {plan}, a trial
 tba91ceb2 = shellwing { $plan }, bản dùng thử
 
@@ -2902,14 +2959,8 @@ te0f1a844 = Lấy khoá mới hơn mỗi ngày một lần
 # It sends the key alone to the portal it came from, so that a renewal, a change of plan or a cancel reaches this device within a day. Off, the key lasts to its end.
 tea0c1e7d = Chỉ gửi riêng khoá đến portal đã cấp nó, để việc gia hạn, đổi gói hay huỷ đến được thiết bị này trong vòng một ngày. Khi tắt, khoá dùng được đến hết hạn.
 
-# Plans
-t88c56053 = Các gói
-
 # $1.99 a month, or $19.99 a year
 t2b071dec = $1.99 một tháng, hoặc $19.99 một năm
-
-# Coming soon
-t91ee7fb9 = Sắp có
 
 # Or try it free for 14 days, once, from the same page.
 tc858f7b6 = Hoặc dùng thử miễn phí 14 ngày, một lần, ngay trên trang đó.

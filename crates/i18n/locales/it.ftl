@@ -583,6 +583,9 @@ t37801a34 = Non vede mai una chiave, una password o una passphrase: un host che 
 # {given} of {most} hosts on Free: take one back, or get Plus to give AI as many as you like.
 td4cda0c4 = { $given } di { $most } host con Free: revocane uno, o passa a Plus per concederne all'AI quanti vuoi.
 
+# Subscribe
+t006ab0a3 = Abbonati
+
 # Buy Plus
 tafc5ca81 = Acquista Plus
 
@@ -2928,6 +2931,60 @@ t2b545ab4 = Premi i tasti…
 # License
 t38e70ee4 = Licenza
 
+# Plus, monthly, from the App Store
+tbaef90af = Plus, mensile, dall'App Store
+
+# Plus, yearly, from the App Store
+t0c9b32d6 = Plus, annuale, dall'App Store
+
+# Renews {day}
+t83e9c94f = Si rinnova il { $day }
+
+# Ends {day}
+t34a7f3d3 = Termina il { $day }
+
+# Current
+tb3d0c37a = Attivo
+
+# Your subscription
+t28aa1e33 = Il tuo abbonamento
+
+# Manage Subscription
+t11820d57 = Gestisci abbonamento
+
+# {yearly} a year, or {monthly} a month
+t4341aaa0 = { $yearly } all'anno, o { $monthly } al mese
+
+# Not sold in your country's App Store
+t589a9b3c = Non in vendita nell'App Store del tuo paese
+
+# Subscribe for a year
+tbd520104 = Abbonati per un anno
+
+# Subscribe for a month
+tf3cf4d6d = Abbonati per un mese
+
+# Waiting for approval: Plus is yours once it is given.
+t1916aaf7 = In attesa di approvazione: Plus sarà tuo appena concessa.
+
+# The App Store found no subscription of yours to restore.
+ta4460358 = L'App Store non ha trovato abbonamenti tuoi da ripristinare.
+
+# The App Store said: {why}
+t63db2287 = L'App Store ha detto: { $why }
+
+# Plans
+t88c56053 = Piani
+
+# Coming soon
+t91ee7fb9 = In arrivo
+
+# Restore Purchases
+t8ade61c5 = Ripristina acquisti
+
+# Paid through your Apple Account, and renewed until you cancel it in the App Store. Plus bought on your iPhone counts here too.
+t92e6e85d = Pagato con il tuo Account Apple e rinnovato finché non lo annulli nell'App Store. Plus acquistato sul tuo iPhone vale anche qui.
+
 # shellwing {plan}, a trial
 tba91ceb2 = shellwing { $plan }, in prova
 
@@ -2961,14 +3018,8 @@ te0f1a844 = Chiedi una chiave più recente una volta al giorno
 # It sends the key alone to the portal it came from, so that a renewal, a change of plan or a cancel reaches this device within a day. Off, the key lasts to its end.
 tea0c1e7d = Invia solo la chiave al portale da cui proviene, così un rinnovo, un cambio di piano o una disdetta arrivano a questo dispositivo entro un giorno. Se disattivato, la chiave dura fino alla sua scadenza.
 
-# Plans
-t88c56053 = Piani
-
 # $1.99 a month, or $19.99 a year
 t2b071dec = $1.99 al mese, o $19.99 all'anno
-
-# Coming soon
-t91ee7fb9 = In arrivo
 
 # Or try it free for 14 days, once, from the same page.
 tc858f7b6 = Oppure provalo gratis per 14 giorni, una volta, dalla stessa pagina.

@@ -583,6 +583,9 @@ t37801a34 = Er sieht nie einen Schlüssel, ein Passwort oder eine Passphrase: Ei
 # {given} of {most} hosts on Free: take one back, or get Plus to give AI as many as you like.
 td4cda0c4 = { $given } von { $most } Hosts mit Free: entziehe einem die Freigabe, oder hol dir Plus, um AI so viele freizugeben, wie du möchtest.
 
+# Subscribe
+t006ab0a3 = Abonnieren
+
 # Buy Plus
 tafc5ca81 = Plus kaufen
 
@@ -2928,6 +2931,60 @@ t2b545ab4 = Tasten drücken…
 # License
 t38e70ee4 = Lizenz
 
+# Plus, monthly, from the App Store
+tbaef90af = Plus, monatlich, aus dem App Store
+
+# Plus, yearly, from the App Store
+t0c9b32d6 = Plus, jährlich, aus dem App Store
+
+# Renews {day}
+t83e9c94f = Verlängert sich am { $day }
+
+# Ends {day}
+t34a7f3d3 = Endet am { $day }
+
+# Current
+tb3d0c37a = Aktiv
+
+# Your subscription
+t28aa1e33 = Dein Abo
+
+# Manage Subscription
+t11820d57 = Abo verwalten
+
+# {yearly} a year, or {monthly} a month
+t4341aaa0 = { $yearly } im Jahr oder { $monthly } im Monat
+
+# Not sold in your country's App Store
+t589a9b3c = Im App Store deines Landes nicht erhältlich
+
+# Subscribe for a year
+tbd520104 = Für ein Jahr abonnieren
+
+# Subscribe for a month
+tf3cf4d6d = Für einen Monat abonnieren
+
+# Waiting for approval: Plus is yours once it is given.
+t1916aaf7 = Wartet auf Zustimmung: Plus gehört dir, sobald sie erteilt ist.
+
+# The App Store found no subscription of yours to restore.
+ta4460358 = Der App Store hat kein Abo von dir zum Wiederherstellen gefunden.
+
+# The App Store said: {why}
+t63db2287 = Der App Store sagt: { $why }
+
+# Plans
+t88c56053 = Pläne
+
+# Coming soon
+t91ee7fb9 = Demnächst
+
+# Restore Purchases
+t8ade61c5 = Käufe wiederherstellen
+
+# Paid through your Apple Account, and renewed until you cancel it in the App Store. Plus bought on your iPhone counts here too.
+t92e6e85d = Bezahlt über deinen Apple Account und verlängert, bis du es im App Store kündigst. Auf deinem iPhone gekauftes Plus gilt auch hier.
+
 # shellwing {plan}, a trial
 tba91ceb2 = shellwing { $plan } (Testphase)
 
@@ -2961,14 +3018,8 @@ te0f1a844 = Einmal täglich nach einem neueren Schlüssel fragen
 # It sends the key alone to the portal it came from, so that a renewal, a change of plan or a cancel reaches this device within a day. Off, the key lasts to its end.
 tea0c1e7d = Dabei geht nur der Schlüssel an das Portal, von dem er stammt, damit eine Verlängerung, ein Planwechsel oder eine Kündigung dieses Gerät innerhalb eines Tages erreicht. Ist es aus, gilt der Schlüssel bis zu seinem Ende.
 
-# Plans
-t88c56053 = Pläne
-
 # $1.99 a month, or $19.99 a year
 t2b071dec = $1.99 im Monat oder $19.99 im Jahr
-
-# Coming soon
-t91ee7fb9 = Demnächst
 
 # Or try it free for 14 days, once, from the same page.
 tc858f7b6 = Oder teste es einmalig 14 Tage kostenlos, auf derselben Seite.
