@@ -2079,11 +2079,18 @@ scenario!(
             .expect("a token")
             .to_string();
         assert!(token.starts_with("shw_"), "{config}");
+        assert!(
+            ui.find("ai-connect-hint").is_some(),
+            "says how a client not connected yet connects"
+        );
         let (status, session) = http_initialize(port, &token);
         assert_eq!(status, 200);
         assert!(session.is_some(), "a session");
         ui.wait_until("the client to count as connected", |ui| {
             ui.ws(|ws, _, cx| !ws.ai_snapshot(cx).connected.is_empty())
+        });
+        ui.wait_until("the hint gone once it connected", |ui| {
+            ui.find("ai-connect-hint").is_none()
         });
         assert_eq!(http_initialize(port, "shw_nope").0, 401);
 

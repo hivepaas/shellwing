@@ -70,6 +70,23 @@ fn kind_name(kind: &str) -> String {
         .map_or_else(|| kind.to_string(), |(_, n)| n.to_string())
 }
 
+/// What connects a client of `kind` once its config is in: a client reads
+/// its MCP servers when it starts, not while it runs.
+fn connect_hint(kind: &str) -> String {
+    match kind {
+        "claude-code" => tr!(
+            "Not connected yet: Claude Code reads its MCP servers when a session starts. Start a new session, or run /mcp in an open one and reconnect shellwing."
+        ),
+        "stdio" => tr!(
+            "Not connected yet: a client reads its MCP servers when it starts. Start it again once this config is in."
+        ),
+        _ => tr!(
+            "Not connected yet: {client} reads its MCP servers when it starts. Start it again once this config is in.",
+            client = kind_name(kind)
+        ),
+    }
+}
+
 /// Where a client of `kind` takes its config, and the config: shellwing at
 /// `exe` (the full path: an app started from a dock has no PATH), its
 /// token in the environment, never on a command line. `dir`: the app's
@@ -1131,6 +1148,15 @@ impl AiView {
                         tr!("The token is not kept, only its hash: to see one again, remove the client and add it again.")
                     })),
             )
+            .when(!c.paused && !snap.connected.contains(&c.id), |d| {
+                d.child(
+                    div()
+                        .debug_selector(|| "ai-connect-hint".into())
+                        .text_size(ui(12.))
+                        .text_color(rgb(colors().warn_text))
+                        .child(connect_hint(&c.kind)),
+                )
+            })
     }
 
     /// The HTTP endpoint: on or off, where it listens or why it cannot,
@@ -2812,6 +2838,18 @@ mod tests {
     /// Each client's config over HTTP parses as its own format, with the
     /// address and the token as a bearer where the client reads them (as
     /// each one's documentation says, 2026-12-10); Claude Desktop has none.
+    #[test]
+    fn every_kind_is_told_how_it_connects() {
+        assert!(connect_hint("claude-code").contains("/mcp"));
+        for (kind, name) in KINDS {
+            let hint = connect_hint(kind);
+            assert!(hint.starts_with("Not connected yet"), "{kind}: {hint}");
+            if !matches!(kind, "claude-code" | "stdio") {
+                assert!(hint.contains(name), "{kind}: {hint}");
+            }
+        }
+    }
+
     #[test]
     fn every_http_config_is_well_formed() {
         let url = http_url(27193);

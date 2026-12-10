@@ -145,6 +145,15 @@ t4b7f7705 = Hentikan
 # Copy output
 t64749f61 = Salin keluaran
 
+# Not connected yet: Claude Code reads its MCP servers when a session starts. Start a new session, or run /mcp in an open one and reconnect shellwing.
+tafc1b3da = Belum terhubung: Claude Code membaca server MCP-nya saat sesi dimulai. Mulai sesi baru, atau jalankan /mcp di sesi yang terbuka lalu sambungkan ulang shellwing.
+
+# Not connected yet: a client reads its MCP servers when it starts. Start it again once this config is in.
+t46c09cc3 = Belum terhubung: klien membaca server MCP-nya saat dijalankan. Jalankan ulang setelah konfigurasi ini dipasang.
+
+# Not connected yet: {client} reads its MCP servers when it starts. Start it again once this config is in.
+t2551707a = Belum terhubung: { $client } membaca server MCP-nya saat dijalankan. Jalankan ulang setelah konfigurasi ini dipasang.
+
 # Run this once in a terminal:
 t2a18fdaf = Jalankan ini sekali di terminal:
 

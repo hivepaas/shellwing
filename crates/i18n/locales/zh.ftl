@@ -145,6 +145,15 @@ t4b7f7705 = 停止
 # Copy output
 t64749f61 = 复制输出
 
+# Not connected yet: Claude Code reads its MCP servers when a session starts. Start a new session, or run /mcp in an open one and reconnect shellwing.
+tafc1b3da = 尚未连接：Claude Code 在会话开始时读取其 MCP 服务器。请开始新会话，或在已打开的会话中运行 /mcp 并重新连接 shellwing。
+
+# Not connected yet: a client reads its MCP servers when it starts. Start it again once this config is in.
+t46c09cc3 = 尚未连接：客户端在启动时读取其 MCP 服务器。放入此配置后，请重新启动它。
+
+# Not connected yet: {client} reads its MCP servers when it starts. Start it again once this config is in.
+t2551707a = 尚未连接：{ $client } 在启动时读取其 MCP 服务器。放入此配置后，请重新启动它。
+
 # Run this once in a terminal:
 t2a18fdaf = 在终端中运行一次以下命令：
 
