@@ -35,6 +35,34 @@ pub const KINDS: [(&str, &str); 10] = [
     ("stdio", "Another MCP client"),
 ];
 
+/// `name`, else `name 2`, `name 3`…: the first no client in `clients`
+/// has, so that two of a kind are told apart wherever a client is named.
+fn name_apart(name: &str, clients: &[AiClient]) -> String {
+    let taken = |n: &str| clients.iter().any(|c| c.name == n);
+    if !taken(name) {
+        return name.to_string();
+    }
+    (2..)
+        .map(|i| format!("{name} {i}"))
+        .find(|n| !taken(n))
+        .unwrap_or_else(|| name.to_string())
+}
+
+/// Renames the clients that share a name with one before them (as two
+/// added before clients were named apart): whether any was.
+pub(crate) fn name_clients_apart(clients: &mut [AiClient]) -> bool {
+    let mut renamed = false;
+    for i in 1..clients.len() {
+        let (before, rest) = clients.split_at_mut(i);
+        let c = &mut rest[0];
+        if before.iter().any(|b| b.name == c.name) {
+            c.name = name_apart(&c.name, before);
+            renamed = true;
+        }
+    }
+    renamed
+}
+
 fn kind_name(kind: &str) -> String {
     KINDS
         .iter()
@@ -526,10 +554,7 @@ impl AiView {
                     .child(f.clone())
                     .child(
                         div()
-                            .id(SharedString::from(format!(
-                                "ai-folder-remove:{}:{i}",
-                                c.name
-                            )))
+                            .id(SharedString::from(format!("ai-folder-remove:{}:{i}", c.id)))
                             .debug_selector({
                                 let n = c.name.clone();
                                 move || format!("ai-folder-remove:{n}:{i}")
@@ -550,7 +575,7 @@ impl AiView {
         }
         let id = c.id.clone();
         row.child(
-            outline_button(&format!("ai-add-folder:{}", c.name), &tr!("Add folder…"))
+            client_button("ai-add-folder", c, &tr!("Add folder…"))
                 .h(px(24.))
                 .text_size(ui(12.))
                 .on_click(cx.listener(move |v, _, _, cx| v.add_folder(id.clone(), cx))),
@@ -594,7 +619,7 @@ impl AiView {
     fn add_client(&mut self, kind: &str, cx: &mut Context<Self>) {
         let token = ai::new_token();
         let id = shellwing_config::new_id();
-        let client = AiClient {
+        let mut client = AiClient {
             id: id.clone(),
             kind: kind.to_string(),
             name: kind_name(kind),
@@ -604,7 +629,10 @@ impl AiView {
             folders: vec![],
             http_port: None,
         };
-        self.change(cx, |s| s.clients.push(client));
+        self.change(cx, |s| {
+            client.name = name_apart(&client.name, &s.clients);
+            s.clients.push(client)
+        });
         self.adding = false;
         self.showing = None;
         self.token = Some((id, token));
@@ -904,8 +932,9 @@ impl AiView {
                             }),
                     )
                     .child(
-                        outline_button(
-                            &format!("ai-pause-client:{}", c.name),
+                        client_button(
+                            "ai-pause-client",
+                            c,
                             &if paused { tr!("Resume") } else { tr!("Pause") },
                         )
                         .h(px(28.))
@@ -920,7 +949,7 @@ impl AiView {
                         })),
                     )
                     .child(
-                        outline_button(&format!("ai-config:{}", c.name), &tr!("Config"))
+                        client_button("ai-config", c, &tr!("Config"))
                             .h(px(28.))
                             .text_size(ui(12.))
                             .on_click(cx.listener(move |v, _, _, cx| {
@@ -933,7 +962,7 @@ impl AiView {
                             })),
                     )
                     .child(
-                        outline_button(&format!("ai-remove:{}", c.name), &tr!("Remove"))
+                        client_button("ai-remove", c, &tr!("Remove"))
                             .h(px(28.))
                             .text_size(ui(12.))
                             .text_color(rgb(colors().bad))
@@ -1000,10 +1029,11 @@ impl AiView {
             .child(label_text(&tr!("Connection")))
             .child(
                 segment(
-                    "ai-connection:stdio",
+                    &format!("ai-connection:stdio:{}", c.id),
                     &tr!("Started by the client (stdio)"),
                     !over_http,
                 )
+                .debug_selector(|| "ai-connection:stdio".into())
                 .on_click(cx.listener(move |v, _, _, cx| {
                     let id = id.clone();
                     v.change(cx, |s| {
@@ -1014,16 +1044,16 @@ impl AiView {
                 })),
             )
             .child(
-                segment("ai-connection:http", "HTTP", over_http).on_click(cx.listener(
-                    move |v, _, _, cx| {
+                segment(&format!("ai-connection:http:{}", c.id), "HTTP", over_http)
+                    .debug_selector(|| "ai-connection:http".into())
+                    .on_click(cx.listener(move |v, _, _, cx| {
                         let id = id2.clone();
                         v.change(cx, |s| {
                             for c in s.clients.iter_mut().filter(|c| c.id == id) {
                                 c.http_port = Some(port);
                             }
                         })
-                    },
-                )),
+                    })),
             );
         div()
             .debug_selector(|| "ai-config".into())
@@ -1051,7 +1081,8 @@ impl AiView {
                                 )),
                         )
                         .child(
-                            outline_button("ai-http-turn-on", &tr!("Turn it on"))
+                            outline_button(&format!("ai-http-turn-on:{}", c.id), &tr!("Turn it on"))
+                                .debug_selector(|| "ai-http-turn-on".into())
                                 .h(px(28.))
                                 .text_size(ui(12.))
                                 .on_click(cx.listener(|v, _, _, cx| v.set_http_on(true, cx))),
@@ -1078,7 +1109,8 @@ impl AiView {
                     .items_center()
                     .gap(px(10.))
                     .child(
-                        outline_button("ai-copy-config", &tr!("Copy"))
+                        outline_button(&format!("ai-copy-config:{}", c.id), &tr!("Copy"))
+                            .debug_selector(|| "ai-copy-config".into())
                             .h(px(28.))
                             .on_click(cx.listener(move |v, _, _, cx| {
                                 cx.write_to_clipboard(ClipboardItem::new_string(copy.clone()));
@@ -1474,19 +1506,14 @@ impl AiView {
                                 .when(c.paused, |d| d.child(chip(&tr!("Client paused")))),
                         )
                         .child(
-                            outline_button(
-                                &format!("ai-take-all:{}", c.name),
-                                &tr!("Take all back"),
-                            )
-                            .h(px(26.))
-                            .text_size(ui(12.))
-                            .text_color(rgb(colors().bad))
-                            .on_click(cx.listener(
-                                move |v, _, _, cx| {
+                            client_button("ai-take-all", c, &tr!("Take all back"))
+                                .h(px(26.))
+                                .text_size(ui(12.))
+                                .text_color(rgb(colors().bad))
+                                .on_click(cx.listener(move |v, _, _, cx| {
                                     let id = take_id.clone();
                                     v.change(cx, |s| s.grants.retain(|g| g.client != id))
-                                },
-                            )),
+                                })),
                         ),
                 );
             if open {
@@ -1896,7 +1923,7 @@ impl AiView {
             let on = g.client.as_ref() == Some(&c.id);
             let id = c.id.clone();
             clients = clients.child(
-                outline_button(&format!("ai-give-to:{}", c.name), &c.name)
+                client_button("ai-give-to", c, &c.name)
                     .h(px(28.))
                     .text_size(ui(12.))
                     .when(on, |d| d.bg(rgb(colors().selected)))
@@ -2481,6 +2508,14 @@ fn chip(text: &str) -> gpui::Div {
         .child(text.to_string())
 }
 
+/// A button of the client `c`'s: its element's id is the client's, which
+/// no other has (two clients may share a name, and buttons sharing an id
+/// take each other's clicks); tests find it by `prefix:name`.
+fn client_button(prefix: &str, c: &AiClient, label: &str) -> gpui::Stateful<gpui::Div> {
+    let selector = format!("{prefix}:{}", c.name);
+    outline_button(&format!("{prefix}:{}", c.id), label).debug_selector(move || selector)
+}
+
 /// One of a few choices side by side: marked when it is the one.
 fn segment(id: &str, label: &str, on: bool) -> gpui::Stateful<gpui::Div> {
     let selector = id.to_string();
@@ -2731,6 +2766,47 @@ mod tests {
                 }
             }
         }
+    }
+
+    fn named(names: &[&str]) -> Vec<AiClient> {
+        names
+            .iter()
+            .enumerate()
+            .map(|(i, n)| AiClient {
+                id: format!("c{i}"),
+                kind: "claude-code".into(),
+                name: (*n).into(),
+                token_sha256: String::new(),
+                added_at: 0,
+                paused: false,
+                folders: vec![],
+                http_port: None,
+            })
+            .collect()
+    }
+
+    /// Two clients of a kind are named apart: the second, and any that
+    /// came before naming apart.
+    #[test]
+    fn clients_of_a_kind_are_named_apart() {
+        assert_eq!(name_apart("Cursor", &named(&["Claude Code"])), "Cursor");
+        assert_eq!(
+            name_apart("Claude Code", &named(&["Claude Code", "Claude Code 2"])),
+            "Claude Code 3"
+        );
+        assert_eq!(
+            name_apart("Claude Code", &named(&["Claude Code 2"])),
+            "Claude Code",
+            "a name let go is taken again"
+        );
+        let mut clients = named(&["Claude Code", "Cursor", "Claude Code", "Claude Code"]);
+        assert!(name_clients_apart(&mut clients));
+        let names: Vec<&str> = clients.iter().map(|c| c.name.as_str()).collect();
+        assert_eq!(
+            names,
+            ["Claude Code", "Cursor", "Claude Code 2", "Claude Code 3"]
+        );
+        assert!(!name_clients_apart(&mut clients), "once is enough");
     }
 
     /// Each client's config over HTTP parses as its own format, with the

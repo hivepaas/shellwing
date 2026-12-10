@@ -54,7 +54,9 @@ impl Workspace {
         let mut state = store.map(|s| s.ai_state()).unwrap_or_default();
         let before = state.grants.len();
         state.grants.retain(|g| !g.session);
-        if state.grants.len() != before
+        // Two of a kind added before clients were named apart.
+        let renamed = crate::ai_view::name_clients_apart(&mut state.clients);
+        if (state.grants.len() != before || renamed)
             && let Some(s) = store
         {
             let _ = s.save_ai_state(&state);
