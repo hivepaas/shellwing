@@ -571,7 +571,7 @@ fn color(c: Color) -> u32 {
 }
 
 fn shown_path(p: &std::path::Path) -> String {
-    match std::env::home_dir().and_then(|h| p.strip_prefix(&h).ok().map(|r| r.to_owned())) {
+    match shellwing_sandbox::home().and_then(|h| p.strip_prefix(&h).ok().map(|r| r.to_owned())) {
         Some(rest) if rest.as_os_str().is_empty() => "~".into(),
         Some(rest) => format!("~/{}", rest.display()),
         None => p.display().to_string(),
@@ -1654,6 +1654,83 @@ impl SettingsView {
             )
     }
 
+    /// The folders the App Store's build asks for, given or not: `~/.ssh`
+    /// and Downloads.
+    fn folders_given(&self, cx: &mut Context<Self>) -> gpui::Div {
+        use crate::access::{Need, allows, downloads, ssh_dir};
+        let row = |id: &'static str,
+                   name: String,
+                   folder: Option<PathBuf>,
+                   need: Need,
+                   ask: fn(
+            &mut crate::workspace::Workspace,
+            &mut Context<crate::workspace::Workspace>,
+        ),
+                   cx: &mut Context<Self>| {
+            let given = folder.as_deref().is_some_and(|f| allows(f, need));
+            let forget_at = folder.clone();
+            div()
+                .flex()
+                .items_center()
+                .gap_3()
+                .child(div().w(px(110.)).text_size(ui(13.)).child(name))
+                .child(label(&if given {
+                    tr!("Given")
+                } else {
+                    tr!("Not given")
+                }))
+                .child(if given {
+                    small_button(SharedString::from(format!("{id}-forget")), &tr!("Forget"))
+                        .on_click(cx.listener(move |v, _, _, cx| {
+                            if let Some(f) = &forget_at {
+                                crate::access::forget(cx, f);
+                                v.show_notice(
+                                    crate::notice::Notice::good(tr!(
+                                        "Forgotten: shellwing asks for it again at its next start."
+                                    )),
+                                    Duration::from_secs(4),
+                                    cx,
+                                );
+                            }
+                        }))
+                } else {
+                    small_button(
+                        SharedString::from(format!("{id}-give")),
+                        &tr!("Give access…"),
+                    )
+                    .on_click(cx.listener(move |v, _, _, cx| {
+                        let _ = v.workspace.update(cx, ask);
+                    }))
+                })
+        };
+        setting(
+            &tr!("Folders"),
+            &tr!(
+                "The App Store's shellwing reaches only the folders you give it, and keeps them from one start to the next."
+            ),
+            div()
+                .flex()
+                .flex_col()
+                .gap_2()
+                .child(row(
+                    "folder-ssh",
+                    "~/.ssh".into(),
+                    ssh_dir(),
+                    Need::Write,
+                    crate::workspace::Workspace::ask_for_ssh,
+                    cx,
+                ))
+                .child(row(
+                    "folder-downloads",
+                    tr!("Downloads"),
+                    downloads(),
+                    Need::Write,
+                    crate::workspace::Workspace::ask_for_downloads,
+                    cx,
+                )),
+        )
+    }
+
     fn general(&self, cx: &mut Context<Self>) -> gpui::Div {
         let restore = self.snap.settings.general.restore_tabs;
         // The text editor for remote files: the system's, one found here, or a command.
@@ -1772,6 +1849,8 @@ impl SettingsView {
                     editor_box,
                 ))
             })
+            // The App Store's build: what the sandbox lets it reach.
+            .when(crate::access::asks(), |d| d.child(self.folders_given(cx)))
             .child(toggle(
             "restore-tabs",
             restore,

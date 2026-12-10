@@ -152,7 +152,7 @@ impl Resolved {
         if !self.identity_files.is_empty() {
             return self.identity_files.clone();
         }
-        let Some(ssh) = std::env::home_dir().map(|h| h.join(".ssh")) else {
+        let Some(ssh) = shellwing_sandbox::home().map(|h| h.join(".ssh")) else {
             return vec![];
         };
         // Security keys too, for the agent's to go first; the token signs there.
@@ -174,7 +174,7 @@ impl Resolved {
 pub fn default_config_path() -> Option<PathBuf> {
     std::env::var_os("SHELLWING_SSH_CONFIG")
         .map(PathBuf::from)
-        .or_else(|| std::env::home_dir().map(|h| h.join(".ssh").join("config")))
+        .or_else(|| shellwing_sandbox::home().map(|h| h.join(".ssh").join("config")))
 }
 
 /// The names `Host` lines give, in file order, leaving out patterns (`*`, `?`)
@@ -228,7 +228,7 @@ fn expand_tokens(path: &Path, host: &str, user: &str) -> PathBuf {
     if !s.contains('%') {
         return path.to_path_buf();
     }
-    let home = std::env::home_dir()
+    let home = shellwing_sandbox::home()
         .map(|h| h.to_string_lossy().into_owned())
         .unwrap_or_default();
     let mut out = String::new();
@@ -285,7 +285,7 @@ fn config_path(value: &str, host: &str, user: &str) -> PathBuf {
         rest = &rest[start + len + 1..];
     }
     path.push_str(rest);
-    let path = match (path.strip_prefix("~/"), std::env::home_dir()) {
+    let path = match (path.strip_prefix("~/"), shellwing_sandbox::home()) {
         (Some(under), Some(home)) => home.join(under),
         _ => PathBuf::from(path),
     };
@@ -716,7 +716,7 @@ pub(crate) fn wildcard(pattern: &str, text: &str) -> bool {
 /// The files an `Include` names: `~` expanded, relative to `~/.ssh`, and a
 /// `*` or `?` in the file name matched, in name order.
 fn include_paths(arg: &str) -> Vec<PathBuf> {
-    let home = std::env::home_dir().unwrap_or_default();
+    let home = shellwing_sandbox::home().unwrap_or_default();
     let path = match arg.strip_prefix("~/") {
         Some(rest) => home.join(rest),
         None if Path::new(arg).is_absolute() => PathBuf::from(arg),
@@ -1253,7 +1253,7 @@ mod tests {
 
     #[test]
     fn identity_agent_and_identities_only_as_ssh_reads_them() {
-        let home = std::env::home_dir().expect("home");
+        let home = shellwing_sandbox::home().expect("home");
         let path = std::env::var("PATH").expect("PATH");
         let cfg = config(
             "Host op\n  IdentityAgent \"~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock\"\n  IdentitiesOnly yes\nHost off\n  IdentityAgent none\nHost env\n  IdentityAgent $PATH\nHost unset\n  IdentityAgent $SHELLWING_NO_SUCH_AGENT\nHost braces\n  IdentityAgent ${PATH}/agent-%r.sock\nHost usual\n  IdentityAgent SSH_AUTH_SOCK\nHost *\n  IdentityAgent /run/second.sock\n  IdentitiesOnly no\n",
@@ -1318,7 +1318,7 @@ mod tests {
 
     #[test]
     fn host_keys_and_timeouts_as_ssh_reads_them() {
-        let home = std::env::home_dir().expect("home");
+        let home = shellwing_sandbox::home().expect("home");
         let cfg = config(
             "Host throwaway-*\n  StrictHostKeyChecking no\n  UserKnownHostsFile /dev/null\n  ConnectTimeout 5\nHost work\n  StrictHostKeyChecking yes\n  UserKnownHostsFile ~/.ssh/known_hosts_work ~/.ssh/known_hosts_other\nHost per-host\n  UserKnownHostsFile ~/.ssh/known/%h\n  StrictHostKeyChecking accept-new\nHost *\n  StrictHostKeyChecking ask\n  ConnectTimeout 0\n",
         );

@@ -22,7 +22,7 @@ pub(crate) fn expand(text: &str, hop: &Resolved, what: &str, takes: &str) -> Res
                 'r' => out.push_str(&hop.target.user),
                 'n' => out.push_str(&hop.alias),
                 'd' => out.push_str(
-                    &std::env::home_dir()
+                    &shellwing_sandbox::home()
                         .map(|h| h.to_string_lossy().into_owned())
                         .unwrap_or_default(),
                 ),

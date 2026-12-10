@@ -16,6 +16,7 @@
 // A GUI program on Windows: no console window opens beside it.
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
+mod access;
 mod activity_view;
 mod ai_view;
 mod app_lock;
@@ -512,6 +513,11 @@ fn main() -> anyhow::Result<()> {
     if shown_by_the_open_one() {
         return Ok(());
     }
+    // In the App Sandbox, the folders given before (~/.ssh, Downloads) are
+    // reached again before anything reads them.
+    let access = Store::default_dir()
+        .map(|d| access::Access::load(&d))
+        .unwrap_or_default();
     let (live, problems) = look::Live::open(Store::default_dir().map(Store::new));
     // The app's language, before anything is said.
     shellwing_i18n::set_language(live.settings().general.language.as_deref());
@@ -541,6 +547,7 @@ fn main() -> anyhow::Result<()> {
             // Linux's UI font, where the settings name none.
             let ui_family = ui_font::find(cx);
             cx.set_global(ui_font::SystemUiFont(ui_family));
+            cx.set_global(access);
             // The notes' editor: its keys, while it has the focus.
             shellwing_note_editor::bind_keys(cx);
             app_lock::guard_other_windows(cx);

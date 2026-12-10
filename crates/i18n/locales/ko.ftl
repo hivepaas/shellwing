@@ -1,6 +1,12 @@
 # shellwing in ko. Each message is found by its English, the
 # comment above it; scripts/i18n.py keeps this file in step with the code.
 
+# shellwing saves the files you download from your hosts in this folder.
+te769830e = shellwing은 호스트에서 내려받은 파일을 이 폴더에 저장합니다.
+
+# Allow
+t546d19d2 = 허용
+
 # unknown client
 t2b53b71c = 알 수 없는 클라이언트
 
@@ -3046,6 +3052,30 @@ t494aba4f = 탭, 호스트 목록, 팔레트, 패널 및 이 페이지.
 # Size
 ta6478e7c = 크기
 
+# Given
+t6aa6fc16 = 허용됨
+
+# Not given
+t36c438c3 = 허용 안 됨
+
+# Forget
+t6e3fab8c = 삭제
+
+# Forgotten: shellwing asks for it again at its next start.
+t1e7b87f0 = 해제했습니다. shellwing이 다음 시작 때 다시 묻습니다.
+
+# Give access…
+t2944867e = 접근 허용…
+
+# Folders
+t542fed8a = 폴더
+
+# The App Store's shellwing reaches only the folders you give it, and keeps them from one start to the next.
+t7b03139b = App Store의 shellwing은 허용한 폴더에만 접근하며, 다음 시작 때도 이를 유지합니다.
+
+# Downloads
+t539307de = 다운로드
+
 # The system's
 t520575b7 = 시스템 기본값
 
@@ -3642,6 +3672,9 @@ tbbe50baa = 아직 호스트가 없습니다. 호스트를 추가하거나 ~/.ss
 
 # Import hosts from another app…
 tb00d665f = 다른 앱에서 호스트 가져오기…
+
+# Give access to ~/.ssh…
+te934cb9e = ~/.ssh 접근 허용…
 
 # + Host
 t0e963f08 = + 호스트
@@ -4578,6 +4611,9 @@ t5f2231e7 = 키 전달…
 
 # Secrets to change…
 tdba41f83 = 변경할 비밀 정보…
+
+# shellwing reads your SSH config and keys from this folder, and adds the hosts you trust to known_hosts.
+tca1caced = shellwing은 이 폴더에서 SSH 설정과 키를 읽고, 신뢰한 호스트를 known_hosts에 추가합니다.
 
 # Over SSH only
 t14e43465 = SSH 전용
@@ -6243,9 +6279,6 @@ ta5bda1d5 = 아직 알려진 호스트 키가 없습니다. 처음 접속할 때
 
 # A hashed name
 t97c138ac = 해시된 이름
-
-# Forget
-t6e3fab8c = 삭제
 
 # Forget the key of {host}?
 t25034152 = { $host }의 키를 삭제할까요?

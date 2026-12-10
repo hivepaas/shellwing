@@ -1,6 +1,12 @@
 # shellwing in zh. Each message is found by its English, the
 # comment above it; scripts/i18n.py keeps this file in step with the code.
 
+# shellwing saves the files you download from your hosts in this folder.
+te769830e = shellwing 会把你从主机下载的文件存到这个文件夹。
+
+# Allow
+t546d19d2 = 允许
+
 # unknown client
 t2b53b71c = 未知客户端
 
@@ -3046,6 +3052,30 @@ t494aba4f = 标签页、主机列表、命令面板、各面板以及此页面�
 # Size
 ta6478e7c = 大小
 
+# Given
+t6aa6fc16 = 已允许
+
+# Not given
+t36c438c3 = 未允许
+
+# Forget
+t6e3fab8c = 忘记
+
+# Forgotten: shellwing asks for it again at its next start.
+t1e7b87f0 = 已移除：shellwing 下次启动时会再询问。
+
+# Give access…
+t2944867e = 允许访问…
+
+# Folders
+t542fed8a = 文件夹
+
+# The App Store's shellwing reaches only the folders you give it, and keeps them from one start to the next.
+t7b03139b = App Store 版的 shellwing 只能访问你允许的文件夹，并在之后每次启动时保留。
+
+# Downloads
+t539307de = 下载
+
 # The system's
 t520575b7 = 系统默认
 
@@ -3642,6 +3672,9 @@ tbbe50baa = 还没有主机。添加一台，或在 ~/.ssh/config 中添加 Host
 
 # Import hosts from another app…
 tb00d665f = 从其他应用导入主机…
+
+# Give access to ~/.ssh…
+te934cb9e = 允许访问 ~/.ssh…
 
 # + Host
 t0e963f08 = + 主机
@@ -4578,6 +4611,9 @@ t5f2231e7 = 发放密钥…
 
 # Secrets to change…
 tdba41f83 = 需更改的机密…
+
+# shellwing reads your SSH config and keys from this folder, and adds the hosts you trust to known_hosts.
+tca1caced = shellwing 会从这个文件夹读取你的 SSH 配置和密钥，并把你信任的主机加入 known_hosts。
 
 # Over SSH only
 t14e43465 = 仅限 SSH
@@ -6243,9 +6279,6 @@ ta5bda1d5 = 还没有已知的主机密钥：首次连接时会保存主机的�
 
 # A hashed name
 t97c138ac = 已哈希的名称
-
-# Forget
-t6e3fab8c = 忘记
 
 # Forget the key of {host}?
 t25034152 = 忘记 { $host } 的密钥？

@@ -135,7 +135,7 @@ fn from_host(
 pub const VAULT_KEY: &str = "vault:";
 
 fn expand_home(path: &str) -> PathBuf {
-    match (path.strip_prefix("~/"), std::env::home_dir()) {
+    match (path.strip_prefix("~/"), shellwing_sandbox::home()) {
         (Some(rest), Some(home)) => home.join(rest),
         _ => PathBuf::from(path),
     }

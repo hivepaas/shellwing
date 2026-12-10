@@ -1,6 +1,12 @@
 # shellwing in pt. Each message is found by its English, the
 # comment above it; scripts/i18n.py keeps this file in step with the code.
 
+# shellwing saves the files you download from your hosts in this folder.
+te769830e = O shellwing salva nesta pasta os arquivos que você baixa dos seus hosts.
+
+# Allow
+t546d19d2 = Permitir
+
 # unknown client
 t2b53b71c = cliente desconhecido
 
@@ -3105,6 +3111,30 @@ t494aba4f = Abas, a lista de servidores, a paleta, os painéis e esta página.
 # Size
 ta6478e7c = Tamanho
 
+# Given
+t6aa6fc16 = Concedida
+
+# Not given
+t36c438c3 = Não concedida
+
+# Forget
+t6e3fab8c = Esquecer
+
+# Forgotten: shellwing asks for it again at its next start.
+t1e7b87f0 = Esquecida: o shellwing vai pedi-la de novo na próxima inicialização.
+
+# Give access…
+t2944867e = Dar acesso…
+
+# Folders
+t542fed8a = Pastas
+
+# The App Store's shellwing reaches only the folders you give it, and keeps them from one start to the next.
+t7b03139b = O shellwing da App Store só alcança as pastas que você dá a ele, e as mantém de uma inicialização para a outra.
+
+# Downloads
+t539307de = Downloads
+
 # The system's
 t520575b7 = O do sistema
 
@@ -3706,6 +3736,9 @@ tbbe50baa = Nenhum servidor ainda. Adicione um, ou blocos Host em ~/.ssh/config.
 
 # Import hosts from another app…
 tb00d665f = Importar servidores de outro app…
+
+# Give access to ~/.ssh…
+te934cb9e = Dar acesso a ~/.ssh…
 
 # + Host
 t0e963f08 = + Servidor
@@ -4690,6 +4723,9 @@ t5f2231e7 = Dar a chave…
 
 # Secrets to change…
 tdba41f83 = Segredos a trocar…
+
+# shellwing reads your SSH config and keys from this folder, and adds the hosts you trust to known_hosts.
+tca1caced = O shellwing lê desta pasta sua configuração SSH e suas chaves, e adiciona ao known_hosts os hosts em que você confia.
 
 # Over SSH only
 t14e43465 = Só por SSH
@@ -6403,9 +6439,6 @@ ta5bda1d5 = Nenhuma chave de servidor conhecida ainda: a de um servidor é guard
 
 # A hashed name
 t97c138ac = Um nome com hash
-
-# Forget
-t6e3fab8c = Esquecer
 
 # Forget the key of {host}?
 t25034152 = Esquecer a chave de { $host }?

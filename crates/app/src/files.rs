@@ -270,7 +270,7 @@ impl EventEmitter<FilesEvent> for FilesPanel {}
 
 /// The user's Downloads folder, else their home.
 pub(crate) fn downloads_dir() -> PathBuf {
-    dirs::download_dir()
+    crate::access::downloads()
         .or_else(std::env::home_dir)
         .unwrap_or_else(|| PathBuf::from("."))
 }
@@ -808,13 +808,31 @@ impl FilesPanel {
         let Some(e) = self.entries.get(ix).cloned() else {
             return;
         };
+        self.download_named(e.name, cx);
+    }
+
+    /// Downloads the entry `name` into the Downloads folder: in the App
+    /// Store's build, once the folder is given.
+    fn download_named(&mut self, name: String, cx: &mut Context<Self>) {
+        use crate::access::Need;
+        if !crate::access::allows(&self.downloads, Need::Write) {
+            let message = crate::access::downloads_message();
+            let asked = crate::access::ensure(self.downloads.clone(), Need::Write, message, cx);
+            cx.spawn(async move |this, cx| {
+                if asked.await {
+                    let _ = this.update(cx, |p, cx| p.download_named(name, cx));
+                }
+            })
+            .detach();
+            return;
+        }
         let taken: Vec<&Path> = self
             .transfers
             .iter()
             .filter_map(|t| t.target.as_deref())
             .collect();
-        let local = unique(&self.downloads, &e.name, &taken);
-        self.download_to(&e.name, local, cx);
+        let local = unique(&self.downloads, &name, &taken);
+        self.download_to(&name, local, cx);
     }
 
     /// Asks where (and under what name) to download an entry, then does.

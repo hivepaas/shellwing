@@ -1,6 +1,12 @@
 # shellwing in ja. Each message is found by its English, the
 # comment above it; scripts/i18n.py keeps this file in step with the code.
 
+# shellwing saves the files you download from your hosts in this folder.
+te769830e = ホストからダウンロードしたファイルを、shellwing はこのフォルダに保存します。
+
+# Allow
+t546d19d2 = 許可
+
 # unknown client
 t2b53b71c = 不明なクライアント
 
@@ -3046,6 +3052,30 @@ t494aba4f = タブ、ホスト一覧、パレット、パネル、このペー�
 # Size
 ta6478e7c = サイズ
 
+# Given
+t6aa6fc16 = 許可済み
+
+# Not given
+t36c438c3 = 未許可
+
+# Forget
+t6e3fab8c = 消去
+
+# Forgotten: shellwing asks for it again at its next start.
+t1e7b87f0 = 解除しました。shellwing は次回の起動時にもう一度たずねます。
+
+# Give access…
+t2944867e = アクセスを許可…
+
+# Folders
+t542fed8a = フォルダ
+
+# The App Store's shellwing reaches only the folders you give it, and keeps them from one start to the next.
+t7b03139b = App Store 版の shellwing は、許可されたフォルダにだけアクセスし、次回以降の起動でもそれを保ちます。
+
+# Downloads
+t539307de = ダウンロード
+
 # The system's
 t520575b7 = システム
 
@@ -3642,6 +3672,9 @@ tbbe50baa = まだホストはありません。ホストを追加するか、~/
 
 # Import hosts from another app…
 tb00d665f = ほかのアプリからホストをインポート…
+
+# Give access to ~/.ssh…
+te934cb9e = ~/.ssh へのアクセスを許可…
 
 # + Host
 t0e963f08 = + ホスト
@@ -4578,6 +4611,9 @@ t5f2231e7 = 鍵を渡す…
 
 # Secrets to change…
 tdba41f83 = 変更するシークレット…
+
+# shellwing reads your SSH config and keys from this folder, and adds the hosts you trust to known_hosts.
+tca1caced = shellwing はこのフォルダから SSH の設定と鍵を読み込み、信頼したホストを known_hosts に追加します。
 
 # Over SSH only
 t14e43465 = SSH のみ
@@ -6243,9 +6279,6 @@ ta5bda1d5 = 既知のホスト鍵はまだありません。初めて接続し�
 
 # A hashed name
 t97c138ac = ハッシュ化された名前
-
-# Forget
-t6e3fab8c = 消去
 
 # Forget the key of {host}?
 t25034152 = { $host } の鍵を消去しますか？

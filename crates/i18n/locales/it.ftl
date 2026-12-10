@@ -1,6 +1,12 @@
 # shellwing in Italian. Each message is found by its English, the
 # comment above it; scripts/i18n.py keeps this file in step with the code.
 
+# shellwing saves the files you download from your hosts in this folder.
+te769830e = shellwing salva in questa cartella i file che scarichi dai tuoi host.
+
+# Allow
+t546d19d2 = Consenti
+
 # unknown client
 t2b53b71c = client sconosciuto
 
@@ -3105,6 +3111,30 @@ t494aba4f = Schede, lista degli host, palette, pannelli e questa pagina.
 # Size
 ta6478e7c = Dimensione
 
+# Given
+t6aa6fc16 = Concessa
+
+# Not given
+t36c438c3 = Non concessa
+
+# Forget
+t6e3fab8c = Dimentica
+
+# Forgotten: shellwing asks for it again at its next start.
+t1e7b87f0 = Dimenticata: shellwing la chiederà di nuovo al prossimo avvio.
+
+# Give access…
+t2944867e = Dai accesso…
+
+# Folders
+t542fed8a = Cartelle
+
+# The App Store's shellwing reaches only the folders you give it, and keeps them from one start to the next.
+t7b03139b = Lo shellwing dell’App Store raggiunge solo le cartelle che gli dai, e le tiene da un avvio all’altro.
+
+# Downloads
+t539307de = Download
+
 # The system's
 t520575b7 = Quello del sistema
 
@@ -3706,6 +3736,9 @@ tbbe50baa = Ancora nessun host. Aggiungine uno, o aggiungi blocchi Host a ~/.ssh
 
 # Import hosts from another app…
 tb00d665f = Importa host da un'altra app…
+
+# Give access to ~/.ssh…
+te934cb9e = Dai accesso a ~/.ssh…
 
 # + Host
 t0e963f08 = + Host
@@ -4690,6 +4723,9 @@ t5f2231e7 = Dai la sua chiave…
 
 # Secrets to change…
 tdba41f83 = Segreti da cambiare…
+
+# shellwing reads your SSH config and keys from this folder, and adds the hosts you trust to known_hosts.
+tca1caced = shellwing legge da questa cartella la tua configurazione SSH e le tue chiavi, e aggiunge a known_hosts gli host di cui ti fidi.
 
 # Over SSH only
 t14e43465 = Solo tramite SSH
@@ -6403,9 +6439,6 @@ ta5bda1d5 = Ancora nessuna chiave host nota: quella di un host viene salvata la 
 
 # A hashed name
 t97c138ac = Un nome con hash
-
-# Forget
-t6e3fab8c = Dimentica
 
 # Forget the key of {host}?
 t25034152 = Dimenticare la chiave di { $host }?
