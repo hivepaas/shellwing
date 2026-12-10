@@ -2635,6 +2635,12 @@ t3d37483c = 复制版本信息
 # Copied: {info}
 t183c7f9f = 已复制：{ $info }
 
+# Updates
+t483075a5 = 更新
+
+# The App Store keeps shellwing up to date.
+tdd0bcfd9 = App Store 会让 shellwing 保持最新。
+
 # This build has no release keys, so it cannot tell of updates.
 t378182cb = 此版本没有发布密钥，因此无法提示更新。
 
@@ -2700,9 +2706,6 @@ t4665ef60 = 已是最新版本（上次检查：{ $when }）。
 
 # Not looked yet.
 t5a3ba058 = 尚未检查。
-
-# Updates
-t483075a5 = 更新
 
 # This is a beta: you are told of newer betas, and of the release that follows them.
 t1d6a96bc = 这是测试版：会通知你更新的测试版，以及其后的正式版。
@@ -5652,9 +5655,6 @@ t7f6937e9 = 此处无法使用 iCloud。
 
 # The vault is locked: open it in Settings, under Vault.
 t7c6654d9 = 保险库已锁定：请在“设置”的“保险库”中打开。
-
-# The App Store keeps shellwing up to date.
-tdd0bcfd9 = App Store 会让 shellwing 保持最新。
 
 # A native SSH client for iPhone, iPad, Android, Linux, macOS and Windows.
 tbe5acf9e = 适用于 iPhone、iPad、Android、Linux、macOS 和 Windows 的原生 SSH 客户端。

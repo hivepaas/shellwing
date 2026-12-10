@@ -271,10 +271,12 @@ impl Place {
             } => {
                 // Each git its own clone: what one writes in it (its index,
                 // its config) the other need not read.
-                let dir = clone_dir(url, branch, *builtin && !PHONE)?;
+                let builtin = *builtin || BUILTIN_ONLY;
+                let dir = clone_dir(url, branch, builtin && !PHONE)?;
                 let token = (!token.is_empty()).then_some((user.as_str(), token.as_str()));
-                // A phone has no git to run: libgit2, over HTTPS.
-                if *builtin || PHONE {
+                // A phone has no git to run, nor the App Store's sandbox:
+                // libgit2, over HTTPS.
+                if builtin {
                     #[cfg(feature = "libgit")]
                     return Ok(Arc::new(LibGitRepo::open(
                         &dir, url, branch, token, device,
@@ -297,6 +299,10 @@ impl Place {
 
 /// A phone: it has no git to run, only the built-in one.
 const PHONE: bool = cfg!(any(target_os = "ios", target_os = "android"));
+
+/// Where only the built-in git syncs: a phone, and the Mac App Store's build,
+/// whose sandbox may not run the system's.
+pub const BUILTIN_ONLY: bool = PHONE || cfg!(feature = "app-store");
 
 /// Where the clone of a repository goes: a cache, made again if lost. The
 /// built-in git's on a computer is another than the system's.

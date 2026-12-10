@@ -38,7 +38,6 @@ security-scoped bookmarks, `scripts/package_macos_appstore.sh` and
 | `network.server` | Local port forwarding (`-L`, `-D`) listens on this Mac; signing in to Google Drive, OneDrive and Dropbox comes back to a loopback address; AI clients reach shellwing's MCP server on `127.0.0.1` |
 | `files.user-selected.read-write` | `~/.ssh`, a sync folder, a log folder, Downloads, files dropped on SFTP: each one the person picks |
 | `files.bookmarks.app-scope` | So that a folder picked once stays given |
-| `application-groups` (`<team>.shellwing`) | The socket AI clients reach shellwing through, shared by the app and `shellwing mcp` (see *MCP*) |
 | `keychain-access-groups` | The vault's key, which Touch ID opens |
 | iCloud (CloudKit), `aps-environment` | Sync through iCloud and its pushes |
 
@@ -66,7 +65,7 @@ starts is in the same sandbox: it sees the container, the system's own folders
 | `ProxyCommand`, `Match exec`, X11 forwarding (`xauth`) | ✓ | **Left out**: each runs a program of the person's, which cannot see their files. The lines are read and said to be unsupported, never run |
 | The local terminal (*This computer* in the host list, local tabs, *Open in a local terminal*, Settings › *Local shell*) | ✓ | **Left out**: a shell in the container has no `~/.zshrc`, no `~/Documents`, no `~/.ssh`, cannot `brew install` or `sudo`: a terminal that looks like the Mac's and is not |
 | AI on *Local terminal* | ✓ | **Left out**, with the local terminal. Hosts given to AI work as on the DMG |
-| MCP for AI clients, over stdio and HTTP | ✓ | ✓, the socket moved to the App Group container (see *MCP*) |
+| MCP for AI clients, over stdio and HTTP | ✓ | ✓, the socket at the container's root (see *MCP*) |
 | Sync through Git | The system's git or the built-in one | **The built-in one only** (libgit2, HTTPS with a token): Settings › Sync › Git shows no engine choice, and a Git place without `engine = "builtin"` (the system's, the default) is taken as built-in |
 | Sync through a folder | Any folder | The folder picked, kept as a bookmark; its file events still come |
 | iCloud, Dropbox, Google Drive, OneDrive, WebDAV, S3, a shellwing server | ✓ | ✓, unchanged |
@@ -99,19 +98,22 @@ What the sandbox changes:
   container's, and the socket's path is made from them today
   (`Endpoint::for_config`, the config directory from `$HOME`, the temporary
   folder when the path is long). In the store's build:
-  - the config directory comes from the container (`NSHomeDirectory()`),
-    never from `$HOME`, in the app and in `shellwing mcp` alike;
-  - the socket is in the **App Group** container,
-    `~/Library/Group Containers/<team>.shellwing/mcp.sock`, the home taken
-    from the account (`getpwuid`), never `$TMPDIR`: the same path for both
-    programs, and short enough for a socket (104 bytes) where the container's
-    `state/mcp.sock` is not. It needs the
-    `com.apple.security.application-groups` entitlement.
+  - `main` first makes `$HOME` and `$TMPDIR` the container's
+    (`NSHomeDirectory()`, `NSTemporaryDirectory()`), in the app and in
+    `shellwing mcp` alike (`crates/app/src/app_store.rs`), so the config
+    directory is the container's for both;
+  - the socket is at the container's root,
+    `~/Library/Containers/com.hivepaas.shellwing/Data/mcp-<tag>.sock`: the
+    container's `state/mcp.sock` and its `tmp` are too deep for a socket's
+    104 bytes with a long user name. No App Group is needed: both programs
+    are in the one container.
 
   stdio keeps what it has over HTTP: up while the app is closed, and the only
-  way for Claude Desktop, whose config takes no URL. **To check first**, in a
-  signed sandbox build: started by a client from outside, `shellwing mcp`
-  gets the app's sandbox, and reaches the app's socket.
+  way for Claude Desktop, whose config takes no URL. **Checked** with
+  `scripts/run_sandboxed.sh`: `shellwing mcp`, started from a terminal with the
+  person's environment, ran in the app's sandbox and reached the app's socket
+  (a call with an unknown token was refused by the app, and in its AI
+  activity).
 - **HTTP: `network.server`.** Nothing else changes: loopback only, the port
   fixed, refused tokens, `Origin` and `Host` checked. When the port is taken,
   the store's build can say whether by another shellwing (`whoami`), but
@@ -222,12 +224,18 @@ portal never holds.
 
 ## Moving from the DMG
 
-The store's build cannot read `~/Library/Application Support/shellwing`. Its
-first start, finding the vault's key in the keychain (the same access group)
-and no vault in its container, offers:
+The store's build cannot read `~/Library/Application Support/shellwing`, and
+keeps its vault key under a name of its own (`shellwing <its directory>`,
+`Store::keychain_service`), never the DMG's item, `shellwing`: an item another
+app made makes macOS ask for the login password, and a start must not ask it
+(seen with `scripts/run_sandboxed.sh` before the name was its own). A new
+vault in the container starts empty, and offers:
 
 - **Use the vault from shellwing.app**: an open panel at that folder; its files
-  are copied into the container, never moved, and the DMG's build keeps working;
+  are copied into the container, never moved, and the DMG's build keeps
+  working. Its key is then read from the DMG's item, once, when the person
+  asks for it: macOS asks for their login password, and the key is kept under
+  the store's name. Else the vault's recovery key opens it;
 - or **sync**: signed in to the same place, the vault comes down as on a new
   device.
 
@@ -263,8 +271,8 @@ the DMG's app for the installed one, or refuse to install over it.
 1. **The `app-store` feature and `scripts/run_sandboxed.sh`** (a dev bundle id,
    `com.hivepaas.shellwing.sandbox-dev`, its own container): left-out features
    hidden and said so, git built-in only, the device's name from the system;
-   the config directory from the container, and the MCP socket in the App
-   Group container, checked with a client starting `shellwing mcp`.
+   the container as `$HOME`, and the MCP socket at its root, checked with a
+   client starting `shellwing mcp`; the vault's key under a name of its own.
 2. **Folders given**: `~/.ssh`, a key file elsewhere, Downloads, the sync and
    log folders, kept as bookmarks (packwing's code).
 3. **StoreKit**: `crates/store`, Settings › License for the store, the

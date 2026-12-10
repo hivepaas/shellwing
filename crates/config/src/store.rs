@@ -200,9 +200,12 @@ impl Store {
     /// The keychain service that holds this directory's vault key: `shellwing`
     /// for the platform's directory, and one naming the directory for any
     /// other, so a second app (`$SHELLWING_CONFIG_DIR`) never replaces the
-    /// first one's key.
+    /// first one's key. The App Store's build always names its directory, in
+    /// its sandbox's container: the item named `shellwing` is the Developer
+    /// ID build's, which it must neither ask for nor replace (a development
+    /// build, `scripts/run_sandboxed.sh`, has a container of its own).
     pub fn keychain_service(&self) -> String {
-        if Self::platform_dir().is_some_and(|d| d == self.dir) {
+        if !cfg!(feature = "app-store") && Self::platform_dir().is_some_and(|d| d == self.dir) {
             "shellwing".into()
         } else {
             format!("shellwing {}", self.dir.display())
@@ -1213,7 +1216,12 @@ mod tests {
     #[test]
     fn a_vault_elsewhere_keeps_its_key_under_its_own_name() {
         if let Some(usual) = Store::platform_dir() {
-            assert_eq!(Store::new(usual).keychain_service(), "shellwing");
+            let name = if cfg!(feature = "app-store") {
+                format!("shellwing {}", usual.display())
+            } else {
+                "shellwing".into()
+            };
+            assert_eq!(Store::new(usual).keychain_service(), name);
         }
         let other = std::env::temp_dir().join("shellwing-second");
         assert_eq!(

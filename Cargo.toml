@@ -67,6 +67,9 @@ opt-level = 2
 inherits = "release"
 debug-assertions = true
 
-# GPUI's Linux platform, taken in for a fix (vendor/gpui-pre-linux/UPSTREAM.md).
+# GPUI's Linux platform, taken in for a fix (vendor/gpui-pre-linux/UPSTREAM.md);
+# and its macOS platform, with an `app-store` feature that leaves out AppKit's
+# private methods for the Mac App Store's build (vendor/gpui-pre-macos/UPSTREAM.md).
 [patch.crates-io]
 gpui-pre-linux = { path = "vendor/gpui-pre-linux" }
+gpui-pre-macos = { path = "vendor/gpui-pre-macos" }

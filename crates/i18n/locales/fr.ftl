@@ -2692,6 +2692,12 @@ t3d37483c = Copier les infos de version
 # Copied: {info}
 t183c7f9f = Copié : { $info }
 
+# Updates
+t483075a5 = Mises à jour
+
+# The App Store keeps shellwing up to date.
+tdd0bcfd9 = L’App Store tient shellwing à jour.
+
 # This build has no release keys, so it cannot tell of updates.
 t378182cb = Cette version n’a pas de clés de publication : elle ne peut pas signaler les mises à jour.
 
@@ -2757,9 +2763,6 @@ t4665ef60 = À jour (vérifié { $when }).
 
 # Not looked yet.
 t5a3ba058 = Pas encore vérifié.
-
-# Updates
-t483075a5 = Mises à jour
 
 # This is a beta: you are told of newer betas, and of the release that follows them.
 t1d6a96bc = Ceci est une bêta : les bêtas plus récentes vous sont signalées, ainsi que la version stable qui les suit.
@@ -5804,9 +5807,6 @@ t7f6937e9 = iCloud n'est pas disponible ici.
 
 # The vault is locked: open it in Settings, under Vault.
 t7c6654d9 = Le coffre est verrouillé : ouvrez-le dans Réglages, sous Coffre.
-
-# The App Store keeps shellwing up to date.
-tdd0bcfd9 = L’App Store tient shellwing à jour.
 
 # A native SSH client for iPhone, iPad, Android, Linux, macOS and Windows.
 tbe5acf9e = Un client SSH natif pour iPhone, iPad, Android, Linux, macOS et Windows.

@@ -17,6 +17,18 @@ default = ["wayland", "x11"]
 # when the X11 development libraries are not installed.
 wayland = ["gpui_platform/wayland"]
 x11 = ["gpui_platform/x11"]
+# The Mac App Store's build, in the App Sandbox (docs/design/app-store.md,
+# scripts/run_sandboxed.sh): the App Store updates it, its git is the one built
+# in, and GPUI leaves out AppKit's private methods
+# (vendor/gpui-pre-macos/UPSTREAM.md).
+app-store = [
+    "dep:gpui_macos",
+    "gpui_macos/app-store",
+    "dep:objc2-foundation",
+    "shellwing-remote/app-store",
+    "shellwing-core/app-store",
+    "shellwing-config/app-store",
+]
 # The UI tests (src/ui_tests): longer than the unit tests, so CI runs them
 # daily and by hand. `cargo test -p shellwing --features ui-tests ui_tests`.
 ui-tests = ["gpui/test-support", "shellwing-update/test-source"]
@@ -70,6 +82,11 @@ chrono = { version = "0.4", default-features = false, features = ["clock", "std"
 # entitlement.
 [target.'cfg(target_os = "macos")'.dependencies]
 shellwing-cloudkit.workspace = true
+# GPUI's macOS platform, which gpui_platform brings in: named here for the
+# app-store feature only.
+gpui_macos = { package = "gpui-pre-macos", version = "=0.3.9", default-features = false, optional = true }
+# The sandbox's container, as the App Store's build makes it $HOME (app_store.rs).
+objc2-foundation = { version = "0.3", optional = true, default-features = false, features = ["std", "NSPathUtilities", "NSString"] }
 
 # To write `--help` and errors to the terminal the app was started from: a GUI
 # program on Windows has no console of its own (see main.rs).

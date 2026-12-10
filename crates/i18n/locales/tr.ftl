@@ -2688,6 +2688,12 @@ t3d37483c = Sürüm bilgisini kopyala
 # Copied: {info}
 t183c7f9f = Kopyalandı: { $info }
 
+# Updates
+t483075a5 = Güncellemeler
+
+# The App Store keeps shellwing up to date.
+tdd0bcfd9 = App Store, shellwing’i güncel tutar.
+
 # This build has no release keys, so it cannot tell of updates.
 t378182cb = Bu derlemede sürüm anahtarları yok, bu yüzden güncellemeleri bildiremez.
 
@@ -2753,9 +2759,6 @@ t4665ef60 = Güncel (son denetim: { $when }).
 
 # Not looked yet.
 t5a3ba058 = Henüz denetlenmedi.
-
-# Updates
-t483075a5 = Güncellemeler
 
 # This is a beta: you are told of newer betas, and of the release that follows them.
 t1d6a96bc = Bu bir beta: daha yeni betalar ve onları izleyen kararlı sürüm size bildirilir.
@@ -5800,9 +5803,6 @@ t7f6937e9 = iCloud burada kullanılamıyor.
 
 # The vault is locked: open it in Settings, under Vault.
 t7c6654d9 = Kasa kilitli: Ayarlar'da, Kasa bölümünden açın.
-
-# The App Store keeps shellwing up to date.
-tdd0bcfd9 = App Store, shellwing’i güncel tutar.
 
 # A native SSH client for iPhone, iPad, Android, Linux, macOS and Windows.
 tbe5acf9e = iPhone, iPad, Android, Linux, macOS ve Windows için yerel bir SSH istemcisi.

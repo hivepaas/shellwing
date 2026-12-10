@@ -111,6 +111,12 @@ impl SettingsView {
 
     /// Which channel this build is on, what a look found, and getting it.
     fn updates(&self, cx: &mut Context<Self>) -> gpui::Div {
+        if crate::app_store::BUILD {
+            return section(
+                &tr!("Updates"),
+                card().child(label(&tr!("The App Store keeps shellwing up to date."))),
+            );
+        }
         let u = &self.snap.update;
         let on = u.check;
         let status: gpui::Div = if !u.keys {

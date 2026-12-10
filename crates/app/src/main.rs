@@ -19,6 +19,7 @@
 mod activity_view;
 mod ai_view;
 mod app_lock;
+mod app_store;
 mod chrome;
 mod colors;
 mod copies;
@@ -480,6 +481,7 @@ fn mcp_bridge() -> anyhow::Result<()> {
 }
 
 fn main() -> anyhow::Result<()> {
+    app_store::use_the_container();
     // An AI client's MCP server: its stdio to the running app, and nothing
     // drawn (docs/configuration.md, AI access). First: the stdio is the
     // client's pipes, not a console's.

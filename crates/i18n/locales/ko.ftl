@@ -2635,6 +2635,12 @@ t3d37483c = 버전 정보 복사
 # Copied: {info}
 t183c7f9f = 복사함: { $info }
 
+# Updates
+t483075a5 = 업데이트
+
+# The App Store keeps shellwing up to date.
+tdd0bcfd9 = App Store가 shellwing을 최신 상태로 유지합니다.
+
 # This build has no release keys, so it cannot tell of updates.
 t378182cb = 이 빌드에는 릴리스 키가 없어 업데이트를 알릴 수 없습니다.
 
@@ -2700,9 +2706,6 @@ t4665ef60 = 최신 버전입니다({ $when } 확인).
 
 # Not looked yet.
 t5a3ba058 = 아직 확인하지 않았습니다.
-
-# Updates
-t483075a5 = 업데이트
 
 # This is a beta: you are told of newer betas, and of the release that follows them.
 t1d6a96bc = 베타 버전입니다: 새 베타 버전과 그 뒤에 나오는 정식 버전의 알림을 받습니다.
@@ -5652,9 +5655,6 @@ t7f6937e9 = 여기서는 iCloud를 사용할 수 없습니다.
 
 # The vault is locked: open it in Settings, under Vault.
 t7c6654d9 = 보관함이 잠겨 있습니다. 설정의 보관함에서 여세요.
-
-# The App Store keeps shellwing up to date.
-tdd0bcfd9 = App Store가 shellwing을 최신 상태로 유지합니다.
 
 # A native SSH client for iPhone, iPad, Android, Linux, macOS and Windows.
 tbe5acf9e = iPhone, iPad, Android, Linux, macOS, Windows용 네이티브 SSH 클라이언트.

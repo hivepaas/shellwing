@@ -144,8 +144,9 @@ impl Workspace {
             async {}
         })
         .detach();
-        // A build without release keys could believe no list: it does not look.
-        if !shellwing_update::has_keys() {
+        // A build without release keys could believe no list: it does not
+        // look; nor does the App Store's, which the App Store updates.
+        if !shellwing_update::has_keys() || crate::app_store::BUILD {
             return;
         }
         cx.spawn(async move |this, cx| {

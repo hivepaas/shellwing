@@ -420,6 +420,9 @@ impl SyncForm {
 
     /// The git chosen, else the system's where it was found.
     fn git_engine(&self) -> GitEngine {
+        if shellwing_remote::BUILTIN_ONLY {
+            return GitEngine::Builtin;
+        }
         self.git_engine.unwrap_or(if self.no_git.is_some() {
             GitEngine::Builtin
         } else {
@@ -430,7 +433,7 @@ impl SyncForm {
     /// Looks for the system's git, once, off the UI thread: its version,
     /// or how to install it.
     fn look_for_git(&mut self, cx: &mut Context<SettingsView>) {
-        if std::mem::replace(&mut self.git_looked, true) {
+        if std::mem::replace(&mut self.git_looked, true) || shellwing_remote::BUILTIN_ONLY {
             return;
         }
         let job = cx.background_spawn(async { shellwing_remote::Git::find() });
@@ -2936,7 +2939,10 @@ impl SettingsView {
                                 "Git keeps every version: images in notes stay in the repository's history, encrypted, even after they are removed, so it only grows."
                             )),
                     )
-                    .child(labelled(&tr!("Git"), engines))
+                    // Where there is no other, no choice.
+                    .when(!shellwing_remote::BUILTIN_ONLY, |d| {
+                        d.child(labelled(&tr!("Git"), engines))
+                    })
                     .child(label(&if builtin {
                         tr!("shellwing's own git: over HTTPS, signed in with a token. The system's git is not used, even where there is one, nor its sign-ins and SSH keys.")
                     } else {

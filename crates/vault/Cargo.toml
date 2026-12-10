@@ -36,6 +36,11 @@ keyring = "4"
 # FSEvents, inotify, ReadDirectoryChangesW.
 notify = "8.2"
 
+# The computer's name (host_name), from the system rather than by running
+# `hostname`, which the Mac App Store's sandbox would not let run.
+[target.'cfg(unix)'.dependencies]
+nix = { version = "0.31", default-features = false, features = ["hostname"] }
+
 # Asking iCloud Drive for a file it keeps only in iCloud (a Folder place).
 [target.'cfg(target_vendor = "apple")'.dependencies]
 objc2-foundation = "0.3"

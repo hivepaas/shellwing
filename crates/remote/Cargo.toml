@@ -48,6 +48,9 @@ libgit = ["dep:git2"]
 # openssl-sys on every Unix, though libgit2 uses the system's TLS on
 # Apple's; built from source there, and never called.
 libgit-vendored = ["libgit", "git2/vendored-openssl"]
+# The Mac App Store's build, in the App Sandbox: it may not run the system's
+# git, so every Git place syncs with the built-in one (docs/design/app-store.md).
+app-store = ["libgit"]
 
 [dev-dependencies]
 opendal = { version = "0.59", default-features = false, features = ["services-memory", "blocking", "executors-tokio"] }
