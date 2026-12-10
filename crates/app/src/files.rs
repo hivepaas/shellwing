@@ -959,7 +959,8 @@ impl FilesPanel {
     /// A text editor (the configured one, else the system's for text), or
     /// the system's app for the file's kind.
     fn open_editor(&mut self, path: &Path, text: bool, cx: &mut Context<Self>) {
-        if !text {
+        // The App Store's build starts no program: the file's own app.
+        if !text || crate::app_store::BUILD {
             return cx.open_with_system(path);
         }
         let cmd = cx
@@ -1485,6 +1486,7 @@ impl FilesPanel {
         let edit_label = cx
             .try_global::<EditorCommand>()
             .and_then(|c| c.0.clone())
+            .filter(|_| !crate::app_store::BUILD)
             .filter(|c| !c.trim().is_empty())
             .map(|c| editors::name_of(&c))
             .or_else(editors::system_name)

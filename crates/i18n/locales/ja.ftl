@@ -652,6 +652,12 @@ t2348e42c = ログインパスワード
 # shellwing is locked: unlock it in its main window.
 tf4ae07e3 = shellwing はロックされています。メインウィンドウでロックを解除してください。
 
+# {what} is not in the App Store's shellwing.
+t26a3e825 = { $what } は App Store 版の shellwing にはありません。
+
+# The local terminal
+t3c0a6ff9 = ローカルターミナル
+
 # Daylight
 t29cc3b47 = デイライト
 
@@ -3204,6 +3210,12 @@ t0b750ede = 「再接続」は、待ち時間を延ばしながら自動で再�
 
 # Local shell
 tef7cec6a = ローカルシェル
+
+# The App Store's shellwing has no local terminal: macOS keeps it in a sandbox, where a shell would not see this Mac's files. The shellwing downloaded from shellwing.app has one.
+tba8e7b20 = App Store 版の shellwing にはローカルターミナルがありません。macOS はアプリをサンドボックスに置くため、シェルからこの Mac のファイルが見えません。shellwing.app からダウンロードした shellwing にはあります。
+
+# Not in the App Store's shellwing
+tabc20fb7 = App Store 版の shellwing にはありません
 
 # What a local terminal runs (This computer, in the host list), with its arguments. Empty: your own shell. Enter saves; new local tabs get it.
 t235223ca = ローカルターミナル（ホスト一覧の「このコンピュータ」）で実行するコマンドと引数です。空欄：自分のシェル。Enter で保存します。新しいローカルタブから適用されます。

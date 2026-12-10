@@ -46,7 +46,10 @@ type Args = fn(&Path, &Path) -> Vec<std::ffi::OsString>;
 
 /// The asking program, and its arguments for `cat` of a path.
 fn program() -> Option<(PathBuf, Args)> {
-    if cfg!(target_os = "macos") {
+    // The App Store's build, in the App Sandbox, runs no program to ask.
+    if cfg!(feature = "app-store") {
+        None
+    } else if cfg!(target_os = "macos") {
         let osascript = PathBuf::from("/usr/bin/osascript");
         osascript
             .exists()

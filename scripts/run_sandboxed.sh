@@ -11,9 +11,12 @@
 #
 # The arguments go to shellwing, as `shellwing ARG…` takes them. An app signed
 # ad hoc may not have the keychain group, iCloud or pushes, which a profile
-# allows: they are left out here, so sync through iCloud does not run. A bookmark
-# kept by one build may not open in the next: each ad hoc signature is another
-# app to macOS.
+# allows: they are left out here, so sync through iCloud does not run. Each ad
+# hoc signature is another app to macOS: a bookmark kept by one build may not
+# open in the next, and the keychain asks for the login password before it
+# gives a new build the vault key the last one kept (its item names the
+# sandbox-dev container, never the Developer ID build's `shellwing`). Deny
+# leaves the vault unopened; nothing is replaced.
 #
 # AI clients reach it as they would the store's: its program,
 # target/sandbox/shellwing.app/Contents/MacOS/shellwing mcp, starts in the same

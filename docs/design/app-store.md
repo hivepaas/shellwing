@@ -76,10 +76,14 @@ starts is in the same sandbox: it sees the container, the system's own folders
 | Importing from other SSH clients | Read where they keep it | The file is picked; the importer says where to find it |
 | The device's name (`host_name`) | `hostname` | From the system's API, run by no program |
 
-**Where it is left out, it says so.** Nothing is just missing: the pages that
-lead to a left-out feature say *Not in the App Store's shellwing*, in a line,
-and the app never sends the person to the DMG's download: a link to another
-edition, which also sells Plus, is a risk at review for no gain.
+**Where it is left out, it says so.** Nothing is just missing: opening a
+local terminal says *The local terminal is not in the App Store's shellwing.*,
+and the settings of what the sandbox forbids are hidden, keeping their values
+for the other devices. **Settings › Terminal › Local shell** stays, locked, and
+says where a local terminal is: *The shellwing downloaded from shellwing.app
+has one.* As text, never a link: a link to another edition, which also sells
+Plus, is a risk at review (guidelines 3.1.1, 3.1.3); if review objects, that
+sentence goes.
 
 ## MCP
 

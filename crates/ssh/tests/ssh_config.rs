@@ -205,6 +205,8 @@ fn match_tagged_and_command() {
     );
 }
 
+// The App Store's build runs no `Match exec` (src/config.rs tests that).
+#[cfg(not(feature = "app-store"))]
 #[test]
 fn match_exec_runs_with_its_tokens() {
     same_as_openssh(

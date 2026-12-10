@@ -655,6 +655,12 @@ t2348e42c = 你的登入密碼
 # shellwing is locked: unlock it in its main window.
 tf4ae07e3 = shellwing 已鎖定：請在其主視窗中解鎖。
 
+# {what} is not in the App Store's shellwing.
+t26a3e825 = App Store 版的 shellwing 沒有{ $what }。
+
+# The local terminal
+t3c0a6ff9 = 本機終端機
+
 # Daylight
 t29cc3b47 = 日光
 
@@ -3231,6 +3237,12 @@ t0b750ede = 「重新連線」會自動重試，每次等待更久。結束後�
 
 # Local shell
 tef7cec6a = 本機 shell
+
+# The App Store's shellwing has no local terminal: macOS keeps it in a sandbox, where a shell would not see this Mac's files. The shellwing downloaded from shellwing.app has one.
+tba8e7b20 = App Store 版的 shellwing 沒有本機終端機：macOS 把它放在沙盒裡，shell 在那裡看不到這台 Mac 的檔案。從 shellwing.app 下載的 shellwing 有。
+
+# Not in the App Store's shellwing
+tabc20fb7 = App Store 版的 shellwing 沒有
 
 # What a local terminal runs (This computer, in the host list), with its arguments. Empty: your own shell. Enter saves; new local tabs get it.
 t235223ca = 本機終端機（主機清單中的「這台電腦」）執行的程式及其參數。留空：使用你自己的 shell。按 Enter 儲存；對新的本機分頁生效。

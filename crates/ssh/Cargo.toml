@@ -22,6 +22,12 @@ hmac = "0.13"
 sha1 = "0.11"
 data-encoding = "2"
 
+[features]
+# The Mac App Store's build, in the App Sandbox (docs/design/app-store.md): it
+# runs no program of the person's (ProxyCommand, Match exec, xauth) and reaches
+# no ssh-agent, whose sockets are outside its container.
+app-store = []
+
 [dev-dependencies]
 tokio = { workspace = true, features = ["rt-multi-thread", "macros", "net", "io-util", "process", "fs"] }
 

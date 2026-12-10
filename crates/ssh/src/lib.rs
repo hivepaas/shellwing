@@ -34,6 +34,15 @@ use russh::{ChannelMsg, Disconnect};
 use tokio::sync::mpsc;
 
 pub use config::Resolved;
+
+/// Whether this is the Mac App Store's build, in the App Sandbox: no program
+/// of the person's is run, and no ssh-agent reached.
+pub const APP_STORE: bool = cfg!(feature = "app-store");
+
+/// What a feature the App Store's build leaves out says, with its name.
+pub fn not_in_app_store(what: &str) -> String {
+    format!("{what} is not in the App Store's shellwing")
+}
 pub use forward::{Active, Forward};
 use forward::{Forwarder, Routes};
 use hostkey::Checker;
@@ -712,7 +721,8 @@ pub async fn connect(
         jumps.push(h);
     }
     let routes = Routes::default();
-    let forward_agent = opts.target.forward_agent;
+    // The App Store's build has no agent to lend.
+    let forward_agent = opts.target.forward_agent && !APP_STORE;
     // As OpenSSH, X11 that cannot be set up is reported, and the session goes on.
     let (x11, x11_problem) = match opts.target.x11.clone() {
         None => (None, None),

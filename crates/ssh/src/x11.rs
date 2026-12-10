@@ -167,6 +167,10 @@ pub(crate) struct Forwarding {
 impl Forwarding {
     /// Reads `$DISPLAY` and gets its cookie. Why not, if it cannot.
     pub(crate) fn prepare(settings: &X11) -> Result<Forwarding, String> {
+        // It runs xauth, which the App Store's build does not.
+        if crate::APP_STORE {
+            return Err(crate::not_in_app_store("X11 forwarding"));
+        }
         let display = std::env::var("DISPLAY")
             .ok()
             .filter(|d| !d.is_empty())

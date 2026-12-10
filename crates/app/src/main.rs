@@ -410,6 +410,9 @@ fn parse_args(
                 let spec = args.next().ok_or(format!("{a} needs a value"))?;
                 forwards.push(format!("{a} {spec}"));
             }
+            "--local" if crate::app_store::BUILD => {
+                return Err(crate::app_store::no_local_terminal());
+            }
             "--local" if host.is_some() => return Err("only one host can be given".into()),
             "--local" => host = Some(local::SPEC.to_string()),
             s if ["-L", "-R", "-D"].iter().any(|f| s.starts_with(f)) => forwards.push(a),
@@ -628,10 +631,18 @@ mod tests {
     #[test]
     fn reads_a_host_and_its_forwards() {
         assert_eq!(parse(&[]), Ok((None, vec![])));
-        assert_eq!(
-            parse(&["--local"]),
-            Ok((Some(crate::local::SPEC.into()), vec![]))
-        );
+        // The App Store's build has no local terminal, and says so.
+        if crate::app_store::BUILD {
+            assert_eq!(
+                parse(&["--local"]),
+                Err(crate::app_store::no_local_terminal())
+            );
+        } else {
+            assert_eq!(
+                parse(&["--local"]),
+                Ok((Some(crate::local::SPEC.into()), vec![]))
+            );
+        }
         assert_eq!(
             parse(&["-L", "8080:localhost:80", "-D1080", "me@web"]),
             Ok((
@@ -648,6 +659,10 @@ mod tests {
             (&["--local", "web"], "only one host"),
             (&["-D", "1080", "--local"], "need a host"),
         ] {
+            // The App Store's build refuses --local before anything else.
+            if crate::app_store::BUILD && args.contains(&"--local") {
+                continue;
+            }
             let e = parse(args).expect_err(why);
             assert!(e.contains(why), "{args:?}: {e}");
         }

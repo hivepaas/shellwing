@@ -102,6 +102,12 @@ impl Said {
 /// `exec` in the user's shell, so its quotes, variables and pipes work; on
 /// Windows the program with the rest of the line given to it as written.
 pub fn start(command: &str) -> std::io::Result<(Stream, Said)> {
+    if crate::APP_STORE {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::Unsupported,
+            format!("{}: use ProxyJump", crate::not_in_app_store("ProxyCommand")),
+        ));
+    }
     #[cfg(unix)]
     let mut c = {
         let shell = std::env::var("SHELL")
@@ -204,6 +210,17 @@ fn with_homebrew(path: Option<std::ffi::OsString>) -> Option<std::ffi::OsString>
 
 #[cfg(test)]
 mod tests {
+    /// The App Store's build runs no ProxyCommand, and says so.
+    #[cfg(feature = "app-store")]
+    #[test]
+    fn the_app_store_build_runs_no_proxy_command() {
+        let Err(e) = start("true") else {
+            panic!("a ProxyCommand ran");
+        };
+        assert_eq!(e.kind(), std::io::ErrorKind::Unsupported);
+        assert!(e.to_string().contains("ProxyJump"), "{e}");
+    }
+
     use super::*;
     use crate::Target;
 

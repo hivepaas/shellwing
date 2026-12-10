@@ -676,6 +676,12 @@ t2348e42c = Ваш пароль для входу в систему
 # shellwing is locked: unlock it in its main window.
 tf4ae07e3 = shellwing заблоковано: розблокуйте його в головному вікні.
 
+# {what} is not in the App Store's shellwing.
+t26a3e825 = { $what } немає в shellwing з App Store.
+
+# The local terminal
+t3c0a6ff9 = Локального термінала
+
 # Daylight
 t29cc3b47 = Денний
 
@@ -3321,6 +3327,12 @@ t0b750ede = «Перепідключитися» повторює спроби �
 
 # Local shell
 tef7cec6a = Локальна оболонка
+
+# The App Store's shellwing has no local terminal: macOS keeps it in a sandbox, where a shell would not see this Mac's files. The shellwing downloaded from shellwing.app has one.
+tba8e7b20 = У shellwing з App Store немає локального термінала: macOS тримає його в пісочниці, де оболонка не бачила б файлів цього Mac. У shellwing, завантаженому з shellwing.app, він є.
+
+# Not in the App Store's shellwing
+tabc20fb7 = Немає в shellwing з App Store
 
 # What a local terminal runs (This computer, in the host list), with its arguments. Empty: your own shell. Enter saves; new local tabs get it.
 t235223ca = Що запускає локальний термінал («Цей комп'ютер» у списку хостів), з аргументами. Порожньо: ваша оболонка. Enter зберігає; застосовується до нових локальних вкладок.

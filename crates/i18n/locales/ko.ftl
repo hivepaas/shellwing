@@ -652,6 +652,12 @@ t2348e42c = 로그인 비밀번호
 # shellwing is locked: unlock it in its main window.
 tf4ae07e3 = shellwing이 잠겨 있습니다. 기본 창에서 잠금을 해제하세요.
 
+# {what} is not in the App Store's shellwing.
+t26a3e825 = { $what }은(는) App Store의 shellwing에는 없습니다.
+
+# The local terminal
+t3c0a6ff9 = 로컬 터미널
+
 # Daylight
 t29cc3b47 = 데이라이트
 
@@ -3204,6 +3210,12 @@ t0b750ede = 다시 연결은 대기 시간을 점점 늘리며 자동으로 재�
 
 # Local shell
 tef7cec6a = 로컬 셸
+
+# The App Store's shellwing has no local terminal: macOS keeps it in a sandbox, where a shell would not see this Mac's files. The shellwing downloaded from shellwing.app has one.
+tba8e7b20 = App Store의 shellwing에는 로컬 터미널이 없습니다. macOS가 앱을 샌드박스에 두기 때문에 셸이 이 Mac의 파일을 볼 수 없습니다. shellwing.app에서 내려받은 shellwing에는 있습니다.
+
+# Not in the App Store's shellwing
+tabc20fb7 = App Store의 shellwing에는 없음
 
 # What a local terminal runs (This computer, in the host list), with its arguments. Empty: your own shell. Enter saves; new local tabs get it.
 t235223ca = 로컬 터미널(호스트 목록의 이 컴퓨터)에서 실행할 명령과 인수입니다. 비워 두면 내 셸을 사용합니다. Enter를 누르면 저장되며, 새 로컬 탭부터 적용됩니다.

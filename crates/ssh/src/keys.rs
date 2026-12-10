@@ -376,7 +376,7 @@ mod tests {
     }
 
     /// A real ssh-agent, on a socket of its own: a kept key goes in and out.
-    #[cfg(unix)]
+    #[cfg(all(unix, not(feature = "app-store")))]
     #[tokio::test(flavor = "multi_thread")]
     async fn keys_go_into_the_agent_and_out() {
         let Ok(found) = std::process::Command::new("sh")

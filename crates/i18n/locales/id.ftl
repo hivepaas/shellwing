@@ -655,6 +655,12 @@ t2348e42c = Kata sandi login Anda
 # shellwing is locked: unlock it in its main window.
 tf4ae07e3 = shellwing terkunci: buka kuncinya di jendela utama.
 
+# {what} is not in the App Store's shellwing.
+t26a3e825 = { $what } tidak ada di shellwing dari App Store.
+
+# The local terminal
+t3c0a6ff9 = Terminal lokal
+
 # Daylight
 t29cc3b47 = Siang
 
@@ -3231,6 +3237,12 @@ t0b750ede = Sambungkan ulang mencoba lagi secara otomatis, menunggu lebih lama s
 
 # Local shell
 tef7cec6a = Shell lokal
+
+# The App Store's shellwing has no local terminal: macOS keeps it in a sandbox, where a shell would not see this Mac's files. The shellwing downloaded from shellwing.app has one.
+tba8e7b20 = shellwing dari App Store tidak punya terminal lokal: macOS menjalankannya di sandbox, tempat shell tidak bisa melihat berkas Mac ini. shellwing yang diunduh dari shellwing.app punya.
+
+# Not in the App Store's shellwing
+tabc20fb7 = Tidak ada di shellwing dari App Store
 
 # What a local terminal runs (This computer, in the host list), with its arguments. Empty: your own shell. Enter saves; new local tabs get it.
 t235223ca = Yang dijalankan terminal lokal (Komputer ini, di daftar host), beserta argumennya. Kosong: shell Anda sendiri. Enter menyimpan; berlaku untuk tab lokal baru.

@@ -485,6 +485,11 @@ fn matches_list(list: &str, text: &str) -> bool {
 /// zero within [`EXEC_LIMIT`].
 fn exec_holds(command: &str) -> bool {
     use shellwing_spawn::Unblocked;
+    // The App Store's build runs no program of the person's: it does not
+    // match, as a command that failed.
+    if crate::APP_STORE {
+        return false;
+    }
     #[cfg(unix)]
     let mut c = {
         let shell = std::env::var("SHELL")
@@ -1358,7 +1363,14 @@ mod tests {
         assert_eq!(time_value("soon"), None);
     }
 
-    #[cfg(unix)]
+    /// The App Store's build runs no `Match exec`: it does not match.
+    #[cfg(feature = "app-store")]
+    #[test]
+    fn the_app_store_build_runs_no_match_exec() {
+        assert!(!exec_holds("true"));
+    }
+
+    #[cfg(all(unix, not(feature = "app-store")))]
     #[test]
     fn match_exec_runs_only_when_connecting_and_not_for_long() {
         let dir = std::env::temp_dir().join(format!("shellwing-exec-{}", std::process::id()));
