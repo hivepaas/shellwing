@@ -160,6 +160,18 @@ t0ff991db = Cline の MCP Servers › Configure で、cline_mcp_settings.json �
 # A client that starts its MCP server itself, over stdio:
 td4ff0be4 = MCP サーバーを自分で起動するクライアント（stdio 経由）：
 
+# A client that takes an MCP server's address, over Streamable HTTP:
+t5f0eb008 = MCP サーバーのアドレスを指定するクライアント（Streamable HTTP 経由）：
+
+# Port {port} is used by another shellwing (its config: {config}): AI clients cannot reach this one over HTTP.
+tb0328ba4 = ポート { $port } は別の shellwing が使用中です（その設定：{ $config }）。AI クライアントは HTTP でこの shellwing にアクセスできません。
+
+# Port {port} is used by another program: AI clients cannot reach shellwing over HTTP.
+t82d31e03 = ポート { $port } は別のプログラムが使用中です。AI クライアントは HTTP で shellwing にアクセスできません。
+
+# AI clients cannot reach shellwing over HTTP, on port {port}: {why}
+t559ddcef = AI クライアントはポート { $port } の HTTP で shellwing にアクセスできません：{ $why }
+
 # Run freely
 t77cb7aab = 自由に実行
 
@@ -217,6 +229,9 @@ t6815a21c = まだクライアントはありません。「クライアント�
 # token …{end}
 t4a145d1b = トークン …{ $end }
 
+# its config changed: copy it again
+t7717ce5b = 設定が変わりました。もう一度コピーしてください
+
 # paused
 t0a1997cb = 一時停止中
 
@@ -244,6 +259,18 @@ t00a3399a = 一時停止すると、トークンと許可したホストはそ�
 # (the token shown when it was added)
 t9375386f = （追加したときに表示されたトークン）
 
+# Connection
+t09ea4ff9 = 接続
+
+# Started by the client (stdio)
+t382762d3 = クライアントが起動（stdio）
+
+# The HTTP endpoint is off: no client reaches it until it is on.
+t4fd418c8 = HTTP エンドポイントはオフです。オンにするまで、どのクライアントもアクセスできません。
+
+# Turn it on
+t931c2d84 = オンにする
+
 # Copy
 t658f3664 = コピー
 
@@ -252,6 +279,48 @@ t6ebf1609 = トークンが表示されるのはこの一度だけです。shell
 
 # The token is not kept, only its hash: to see one again, remove the client and add it again.
 tf69e6847 = トークンは保存されず、ハッシュのみが残ります。もう一度表示するには、クライアントを削除して追加し直してください。
+
+# Listening at {url}
+td11f0ae6 = { $url } で待ち受け中
+
+# Off: AI clients reach shellwing over stdio only.
+ta723113b = オフ：AI クライアントは stdio でのみ shellwing にアクセスします。
+
+# Starting…
+t73727cef = 起動中…
+
+# HTTP endpoint
+t47bbeda2 = HTTP エンドポイント
+
+# For a client that takes a URL, or that runs where shellwing cannot be started (WSL, a container): MCP over HTTP, at this computer's 127.0.0.1. Each client still needs its token.
+tedf80962 = URL を指定するクライアントや、shellwing を起動できない場所（WSL、コンテナ）で動くクライアント向けです。このコンピュータの 127.0.0.1 で、HTTP 経由の MCP を使えます。各クライアントには引き続きトークンが必要です。
+
+# Off
+t0dc6b4aa = オフ
+
+# On
+t60e47df0 = オン
+
+# Try again
+t213e90fa = もう一度試す
+
+# Use another port
+t2f3ad9d6 = 別のポートを使う
+
+# Port
+te2c53cc6 = ポート
+
+# Use it
+t1e77da81 = 使う
+
+# A port from 1024 to 65535.
+tfd235465 = 1024 から 65535 までのポートです。
+
+# On a computer shared with others, use stdio: any program here can reach a port, while only you can open stdio's socket.
+t0658f1b7 = 他の人と共有しているコンピュータでは stdio を使ってください。ここではどのプログラムもポートにアクセスできますが、stdio のソケットを開けるのはあなただけです。
+
+# Port {port} is in use: it was not kept.
+ta354086e = ポート { $port } は使用中のため、保存されませんでした。
 
 # {given} of {most} hosts on Free
 t6f4267ba = Free：{ $most } 台中 { $given } 台のホストを許可済み
@@ -766,9 +835,6 @@ t6c4d75a4 = SFTP を開いています…
 # Loading…
 tc4e2f181 = 読み込み中…
 
-# Try again
-t213e90fa = もう一度試す
-
 # Empty folder.
 t56515154 = 空のフォルダです。
 
@@ -1021,17 +1087,11 @@ t5c18d08d = 新しいホスト
 # Saved in hosts.toml
 teae7befe = hosts.toml に保存済み
 
-# Connection
-t09ea4ff9 = 接続
-
 # Alias for the command line
 ted5013c8 = コマンドライン用のエイリアス
 
 # Address
 t700560f3 = アドレス
-
-# Port
-te2c53cc6 = ポート
 
 # User
 te0a63e12 = ユーザー
@@ -1254,9 +1314,6 @@ td33b1f40 = X11 ウィンドウ
 
 # As ~/.ssh/config
 tff363503 = ~/.ssh/config に従う
-
-# Off
-t0dc6b4aa = オフ
 
 # Untrusted
 tb69519d9 = 信頼しない
@@ -2895,9 +2952,6 @@ tbe35dd99 = iCloud のサインイン情報が含まれていません。サイ�
 
 # If the browser did not come back to shellwing after you signed in, copy the address it shows and paste it here.
 t7822a154 = サインイン後にブラウザが shellwing に戻らなかった場合は、表示されているアドレスをコピーしてここに貼り付けてください。
-
-# Use it
-t1e77da81 = 使う
 
 # git {version} is installed: Connect again.
 t92082827 = git { $version } がインストールされました。もう一度接続してください。

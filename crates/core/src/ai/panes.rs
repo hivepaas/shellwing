@@ -89,6 +89,7 @@ mod tests {
             added_at: 0,
             paused,
             folders: vec![],
+            http_port: None,
         }
     }
 

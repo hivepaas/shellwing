@@ -146,6 +146,105 @@ pub struct AiSnap {
     pub picks: Vec<Pick>,
     /// shellwing itself, for the configs.
     pub exe: String,
+    /// The HTTP endpoint now (docs/design/ai-http.md).
+    pub http_status: ai::http::Status,
+}
+
+/// The HTTP endpoint's address on `port`: `127.0.0.1`, not `localhost`,
+/// which some clients take as `::1` first, where shellwing does not listen.
+pub fn http_url(port: u16) -> String {
+    format!("http://127.0.0.1:{port}/mcp")
+}
+
+/// Where a client of `kind` takes a server over HTTP, and the config: the
+/// endpoint at `url`, the token as a bearer. None for a client whose local
+/// config takes no URL: Claude Desktop, whose URLs (connectors) are reached
+/// from Anthropic's servers, which cannot reach this computer's loopback.
+pub fn http_config_for(kind: &str, url: &str, token: &str) -> Option<(String, String)> {
+    let headers = json!({"Authorization": format!("Bearer {token}")});
+    let wrapped = |key: &str, entry: serde_json::Value| {
+        serde_json::to_string_pretty(&json!({ key: {"shellwing": entry} })).unwrap_or_default()
+    };
+    Some(match kind {
+        "claude-code" => (
+            tr!("Run this once in a terminal:"),
+            format!(
+                "claude mcp add --transport http --scope user shellwing {url} --header \"Authorization: Bearer {token}\""
+            ),
+        ),
+        "claude-desktop" => return None,
+        "cursor" => (
+            tr!("Add this to {file}:", file = "~/.cursor/mcp.json"),
+            wrapped("mcpServers", json!({"url": url, "headers": headers})),
+        ),
+        "vscode" => (
+            tr!(
+                "Add this to {file}:",
+                file = "mcp.json (MCP: Open User Configuration)"
+            ),
+            wrapped(
+                "servers",
+                json!({"type": "http", "url": url, "headers": headers}),
+            ),
+        ),
+        "windsurf" => (
+            tr!(
+                "Add this to {file}:",
+                file = "~/.codeium/windsurf/mcp_config.json"
+            ),
+            wrapped("mcpServers", json!({"serverUrl": url, "headers": headers})),
+        ),
+        "zed" => (
+            tr!("Add this to {file}:", file = "Zed's settings.json"),
+            wrapped("context_servers", json!({"url": url, "headers": headers})),
+        ),
+        "codex" => (
+            tr!("Add this to {file}:", file = "~/.codex/config.toml"),
+            format!(
+                "[mcp_servers.shellwing]\nurl = {}\nhttp_headers = {{ Authorization = {} }}",
+                toml::Value::String(url.to_string()),
+                toml::Value::String(format!("Bearer {token}"))
+            ),
+        ),
+        "gemini" => (
+            tr!("Add this to {file}:", file = "~/.gemini/settings.json"),
+            wrapped("mcpServers", json!({"httpUrl": url, "headers": headers})),
+        ),
+        "cline" => (
+            tr!("In Cline, MCP Servers › Configure, add this to cline_mcp_settings.json:"),
+            wrapped(
+                "mcpServers",
+                json!({"type": "streamableHttp", "url": url, "headers": headers}),
+            ),
+        ),
+        _ => (
+            tr!("A client that takes an MCP server's address, over Streamable HTTP:"),
+            format!("url      {url}\nheader   Authorization: Bearer {token}"),
+        ),
+    })
+}
+
+/// Why the HTTP endpoint does not listen, said to the person; None while
+/// it listens or is off.
+pub(crate) fn http_said(status: &ai::http::Status) -> Option<String> {
+    use ai::http::Status;
+    Some(match status {
+        Status::TakenByShellwing { port, config } => tr!(
+            "Port {port} is used by another shellwing (its config: {config}): AI clients cannot reach this one over HTTP.",
+            port = port.to_string(),
+            config = config.clone()
+        ),
+        Status::TakenByOther(port) => tr!(
+            "Port {port} is used by another program: AI clients cannot reach shellwing over HTTP.",
+            port = port.to_string()
+        ),
+        Status::Failed { port, why } => tr!(
+            "AI clients cannot reach shellwing over HTTP, on port {port}: {why}",
+            port = port.to_string(),
+            why = why.clone()
+        ),
+        Status::Off | Status::Listening(_) => return None,
+    })
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -266,6 +365,10 @@ pub struct AiView {
     activity_mb: Entity<TextInput>,
     /// How long sudo's password may be kept for an agent, in minutes.
     sudo_minutes: Entity<TextInput>,
+    /// The HTTP endpoint's port, as typed.
+    http_port: Entity<TextInput>,
+    /// Why the port typed was not kept.
+    http_port_problem: Option<String>,
     mono: SharedString,
 }
 
@@ -343,6 +446,21 @@ impl AiView {
             }
         })
         .detach();
+        let port = workspace
+            .upgrade()
+            .and_then(|w| w.read(cx).ai_snapshot(cx).state.http)
+            .unwrap_or_default()
+            .port;
+        let http_port = cx.new(|cx| {
+            let mut i = TextInput::new("", cx);
+            i.set_text(&port.to_string(), 0..0, cx);
+            i
+        });
+        cx.subscribe(&http_port, |v: &mut AiView, _, _: &Changed, cx| {
+            v.http_port_problem = None;
+            cx.notify();
+        })
+        .detach();
         AiView {
             workspace,
             focus: cx.focus_handle(),
@@ -359,6 +477,8 @@ impl AiView {
             try_command,
             activity_mb,
             sudo_minutes,
+            http_port,
+            http_port_problem: None,
             mono: SharedString::default(),
         }
     }
@@ -482,6 +602,7 @@ impl AiView {
             added_at: ai::now(),
             paused: false,
             folders: vec![],
+            http_port: None,
         };
         self.change(cx, |s| s.clients.push(client));
         self.adding = false;
@@ -741,6 +862,23 @@ impl AiView {
                                 end = c.token_sha256.chars().take(4).collect::<String>()
                             ))),
                     )
+                    // Its config names a port the endpoint left.
+                    .when(
+                        c.http_port
+                            .is_some_and(|p| p != snap.state.http.unwrap_or_default().port),
+                        |d| {
+                            d.child(
+                                div()
+                                    .debug_selector({
+                                        let n = c.name.clone();
+                                        move || format!("ai-config-stale:{n}")
+                                    })
+                                    .text_size(ui(12.))
+                                    .text_color(rgb(colors().warn_text))
+                                    .child(tr!("its config changed: copy it again")),
+                            )
+                        },
+                    )
                     .child(
                         div()
                             .flex()
@@ -817,7 +955,7 @@ impl AiView {
                     Some((t, token)) if *t == id3 => Some(token.clone()),
                     _ => None,
                 };
-                list = list.child(self.config_part(c, token, &snap.exe));
+                list = list.child(self.config_part(c, token, snap, cx));
             }
         }
         part.child(list).when(!snap.state.clients.is_empty(), |d| {
@@ -828,14 +966,65 @@ impl AiView {
     }
 
     /// A client's config: with its token right after it is added, else
-    /// with where the token goes, since only its hash is kept.
-    fn config_part(&self, c: &AiClient, token: Option<String>, exe: &str) -> gpui::Div {
+    /// with where the token goes, since only its hash is kept. Started by
+    /// the client (stdio), or over HTTP where the client takes a URL.
+    fn config_part(
+        &self,
+        c: &AiClient,
+        token: Option<String>,
+        snap: &AiSnap,
+        cx: &mut Context<Self>,
+    ) -> gpui::Div {
         let shown_token = token
             .clone()
             .unwrap_or_else(|| tr!("(the token shown when it was added)"));
-        let dir = shellwing_config::Store::chosen_dir().map(|d| d.to_string_lossy().into_owned());
-        let (where_, text) = config_for(&c.kind, exe, &shown_token, dir.as_deref());
+        let http = snap.state.http.unwrap_or_default();
+        let url = http_url(http.port);
+        let offered = http_config_for(&c.kind, &url, "").is_some();
+        let over_http = offered && c.http_port.is_some();
+        let (where_, text) = match http_config_for(&c.kind, &url, &shown_token) {
+            Some(config) if over_http => config,
+            _ => {
+                let dir =
+                    shellwing_config::Store::chosen_dir().map(|d| d.to_string_lossy().into_owned());
+                config_for(&c.kind, &snap.exe, &shown_token, dir.as_deref())
+            }
+        };
         let copy = text.clone();
+        let (id, id2, id3) = (c.id.clone(), c.id.clone(), c.id.clone());
+        let port = http.port;
+        let connection = div()
+            .flex()
+            .items_center()
+            .gap(px(8.))
+            .child(label_text(&tr!("Connection")))
+            .child(
+                segment(
+                    "ai-connection:stdio",
+                    &tr!("Started by the client (stdio)"),
+                    !over_http,
+                )
+                .on_click(cx.listener(move |v, _, _, cx| {
+                    let id = id.clone();
+                    v.change(cx, |s| {
+                        for c in s.clients.iter_mut().filter(|c| c.id == id) {
+                            c.http_port = None;
+                        }
+                    })
+                })),
+            )
+            .child(
+                segment("ai-connection:http", "HTTP", over_http).on_click(cx.listener(
+                    move |v, _, _, cx| {
+                        let id = id2.clone();
+                        v.change(cx, |s| {
+                            for c in s.clients.iter_mut().filter(|c| c.id == id) {
+                                c.http_port = Some(port);
+                            }
+                        })
+                    },
+                )),
+            );
         div()
             .debug_selector(|| "ai-config".into())
             .flex()
@@ -846,6 +1035,29 @@ impl AiView {
             .border_b_1()
             .border_color(rgb(colors().line))
             .bg(rgb(colors().page))
+            .when(offered, |d| d.child(connection))
+            .when(over_http && !http.on, |d| {
+                d.child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap(px(10.))
+                        .child(
+                            div()
+                                .text_size(ui(12.))
+                                .text_color(rgb(colors().warn_text))
+                                .child(tr!(
+                                    "The HTTP endpoint is off: no client reaches it until it is on."
+                                )),
+                        )
+                        .child(
+                            outline_button("ai-http-turn-on", &tr!("Turn it on"))
+                                .h(px(28.))
+                                .text_size(ui(12.))
+                                .on_click(cx.listener(|v, _, _, cx| v.set_http_on(true, cx))),
+                        ),
+                )
+            })
             .child(hint_text(&where_))
             .child(
                 div()
@@ -868,9 +1080,18 @@ impl AiView {
                     .child(
                         outline_button("ai-copy-config", &tr!("Copy"))
                             .h(px(28.))
-                            .on_click(move |_, _, cx| {
-                                cx.write_to_clipboard(ClipboardItem::new_string(copy.clone()))
-                            }),
+                            .on_click(cx.listener(move |v, _, _, cx| {
+                                cx.write_to_clipboard(ClipboardItem::new_string(copy.clone()));
+                                // Copied over HTTP: its config names this port now.
+                                if over_http {
+                                    let id = id3.clone();
+                                    v.change(cx, |s| {
+                                        for c in s.clients.iter_mut().filter(|c| c.id == id) {
+                                            c.http_port = Some(port);
+                                        }
+                                    });
+                                }
+                            })),
                     )
                     .child(hint_text(&if token.is_some() {
                         tr!("The token shows this once: shellwing keeps only its hash. Remove takes it back.")
@@ -878,6 +1099,193 @@ impl AiView {
                         tr!("The token is not kept, only its hash: to see one again, remove the client and add it again.")
                     })),
             )
+    }
+
+    /// The HTTP endpoint: on or off, where it listens or why it cannot,
+    /// and its port.
+    fn http_part(&self, snap: &AiSnap, window: &Window, cx: &mut Context<Self>) -> gpui::Div {
+        use ai::http::Status;
+        let http = snap.state.http.unwrap_or_default();
+        let typed = self.http_port.read(cx).text().trim().to_string();
+        let typed_port = typed.parse::<u16>().ok().filter(|p| *p >= 1024);
+        let focused = self.http_port.focus_handle(cx).is_focused(window);
+        let (good, said) = match &snap.http_status {
+            Status::Listening(p) => (true, tr!("Listening at {url}", url = http_url(*p))),
+            _ if !http.on => (
+                false,
+                tr!("Off: AI clients reach shellwing over stdio only."),
+            ),
+            Status::Off => (false, tr!("Starting…")),
+            other => (false, http_said(other).unwrap_or_default()),
+        };
+        let stuck = http.on && !matches!(snap.http_status, Status::Listening(_) | Status::Off);
+        let status = div()
+            .debug_selector(|| "ai-http-status".into())
+            .flex()
+            .items_center()
+            .gap(px(6.))
+            .text_size(ui(12.))
+            .text_color(rgb(if good {
+                colors().good_text
+            } else if stuck {
+                colors().bad_text
+            } else {
+                colors().muted
+            }))
+            .child(div().size(px(7.)).rounded_full().bg(rgb(if good {
+                colors().ok
+            } else if stuck {
+                colors().bad
+            } else {
+                colors().idle
+            })))
+            .child(said);
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(10.))
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap(px(2.))
+                    .child(heading(&tr!("HTTP endpoint")))
+                    .child(hint_text(&tr!(
+                        "For a client that takes a URL, or that runs where shellwing cannot be started (WSL, a container): MCP over HTTP, at this computer's 127.0.0.1. Each client still needs its token."
+                    ))),
+            )
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(px(8.))
+                    .child(
+                        segment("ai-http:off", &tr!("Off"), !http.on)
+                            .on_click(cx.listener(|v, _, _, cx| v.set_http_on(false, cx))),
+                    )
+                    .child(
+                        segment("ai-http:on", &tr!("On"), http.on)
+                            .on_click(cx.listener(|v, _, _, cx| v.set_http_on(true, cx))),
+                    ),
+            )
+            .child(status)
+            .when(stuck, |d| {
+                d.child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap(px(8.))
+                        .child(
+                            outline_button("ai-http-retry", &tr!("Try again"))
+                                .h(px(28.))
+                                .text_size(ui(12.))
+                                .on_click(cx.listener(|v, _, _, cx| {
+                                    if let Some(w) = v.workspace.upgrade() {
+                                        w.read(cx).retry_ai_http();
+                                    }
+                                })),
+                        )
+                        .child(
+                            outline_button("ai-http-other-port", &tr!("Use another port"))
+                                .h(px(28.))
+                                .text_size(ui(12.))
+                                .on_click(cx.listener(move |v, _, _, cx| {
+                                    if let Some(p) = ai::http::free_after(http.port) {
+                                        v.set_http_port(p, cx);
+                                    }
+                                })),
+                        ),
+                )
+            })
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(px(6.))
+                    .child(label_text(&tr!("Port")))
+                    .child(
+                        div()
+                            .debug_selector(|| "ai-http-port".into())
+                            .w(px(90.))
+                            .h(px(30.))
+                            .px(px(8.))
+                            .flex()
+                            .items_center()
+                            .rounded(px(6.))
+                            .border_1()
+                            .border_color(rgb(if typed_port.is_none() {
+                                colors().bad
+                            } else if focused {
+                                colors().accent
+                            } else {
+                                colors().field_edge
+                            }))
+                            .bg(rgb(colors().field))
+                            .child(self.http_port.clone()),
+                    )
+                    .when(typed_port.is_some_and(|p| p != http.port), |d| {
+                        d.child(
+                            outline_button("ai-http-use-port", &tr!("Use it"))
+                                .h(px(28.))
+                                .text_size(ui(12.))
+                                .on_click(cx.listener(move |v, _, _, cx| {
+                                    if let Some(p) = typed_port {
+                                        v.try_http_port(p, cx);
+                                    }
+                                })),
+                        )
+                    })
+                    .when_some(
+                        self.http_port_problem.clone().or_else(|| {
+                            typed_port
+                                .is_none()
+                                .then(|| tr!("A port from 1024 to 65535."))
+                        }),
+                        |d, why| {
+                            d.child(
+                                div()
+                                    .text_size(ui(12.))
+                                    .text_color(rgb(colors().bad_text))
+                                    .child(why),
+                            )
+                        },
+                    ),
+            )
+            .child(hint_text(&tr!(
+                "On a computer shared with others, use stdio: any program here can reach a port, while only you can open stdio's socket."
+            )))
+    }
+
+    fn set_http_on(&mut self, on: bool, cx: &mut Context<Self>) {
+        self.change(cx, |s| {
+            let mut http = s.http.unwrap_or_default();
+            http.on = on;
+            s.http = Some(http);
+        });
+    }
+
+    /// Keeps `port` for the endpoint, and shows it.
+    fn set_http_port(&mut self, port: u16, cx: &mut Context<Self>) {
+        self.http_port_problem = None;
+        self.http_port
+            .update(cx, |i, cx| i.set_text(&port.to_string(), 0..0, cx));
+        self.change(cx, |s| {
+            let mut http = s.http.unwrap_or_default();
+            http.port = port;
+            s.http = Some(http);
+        });
+    }
+
+    /// A port typed: kept only if it is free now, else said.
+    fn try_http_port(&mut self, port: u16, cx: &mut Context<Self>) {
+        if std::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, port)).is_err() {
+            self.http_port_problem = Some(tr!(
+                "Port {port} is in use: it was not kept.",
+                port = port.to_string()
+            ));
+            return cx.notify();
+        }
+        self.set_http_port(port, cx);
     }
 
     fn grants_part(&self, snap: &AiSnap, window: &Window, cx: &mut Context<Self>) -> gpui::Div {
@@ -2073,6 +2481,29 @@ fn chip(text: &str) -> gpui::Div {
         .child(text.to_string())
 }
 
+/// One of a few choices side by side: marked when it is the one.
+fn segment(id: &str, label: &str, on: bool) -> gpui::Stateful<gpui::Div> {
+    let selector = id.to_string();
+    div()
+        .id(SharedString::from(id.to_string()))
+        .debug_selector(move || selector)
+        .h(px(28.))
+        .px(px(12.))
+        .flex()
+        .items_center()
+        .rounded(px(6.))
+        .border_1()
+        .border_color(rgb(if on { colors().accent } else { colors().line }))
+        .bg(rgb(if on {
+            colors().selected
+        } else {
+            colors().surface
+        }))
+        .text_size(ui(12.))
+        .cursor_pointer()
+        .child(label.to_string())
+}
+
 fn card() -> gpui::Div {
     div()
         .flex()
@@ -2101,6 +2532,7 @@ impl Render for AiView {
             .gap(px(26.))
             .child(self.clients_part(&snap, cx))
             .child(self.grants_part(&snap, window, cx))
+            .child(self.http_part(&snap, window, cx))
             .child(self.modes_part(&snap, window, cx))
             .child(self.sudo_part(window, cx))
             .child(self.activity_part(&snap, window, cx))
@@ -2296,6 +2728,60 @@ mod tests {
                     assert_eq!(v[key]["shellwing"]["command"], exe, "{kind}");
                     assert_eq!(v[key]["shellwing"]["args"][0], "mcp");
                     assert_eq!(v[key]["shellwing"]["env"]["SHELLWING_TOKEN"], "shw_abc");
+                }
+            }
+        }
+    }
+
+    /// Each client's config over HTTP parses as its own format, with the
+    /// address and the token as a bearer where the client reads them (as
+    /// each one's documentation says, 2026-12-10); Claude Desktop has none.
+    #[test]
+    fn every_http_config_is_well_formed() {
+        let url = http_url(27193);
+        assert_eq!(url, "http://127.0.0.1:27193/mcp");
+        for (kind, _) in KINDS {
+            let Some((_, text)) = http_config_for(kind, &url, "shw_abc") else {
+                assert_eq!(kind, "claude-desktop", "only it takes no URL");
+                continue;
+            };
+            assert!(text.contains(&url), "{kind}: {text}");
+            assert!(text.contains("Bearer shw_abc"), "{kind}: {text}");
+            match kind {
+                "claude-code" => assert!(
+                    text.starts_with("claude mcp add --transport http --scope user shellwing ")
+                        && text.ends_with("--header \"Authorization: Bearer shw_abc\""),
+                    "{text}"
+                ),
+                "codex" => {
+                    let v: toml::Value = toml::from_str(&text).expect("toml");
+                    let s = &v["mcp_servers"]["shellwing"];
+                    assert_eq!(s["url"].as_str(), Some(url.as_str()));
+                    assert_eq!(
+                        s["http_headers"]["Authorization"].as_str(),
+                        Some("Bearer shw_abc")
+                    );
+                }
+                "stdio" => {}
+                _ => {
+                    let v: serde_json::Value = serde_json::from_str(&text).expect("json");
+                    let (key, at) = match kind {
+                        "vscode" => ("servers", "url"),
+                        "zed" => ("context_servers", "url"),
+                        "windsurf" => ("mcpServers", "serverUrl"),
+                        "gemini" => ("mcpServers", "httpUrl"),
+                        _ => ("mcpServers", "url"),
+                    };
+                    let s = &v[key]["shellwing"];
+                    assert_eq!(s[at], url, "{kind}");
+                    assert_eq!(s["headers"]["Authorization"], "Bearer shw_abc", "{kind}");
+                    let kind_said = match kind {
+                        "vscode" => Some("http"),
+                        "cline" => Some("streamableHttp"),
+                        _ => None,
+                    };
+                    assert_eq!(s["type"].as_str(), kind_said, "{kind}");
+                    assert!(s.get("command").is_none(), "{kind}");
                 }
             }
         }

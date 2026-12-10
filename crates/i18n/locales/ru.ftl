@@ -163,6 +163,18 @@ t0ff991db = В Cline, MCP Servers › Configure, добавьте это в clin
 # A client that starts its MCP server itself, over stdio:
 td4ff0be4 = Клиент, который сам запускает свой MCP-сервер, через stdio:
 
+# A client that takes an MCP server's address, over Streamable HTTP:
+t5f0eb008 = Клиент, который принимает адрес MCP-сервера, через Streamable HTTP:
+
+# Port {port} is used by another shellwing (its config: {config}): AI clients cannot reach this one over HTTP.
+tb0328ba4 = Порт { $port } занят другим shellwing (его конфигурация: { $config }): AI-клиенты не могут подключиться к этому по HTTP.
+
+# Port {port} is used by another program: AI clients cannot reach shellwing over HTTP.
+t82d31e03 = Порт { $port } занят другой программой: AI-клиенты не могут подключиться к shellwing по HTTP.
+
+# AI clients cannot reach shellwing over HTTP, on port {port}: {why}
+t559ddcef = AI-клиенты не могут подключиться к shellwing по HTTP на порту { $port }: { $why }
+
 # Run freely
 t77cb7aab = Выполнять свободно
 
@@ -220,6 +232,9 @@ t6815a21c = Клиентов пока нет: «Добавить клиент» 
 # token …{end}
 t4a145d1b = токен …{ $end }
 
+# its config changed: copy it again
+t7717ce5b = его конфигурация изменилась: скопируйте её снова
+
 # paused
 t0a1997cb = приостановлен
 
@@ -247,6 +262,18 @@ t00a3399a = Приостановка останавливает клиента �
 # (the token shown when it was added)
 t9375386f = (токен, показанный при добавлении)
 
+# Connection
+t09ea4ff9 = Подключение
+
+# Started by the client (stdio)
+t382762d3 = Запускается клиентом (stdio)
+
+# The HTTP endpoint is off: no client reaches it until it is on.
+t4fd418c8 = HTTP-endpoint выключен: ни один клиент не подключится к нему, пока он не включён.
+
+# Turn it on
+t931c2d84 = Включить
+
 # Copy
 t658f3664 = Копировать
 
@@ -255,6 +282,48 @@ t6ebf1609 = Токен показывается только сейчас: shell
 
 # The token is not kept, only its hash: to see one again, remove the client and add it again.
 tf69e6847 = Сам токен не хранится, только его хеш: чтобы снова увидеть токен, удалите клиент и добавьте его заново.
+
+# Listening at {url}
+td11f0ae6 = Слушает на { $url }
+
+# Off: AI clients reach shellwing over stdio only.
+ta723113b = Выкл.: AI-клиенты подключаются к shellwing только через stdio.
+
+# Starting…
+t73727cef = Запуск…
+
+# HTTP endpoint
+t47bbeda2 = HTTP-endpoint
+
+# For a client that takes a URL, or that runs where shellwing cannot be started (WSL, a container): MCP over HTTP, at this computer's 127.0.0.1. Each client still needs its token.
+tedf80962 = Для клиента, который принимает URL или работает там, где shellwing не запустить (WSL, контейнер): MCP по HTTP, на 127.0.0.1 этого компьютера. Каждому клиенту по-прежнему нужен свой токен.
+
+# Off
+t0dc6b4aa = Выкл.
+
+# On
+t60e47df0 = Вкл.
+
+# Try again
+t213e90fa = Повторить
+
+# Use another port
+t2f3ad9d6 = Использовать другой порт
+
+# Port
+te2c53cc6 = Порт
+
+# Use it
+t1e77da81 = Использовать
+
+# A port from 1024 to 65535.
+tfd235465 = Порт от 1024 до 65535.
+
+# On a computer shared with others, use stdio: any program here can reach a port, while only you can open stdio's socket.
+t0658f1b7 = На компьютере, которым пользуются и другие, используйте stdio: любая программа здесь может подключиться к порту, а сокет stdio можете открыть только вы.
+
+# Port {port} is in use: it was not kept.
+ta354086e = Порт { $port } занят: он не сохранён.
 
 # {given} of {most} hosts on Free
 t6f4267ba = { $given } из { $most } хостов на Free
@@ -790,9 +859,6 @@ t6c4d75a4 = Открытие SFTP…
 # Loading…
 tc4e2f181 = Загрузка…
 
-# Try again
-t213e90fa = Повторить
-
 # Empty folder.
 t56515154 = Папка пуста.
 
@@ -1057,17 +1123,11 @@ t5c18d08d = Новый хост
 # Saved in hosts.toml
 teae7befe = Сохранено в hosts.toml
 
-# Connection
-t09ea4ff9 = Подключение
-
 # Alias for the command line
 ted5013c8 = Алиас для командной строки
 
 # Address
 t700560f3 = Адрес
-
-# Port
-te2c53cc6 = Порт
 
 # User
 te0a63e12 = Пользователь
@@ -1290,9 +1350,6 @@ td33b1f40 = Окна X11
 
 # As ~/.ssh/config
 tff363503 = Как в ~/.ssh/config
-
-# Off
-t0dc6b4aa = Выкл.
 
 # Untrusted
 tb69519d9 = Без доверия
@@ -3000,9 +3057,6 @@ tbe35dd99 = В этом нет входа в iCloud: вставьте весь �
 
 # If the browser did not come back to shellwing after you signed in, copy the address it shows and paste it here.
 t7822a154 = Если после входа браузер не вернулся в shellwing, скопируйте адрес, который он показывает, и вставьте его сюда.
-
-# Use it
-t1e77da81 = Использовать
 
 # git {version} is installed: Connect again.
 t92082827 = git { $version } установлен: подключитесь снова.

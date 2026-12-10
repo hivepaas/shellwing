@@ -127,7 +127,8 @@ use, it is said, and not kept.
 
 ## Settings › AI
 
-**HTTP endpoint**, a section of its own, under the clients:
+**HTTP endpoint**, a section of its own, after the hosts given (giving
+hosts, the page's usual work, stays at the top):
 
 ```
 HTTP endpoint     [ Off | On ]
