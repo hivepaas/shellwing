@@ -632,7 +632,15 @@ impl Sidebar {
                                     .into()
                                 })
                                 .on_click(move |_, window, cx| {
-                                    let _ = ws.update(cx, |ws, cx| ws.open_activity(window, cx));
+                                    // Counting some waiting, as the yellow
+                                    // button: at what has waited longest.
+                                    let _ = ws.update(cx, |ws, cx| {
+                                        if waiting > 0 {
+                                            ws.open_waiting(window, cx)
+                                        } else {
+                                            ws.open_activity(window, cx)
+                                        }
+                                    });
                                 })
                                 .child(page_tile(&host_icons::AI, None, TILE, colors().panel))
                                 .when(waiting > 0, |d| {
@@ -1064,7 +1072,15 @@ impl Sidebar {
                         .cursor_pointer()
                         .hover(|s| s.bg(rgb(colors().hover)))
                         .on_click(move |_, window, cx| {
-                            let _ = ws.update(cx, |ws, cx| ws.open_activity(window, cx));
+                            // Counting some waiting, as the yellow button:
+                            // at what has waited longest.
+                            let _ = ws.update(cx, |ws, cx| {
+                                if waiting > 0 {
+                                    ws.open_waiting(window, cx)
+                                } else {
+                                    ws.open_activity(window, cx)
+                                }
+                            });
                         })
                         .child(page_tile(&host_icons::AI, None, TILE, colors().panel))
                         .child(

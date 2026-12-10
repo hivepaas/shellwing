@@ -283,6 +283,56 @@ fn follow(c: &mut Client, job: &str) -> String {
 }
 
 scenario!(
+    /// Commands waiting for the person: the yellow button shows the one
+    /// that has waited longest, whatever AI activity showed before and in a
+    /// list filtered so that it has it; answering it shows the next one
+    /// waiting; the AI row of the host list, counting some, does as the
+    /// yellow button.
+    the_yellow_button_shows_what_waited_longest,
+    |ui| {
+        let token = given_web(ui, "Ask");
+        let (mut c, _) = Client::open(ui, &token);
+        let waits = |c: &mut Client, command: &str| {
+            let (said, _) = c.tool("run", json!({"host": "web", "command": command, "wait_seconds": 1}));
+            assert!(said.contains("waits for the user"), "{said}");
+            said.split_whitespace().next().expect("job").to_string()
+        };
+        // One allowed and ended: the old one, shown by hand.
+        let old = waits(&mut c, "echo old");
+        ui.ws(|ws, window, cx| ws.open_activity(window, cx));
+        ui.click(&format!("ai-row:{old}"));
+        ui.click("ai-allow");
+        assert!(follow(&mut c, &old).contains("exit 0"));
+        let first = waits(&mut c, "echo first");
+        let second = waits(&mut c, "echo second");
+        let shown = |ui: &mut Ui| ui.ws(|ws, _, cx| ws.activity_shown(cx));
+        ui.click(&format!("ai-row:{old}"));
+        ui.click("ai-filter:failed");
+        assert_eq!(shown(ui), Some(old.clone()), "the old one, as clicked");
+        assert!(ui.find(&format!("ai-row:{first}")).is_none(), "filtered out");
+
+        ui.click("ai-waiting-bar");
+        assert_eq!(shown(ui), Some(first.clone()), "what waited longest");
+        assert!(ui.find(&format!("ai-row:{first}")).is_some(), "in the list");
+        ui.click("ai-allow");
+        assert_eq!(shown(ui), Some(second.clone()), "then the next one waiting");
+        ui.click("ai-refuse");
+        assert_eq!(shown(ui), Some(second.clone()), "the last one stays");
+        assert!(follow(&mut c, &first).contains("exit 0"));
+
+        // The host list's AI row, counting one waiting.
+        let third = waits(&mut c, "echo third");
+        ui.click(&format!("ai-row:{old}"));
+        if ui.find("action-ai").is_none() {
+            ui.click("actions-fold");
+        }
+        ui.wait_until("the row to count it", |ui| ui.find("ai-waiting").is_some());
+        ui.click("action-ai");
+        assert_eq!(shown(ui), Some(third), "what waits, from the host list too");
+    }
+);
+
+scenario!(
     /// A grant that asks every time: a command waits, the AI is told so,
     /// AI activity shows it and the host list counts it; Run it runs it,
     /// Refuse refuses it, and Run it this session lets the same command

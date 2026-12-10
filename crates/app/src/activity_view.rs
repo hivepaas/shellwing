@@ -40,8 +40,14 @@ pub struct ActivityView {
     workspace: WeakEntity<Workspace>,
     focus: FocusHandle,
     filter: Filter,
-    /// The command shown, by its job's id; None: the newest.
+    /// The command shown, by its job's id, as clicked; None: what has
+    /// waited longest for the person (the one just answered aside), else
+    /// the one just answered, else the newest.
     shown: Option<String>,
+    /// The command last answered here, while not clicked away from.
+    answered: Option<String>,
+    /// The command whose row the list is to scroll to, once drawn.
+    scroll_to: Option<String>,
     mono: SharedString,
     /// The command shown and its output, drawn as a terminal draws them.
     viewer: Option<Entity<TermViewer>>,
@@ -66,6 +72,19 @@ impl Focusable for ActivityView {
     fn focus_handle(&self, _: &App) -> FocusHandle {
         self.focus.clone()
     }
+}
+
+/// The command that has waited longest for the person, `but` aside: the
+/// one to answer first. By when it started, then by its number, since the
+/// running ones come in their ids' order as text (`j-10` before `j-9`).
+fn oldest_waiting(all: &[Arc<Activity>], but: Option<&str>) -> Option<String> {
+    all.iter()
+        .filter(|a| a.waiting.is_some() && Some(a.id.as_str()) != but)
+        .min_by_key(|a| {
+            let n = a.id.strip_prefix("j-").and_then(|n| n.parse::<u64>().ok());
+            (a.started, n)
+        })
+        .map(|a| a.id.clone())
 }
 
 /// What a row says of an entry: whose, where, and its line. Calls refused
@@ -135,6 +154,8 @@ impl ActivityView {
             focus: cx.focus_handle(),
             filter: Filter::All,
             shown: None,
+            answered: None,
+            scroll_to: None,
             mono: SharedString::default(),
             viewer: None,
             scroll: gpui::ScrollHandle::new(),
@@ -163,6 +184,7 @@ impl ActivityView {
         }
         self.sudo_input.update(cx, |i, cx| i.set_text("", 0..0, cx));
         self.sudo_remember = false;
+        self.next_waiting(id, cx);
         cx.notify();
     }
 
@@ -217,10 +239,72 @@ impl ActivityView {
             .unwrap_or_default()
     }
 
-    fn answer(&self, id: &str, approval: Approval, cx: &mut Context<Self>) {
+    fn answer(&mut self, id: &str, approval: Approval, cx: &mut Context<Self>) {
         if let Some(ws) = self.workspace.upgrade() {
             ws.read(cx).ai_answer(id, approval);
         }
+        self.next_waiting(id, cx);
+    }
+
+    /// `id` answered: what has waited longest after it is shown, if
+    /// anything still waits, so that answering one after another needs no
+    /// looking for the next; with nothing else waiting, `id` stays, its
+    /// output coming. One that comes to wait meanwhile is shown as it comes.
+    fn next_waiting(&mut self, id: &str, cx: &mut Context<Self>) {
+        self.shown = None;
+        self.answered = Some(id.to_string());
+        self.scroll_to = oldest_waiting(&self.activity(cx), Some(id));
+        cx.notify();
+    }
+
+    /// The yellow button's: what has waited longest for the person, shown
+    /// whatever was shown before, in a list that has it (a filter hiding
+    /// it goes back to All) and scrolled to it.
+    /// `all`: the activity, as the workspace has it (which calls this, and
+    /// cannot be read meanwhile).
+    pub fn show_waiting(&mut self, all: &[Arc<Activity>], cx: &mut Context<Self>) {
+        let Some(id) = oldest_waiting(all, None) else {
+            return;
+        };
+        if matches!(self.filter, Filter::Running | Filter::Failed) {
+            self.filter = Filter::All;
+        }
+        self.shown = None;
+        self.answered = None;
+        self.scroll_to = Some(id);
+        cx.notify();
+    }
+
+    /// Whether the list, as filtered now, has `a`.
+    fn keeps(&self, a: &Activity) -> bool {
+        match self.filter {
+            Filter::All => true,
+            Filter::Waiting => a.waiting.is_some(),
+            Filter::Running => a.end.is_none() && a.waiting.is_none(),
+            Filter::Failed => a
+                .end
+                .as_ref()
+                .is_some_and(|e| !e.ok() && *e != End::Stopped),
+        }
+    }
+
+    /// The command shown: the one clicked, else what has waited longest
+    /// (the one just answered aside, which may still wait a moment), else
+    /// the one just answered, else the newest.
+    fn shown_in(&self, all: &[Arc<Activity>]) -> Option<String> {
+        let there = |id: &String| all.iter().any(|a| a.id == *id);
+        self.shown
+            .clone()
+            .filter(there)
+            .or_else(|| oldest_waiting(all, self.answered.as_deref()))
+            .or_else(|| self.answered.clone().filter(there))
+            .or_else(|| all.last().map(|a| a.id.clone()))
+    }
+
+    /// The command shown now, for the UI tests.
+    #[cfg(all(test, feature = "ui-tests"))]
+    pub fn shown_id(&self, all: &[Arc<Activity>]) -> Option<String> {
+        self.shown_in(all)
     }
 
     fn stop(&self, id: Option<&str>, cx: &mut Context<Self>) {
@@ -235,15 +319,7 @@ impl ActivityView {
         shown: Option<&str>,
         cx: &mut Context<Self>,
     ) -> gpui::Div {
-        let keep = |a: &Arc<Activity>| match self.filter {
-            Filter::All => true,
-            Filter::Waiting => a.waiting.is_some(),
-            Filter::Running => a.end.is_none() && a.waiting.is_none(),
-            Filter::Failed => a
-                .end
-                .as_ref()
-                .is_some_and(|e| !e.ok() && *e != End::Stopped),
-        };
+        let keep = |a: &Arc<Activity>| self.keeps(a);
         let mut filters = div().flex().items_center().gap(px(6.));
         for (f, label, sel) in [
             (Filter::All, tr!("All"), "ai-filter:all"),
@@ -311,6 +387,7 @@ impl ActivityView {
                     .hover(|s| s.bg(rgb(colors().hover)))
                     .on_click(cx.listener(move |v, _, _, cx| {
                         v.shown = Some(id.clone());
+                        v.answered = None;
                         cx.notify();
                     }))
                     .child(
@@ -928,17 +1005,18 @@ impl Render for ActivityView {
             self.mono = crate::view::TermView::default_font(window).into();
         }
         let all = self.activity(cx);
-        // The one asked for, else the first that waits, else the newest.
-        let shown = self
-            .shown
-            .clone()
-            .filter(|id| all.iter().any(|a| a.id == *id))
-            .or_else(|| {
-                all.iter()
-                    .find(|a| a.waiting.is_some())
-                    .or(all.last())
-                    .map(|a| a.id.clone())
-            });
+        let shown = self.shown_in(&all);
+        // Asked to show one: its row in sight, in the list as filtered
+        // (newest first, as `list` draws it).
+        if let Some(to) = self.scroll_to.take()
+            && let Some(at) = all
+                .iter()
+                .rev()
+                .filter(|a| self.keeps(a))
+                .position(|a| a.id == to)
+        {
+            self.scroll.scroll_to_item(at);
+        }
         let detail = shown
             .as_ref()
             .and_then(|id| all.iter().find(|a| a.id == *id))
@@ -1036,5 +1114,34 @@ impl Render for ActivityView {
                     cx.listener(|v, _, window, cx| v.end_drag(window, cx)),
                 )
             })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn entry(id: &str, started: u64, waiting: bool) -> Arc<Activity> {
+        let mut a: Activity = serde_json::from_value(serde_json::json!({
+            "id": id, "client": "c", "host": "h", "command": "true", "started": started,
+        }))
+        .expect("activity");
+        a.waiting = waiting.then(String::new);
+        Arc::new(a)
+    }
+
+    /// What has waited longest comes first: by when it started, then by
+    /// its number, not its id as text, in which `j-10` comes before `j-9`.
+    #[test]
+    fn what_waited_longest_comes_first() {
+        let all = vec![
+            entry("j-8", 100, false),
+            entry("j-10", 105, true),
+            entry("j-9", 105, true),
+            entry("j-11", 104, true),
+        ];
+        assert_eq!(oldest_waiting(&all, None).as_deref(), Some("j-11"));
+        assert_eq!(oldest_waiting(&all, Some("j-11")).as_deref(), Some("j-9"));
+        assert_eq!(oldest_waiting(&all[..1], None), None);
     }
 }

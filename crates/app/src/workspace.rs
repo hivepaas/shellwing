@@ -7130,7 +7130,7 @@ impl Workspace {
                         .font_weight(gpui::FontWeight::SEMIBOLD)
                         .hover(|s| s.bg(rgb(colors().amber_hover)))
                         .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                        .on_click(cx.listener(|ws, _, window, cx| ws.open_activity(window, cx)))
+                        .on_click(cx.listener(|ws, _, window, cx| ws.open_waiting(window, cx)))
                         .child(
                             svg()
                                 .path("icons/run.svg")
