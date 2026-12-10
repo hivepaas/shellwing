@@ -144,6 +144,7 @@ where
         .and_then(|v| v.get("token").and_then(Value::as_str).map(str::to_string));
     let client = token.as_deref().and_then(|t| hub.client(t));
     let Some(client) = client else {
+        hub.token_refused(super::Via::Stdio);
         let why = if token.is_none() {
             "this client has no token: set SHELLWING_TOKEN to the one Settings › AI gave it"
         } else {

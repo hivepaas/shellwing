@@ -1,6 +1,21 @@
 # shellwing in Vietnamese. Each message is found by its English, the
 # comment above it; scripts/i18n.py keeps this file in step with the code.
 
+# unknown client
+t2b53b71c = client không rõ
+
+# over stdio
+t33a24392 = qua stdio
+
+# over HTTP
+tca59252d = qua HTTP
+
+# {n} call refused: no token, or one not known | {n} calls refused: no token, or one not known
+t5601443e = { $n } lần gọi bị từ chối: không có token, hoặc token không rõ
+
+# token not known
+tea390748 = token không rõ
+
 # waiting for you
 t49268f5c = đang chờ bạn
 
@@ -69,6 +84,12 @@ t1d96272a = Xoá Hoạt động AI?
 
 # The commands AI ran and what they printed go, from this computer too. Those running or waiting for you stay.
 t812504dc = Các lệnh AI đã chạy và output của chúng sẽ bị xoá, cả trên máy này. Lệnh đang chạy hoặc đang chờ bạn vẫn được giữ.
+
+# {place} · from {from} to {to}
+tc55cf2fb = { $place } · từ { $from } đến { $to }
+
+# A client called shellwing with no token, or with one shellwing does not know: most often a client removed in Settings › AI whose config still has its old token, or a session started before its client was added again. Copy the client's config into it again and start it again, or take shellwing out of its config. Refused calls are kept here once a minute at most.
+ta15d479a = Một client đã gọi shellwing mà không có token, hoặc với token shellwing không biết: thường là client đã bị xoá trong Cài đặt › AI nhưng config của nó vẫn còn token cũ, hoặc một phiên mở từ trước khi client được thêm lại. Hãy chép lại config của client vào nó rồi khởi động lại, hoặc bỏ shellwing khỏi config của nó. Các lần gọi bị từ chối được ghi ở đây nhiều nhất mỗi phút một lần.
 
 # {client} · {host} · started {when} · {job}
 tafbed557 = { $client } · { $host } · bắt đầu lúc { $when } · { $job }

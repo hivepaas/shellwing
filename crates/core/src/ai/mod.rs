@@ -138,7 +138,27 @@ pub struct Activity {
     /// aside. None in what was logged before it was kept.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ran: Option<u64>,
+    /// Not a command: calls refused one way, with no token or one not
+    /// known (docs/design/ai-http.md). Its client is no one's, so no
+    /// client reads it back.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub refused: Option<RefusedCalls>,
 }
+
+/// Calls refused for their token, from `started` to `ended`, told in the
+/// activity once a [`REFUSALS_EVERY`] at most.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RefusedCalls {
+    pub calls: u64,
+    pub via: Via,
+}
+
+/// How often, at most, calls refused one way are told in the activity.
+pub const REFUSALS_EVERY: Duration = if cfg!(test) {
+    Duration::from_millis(300)
+} else {
+    Duration::from_secs(60)
+};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -184,7 +204,8 @@ pub use risky::{UNREADABLE, risky};
 pub const QUIT_STOP_WAIT: Duration = Duration::from_millis(150);
 
 /// How a client reaches the app.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Via {
     /// Through `shellwing mcp`, which the client starts.
     Stdio,
@@ -316,6 +337,7 @@ impl Job {
                     client_id: Some(client.id.clone()),
                     spec: (!spec.is_empty()).then(|| spec.to_string()),
                     ran: None,
+                    refused: None,
                 },
                 out: vec![],
                 cut: false,
@@ -521,6 +543,9 @@ struct Inner {
     pane_handles: Vec<read_tab::PaneHandle>,
     /// sudo's passwords kept a while, by client and host (sudo.rs).
     sudo: BTreeMap<(String, String), sudo::Kept>,
+    /// Calls refused for their token each way since last told, and since
+    /// when; a way is here while its [`REFUSALS_EVERY`] runs.
+    refusals: BTreeMap<Via, (u64, u64)>,
 }
 
 /// The MCP server's side in the app: who may reach what, and the work.
@@ -577,6 +602,7 @@ impl Hub {
                 panes: BTreeMap::new(),
                 pane_handles: vec![],
                 sudo: BTreeMap::new(),
+                refusals: BTreeMap::new(),
             }),
             events,
         })
@@ -1334,7 +1360,12 @@ impl Hub {
         if inner.activity.iter().any(|x| x.id == told.id) {
             return told;
         }
-        let mut a = told.clone();
+        Self::keep_entry(inner, told.clone());
+        told
+    }
+
+    /// Keeps `a` in the activity and its log: its output's first part.
+    fn keep_entry(inner: &mut Inner, mut a: Activity) {
         if a.output.len() > LOGGED {
             let mut at = LOGGED;
             while !a.output.is_char_boundary(at) {
@@ -1348,7 +1379,86 @@ impl Hub {
         inner.activity.push(a);
         let over = inner.activity.len().saturating_sub(ACTIVITY);
         inner.activity.drain(..over);
-        told
+    }
+
+    /// A call refused `via` stdio or HTTP, with no token or one not known:
+    /// the first is in the activity at once, and those after it once a
+    /// [`REFUSALS_EVERY`] at most, counted, so that a client left with an
+    /// old token is seen without filling the activity.
+    pub fn token_refused(self: &Arc<Self>, via: Via) {
+        let told = {
+            let Ok(mut inner) = self.inner.lock() else {
+                return;
+            };
+            if let Some((calls, since)) = inner.refusals.get_mut(&via) {
+                if *calls == 0 {
+                    *since = now();
+                }
+                *calls += 1;
+                return;
+            }
+            let now = now();
+            inner.refusals.insert(via, (0, now));
+            Self::keep_refused(&mut inner, via, 1, now)
+        };
+        let _ = self.events.try_send(HubEvent::Changed(told));
+        let hub = Arc::downgrade(self);
+        self.rt.spawn(async move {
+            loop {
+                tokio::time::sleep(REFUSALS_EVERY).await;
+                let Some(hub) = hub.upgrade() else {
+                    return;
+                };
+                let told = {
+                    let Ok(mut inner) = hub.inner.lock() else {
+                        return;
+                    };
+                    let Some((calls, since)) = inner.refusals.get(&via).copied() else {
+                        return;
+                    };
+                    if calls == 0 {
+                        inner.refusals.remove(&via);
+                        return;
+                    }
+                    inner.refusals.insert(via, (0, since));
+                    Self::keep_refused(&mut inner, via, calls, since)
+                };
+                let _ = hub.events.try_send(HubEvent::Changed(told));
+            }
+        });
+    }
+
+    /// Keeps `calls` refused `via` one way since `since`: an entry of no
+    /// client's.
+    fn keep_refused(inner: &mut Inner, via: Via, calls: u64, since: u64) -> Activity {
+        let id = format!("j-{}", inner.next);
+        inner.next += 1;
+        let how = match via {
+            Via::Stdio => "stdio",
+            Via::Http => "HTTP",
+        };
+        let a = Activity {
+            id,
+            client: String::new(),
+            host: String::new(),
+            command: format!(
+                "refused {calls} call{} with no token or one not known, over {how}",
+                if calls == 1 { "" } else { "s" }
+            ),
+            started: since,
+            ended: Some(now()),
+            end: Some(End::Failed("its token is not known".into())),
+            output: String::new(),
+            waiting: None,
+            adding: None,
+            snippet: None,
+            client_id: None,
+            spec: None,
+            ran: None,
+            refused: Some(RefusedCalls { calls, via }),
+        };
+        Self::keep_entry(inner, a.clone());
+        a
     }
 
     /// How much the log keeps on this computer, and the most it may (bytes);
@@ -1491,6 +1601,7 @@ mod tests {
                     client_id: None,
                     spec: None,
                     ran: None,
+                    refused: None,
                 };
                 serde_json::to_string(&a).expect("json") + "\n"
             })
@@ -1589,6 +1700,40 @@ mod tests {
     }
 
     /// A hub with no log, and where what it tells the app goes.
+    /// A client with an old token calling again and again is in the
+    /// activity at once, then once a while, counted: each way apart, and
+    /// none of it any client's to read back.
+    #[tokio::test]
+    async fn refused_calls_are_told_at_once_then_counted() {
+        let (hub, events) = bare_hub();
+        let refused = |hub: &Hub| {
+            hub.activity()
+                .into_iter()
+                .filter_map(|a| a.refused.map(|r| (r.via, r.calls)))
+                .collect::<Vec<_>>()
+        };
+        for _ in 0..3 {
+            hub.token_refused(Via::Http);
+        }
+        hub.token_refused(Via::Stdio);
+        assert_eq!(
+            refused(&hub),
+            vec![(Via::Http, 1), (Via::Stdio, 1)],
+            "the first each way, at once"
+        );
+        tokio::time::sleep(REFUSALS_EVERY * 2 + Duration::from_millis(150)).await;
+        assert_eq!(
+            refused(&hub),
+            vec![(Via::Http, 1), (Via::Stdio, 1), (Via::Http, 2)],
+            "the two after it, as one"
+        );
+        assert!(hub.activity().iter().all(|a| a.client_id.is_none()));
+        assert_eq!(events.len(), 3, "each told to the app");
+        // A quiet while ends it: the next is told at once again.
+        hub.token_refused(Via::Http);
+        assert_eq!(refused(&hub).len(), 4);
+    }
+
     fn bare_hub() -> (Arc<Hub>, async_channel::Receiver<HubEvent>) {
         struct None_;
         impl Secrets for None_ {

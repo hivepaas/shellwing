@@ -1299,6 +1299,11 @@ HTTP instead (docs/design/ai-http.md):
 - Only a client's token lets a call in; a call from a browser (one with an
   `Origin`), or to another name than `127.0.0.1` or `localhost`, is refused,
   and tokens guessed slow down after ten in a minute.
+- A call with no token, or one shellwing does not know, over HTTP or stdio,
+  is in *AI activity* as *unknown client*: the first at once, then once a
+  minute at most, with how many came. It is most often a client removed
+  whose config still has its old token: copy its config again, or take
+  shellwing out of it.
 - **The port taken** by another program, or another shellwing: the page
   says which, in red, and a notice says it once. shellwing tries again every
   30 seconds and never moves to another port by itself, since the configs

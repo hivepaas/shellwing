@@ -1,6 +1,27 @@
 # shellwing in ru. Each message is found by its English, the
 # comment above it; scripts/i18n.py keeps this file in step with the code.
 
+# unknown client
+t2b53b71c = неизвестный клиент
+
+# over stdio
+t33a24392 = через stdio
+
+# over HTTP
+tca59252d = через HTTP
+
+# {n} call refused: no token, or one not known | {n} calls refused: no token, or one not known
+t5601443e =
+    { $n ->
+        [one] { $n } вызов отклонён: без токена или с неизвестным
+        [few] { $n } вызова отклонено: без токена или с неизвестным
+        [many] { $n } вызовов отклонено: без токена или с неизвестным
+       *[other] { $n } вызова отклонено: без токена или с неизвестным
+    }
+
+# token not known
+tea390748 = токен неизвестен
+
 # waiting for you
 t49268f5c = ждёт вас
 
@@ -69,6 +90,12 @@ t1d96272a = Очистить активность AI?
 
 # The commands AI ran and what they printed go, from this computer too. Those running or waiting for you stay.
 t812504dc = Команды, которые запускал AI, и их вывод исчезнут, в том числе с этого компьютера. Выполняющиеся и ждущие вашего решения останутся.
+
+# {place} · from {from} to {to}
+tc55cf2fb = { $place } · с { $from } до { $to }
+
+# A client called shellwing with no token, or with one shellwing does not know: most often a client removed in Settings › AI whose config still has its old token, or a session started before its client was added again. Copy the client's config into it again and start it again, or take shellwing out of its config. Refused calls are kept here once a minute at most.
+ta15d479a = Клиент вызвал shellwing без токена или с токеном, которого shellwing не знает: чаще всего это клиент, удалённый в Настройки › AI, в конфигурации которого остался старый токен, или сеанс, начатый до того, как клиента добавили снова. Скопируйте конфигурацию клиента в него заново и перезапустите его либо уберите shellwing из его конфигурации. Отклонённые вызовы записываются здесь не чаще раза в минуту.
 
 # {client} · {host} · started {when} · {job}
 tafbed557 = { $client } · { $host } · начато в { $when } · { $job }

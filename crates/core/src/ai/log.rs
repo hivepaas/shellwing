@@ -199,6 +199,7 @@ mod tests {
             client_id: None,
             spec: None,
             ran: None,
+            refused: None,
         })
         .expect("json")
     }

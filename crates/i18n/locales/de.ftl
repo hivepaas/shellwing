@@ -1,6 +1,25 @@
 # shellwing in de. Each message is found by its English, the
 # comment above it; scripts/i18n.py keeps this file in step with the code.
 
+# unknown client
+t2b53b71c = unbekannter Client
+
+# over stdio
+t33a24392 = über stdio
+
+# over HTTP
+tca59252d = über HTTP
+
+# {n} call refused: no token, or one not known | {n} calls refused: no token, or one not known
+t5601443e =
+    { $n ->
+        [one] { $n } Aufruf abgelehnt: kein Token oder ein unbekanntes
+       *[other] { $n } Aufrufe abgelehnt: kein Token oder ein unbekanntes
+    }
+
+# token not known
+tea390748 = Token unbekannt
+
 # waiting for you
 t49268f5c = wartet auf dich
 
@@ -69,6 +88,12 @@ t1d96272a = AI-Aktivität leeren?
 
 # The commands AI ran and what they printed go, from this computer too. Those running or waiting for you stay.
 t812504dc = Die Befehle, die AI ausgeführt hat, und ihre Ausgaben verschwinden, auch von diesem Computer. Laufende und auf dich wartende bleiben.
+
+# {place} · from {from} to {to}
+tc55cf2fb = { $place } · von { $from } bis { $to }
+
+# A client called shellwing with no token, or with one shellwing does not know: most often a client removed in Settings › AI whose config still has its old token, or a session started before its client was added again. Copy the client's config into it again and start it again, or take shellwing out of its config. Refused calls are kept here once a minute at most.
+ta15d479a = Ein Client hat shellwing ohne Token aufgerufen oder mit einem, das shellwing nicht kennt: meist ein in Einstellungen › AI entfernter Client, dessen Konfiguration noch das alte Token enthält, oder eine Sitzung, die gestartet wurde, bevor der Client erneut hinzugefügt wurde. Kopiere die Konfiguration des Clients erneut hinein und starte ihn neu, oder nimm shellwing aus seiner Konfiguration. Abgelehnte Aufrufe werden hier höchstens einmal pro Minute festgehalten.
 
 # {client} · {host} · started {when} · {job}
 tafbed557 = { $client } · { $host } · gestartet um { $when } · { $job }

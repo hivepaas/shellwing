@@ -1,6 +1,21 @@
 # shellwing in ja. Each message is found by its English, the
 # comment above it; scripts/i18n.py keeps this file in step with the code.
 
+# unknown client
+t2b53b71c = 不明なクライアント
+
+# over stdio
+t33a24392 = stdio 経由
+
+# over HTTP
+tca59252d = HTTP 経由
+
+# {n} call refused: no token, or one not known | {n} calls refused: no token, or one not known
+t5601443e = { $n } 件の呼び出しを拒否: トークンなし、または不明なトークン
+
+# token not known
+tea390748 = 不明なトークン
+
 # waiting for you
 t49268f5c = 確認待ち
 
@@ -69,6 +84,12 @@ t1d96272a = AI アクティビティを消去しますか?
 
 # The commands AI ran and what they printed go, from this computer too. Those running or waiting for you stay.
 t812504dc = AI が実行したコマンドとその出力は、このコンピュータからも消えます。実行中のものと、あなたを待っているものは残ります。
+
+# {place} · from {from} to {to}
+tc55cf2fb = { $place } · { $from } から { $to } まで
+
+# A client called shellwing with no token, or with one shellwing does not know: most often a client removed in Settings › AI whose config still has its old token, or a session started before its client was added again. Copy the client's config into it again and start it again, or take shellwing out of its config. Refused calls are kept here once a minute at most.
+ta15d479a = クライアントがトークンなし、または shellwing が知らないトークンで shellwing を呼び出しました。多くの場合、設定 › AI で削除したクライアントの設定に古いトークンが残っているか、クライアントを追加し直す前に始めたセッションです。クライアントの設定をもう一度コピーして入れ、クライアントを再起動するか、その設定から shellwing を外してください。拒否した呼び出しは、ここに最大で 1 分に 1 回記録されます。
 
 # {client} · {host} · started {when} · {job}
 tafbed557 = { $client } · { $host } · { $when } に開始 · { $job }
