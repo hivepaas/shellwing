@@ -2,7 +2,7 @@
 # comment above it; scripts/i18n.py keeps this file in step with the code.
 
 # shellwing saves the files you download from your hosts in this folder.
-te769830e = shellwing enregistre dans ce dossier les fichiers que tu télécharges depuis tes hôtes.
+te769830e = shellwing enregistre dans ce dossier les fichiers que vous téléchargez depuis vos hôtes.
 
 # Allow
 t546d19d2 = Autoriser
@@ -671,7 +671,7 @@ t2348e42c = Votre mot de passe de connexion
 tf4ae07e3 = shellwing est verrouillé : déverrouillez-le dans sa fenêtre principale.
 
 # {what} is not in the App Store's shellwing.
-t26a3e825 = { $what } n’est pas dans le shellwing de l’App Store.
+t26a3e825 = { $what } n'est pas dans le shellwing de l'App Store.
 
 # The local terminal
 t3c0a6ff9 = Le terminal local
@@ -3124,13 +3124,13 @@ t6e3fab8c = Oublier
 t1e7b87f0 = Oublié : shellwing le redemandera à son prochain démarrage.
 
 # Give access…
-t2944867e = Donner l’accès…
+t2944867e = Donner l'accès…
 
 # Folders
 t542fed8a = Dossiers
 
 # The App Store's shellwing reaches only the folders you give it, and keeps them from one start to the next.
-t7b03139b = Le shellwing de l’App Store n’atteint que les dossiers que tu lui donnes, et les garde d’un démarrage à l’autre.
+t7b03139b = Le shellwing de l'App Store n'atteint que les dossiers que vous lui donnez, et les garde d'un démarrage à l'autre.
 
 # Downloads
 t539307de = Téléchargements
@@ -3301,10 +3301,10 @@ t0b750ede = Reconnecter réessaie automatiquement, en attendant plus longtemps �
 tef7cec6a = Shell local
 
 # The App Store's shellwing has no local terminal: macOS keeps it in a sandbox, where a shell would not see this Mac's files. The shellwing downloaded from shellwing.app has one.
-tba8e7b20 = Le shellwing de l’App Store n’a pas de terminal local : macOS le garde dans un bac à sable, où un shell ne verrait pas les fichiers de ce Mac. Le shellwing téléchargé sur shellwing.app en a un.
+tba8e7b20 = Le shellwing de l'App Store n'a pas de terminal local : macOS le garde dans un bac à sable, où un shell ne verrait pas les fichiers de ce Mac. Le shellwing téléchargé sur shellwing.app en a un.
 
 # Not in the App Store's shellwing
-tabc20fb7 = Pas dans le shellwing de l’App Store
+tabc20fb7 = Pas dans le shellwing de l'App Store
 
 # What a local terminal runs (This computer, in the host list), with its arguments. Empty: your own shell. Enter saves; new local tabs get it.
 t235223ca = Ce qu'exécute un terminal local (Cet ordinateur, dans la liste des serveurs), avec ses arguments. Vide : votre propre shell. Enter enregistre ; les nouveaux onglets locaux en bénéficient.
@@ -3738,7 +3738,7 @@ tbbe50baa = Aucun serveur pour l'instant. Ajoutez-en un, ou ajoutez des blocs Ho
 tb00d665f = Importer des serveurs d'une autre appli…
 
 # Give access to ~/.ssh…
-te934cb9e = Donner l’accès à ~/.ssh…
+te934cb9e = Donner l'accès à ~/.ssh…
 
 # + Host
 t0e963f08 = + Serveur
@@ -4725,7 +4725,13 @@ t5f2231e7 = Donner sa clé…
 tdba41f83 = Secrets à changer…
 
 # shellwing reads your SSH config and keys from this folder, and adds the hosts you trust to known_hosts.
-tca1caced = shellwing lit ta configuration SSH et tes clés dans ce dossier, et ajoute à known_hosts les hôtes auxquels tu fais confiance.
+tca1caced = shellwing lit votre configuration SSH et vos clés dans ce dossier, et ajoute à known_hosts les hôtes auxquels vous faites confiance.
+
+# shellwing syncs your vault through this folder.
+t43080182 = shellwing synchronise votre coffre par ce dossier.
+
+# shellwing keeps session logs in this folder.
+t376f3374 = shellwing garde les journaux de session dans ce dossier.
 
 # Over SSH only
 t14e43465 = Par SSH uniquement

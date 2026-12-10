@@ -4615,6 +4615,12 @@ tdba41f83 = 需更改的机密…
 # shellwing reads your SSH config and keys from this folder, and adds the hosts you trust to known_hosts.
 tca1caced = shellwing 会从这个文件夹读取你的 SSH 配置和密钥，并把你信任的主机加入 known_hosts。
 
+# shellwing syncs your vault through this folder.
+t43080182 = shellwing 通过这个文件夹同步你的保险库。
+
+# shellwing keeps session logs in this folder.
+t376f3374 = shellwing 把会话日志存在这个文件夹。
+
 # Over SSH only
 t14e43465 = 仅限 SSH
 

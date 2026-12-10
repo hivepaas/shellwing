@@ -2,7 +2,7 @@
 # comment above it; scripts/i18n.py keeps this file in step with the code.
 
 # shellwing saves the files you download from your hosts in this folder.
-te769830e = shellwing menyimpan berkas yang kamu unduh dari host di folder ini.
+te769830e = shellwing menyimpan berkas yang Anda unduh dari host di folder ini.
 
 # Allow
 t546d19d2 = Izinkan
@@ -3098,7 +3098,7 @@ t2944867e = Beri akses…
 t542fed8a = Folder
 
 # The App Store's shellwing reaches only the folders you give it, and keeps them from one start to the next.
-t7b03139b = shellwing dari App Store hanya menjangkau folder yang kamu berikan, dan menyimpannya dari satu kali mulai ke berikutnya.
+t7b03139b = shellwing dari App Store hanya menjangkau folder yang Anda berikan, dan menyimpannya dari satu kali mulai ke berikutnya.
 
 # Downloads
 t539307de = Unduhan
@@ -4670,7 +4670,13 @@ t5f2231e7 = Berikan kuncinya…
 tdba41f83 = Rahasia yang perlu diganti…
 
 # shellwing reads your SSH config and keys from this folder, and adds the hosts you trust to known_hosts.
-tca1caced = shellwing membaca konfigurasi SSH dan kunci kamu dari folder ini, dan menambahkan host yang kamu percayai ke known_hosts.
+tca1caced = shellwing membaca konfigurasi SSH dan kunci Anda dari folder ini, dan menambahkan host yang Anda percayai ke known_hosts.
+
+# shellwing syncs your vault through this folder.
+t43080182 = shellwing menyinkronkan brankas Anda lewat folder ini.
+
+# shellwing keeps session logs in this folder.
+t376f3374 = shellwing menyimpan log sesi di folder ini.
 
 # Over SSH only
 t14e43465 = Hanya melalui SSH

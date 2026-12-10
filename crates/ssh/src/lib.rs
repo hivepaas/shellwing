@@ -144,6 +144,9 @@ pub enum Error {
         "permission denied: {key} is a security key, which signs through ssh-agent here. Add it with ssh-add {key}, then connect again"
     )]
     SecurityKey { key: String },
+    /// The App Store's build may not read a key file: the person gives it.
+    #[error("permission denied: the App Store's shellwing may not read {key}: {how}")]
+    KeyOutOfReach { key: String, how: String },
     /// The host's organization gave no certificate, or the host refused it.
     #[error("permission denied: {why}")]
     Certificate { why: String },

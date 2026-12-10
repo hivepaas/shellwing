@@ -782,6 +782,7 @@ impl SettingsView {
                 && let Some(folder) = paths.into_iter().next()
             {
                 let _ = this.update(cx, |v, cx| {
+                    crate::access::remember(cx, &folder);
                     let folder = SettingValue::Str(folder.display().to_string());
                     v.change(&["log", "folder"], Some(folder), cx)
                 });

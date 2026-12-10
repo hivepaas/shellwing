@@ -125,7 +125,7 @@ fn expand_home(f: &str) -> Option<std::path::PathBuf> {
     if f.is_empty() {
         return None;
     }
-    Some(match (f.strip_prefix("~/"), std::env::home_dir()) {
+    Some(match (f.strip_prefix("~/"), shellwing_sandbox::home()) {
         (Some(rest), Some(home)) => home.join(rest),
         _ => std::path::PathBuf::from(f),
     })

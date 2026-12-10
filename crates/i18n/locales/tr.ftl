@@ -2,7 +2,7 @@
 # comment above it; scripts/i18n.py keeps this file in step with the code.
 
 # shellwing saves the files you download from your hosts in this folder.
-te769830e = shellwing, host’larından indirdiğin dosyaları bu klasöre kaydeder.
+te769830e = shellwing, host'larınızdan indirdiğiniz dosyaları bu klasöre kaydeder.
 
 # Allow
 t546d19d2 = İzin ver
@@ -667,7 +667,7 @@ t2348e42c = Giriş parolanız
 tf4ae07e3 = shellwing kilitli: ana penceresinden kilidini açın.
 
 # {what} is not in the App Store's shellwing.
-t26a3e825 = { $what }, App Store’daki shellwing’de yok.
+t26a3e825 = { $what }, App Store'daki shellwing'de yok.
 
 # The local terminal
 t3c0a6ff9 = Yerel terminal
@@ -3126,7 +3126,7 @@ t2944867e = Erişim ver…
 t542fed8a = Klasörler
 
 # The App Store's shellwing reaches only the folders you give it, and keeps them from one start to the next.
-t7b03139b = App Store’daki shellwing yalnızca ona verdiğin klasörlere ulaşır ve bunları bir açılıştan diğerine saklar.
+t7b03139b = App Store'daki shellwing yalnızca ona verdiğiniz klasörlere ulaşır ve bunları bir açılıştan diğerine saklar.
 
 # Downloads
 t539307de = İndirilenler
@@ -3297,10 +3297,10 @@ t0b750ede = Yeniden bağlan, her seferinde biraz daha uzun bekleyerek kendiliği
 tef7cec6a = Yerel kabuk
 
 # The App Store's shellwing has no local terminal: macOS keeps it in a sandbox, where a shell would not see this Mac's files. The shellwing downloaded from shellwing.app has one.
-tba8e7b20 = App Store’daki shellwing’de yerel terminal yok: macOS onu bir sanal alanda tutar, orada bir kabuk bu Mac’in dosyalarını göremez. shellwing.app’ten indirilen shellwing’de var.
+tba8e7b20 = App Store'daki shellwing'de yerel terminal yok: macOS onu bir sanal alanda tutar, orada bir kabuk bu Mac'in dosyalarını göremez. shellwing.app'ten indirilen shellwing'de var.
 
 # Not in the App Store's shellwing
-tabc20fb7 = App Store’daki shellwing’de yok
+tabc20fb7 = App Store'daki shellwing'de yok
 
 # What a local terminal runs (This computer, in the host list), with its arguments. Empty: your own shell. Enter saves; new local tabs get it.
 t235223ca = Yerel terminalin çalıştırdığı program (ana makine listesinde Bu bilgisayar), argümanlarıyla birlikte. Boş: kendi kabuğunuz. Enter kaydeder; yeni yerel sekmeler bunu alır.
@@ -3734,7 +3734,7 @@ tbbe50baa = Henüz ana makine yok. Bir tane ekleyin ya da ~/.ssh/config dosyası
 tb00d665f = Başka bir uygulamadan ana makineleri içe aktar…
 
 # Give access to ~/.ssh…
-te934cb9e = ~/.ssh’ye erişim ver…
+te934cb9e = ~/.ssh'ye erişim ver…
 
 # + Host
 t0e963f08 = + Ana makine
@@ -4721,7 +4721,13 @@ t5f2231e7 = Anahtarını ver…
 tdba41f83 = Değiştirilecek gizli bilgiler…
 
 # shellwing reads your SSH config and keys from this folder, and adds the hosts you trust to known_hosts.
-tca1caced = shellwing SSH yapılandırmanı ve anahtarlarını bu klasörden okur, güvendiğin host’ları known_hosts’a ekler.
+tca1caced = shellwing SSH yapılandırmanızı ve anahtarlarınızı bu klasörden okur, güvendiğiniz host'ları known_hosts'a ekler.
+
+# shellwing syncs your vault through this folder.
+t43080182 = shellwing kasanızı bu klasör üzerinden eşitler.
+
+# shellwing keeps session logs in this folder.
+t376f3374 = shellwing oturum günlüklerini bu klasörde tutar.
 
 # Over SSH only
 t14e43465 = Yalnızca SSH üzerinden

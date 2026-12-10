@@ -671,7 +671,7 @@ t2348e42c = La tua password di accesso
 tf4ae07e3 = shellwing è bloccato: sbloccalo nella sua finestra principale.
 
 # {what} is not in the App Store's shellwing.
-t26a3e825 = { $what } non c’è nello shellwing dell’App Store.
+t26a3e825 = { $what } non c'è nello shellwing dell'App Store.
 
 # The local terminal
 t3c0a6ff9 = Il terminale locale
@@ -3130,7 +3130,7 @@ t2944867e = Dai accesso…
 t542fed8a = Cartelle
 
 # The App Store's shellwing reaches only the folders you give it, and keeps them from one start to the next.
-t7b03139b = Lo shellwing dell’App Store raggiunge solo le cartelle che gli dai, e le tiene da un avvio all’altro.
+t7b03139b = Lo shellwing dell'App Store raggiunge solo le cartelle che gli dai, e le tiene da un avvio all'altro.
 
 # Downloads
 t539307de = Download
@@ -3301,10 +3301,10 @@ t0b750ede = Riconnetti riprova da solo, aspettando ogni volta di più. Dopo l'us
 tef7cec6a = Shell locale
 
 # The App Store's shellwing has no local terminal: macOS keeps it in a sandbox, where a shell would not see this Mac's files. The shellwing downloaded from shellwing.app has one.
-tba8e7b20 = Lo shellwing dell’App Store non ha un terminale locale: macOS lo tiene in una sandbox, dove una shell non vedrebbe i file di questo Mac. Lo shellwing scaricato da shellwing.app ce l’ha.
+tba8e7b20 = Lo shellwing dell'App Store non ha un terminale locale: macOS lo tiene in una sandbox, dove una shell non vedrebbe i file di questo Mac. Lo shellwing scaricato da shellwing.app ce l'ha.
 
 # Not in the App Store's shellwing
-tabc20fb7 = Non c’è nello shellwing dell’App Store
+tabc20fb7 = Non c'è nello shellwing dell'App Store
 
 # What a local terminal runs (This computer, in the host list), with its arguments. Empty: your own shell. Enter saves; new local tabs get it.
 t235223ca = Ciò che esegue un terminale locale (Questo computer, nella lista degli host), con i suoi argomenti. Vuoto: la tua shell. Enter salva; vale per le nuove schede locali.
@@ -4726,6 +4726,12 @@ tdba41f83 = Segreti da cambiare…
 
 # shellwing reads your SSH config and keys from this folder, and adds the hosts you trust to known_hosts.
 tca1caced = shellwing legge da questa cartella la tua configurazione SSH e le tue chiavi, e aggiunge a known_hosts gli host di cui ti fidi.
+
+# shellwing syncs your vault through this folder.
+t43080182 = shellwing sincronizza la tua cassaforte tramite questa cartella.
+
+# shellwing keeps session logs in this folder.
+t376f3374 = shellwing tiene i log delle sessioni in questa cartella.
 
 # Over SSH only
 t14e43465 = Solo tramite SSH

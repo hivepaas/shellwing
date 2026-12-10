@@ -60,19 +60,19 @@ starts is in the same sandbox: it sees the container, the system's own folders
 | --- | --- | --- |
 | SSH, SFTP, ProxyJump, port forwarding, snippets, running on many hosts | ✓ | ✓, unchanged |
 | `~/.ssh/config`, `known_hosts`, key files | Read where they are | **Asked for once**: an open panel at `~/.ssh` (*shellwing reads your SSH config and keys from here*), kept as a bookmark. Not given: `hosts.toml` and the vault's keys only, and Settings shows *Give access to ~/.ssh* |
-| A key file outside `~/.ssh` (`IdentityFile`, `Include`) | Read | Asked for when first used, as a file, kept |
+| A key file outside `~/.ssh` (`IdentityFile`, `Include`) | Read | Kept once chosen with *Browse…* in the host's editor. One out of reach fails the sign-in with what to do: give `~/.ssh` in Settings, or choose the key |
 | `ssh-agent` (`SSH_AUTH_SOCK`, 1Password's), `ForwardAgent` | ✓ | **Left out**: their sockets are outside the container. Keys come from the vault or `~/.ssh`. Hosts that ask for an agent say *Not in the App Store's shellwing* |
 | `ProxyCommand`, `Match exec`, X11 forwarding (`xauth`) | ✓ | **Left out**: each runs a program of the person's, which cannot see their files. The lines are read and said to be unsupported, never run |
 | The local terminal (*This computer* in the host list, local tabs, *Open in a local terminal*, Settings › *Local shell*) | ✓ | **Left out**: a shell in the container has no `~/.zshrc`, no `~/Documents`, no `~/.ssh`, cannot `brew install` or `sudo`: a terminal that looks like the Mac's and is not |
 | AI on *Local terminal* | ✓ | **Left out**, with the local terminal. Hosts given to AI work as on the DMG |
 | MCP for AI clients, over stdio and HTTP | ✓ | ✓, the socket at the container's root (see *MCP*) |
 | Sync through Git | The system's git or the built-in one | **The built-in one only** (libgit2, HTTPS with a token): Settings › Sync › Git shows no engine choice, and a Git place without `engine = "builtin"` (the system's, the default) is taken as built-in |
-| Sync through a folder | Any folder | The folder picked, kept as a bookmark; its file events still come |
+| Sync through a folder | Any folder | The folder picked, kept as a bookmark; its file events still come. One set before and not given is asked for at the start |
 | iCloud, Dropbox, Google Drive, OneDrive, WebDAV, S3, a shellwing server | ✓ | ✓, unchanged |
 | SFTP downloads | To Downloads | To Downloads once it is given (above); dragging to Finder works without it |
 | Opening a file in an editor (`[files] editor`) | The editor chosen | **The file's default app**, through NSWorkspace; the editor list is not shown |
 | Reading a key only an administrator can (`as_admin`) | ✓ | **Left out**: it runs `osascript` |
-| Session logs, the AI activity log | Their folders | In the container; another folder is picked and kept |
+| Session logs, the AI activity log | Their folders | In the container; another folder is picked and kept, or asked for at the start when not given |
 | Importing from other SSH clients | Read where they keep it | The file is picked; the importer says where to find it |
 | The device's name (`host_name`) | `hostname` | From the system's API, run by no program |
 

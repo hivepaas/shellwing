@@ -1005,6 +1005,8 @@ impl HostEditor {
             {
                 let path = tilde(p);
                 let _ = this.update(cx, |e, cx| {
+                    // Kept, in the App Store's build, for every connection.
+                    crate::access::remember(cx, p);
                     let key = e.inputs.key.clone();
                     e.set(&key, &path, cx);
                     e.problems.retain(|(f, _)| *f != Field::Key);

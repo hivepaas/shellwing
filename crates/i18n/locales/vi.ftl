@@ -4615,6 +4615,12 @@ tdba41f83 = Bí mật cần đổi…
 # shellwing reads your SSH config and keys from this folder, and adds the hosts you trust to known_hosts.
 tca1caced = shellwing đọc cấu hình SSH và key của bạn từ thư mục này, và thêm các host bạn tin cậy vào known_hosts.
 
+# shellwing syncs your vault through this folder.
+t43080182 = shellwing đồng bộ kho của bạn qua thư mục này.
+
+# shellwing keeps session logs in this folder.
+t376f3374 = shellwing lưu log của các phiên trong thư mục này.
+
 # Over SSH only
 t14e43465 = Chỉ qua SSH
 

@@ -4727,6 +4727,12 @@ tdba41f83 = Zu ändernde Geheimnisse…
 # shellwing reads your SSH config and keys from this folder, and adds the hosts you trust to known_hosts.
 tca1caced = shellwing liest deine SSH-Konfiguration und Schlüssel aus diesem Ordner und trägt die Hosts, denen du vertraust, in known_hosts ein.
 
+# shellwing syncs your vault through this folder.
+t43080182 = shellwing synchronisiert deinen Tresor über diesen Ordner.
+
+# shellwing keeps session logs in this folder.
+t376f3374 = shellwing speichert Sitzungsprotokolle in diesem Ordner.
+
 # Over SSH only
 t14e43465 = Nur über SSH
 
