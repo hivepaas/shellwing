@@ -2635,6 +2635,12 @@ t3d37483c = バージョン情報をコピー
 # Copied: {info}
 t183c7f9f = コピーしました：{ $info }
 
+# Updates
+t483075a5 = アップデート
+
+# The App Store keeps shellwing up to date.
+tdd0bcfd9 = shellwing は App Store で最新の状態に保たれます。
+
 # This build has no release keys, so it cannot tell of updates.
 t378182cb = このビルドにはリリース鍵がないため、アップデートを知らせることができません。
 
@@ -2700,9 +2706,6 @@ t4665ef60 = 最新です（確認：{ $when }）。
 
 # Not looked yet.
 t5a3ba058 = まだ確認していません。
-
-# Updates
-t483075a5 = アップデート
 
 # This is a beta: you are told of newer betas, and of the release that follows them.
 t1d6a96bc = これはベータ版です：新しいベータ版と、それに続く安定版をお知らせします。
@@ -5652,9 +5655,6 @@ t7f6937e9 = ここでは iCloud を利用できません。
 
 # The vault is locked: open it in Settings, under Vault.
 t7c6654d9 = 保管庫はロックされています。設定の「保管庫」で開いてください。
-
-# The App Store keeps shellwing up to date.
-tdd0bcfd9 = shellwing は App Store で最新の状態に保たれます。
 
 # A native SSH client for iPhone, iPad, Android, Linux, macOS and Windows.
 tbe5acf9e = iPhone、iPad、Android、Linux、macOS、Windows 向けのネイティブ SSH クライアント。

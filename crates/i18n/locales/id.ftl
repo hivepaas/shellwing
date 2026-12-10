@@ -2662,6 +2662,12 @@ t3d37483c = Salin info versi
 # Copied: {info}
 t183c7f9f = Disalin: { $info }
 
+# Updates
+t483075a5 = Pembaruan
+
+# The App Store keeps shellwing up to date.
+tdd0bcfd9 = App Store menjaga shellwing tetap terbaru.
+
 # This build has no release keys, so it cannot tell of updates.
 t378182cb = Build ini tidak memiliki kunci rilis, jadi tidak dapat memberi tahu tentang pembaruan.
 
@@ -2727,9 +2733,6 @@ t4665ef60 = Sudah terbaru (diperiksa { $when }).
 
 # Not looked yet.
 t5a3ba058 = Belum diperiksa.
-
-# Updates
-t483075a5 = Pembaruan
 
 # This is a beta: you are told of newer betas, and of the release that follows them.
 t1d6a96bc = Ini versi beta: Anda diberi tahu tentang beta yang lebih baru, dan rilis yang menyusulnya.
@@ -5739,9 +5742,6 @@ t7f6937e9 = iCloud tidak tersedia di sini.
 
 # The vault is locked: open it in Settings, under Vault.
 t7c6654d9 = Brankas terkunci: buka di Pengaturan, pada Brankas.
-
-# The App Store keeps shellwing up to date.
-tdd0bcfd9 = App Store menjaga shellwing tetap terbaru.
 
 # A native SSH client for iPhone, iPad, Android, Linux, macOS and Windows.
 tbe5acf9e = Klien SSH native untuk iPhone, iPad, Android, Linux, macOS, dan Windows.

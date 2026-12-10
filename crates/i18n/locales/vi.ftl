@@ -2635,6 +2635,12 @@ t3d37483c = Sao chép thông tin phiên bản
 # Copied: {info}
 t183c7f9f = Đã sao chép: { $info }
 
+# Updates
+t483075a5 = Cập nhật
+
+# The App Store keeps shellwing up to date.
+tdd0bcfd9 = App Store giữ cho shellwing luôn được cập nhật.
+
 # This build has no release keys, so it cannot tell of updates.
 t378182cb = Bản build này không có khoá phát hành, nên không thể báo khi có bản cập nhật.
 
@@ -2700,9 +2706,6 @@ t4665ef60 = Đang là bản mới nhất (kiểm tra { $when }).
 
 # Not looked yet.
 t5a3ba058 = Chưa kiểm tra lần nào.
-
-# Updates
-t483075a5 = Cập nhật
 
 # This is a beta: you are told of newer betas, and of the release that follows them.
 t1d6a96bc = Đây là bản beta: bạn sẽ được báo khi có beta mới hơn, và khi có bản chính thức tiếp theo.
@@ -5652,9 +5655,6 @@ t7f6937e9 = iCloud không dùng được ở đây.
 
 # The vault is locked: open it in Settings, under Vault.
 t7c6654d9 = Kho đang khoá: hãy mở ở Cài đặt, mục Kho.
-
-# The App Store keeps shellwing up to date.
-tdd0bcfd9 = App Store giữ cho shellwing luôn được cập nhật.
 
 # A native SSH client for iPhone, iPad, Android, Linux, macOS and Windows.
 tbe5acf9e = Ứng dụng SSH gốc cho iPhone, iPad, Android, Linux, macOS và Windows.

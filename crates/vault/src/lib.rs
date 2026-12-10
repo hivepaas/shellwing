@@ -511,21 +511,28 @@ fn new_id() -> Result<String> {
     Ok(format!("{:012x}{hex}", now_ms()))
 }
 
+/// The name the system gives, asked without running `hostname`.
+#[cfg(unix)]
+fn system_host_name() -> Option<String> {
+    nix::unistd::gethostname()
+        .ok()
+        .and_then(|n| n.into_string().ok())
+}
+
+#[cfg(not(unix))]
+fn system_host_name() -> Option<String> {
+    None
+}
+
 /// This computer's name, as the system gives it; None when it gives none.
 pub fn host_name() -> Option<String> {
     static NAME: std::sync::OnceLock<Option<String>> = std::sync::OnceLock::new();
     NAME.get_or_init(|| {
         let from_env = std::env::var("COMPUTERNAME").or_else(|_| std::env::var("HOSTNAME"));
-        let name = from_env.ok().or_else(|| {
-            std::fs::read_to_string("/etc/hostname").ok().or_else(|| {
-                #[cfg(unix)]
-                return nix::unistd::gethostname()
-                    .ok()
-                    .and_then(|n| n.into_string().ok());
-                #[cfg(not(unix))]
-                None
-            })
-        });
+        let name = from_env
+            .ok()
+            .or_else(|| std::fs::read_to_string("/etc/hostname").ok())
+            .or_else(system_host_name);
         name.map(|n| n.trim().to_string()).filter(|n| !n.is_empty())
     })
     .clone()

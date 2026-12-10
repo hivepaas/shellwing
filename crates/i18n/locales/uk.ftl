@@ -2746,6 +2746,12 @@ t3d37483c = Копіювати відомості про версію
 # Copied: {info}
 t183c7f9f = Скопійовано: { $info }
 
+# Updates
+t483075a5 = Оновлення
+
+# The App Store keeps shellwing up to date.
+tdd0bcfd9 = App Store підтримує shellwing в актуальному стані.
+
 # This build has no release keys, so it cannot tell of updates.
 t378182cb = Ця збірка не має ключів випуску, тому не може повідомляти про оновлення.
 
@@ -2811,9 +2817,6 @@ t4665ef60 = Оновлень немає (перевірено { $when }).
 
 # Not looked yet.
 t5a3ba058 = Ще не перевірялося.
-
-# Updates
-t483075a5 = Оновлення
 
 # This is a beta: you are told of newer betas, and of the release that follows them.
 t1d6a96bc = Це бета-версія: ви дізнаватиметеся про новіші бета-версії та про стабільну версію, що вийде після них.
@@ -5928,9 +5931,6 @@ t7f6937e9 = iCloud тут недоступний.
 
 # The vault is locked: open it in Settings, under Vault.
 t7c6654d9 = Сховище заблоковано: відкрийте його в Налаштуваннях, у розділі «Сховище».
-
-# The App Store keeps shellwing up to date.
-tdd0bcfd9 = App Store підтримує shellwing в актуальному стані.
 
 # A native SSH client for iPhone, iPad, Android, Linux, macOS and Windows.
 tbe5acf9e = Нативний SSH-клієнт для iPhone, iPad, Android, Linux, macOS і Windows.
