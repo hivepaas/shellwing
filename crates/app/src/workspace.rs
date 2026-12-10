@@ -679,6 +679,7 @@ impl Workspace {
             });
             ws.ask_for_ssh(cx);
         }
+        ws.ask_for_set_folders(cx);
         // The system editor's name is read from the desktop: once, off the UI thread.
         std::thread::spawn(crate::editors::system_name);
         // Edited copies an earlier run left behind: those holding changes
@@ -718,6 +719,44 @@ impl Workspace {
             if asked.await {
                 let _ = this.update(cx, |ws, cx| ws.ssh_given(cx));
             }
+        })
+        .detach();
+    }
+
+    /// The folders the settings name that the sandbox keeps from shellwing
+    /// (a folder set before this build, or given and forgotten): the sync
+    /// folder, then the log folder, each asked for in turn.
+    fn ask_for_set_folders(&mut self, cx: &mut Context<Self>) {
+        if !crate::access::asks() {
+            return;
+        }
+        let mut asks: Vec<(std::path::PathBuf, String)> = vec![];
+        if let Some(SyncPlace::Folder(f)) = self.live.sync_place() {
+            asks.push((f, tr!("shellwing syncs your vault through this folder.")));
+        }
+        if let Some(f) = self.live.settings().log.folder_path() {
+            asks.push((f, tr!("shellwing keeps session logs in this folder.")));
+        }
+        asks.retain(|(f, _)| f.is_dir() && !crate::access::allows(f, crate::access::Need::Write));
+        if asks.is_empty() {
+            return;
+        }
+        cx.spawn(async move |this, cx| {
+            for (folder, message) in asks {
+                let asked = this.update(cx, |_, cx| {
+                    crate::access::ensure(folder, crate::access::Need::Write, message, cx)
+                });
+                let Ok(asked) = asked else {
+                    return;
+                };
+                if !asked.await {
+                    return;
+                }
+            }
+            let _ = this.update(cx, |ws, cx| {
+                ws.sync.now();
+                ws.refresh_settings(cx);
+            });
         })
         .detach();
     }
@@ -3694,6 +3733,7 @@ impl Workspace {
                 && let Some(folder) = paths.into_iter().next()
             {
                 let _ = this.update_in(cx, |ws, window, cx| {
+                    crate::access::remember(cx, &folder);
                     ws.sync_with(SyncPlace::Folder(folder), window, cx)
                 });
             }

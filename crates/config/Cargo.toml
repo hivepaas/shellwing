@@ -8,6 +8,8 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+# The person's home for a folder's `~/`, in the Mac App Store's sandbox too.
+shellwing-sandbox.workspace = true
 serde = { version = "1", features = ["derive"] }
 toml = "1"
 toml_edit = "0.25"

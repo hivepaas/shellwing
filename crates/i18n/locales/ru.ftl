@@ -4831,6 +4831,12 @@ tdba41f83 = Секреты для смены…
 # shellwing reads your SSH config and keys from this folder, and adds the hosts you trust to known_hosts.
 tca1caced = shellwing читает из этой папки ваш конфиг SSH и ключи и добавляет в known_hosts хосты, которым вы доверяете.
 
+# shellwing syncs your vault through this folder.
+t43080182 = shellwing синхронизирует ваше хранилище через эту папку.
+
+# shellwing keeps session logs in this folder.
+t376f3374 = shellwing хранит журналы сеансов в этой папке.
+
 # Over SSH only
 t14e43465 = Только по SSH
 

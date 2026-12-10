@@ -177,6 +177,14 @@ fn parse(text: &str) -> Vec<Grant> {
         .collect()
 }
 
+/// Keeps `path`, which the person just chose in a panel (a folder to sync
+/// or log in, a key file), for the next runs: in the sandbox only.
+pub fn remember(cx: &mut App, path: &Path) {
+    if asks() {
+        cx.default_global::<Access>().keep(path);
+    }
+}
+
 /// Stops keeping `path`; shellwing reaches it until it quits.
 pub fn forget(cx: &mut App, path: &Path) {
     cx.default_global::<Access>().forget(path);

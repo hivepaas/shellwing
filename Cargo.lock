@@ -8081,6 +8081,7 @@ dependencies = [
  "getrandom 0.3.4",
  "serde",
  "serde_json",
+ "shellwing-sandbox",
  "thiserror 2.0.21",
  "toml 1.1.8+spec-1.1.0",
  "toml_edit 0.25.17+spec-1.1.0",

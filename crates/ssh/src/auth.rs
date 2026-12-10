@@ -271,6 +271,8 @@ pub(crate) async fn authenticate(
     let mut offered: Vec<KeyData> = vec![];
     // A security key that no agent offered, to say what to do if nothing else works.
     let mut unsigned: Option<&PathBuf> = None;
+    // A key file the App Store's sandbox keeps shellwing from.
+    let mut unreached: Option<&PathBuf> = None;
     // The organization's certificate went to the host (once), which did not
     // take it, not even as a first step.
     let mut certificate_sent = false;
@@ -355,6 +357,11 @@ pub(crate) async fn authenticate(
                 }
                 if public.as_ref().is_some_and(on_a_token) {
                     unsigned = unsigned.or(Some(path));
+                    continue;
+                }
+                // The App Store's sandbox keeps a key file it was not given.
+                if out_of_reach(path) {
+                    unreached = unreached.or(Some(path));
                     continue;
                 }
                 let Some(key) = load_key(path, prompter, secrets).await? else {
@@ -563,12 +570,34 @@ pub(crate) async fn authenticate(
     if let Some(why) = uncertified(certified, refused, target) {
         return Err(Error::Certificate { why });
     }
-    Err(match unsigned {
-        Some(key) => Error::SecurityKey {
+    Err(match (unsigned, unreached) {
+        (Some(key), _) => Error::SecurityKey {
             key: key.display().to_string(),
         },
-        None => Error::AuthFailed,
+        (None, Some(key)) => Error::KeyOutOfReach {
+            key: key.display().to_string(),
+            how: how_to_give(key),
+        },
+        (None, None) => Error::AuthFailed,
     })
+}
+
+/// Whether the App Store's sandbox keeps shellwing from the key file `path`.
+fn out_of_reach(path: &std::path::Path) -> bool {
+    crate::APP_STORE
+        && std::fs::File::open(path)
+            .is_err_and(|e| e.kind() == std::io::ErrorKind::PermissionDenied)
+}
+
+/// How the person gives shellwing the key file `key`: its folder, `~/.ssh`,
+/// in Settings, else the file itself in the host's editor.
+fn how_to_give(key: &std::path::Path) -> String {
+    let in_ssh = shellwing_sandbox::home().is_some_and(|h| key.starts_with(h.join(".ssh")));
+    if in_ssh {
+        "give it ~/.ssh in Settings › General › Folders".into()
+    } else {
+        "choose the key with Browse… in the host's editor".into()
+    }
 }
 
 /// Why the organization's certificate did not sign in, when the host has one.
@@ -598,6 +627,19 @@ fn uncertified(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A key the App Store's sandbox keeps from shellwing says how to give
+    /// it: `~/.ssh` in Settings, else the key in the host's editor.
+    #[test]
+    fn a_key_out_of_reach_says_how_to_give_it() {
+        let home = shellwing_sandbox::home().expect("a home");
+        assert!(how_to_give(&home.join(".ssh/id_ed25519")).contains("~/.ssh"));
+        assert!(how_to_give(std::path::Path::new("/Volumes/keys/id")).contains("Browse"));
+        // Outside the App Store's build, a key is never out of reach here.
+        if !crate::APP_STORE {
+            assert!(!out_of_reach(std::path::Path::new("/nonexistent/key")));
+        }
+    }
 
     #[test]
     fn pam_password_prompts_count_as_the_password() {

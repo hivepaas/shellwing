@@ -4615,6 +4615,12 @@ tdba41f83 = 변경할 비밀 정보…
 # shellwing reads your SSH config and keys from this folder, and adds the hosts you trust to known_hosts.
 tca1caced = shellwing은 이 폴더에서 SSH 설정과 키를 읽고, 신뢰한 호스트를 known_hosts에 추가합니다.
 
+# shellwing syncs your vault through this folder.
+t43080182 = shellwing은 이 폴더를 통해 보관함을 동기화합니다.
+
+# shellwing keeps session logs in this folder.
+t376f3374 = shellwing은 세션 로그를 이 폴더에 보관합니다.
+
 # Over SSH only
 t14e43465 = SSH 전용
 

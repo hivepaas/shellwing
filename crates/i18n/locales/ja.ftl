@@ -4615,6 +4615,12 @@ tdba41f83 = 変更するシークレット…
 # shellwing reads your SSH config and keys from this folder, and adds the hosts you trust to known_hosts.
 tca1caced = shellwing はこのフォルダから SSH の設定と鍵を読み込み、信頼したホストを known_hosts に追加します。
 
+# shellwing syncs your vault through this folder.
+t43080182 = shellwing はこのフォルダを通して保管庫を同期します。
+
+# shellwing keeps session logs in this folder.
+t376f3374 = shellwing はセッションログをこのフォルダに保存します。
+
 # Over SSH only
 t14e43465 = SSH のみ
 

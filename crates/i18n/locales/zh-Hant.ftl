@@ -4672,6 +4672,12 @@ tdba41f83 = 需變更的機密…
 # shellwing reads your SSH config and keys from this folder, and adds the hosts you trust to known_hosts.
 tca1caced = shellwing 會從這個資料夾讀取你的 SSH 設定與金鑰，並把你信任的主機加入 known_hosts。
 
+# shellwing syncs your vault through this folder.
+t43080182 = shellwing 透過這個資料夾同步你的保險庫。
+
+# shellwing keeps session logs in this folder.
+t376f3374 = shellwing 把工作階段記錄存在這個資料夾。
+
 # Over SSH only
 t14e43465 = 僅限 SSH
 
