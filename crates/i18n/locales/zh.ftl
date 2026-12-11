@@ -2893,6 +2893,18 @@ t28aa1e33 = 你的订阅
 # Manage Subscription
 t11820d57 = 管理订阅
 
+# Your other devices
+t347df3d7 = 你的其他设备
+
+# Link the subscription to an account on the portal, in your browser: its key then works in shellwing on your other devices, and renews with the subscription. Only the App Store's record of the subscription is sent.
+tde84d8f9 = 在浏览器中把订阅关联到门户上的账户：其密钥之后可在你其他设备上的 shellwing 中使用，并随订阅续订。只会发送 App Store 对这项订阅的记录。
+
+# Use Plus on your other devices
+tecf0e2cd = 在其他设备上使用 Plus
+
+# Not linked: {why}
+taa104503 = 未关联：{ $why }
+
 # {yearly} a year, or {monthly} a month
 t4341aaa0 = 每年 { $yearly }，或每月 { $monthly }
 
@@ -4041,6 +4053,9 @@ t1d5d16cc = 放置的文件位于服务器磁盘上，并带有其权限：在�
 
 # {{host}}, {{user}} and {{address}} are filled in for the pane's host; any other {{name}} is asked for when the snippet runs.
 t95cfcc45 = {"{{"}host{"}}"}、{"{{"}user{"}}"} 和 {"{{"}address{"}}"} 会按窗格的主机自动填入；其他 {"{{"}name{"}}"} 会在代码片段运行时询问。
+
+# The App Store has no subscription of yours to link.
+t9dee58ba = App Store 中没有你可关联的订阅。
 
 # {n} password | {n} passwords
 tf07ec59c = { $n } 个密码

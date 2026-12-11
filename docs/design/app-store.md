@@ -179,25 +179,27 @@ when it ships.
 ### On the person's other devices
 
 StoreKit works only in an app the App Store installed: the DMG, Windows, Linux
-and Android cannot see the subscription. The portal can, and gives them a key:
+and Android cannot see the subscription. The portal can, and gives them a key.
+The portal's side is its `docs/superpowers/specs/2026-12-11-app-store-design.md`
+and `docs/licensing.md` (The App Store).
 
-1. **The person asks**: *Use Plus on your other devices*, shown while a
-   subscription is active.
+1. **The person asks**: *Use Plus on your other devices*, in Settings ›
+   License while a subscription is held (`store::link_other_devices`).
 2. **The app sends the portal one thing**: the subscription's signed transaction
    from StoreKit 2 (its JWS: the product, its dates and its
    `originalTransactionId`; no name, email or Apple Account), to
-   `POST /api/licenses/appstore`.
+   `POST /api/app-store/links` (`license::link_app_store_blocking`).
 3. **The portal checks it**: the JWS's signature up to Apple's root
-   certificate, the bundle id and product, and then asks the **App Store Server
-   API** for the subscription's status. It signs an ordinary `shellwing-plus`
-   key that ends when the subscription does, issued to *App Store
-   subscription*, and keeps it under the `originalTransactionId`. Asked again,
-   it gives the same key.
-4. **The app shows the key**, with *Copy* and a QR code for a phone, and keeps
-   it in a keychain item of the shared access group, where the DMG's build on
-   the same Mac finds it (**to check**: the DMG reads an item the store's build
-   wrote).
-5. **The other devices** paste it and refresh it daily, as every key is
+   certificate, the bundle id and product, not refunded nor ended. It answers a
+   code, used once within 10 minutes, and its page, which the app opens in the
+   browser (a page of the portal only).
+4. **The person signs in to the portal** (or signs up: email, Google, Sign in
+   with Apple) and accepts. The portal makes an ordinary `shellwing-plus`
+   license of their account, kept under the `originalTransactionId`: its key
+   ends when the subscription's period does, is shown to copy, emailed, and is
+   on the account's page. Linked again, it is the same license. When the account
+   also pays for Plus through Paddle, the page warns that it pays twice.
+5. **The other devices** paste the key and refresh it daily, as every key is
    refreshed (`POST /api/licenses/refresh`).
 
 **The portal asks Apple, Apple does not call it.** No App Store Server
@@ -211,13 +213,13 @@ subscription before its known end, and at each refresh after it:
 | 4, billing grace period | Until the grace period's end |
 | 3, billing retry | Not renewed: it ends when it did |
 | 2, expired | Not renewed |
-| 5, revoked (refunded) | Ended at once |
+| 5, revoked (refunded) | Revoked: no newer key |
 
 The `originalTransactionId` stays the same through renewals, a move between
 monthly and yearly, and a subscription taken again in the same group, so the
-person asks once. A refund reaches the other devices at their next refresh; one
-that never refreshes keeps its key until its end and the grace after it, as any
-key does.
+person asks once. A refund revokes the license at the next refresh, as a refund
+through Paddle does: no newer key is given, and the key a device holds keeps
+working until its end and the grace after it, as keys are checked offline.
 
 **The portal needs** an **In-App Purchase key** (App Store Connect › Users and
 Access › Integrations › In-App Purchase): its `.p8`, Key ID and Issuer ID, in
@@ -287,8 +289,9 @@ the DMG's app for the installed one, or refuse to install over it.
    subscribe buttons where limits are met.
 4. **The package**: entitlements, privacy manifest,
    `scripts/package_macos_appstore.sh`, the CI workflow; TestFlight.
-5. **The portal** (`hivepaas-portal`): `POST /api/licenses/appstore`, the
-   refresh asking Apple; then *Use Plus on your other devices* in the app.
+5. **The portal** (`hivepaas-portal` #49–#55): `POST /api/app-store/links`,
+   the page that links, the refresh asking Apple; then *Use Plus on your other
+   devices* in the app.
 6. **Moving from the DMG**, and the checks above on a Mac with both builds.
 7. **Review.**
 

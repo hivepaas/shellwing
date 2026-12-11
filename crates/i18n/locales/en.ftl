@@ -1062,6 +1062,10 @@ t34a7f3d3 = Ends { $day }
 tb3d0c37a = Current
 t28aa1e33 = Your subscription
 t11820d57 = Manage Subscription
+t347df3d7 = Your other devices
+tde84d8f9 = Link the subscription to an account on the portal, in your browser: its key then works in shellwing on your other devices, and renews with the subscription. Only the App Store's record of the subscription is sent.
+tecf0e2cd = Use Plus on your other devices
+taa104503 = Not linked: { $why }
 t4341aaa0 = { $yearly } a year, or { $monthly } a month
 t589a9b3c = Not sold in your country's App Store
 tbd520104 = Subscribe for a year
@@ -1467,6 +1471,7 @@ t87b5db80 = Values are sent with the echo off and kept out of the shell's histor
 t16991c40 = Load them on servers you trust, unload them when done, and prefer keys that expire or can do little, such as short-lived tokens or a role with only what the work needs.
 t1d5d16cc = A placed file is on the server's disk, with its permissions: whoever has root there can read it until it is removed. Place secrets on servers you trust, until the tab closes.
 t95cfcc45 = {"{{"}host{"}}"}, {"{{"}user{"}}"} and {"{{"}address{"}}"} are filled in for the pane's host; any other {"{{"}name{"}}"} is asked for when the snippet runs.
+t9dee58ba = The App Store has no subscription of yours to link.
 tf07ec59c =
     { $n ->
         [one] { $n } password

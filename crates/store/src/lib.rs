@@ -95,6 +95,21 @@ pub async fn held() -> Result<Option<Held>, String> {
     }
 }
 
+/// The subscription the person holds, as the App Store signed it: StoreKit 2's
+/// signed transaction (a JWS), which the portal checks to link it to an
+/// account for the person's other devices (docs/design/app-store.md). None
+/// when no subscription is held.
+pub async fn signed_transaction() -> Result<Option<String>, String> {
+    #[cfg(storekit)]
+    {
+        macos::signed(&every_id()).await
+    }
+    #[cfg(not(storekit))]
+    {
+        none()
+    }
+}
+
 /// `plan`'s price for its period, as the App Store shows it in the person's
 /// country; none when it has no such product there.
 pub async fn price(plan: Plan) -> Result<Option<String>, String> {

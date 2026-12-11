@@ -3010,6 +3010,18 @@ t28aa1e33 = Ваша подписка
 # Manage Subscription
 t11820d57 = Управлять подпиской
 
+# Your other devices
+t347df3d7 = Другие ваши устройства
+
+# Link the subscription to an account on the portal, in your browser: its key then works in shellwing on your other devices, and renews with the subscription. Only the App Store's record of the subscription is sent.
+tde84d8f9 = Свяжите подписку с аккаунтом на портале в браузере: её ключ будет работать в shellwing на других ваших устройствах и продлеваться вместе с подпиской. Отправляется только запись App Store о подписке.
+
+# Use Plus on your other devices
+tecf0e2cd = Plus на других устройствах
+
+# Not linked: {why}
+taa104503 = Не связано: { $why }
+
 # {yearly} a year, or {monthly} a month
 t4341aaa0 = { $yearly } в год или { $monthly } в месяц
 
@@ -4182,6 +4194,9 @@ t1d5d16cc = Размещённый файл лежит на диске серв�
 
 # {{host}}, {{user}} and {{address}} are filled in for the pane's host; any other {{name}} is asked for when the snippet runs.
 t95cfcc45 = {"{{"}host{"}}"}, {"{{"}user{"}}"} и {"{{"}address{"}}"} подставляются для хоста панели; любое другое {"{{"}name{"}}"} запрашивается при запуске сниппета.
+
+# The App Store has no subscription of yours to link.
+t9dee58ba = В App Store нет вашей подписки, которую можно связать.
 
 # {n} password | {n} passwords
 tf07ec59c =

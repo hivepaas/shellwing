@@ -15,6 +15,7 @@ type Done = extern "C" fn(*mut c_void, i32, *const c_char);
 
 unsafe extern "C" {
     fn shellwing_store_held(id: *const c_char, context: *mut c_void, done: Done);
+    fn shellwing_store_signed(id: *const c_char, context: *mut c_void, done: Done);
     fn shellwing_store_price(id: *const c_char, context: *mut c_void, done: Done);
     fn shellwing_store_buy(id: *const c_char, context: *mut c_void, done: Done);
     fn shellwing_store_restore(id: *const c_char, context: *mut c_void, done: Done);
@@ -76,6 +77,14 @@ fn held_of(answer: Answer) -> Result<Option<Held>, String> {
 
 pub async fn held(ids: &str) -> Result<Option<Held>, String> {
     held_of(ask(shellwing_store_held, ids).await?)
+}
+
+pub async fn signed(ids: &str) -> Result<Option<String>, String> {
+    match ask(shellwing_store_signed, ids).await? {
+        (YES, Some(jws)) => Ok(Some(jws)),
+        (NO, _) => Ok(None),
+        other => Err(failed(other)),
+    }
 }
 
 pub async fn price(id: &str) -> Result<Option<String>, String> {

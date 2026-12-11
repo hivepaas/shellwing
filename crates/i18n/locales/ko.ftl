@@ -2893,6 +2893,18 @@ t28aa1e33 = 내 구독
 # Manage Subscription
 t11820d57 = 구독 관리
 
+# Your other devices
+t347df3d7 = 다른 기기
+
+# Link the subscription to an account on the portal, in your browser: its key then works in shellwing on your other devices, and renews with the subscription. Only the App Store's record of the subscription is sent.
+tde84d8f9 = 브라우저에서 구독을 포털 계정에 연결하면, 그 키를 다른 기기의 shellwing에서도 쓸 수 있고 구독과 함께 갱신됩니다. App Store의 구독 기록만 전송됩니다.
+
+# Use Plus on your other devices
+tecf0e2cd = 다른 기기에서 Plus 사용
+
+# Not linked: {why}
+taa104503 = 연결되지 않음: { $why }
+
 # {yearly} a year, or {monthly} a month
 t4341aaa0 = 연 { $yearly } 또는 월 { $monthly }
 
@@ -4041,6 +4053,9 @@ t1d5d16cc = 배치된 파일은 권한과 함께 서버 디스크에 있으며, 
 
 # {{host}}, {{user}} and {{address}} are filled in for the pane's host; any other {{name}} is asked for when the snippet runs.
 t95cfcc45 = {"{{"}host{"}}"}, {"{{"}user{"}}"}, {"{{"}address{"}}"}는 창의 호스트에 맞게 채워지며, 그 밖의 {"{{"}name{"}}"}은 스니펫을 실행할 때 묻습니다.
+
+# The App Store has no subscription of yours to link.
+t9dee58ba = App Store에 연결할 구독이 없습니다.
 
 # {n} password | {n} passwords
 tf07ec59c = 비밀번호 { $n }개

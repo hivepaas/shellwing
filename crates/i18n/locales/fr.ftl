@@ -2952,6 +2952,18 @@ t28aa1e33 = Votre abonnement
 # Manage Subscription
 t11820d57 = Gérer l'abonnement
 
+# Your other devices
+t347df3d7 = Vos autres appareils
+
+# Link the subscription to an account on the portal, in your browser: its key then works in shellwing on your other devices, and renews with the subscription. Only the App Store's record of the subscription is sent.
+tde84d8f9 = Associez l'abonnement à un compte du portail, dans votre navigateur : sa clé fonctionne alors dans shellwing sur vos autres appareils, et se renouvelle avec l'abonnement. Seul l'enregistrement de l'abonnement par l'App Store est envoyé.
+
+# Use Plus on your other devices
+tecf0e2cd = Utiliser Plus sur vos autres appareils
+
+# Not linked: {why}
+taa104503 = Non associé : { $why }
+
 # {yearly} a year, or {monthly} a month
 t4341aaa0 = { $yearly } par an, ou { $monthly } par mois
 
@@ -4110,6 +4122,9 @@ t1d5d16cc = Un fichier déposé se trouve sur le disque du serveur, avec ses per
 
 # {{host}}, {{user}} and {{address}} are filled in for the pane's host; any other {{name}} is asked for when the snippet runs.
 t95cfcc45 = {"{{"}host{"}}"}, {"{{"}user{"}}"} et {"{{"}address{"}}"} sont remplis pour le serveur du volet ; tout autre {"{{"}name{"}}"} est demandé à l'exécution de l'extrait.
+
+# The App Store has no subscription of yours to link.
+t9dee58ba = L'App Store n'a aucun abonnement à vous à associer.
 
 # {n} password | {n} passwords
 tf07ec59c =

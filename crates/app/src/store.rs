@@ -33,6 +33,11 @@ pub struct Store {
     /// What the last purchase or restore came to, when the person needs to
     /// know.
     pub said: Option<Said>,
+    /// The subscription is being given to the portal, for the person's other
+    /// devices (link_other_devices).
+    pub linking: bool,
+    /// Why the last of those did not open the portal's page.
+    pub link_failed: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -184,6 +189,48 @@ pub fn restore(cx: &mut App) {
                 Ok(None) => s.said = Some(Said::NothingToRestore),
                 Err(why) => s.said = Some(Said::Failed(why)),
             }
+        });
+    })
+    .detach();
+}
+
+/// Use Plus on your other devices (docs/design/app-store.md): the
+/// subscription the person holds, as the App Store signed it, given to the
+/// portal, whose page then opens in the browser, where they sign in and link
+/// it to their account. Its key then works on their other devices, and renews
+/// with the subscription. Nothing is sent unless the person asks, and nothing
+/// but the signed transaction.
+pub fn link_other_devices(cx: &mut App) {
+    if read(cx).linking {
+        return;
+    }
+    change(cx, |s| {
+        s.linking = true;
+        s.link_failed = None;
+    });
+    cx.spawn(async move |cx| {
+        let opened = match shellwing_store::signed_transaction().await {
+            Ok(Some(signed)) => {
+                let portal = shellwing_core::license::portal();
+                cx.background_executor()
+                    .spawn(async move {
+                        shellwing_core::license::link_app_store_blocking(&portal, &signed)
+                    })
+                    .await
+            }
+            Ok(None) => Err(shellwing_i18n::tr!(
+                "The App Store has no subscription of yours to link."
+            )),
+            Err(why) => Err(why),
+        };
+        cx.update(|cx| {
+            if let Ok(page) = &opened {
+                cx.open_url(page);
+            }
+            change(cx, |s| {
+                s.linking = false;
+                s.link_failed = opened.err();
+            });
         });
     })
     .detach();

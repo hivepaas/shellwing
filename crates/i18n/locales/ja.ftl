@@ -2893,6 +2893,18 @@ t28aa1e33 = あなたのサブスクリプション
 # Manage Subscription
 t11820d57 = サブスクリプションを管理
 
+# Your other devices
+t347df3d7 = ほかのデバイス
+
+# Link the subscription to an account on the portal, in your browser: its key then works in shellwing on your other devices, and renews with the subscription. Only the App Store's record of the subscription is sent.
+tde84d8f9 = ブラウザでサブスクリプションをポータルのアカウントにリンクすると、そのキーがほかのデバイスの shellwing でも使え、サブスクリプションとともに更新されます。送信されるのは App Store によるサブスクリプションの記録だけです。
+
+# Use Plus on your other devices
+tecf0e2cd = ほかのデバイスで Plus を使う
+
+# Not linked: {why}
+taa104503 = リンクできませんでした: { $why }
+
 # {yearly} a year, or {monthly} a month
 t4341aaa0 = 年 { $yearly }、または月 { $monthly }
 
@@ -4041,6 +4053,9 @@ t1d5d16cc = 配置したファイルはサーバーのディスク上にパー�
 
 # {{host}}, {{user}} and {{address}} are filled in for the pane's host; any other {{name}} is asked for when the snippet runs.
 t95cfcc45 = {"{{"}host{"}}"}、{"{{"}user{"}}"}、{"{{"}address{"}}"} にはペインのホストの値が入ります。それ以外の {"{{"}name{"}}"} はスニペットの実行時に尋ねられます。
+
+# The App Store has no subscription of yours to link.
+t9dee58ba = リンクできるサブスクリプションが App Store にありません。
 
 # {n} password | {n} passwords
 tf07ec59c = パスワード { $n } 件
