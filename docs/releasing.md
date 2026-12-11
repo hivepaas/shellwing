@@ -160,6 +160,24 @@ Before it signs, the script refuses a program that links a private framework or
 a library outside the system, names AppKit's private methods, or lacks StoreKit
 (not built with `--features app-store`).
 
+**The iPhone app** goes to the same record, built on a Mac with Xcode, Zig and
+XcodeGen (`ios/README.md`): the team's Apple Distribution certificate in a
+keychain, and the **iOS App Store** profile for `com.hivepaas.shellwing` (iCloud
+and push, as the Mac's):
+
+```sh
+IOS_PROFILE=shellwing_ios_app_store.mobileprovision \
+IOS_IDENTITY="Apple Distribution: Name (TEAMID)" [IOS_KEYCHAIN=…] \
+scripts/package_ios_appstore.sh
+```
+
+and `UPLOAD=1` with the `APPLE_API_KEY_*` variables (`APPLE_API_KEY_PATH` the
+`.p8`) to send it. Its version is the workspace's, as the Mac's, its build number
+the number of commits. The script signs the app with its own entitlements
+(`ios/project.yml`) as an export would (the pushes' environment production,
+TestFlight's key), refuses one the profile does not allow, and checks the app has
+its privacy manifest (`ios/Shellwing/PrivacyInfo.xcprivacy`).
+
 **Export compliance** is answered in `Info.plist`
 (`ITSAppUsesNonExemptEncryption` = NO): shellwing uses standard algorithms only,
 and is not offered in France, so App Store Connect asks for no documents.
