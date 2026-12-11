@@ -5160,6 +5160,18 @@ t25841dd8 = Una passphrase per la cassaforte
 # It opens the vault where the system keychain cannot. At least {min} characters.
 tf7ebf632 = Apre la cassaforte dove il portachiavi di sistema non può. Almeno { $min } caratteri.
 
+# Easy to guess: strength {strength} of 4
+tfef8d16e = Facile da indovinare: robustezza { $strength } su 4
+
+# Someone with this computer's files could find it and open the vault. Type it again to keep it, or type a stronger one instead: several unrelated words work well.
+t1c53c624 = Chi ottiene i file di questo computer potrebbe scoprirla e aprire la cassaforte. Digitala di nuovo per tenerla, oppure digitane una più robusta: più parole non correlate funzionano bene.
+
+# For this computer only
+t74f54351 = Solo per questo computer
+
+# It keeps the vault's key here, and never leaves it. What syncs is sealed with other keys: the recovery key, and the sync passphrase if one is set.
+t2b0ec831 = Custodisce qui la chiave della cassaforte e non lascia mai questo computer. Ciò che si sincronizza è sigillato con altre chiavi: la chiave di recupero e, se impostata, la passphrase di sincronizzazione.
+
 # A passphrase
 tf2500b30 = Una passphrase
 

@@ -679,7 +679,7 @@ Design and threats: `docs/design/vault.md`.
 **Without a system keychain** (a window manager without GNOME Keyring or
 KWallet, an SSH or remote desktop session, WSL, a container), a **passphrase**
 keeps the vault's key instead. The first start asks for one (twice, at least
-10 characters) and shows the vault's recovery key; each start then asks for it.
+12 characters) and shows the vault's recovery key; each start then asks for it.
 Esc leaves the vault locked, and SSH works as before without saved secrets;
 *Unlock the vault…* in the palette asks again.
 

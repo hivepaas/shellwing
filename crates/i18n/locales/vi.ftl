@@ -5023,6 +5023,18 @@ t25841dd8 = Cụm mật khẩu cho kho
 # It opens the vault where the system keychain cannot. At least {min} characters.
 tf7ebf632 = Nó mở được kho ở nơi kho khoá của hệ thống không mở được. Ít nhất { $min } ký tự.
 
+# Easy to guess: strength {strength} of 4
+tfef8d16e = Dễ đoán: độ mạnh { $strength } / 4
+
+# Someone with this computer's files could find it and open the vault. Type it again to keep it, or type a stronger one instead: several unrelated words work well.
+t1c53c624 = Ai có được các tệp của máy tính này có thể dò ra nó và mở kho. Gõ lại để giữ nó, hoặc gõ một cụm mạnh hơn thay vào: vài từ không liên quan nhau sẽ tốt.
+
+# For this computer only
+t74f54351 = Chỉ cho máy tính này
+
+# It keeps the vault's key here, and never leaves it. What syncs is sealed with other keys: the recovery key, and the sync passphrase if one is set.
+t2b0ec831 = Nó giữ khoá của kho ở đây và không bao giờ rời khỏi máy này. Những gì được đồng bộ được niêm phong bằng các khoá khác: khoá khôi phục, và cụm mật khẩu đồng bộ nếu đã đặt.
+
 # A passphrase
 tf2500b30 = Một cụm mật khẩu
 

@@ -5098,6 +5098,18 @@ t25841dd8 = 保險庫的密碼片語
 # It opens the vault where the system keychain cannot. At least {min} characters.
 tf7ebf632 = 在系統鑰匙圈無法開啟保險庫時，可用它開啟。至少 { $min } 個字元。
 
+# Easy to guess: strength {strength} of 4
+tfef8d16e = 容易猜到：強度 { $strength }/4
+
+# Someone with this computer's files could find it and open the vault. Type it again to keep it, or type a stronger one instead: several unrelated words work well.
+t1c53c624 = 取得這台電腦檔案的人可能會猜出它，並開啟保險庫。再次輸入即可保留，或改為輸入更強的密碼片語：使用多個不相關的單字效果很好。
+
+# For this computer only
+t74f54351 = 僅限這台電腦
+
+# It keeps the vault's key here, and never leaves it. What syncs is sealed with other keys: the recovery key, and the sync passphrase if one is set.
+t2b0ec831 = 它在這裡保護保險庫的金鑰，且永遠不會離開這台電腦。同步的資料由其他金鑰封存：復原金鑰，以及已設定的同步密碼片語。
+
 # A passphrase
 tf2500b30 = 密碼片語
 

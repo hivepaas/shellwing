@@ -5156,6 +5156,18 @@ t25841dd8 = Kasa için bir parola ifadesi
 # It opens the vault where the system keychain cannot. At least {min} characters.
 tf7ebf632 = Sistem anahtar zincirinin açamadığı yerde kasayı açar. En az { $min } karakter.
 
+# Easy to guess: strength {strength} of 4
+tfef8d16e = Tahmin etmesi kolay: güç { $strength }/4
+
+# Someone with this computer's files could find it and open the vault. Type it again to keep it, or type a stronger one instead: several unrelated words work well.
+t1c53c624 = Bu bilgisayarın dosyalarını ele geçiren biri onu bulup kasayı açabilir. Korumak için yeniden yazın ya da yerine daha güçlü birini yazın: birbiriyle ilgisiz birkaç sözcük iyi sonuç verir.
+
+# For this computer only
+t74f54351 = Yalnızca bu bilgisayar için
+
+# It keeps the vault's key here, and never leaves it. What syncs is sealed with other keys: the recovery key, and the sync passphrase if one is set.
+t2b0ec831 = Kasanın anahtarını burada korur ve bu bilgisayardan hiç çıkmaz. Eşitlenenler başka anahtarlarla mühürlenir: kurtarma anahtarı ve ayarlandıysa eşitleme parola ifadesi.
+
 # A passphrase
 tf2500b30 = Bir parola ifadesi
 

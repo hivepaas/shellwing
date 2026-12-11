@@ -5160,6 +5160,18 @@ t25841dd8 = Eine Passphrase für den Tresor
 # It opens the vault where the system keychain cannot. At least {min} characters.
 tf7ebf632 = Sie öffnet den Tresor, wo der Schlüsselbund des Systems es nicht kann. Mindestens { $min } Zeichen.
 
+# Easy to guess: strength {strength} of 4
+tfef8d16e = Leicht zu erraten: Stärke { $strength } von 4
+
+# Someone with this computer's files could find it and open the vault. Type it again to keep it, or type a stronger one instead: several unrelated words work well.
+t1c53c624 = Wer an die Dateien dieses Computers kommt, könnte sie herausfinden und den Tresor öffnen. Gib sie erneut ein, um sie zu behalten, oder gib stattdessen eine stärkere ein: Mehrere unzusammenhängende Wörter eignen sich gut.
+
+# For this computer only
+t74f54351 = Nur für diesen Computer
+
+# It keeps the vault's key here, and never leaves it. What syncs is sealed with other keys: the recovery key, and the sync passphrase if one is set.
+t2b0ec831 = Sie schützt den Schlüssel des Tresors hier und verlässt diesen Computer nie. Was synchronisiert wird, ist mit anderen Schlüsseln versiegelt: dem Wiederherstellungsschlüssel und, falls festgelegt, der Sync-Passphrase.
+
 # A passphrase
 tf2500b30 = Eine Passphrase
 

@@ -5098,6 +5098,18 @@ t25841dd8 = Frasa sandi untuk brankas
 # It opens the vault where the system keychain cannot. At least {min} characters.
 tf7ebf632 = Frasa sandi membuka brankas saat rantai kunci sistem tidak bisa. Minimal { $min } karakter.
 
+# Easy to guess: strength {strength} of 4
+tfef8d16e = Mudah ditebak: kekuatan { $strength } dari 4
+
+# Someone with this computer's files could find it and open the vault. Type it again to keep it, or type a stronger one instead: several unrelated words work well.
+t1c53c624 = Siapa pun yang mendapatkan berkas komputer ini bisa menemukannya dan membuka brankas. Ketik lagi untuk menyimpannya, atau ketik yang lebih kuat sebagai gantinya: beberapa kata yang tidak saling terkait cocok digunakan.
+
+# For this computer only
+t74f54351 = Hanya untuk komputer ini
+
+# It keeps the vault's key here, and never leaves it. What syncs is sealed with other keys: the recovery key, and the sync passphrase if one is set.
+t2b0ec831 = Frasa sandi ini menyimpan kunci brankas di sini dan tidak pernah meninggalkan komputer ini. Yang disinkronkan disegel dengan kunci lain: kunci pemulihan, dan frasa sandi sinkronisasi jika sudah diatur.
+
 # A passphrase
 tf2500b30 = Frasa sandi
 

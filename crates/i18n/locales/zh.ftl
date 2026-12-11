@@ -5023,6 +5023,18 @@ t25841dd8 = 保险库的密码短语
 # It opens the vault where the system keychain cannot. At least {min} characters.
 tf7ebf632 = 在系统钥匙串无法打开保险库时用它打开。至少 { $min } 个字符。
 
+# Easy to guess: strength {strength} of 4
+tfef8d16e = 容易猜到：强度 { $strength }/4
+
+# Someone with this computer's files could find it and open the vault. Type it again to keep it, or type a stronger one instead: several unrelated words work well.
+t1c53c624 = 拿到这台电脑文件的人可能猜出它并打开保险库。再次输入即可保留，或改为输入更强的密码短语：多个不相关的单词效果很好。
+
+# For this computer only
+t74f54351 = 仅限这台电脑
+
+# It keeps the vault's key here, and never leaves it. What syncs is sealed with other keys: the recovery key, and the sync passphrase if one is set.
+t2b0ec831 = 它在这里保护保险库的密钥，且永远不会离开这台电脑。同步的数据由其他密钥封存：恢复密钥，以及已设置的同步密码短语。
+
 # A passphrase
 tf2500b30 = 密码短语
 

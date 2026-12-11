@@ -5160,6 +5160,18 @@ t25841dd8 = Una frase de contraseña para la bóveda
 # It opens the vault where the system keychain cannot. At least {min} characters.
 tf7ebf632 = Abre la bóveda donde el llavero del sistema no puede. Al menos { $min } caracteres.
 
+# Easy to guess: strength {strength} of 4
+tfef8d16e = Fácil de adivinar: seguridad { $strength } de 4
+
+# Someone with this computer's files could find it and open the vault. Type it again to keep it, or type a stronger one instead: several unrelated words work well.
+t1c53c624 = Quien tenga los archivos de este equipo podría descubrirla y abrir la bóveda. Escríbela de nuevo para conservarla, o escribe otra más segura: varias palabras sin relación funcionan bien.
+
+# For this computer only
+t74f54351 = Solo para este equipo
+
+# It keeps the vault's key here, and never leaves it. What syncs is sealed with other keys: the recovery key, and the sync passphrase if one is set.
+t2b0ec831 = Guarda aquí la clave de la bóveda y nunca sale de este equipo. Lo que se sincroniza está sellado con otras claves: la clave de recuperación y, si se ha definido, la frase de contraseña de sincronización.
+
 # A passphrase
 tf2500b30 = Una frase de contraseña
 
