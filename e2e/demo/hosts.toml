@@ -1,0 +1,55 @@
+[[group]]
+name = "Production"
+
+[[group]]
+name = "Staging"
+
+[[host]]
+name = "web-01"
+address = "web-01.acme.local"
+user = "deploy"
+host_key = "accept-new"
+group = "Production"
+color = "sky"
+icon = "ubuntu"
+favorite = true
+tags = ["nginx", "api"]
+run = "htop"
+
+[[host]]
+name = "db-01"
+address = "db-01.acme.local"
+user = "deploy"
+host_key = "accept-new"
+group = "Production"
+color = "green"
+icon = "database"
+tags = ["postgres"]
+run = "cd ~/backups && ls -lh"
+
+[[host]]
+name = "cache-01"
+address = "cache-01.acme.local"
+user = "deploy"
+host_key = "accept-new"
+group = "Production"
+color = "red"
+icon = "alpine"
+tags = ["redis"]
+
+[[host]]
+name = "bastion"
+address = "bastion.acme.local"
+user = "deploy"
+host_key = "accept-new"
+group = "Production"
+icon = "bastion"
+
+[[host]]
+name = "staging"
+address = "staging.acme.local"
+user = "deploy"
+host_key = "accept-new"
+group = "Staging"
+color = "amber"
+icon = "test"

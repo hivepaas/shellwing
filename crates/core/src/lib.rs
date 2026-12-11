@@ -8,6 +8,8 @@ pub mod bench;
 pub mod certs;
 pub mod collections;
 pub mod command;
+#[cfg(debug_assertions)]
+pub mod demo;
 pub mod environment;
 pub mod envs;
 pub mod host_icons;

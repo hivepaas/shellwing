@@ -1,0 +1,91 @@
+# What scripts/demo_hosts.sh puts in the screenshots' vault (crates/core/src/demo.rs),
+# after the key it makes for the demo hosts.
+
+[[snippet]]
+name = "Tail nginx access log"
+command = "tail -f /var/log/nginx/access.log"
+category = "Logs"
+scope = "group:Production"
+
+[[snippet]]
+name = "Errors in the last hour"
+command = "grep -E '\" (5[0-9]{2}|404) ' /var/log/nginx/access.log | tail -20"
+category = "Logs"
+
+[[snippet]]
+name = "Disk usage"
+command = "df -h / && du -sh ~/apps/* | sort -h"
+category = "System"
+
+[[snippet]]
+name = "Top processes"
+command = "htop"
+category = "System"
+
+[[snippet]]
+name = "Deploy the API"
+command = "cd ~/apps/api && ./deploy.sh"
+category = "Deploy"
+scope = "host:web-01"
+
+[[snippet]]
+name = "Restart a service"
+command = "sudo systemctl restart {{service}}"
+category = "Deploy"
+
+[[snippet]]
+name = "Latest backups"
+command = "ls -lh ~/backups | tail -5"
+category = "Database"
+scope = "host:db-01"
+
+[[note]]
+title = "web-01 runbook"
+category = "Runbooks"
+hosts = ["web-01"]
+text = '''# web-01 runbook
+
+Serves **api.acme.com** behind nginx. Releases live in `~/apps/api/releases`, and `current` points at the one running.
+
+## Deploy
+
+1. `cd ~/apps/api && ./deploy.sh`
+2. Watch the log: `tail -f /var/log/nginx/access.log`
+3. Check health: `curl -s localhost:8080/health`
+
+## If 502s show up
+
+- [x] Check the API is running: `systemctl --user status api`
+- [ ] Roll back: point `current` at the last release and restart
+- [ ] Tell #ops
+
+> [!NOTE]
+> The database is on db-01; Redis on cache-01.
+'''
+
+[[note]]
+title = "Database maintenance"
+category = "Runbooks"
+hosts = ["db-01"]
+text = '''# Database maintenance
+
+| Task | When | Command |
+| --- | --- | --- |
+| Backup | Nightly, 02:00 | `pg_dump api \| gzip > ~/backups/api-$(date +%F).sql.gz` |
+| Vacuum | Sundays | `vacuumdb --analyze api` |
+| Check size | Weekly | `psql -c '\l+'` |
+
+Backups are kept for 30 days.
+'''
+
+[[note]]
+title = "On-call checklist"
+category = "Team"
+hosts = []
+text = '''# On-call checklist
+
+- [x] Phone alerts on
+- [x] VPN works
+- [ ] Read last week's incidents
+- [ ] Check the disk on every host: *Disk usage* snippet
+'''

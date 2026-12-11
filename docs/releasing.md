@@ -190,6 +190,31 @@ entitlement is for), and the subscriptions sent for review with the first
 version that sells them. The description ends with the links to the terms of
 use and the privacy policy, as subscriptions require.
 
+### Screenshots
+
+The App Store's screenshots show demo hosts and data, never anyone's own:
+
+1. `scripts/demo_hosts.sh` starts five OpenSSH servers in OrbStack, each under
+   a name of its own (`web-01.acme.local`, `db-01`, `cache-01`, `bastion`,
+   `staging`), with a key made for them, and writes `hosts.toml` and
+   `demo.toml` to `target/demo`.
+2. Copy both into a **debug** build's config directory: the Mac App Store's
+   build in its sandbox (`scripts/run_sandboxed.sh`, under a bundle id of its
+   own, so its container, vault and keychain item are new), or the iPhone app's
+   in a Simulator (`xcrun simctl get_app_container <device>
+   com.hivepaas.shellwing data`, then `Library/Application Support/shellwing`).
+   An empty `state/access` there keeps the Mac's build from asking for `~/.ssh`.
+3. On its next start the app puts `demo.toml` in its vault (the key, the
+   snippets and the notes; `crates/core/src/demo.rs`) and renames it
+   `demo.toml.done`. Release builds never look for it.
+
+The Mac's are of its window (`screencapture -o -l <window>`) at 1440 × 900
+points, 2880 × 1800 pixels; the iPhone's and iPad's of the Simulators (iPhone
+6.9", iPad 13", `xcrun simctl io <device> screenshot`), the status bar set with
+`xcrun simctl status_bar <device> override --time 9:41 …`, and the screens
+opened with the debug builds' launch arguments (`-open <host>`, `-tab
+library`, `-tab settings -screen license`).
+
 A tag sends the package, so on a tag the job fails while the repository does
 not have the store's secrets. The GitHub release does not wait for it: its
 draft is made from the other jobs' files all the same.

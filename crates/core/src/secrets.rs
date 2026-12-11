@@ -86,6 +86,14 @@ impl VaultSlot {
     }
 
     fn set(&self, state: State) {
+        // Debug builds put a demo.toml beside the vault into it (demo.rs).
+        #[cfg(debug_assertions)]
+        if let (State::Ready(vault), Some(dir)) = (
+            &state,
+            self.0.path.as_deref().and_then(std::path::Path::parent),
+        ) {
+            crate::demo::put_in_once(dir, vault);
+        }
         if let Ok(mut s) = self.0.state.lock() {
             *s = state;
         }
