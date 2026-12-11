@@ -1,6 +1,6 @@
 {
   "channels": {
-    "stable": "v0.5.0"
+    "stable": "v1.0.0"
   },
   "releases": {
     "v0.2.0": {
@@ -222,6 +222,49 @@
         "rpm_aarch64": {
           "file": "shellwing_0.5.0_aarch64.rpm",
           "sha256": "bd34536b32d664dd6ea3f81f000dff555b33b6a4e1a20856e11c2a0914dc5392"
+        }
+      }
+    },
+    "v1.0.0": {
+      "releaseDate": "2026-12-11",
+      "archives": {
+        "linux_x86_64": {
+          "file": "shellwing_1.0.0_linux_x86_64.AppImage",
+          "sha256": "6f589909ba346bd0dd1f0879e28c7fc3d23268b25cd3b005bce61340a798f72d"
+        },
+        "linux_aarch64": {
+          "file": "shellwing_1.0.0_linux_aarch64.AppImage",
+          "sha256": "d3fe576c231381074cbcdc19bdc17e590447b26fd4195dd996aecccbe58acd82"
+        },
+        "macos_aarch64": {
+          "file": "shellwing_1.0.0_macos_aarch64.app.tar.gz",
+          "sha256": "6a88525e5a1b27a8507808556e86660dbc0e6b21603b2fab281f121f263948da"
+        },
+        "macos_x86_64": {
+          "file": "shellwing_1.0.0_macos_x86_64.app.tar.gz",
+          "sha256": "cdc2ea6fbaabba572b768142b3e829b930584ee6bea6a4f420855193828e3568"
+        },
+        "windows_x86_64": {
+          "file": "shellwing_1.0.0_windows_x86_64-setup.exe",
+          "sha256": "110604ba4ad21aa45bbb59e7db03354fdba85b1cabc3226433472d1cb1fef2d0"
+        }
+      },
+      "packages": {
+        "deb_x86_64": {
+          "file": "shellwing_1.0.0_amd64.deb",
+          "sha256": "094dd86f6e64dcb0daa6462fd36c4608c5585c55bafc973852ecf8839513fe86"
+        },
+        "deb_aarch64": {
+          "file": "shellwing_1.0.0_arm64.deb",
+          "sha256": "d559f01fd1cf47298968ee9a7c7aa9983e90e6444c675e3085962a94488f08ea"
+        },
+        "rpm_x86_64": {
+          "file": "shellwing_1.0.0_x86_64.rpm",
+          "sha256": "52bc5a60298b07d251f54ccf1ba3aaa347ee167a91d496a2c9385b60adf115c9"
+        },
+        "rpm_aarch64": {
+          "file": "shellwing_1.0.0_aarch64.rpm",
+          "sha256": "78fd42ea48f4fbeaaa76d5e7e9b436e20ee6733a641bf4968f1711a061478d98"
         }
       }
     }
