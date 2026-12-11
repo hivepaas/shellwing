@@ -87,6 +87,22 @@ jobs:
       - name: Test
         run: cargo test --release --workspace
 
+      # The Mac App Store's build (the app-store feature, docs/design/app-store.md), on every system: what it
+      # leaves out and asks for is plain Rust behind the feature, so a change that breaks it shows on a pull
+      # request's Linux build; StoreKit and AppKit's parts build on macOS only (below).
+      - name: Clippy (App Store build)
+        run: cargo clippy -p shellwing --features app-store --all-targets -- -D warnings
+
+      - name: Test (App Store build)
+        run: >-
+          cargo test --release -p shellwing-ssh -p shellwing-config -p shellwing-sandbox
+          --features shellwing-ssh/app-store,shellwing-config/app-store
+
+      # StoreKit, through the Swift package crates/store builds and links.
+      - name: StoreKit (App Store build)
+        if: runner.os == 'macOS'
+        run: cargo test -p shellwing-store --features storekit
+
       - name: Build
         run: cargo build --release -p shellwing
 
