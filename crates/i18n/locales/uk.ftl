@@ -5278,6 +5278,18 @@ t25841dd8 = Парольна фраза для сховища
 # It opens the vault where the system keychain cannot. At least {min} characters.
 tf7ebf632 = Вона відкриває сховище там, де не може системна в'язка ключів. Щонайменше { $min } символів.
 
+# Easy to guess: strength {strength} of 4
+tfef8d16e = Легко вгадати: надійність { $strength } з 4
+
+# Someone with this computer's files could find it and open the vault. Type it again to keep it, or type a stronger one instead: several unrelated words work well.
+t1c53c624 = Хтось, хто отримає файли цього комп'ютера, зможе її вгадати й відкрити сховище. Введіть її ще раз, щоб залишити, або введіть замість неї надійнішу: добре підходять кілька не пов'язаних між собою слів.
+
+# For this computer only
+t74f54351 = Лише для цього комп'ютера
+
+# It keeps the vault's key here, and never leaves it. What syncs is sealed with other keys: the recovery key, and the sync passphrase if one is set.
+t2b0ec831 = Вона зберігає тут ключ сховища і ніколи не залишає цей комп'ютер. Те, що синхронізується, запечатано іншими ключами: ключем відновлення і, якщо задано, парольною фразою синхронізації.
+
 # A passphrase
 tf2500b30 = Парольна фраза
 

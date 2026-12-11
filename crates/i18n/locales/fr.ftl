@@ -5160,6 +5160,18 @@ t25841dd8 = Une phrase secrète pour le coffre
 # It opens the vault where the system keychain cannot. At least {min} characters.
 tf7ebf632 = Elle ouvre le coffre là où le trousseau du système ne le peut pas. Au moins { $min } caractères.
 
+# Easy to guess: strength {strength} of 4
+tfef8d16e = Facile à deviner : force { $strength } sur 4
+
+# Someone with this computer's files could find it and open the vault. Type it again to keep it, or type a stronger one instead: several unrelated words work well.
+t1c53c624 = Quiconque obtient les fichiers de cet ordinateur pourrait la trouver et ouvrir le coffre. Saisissez-la à nouveau pour la garder, ou saisissez-en une plus forte à la place : plusieurs mots sans rapport conviennent bien.
+
+# For this computer only
+t74f54351 = Pour cet ordinateur uniquement
+
+# It keeps the vault's key here, and never leaves it. What syncs is sealed with other keys: the recovery key, and the sync passphrase if one is set.
+t2b0ec831 = Elle garde ici la clé du coffre et ne quitte jamais cet ordinateur. Ce qui est synchronisé est scellé par d'autres clés : la clé de récupération et, si elle est définie, la phrase secrète de synchronisation.
+
 # A passphrase
 tf2500b30 = Une phrase secrète
 

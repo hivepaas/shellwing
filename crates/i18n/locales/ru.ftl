@@ -5278,6 +5278,18 @@ t25841dd8 = Парольная фраза для хранилища
 # It opens the vault where the system keychain cannot. At least {min} characters.
 tf7ebf632 = Она открывает хранилище там, где не может системная связка ключей. Не менее { $min } символов.
 
+# Easy to guess: strength {strength} of 4
+tfef8d16e = Легко подобрать: надёжность { $strength } из 4
+
+# Someone with this computer's files could find it and open the vault. Type it again to keep it, or type a stronger one instead: several unrelated words work well.
+t1c53c624 = Тот, кто получит файлы этого компьютера, сможет её подобрать и открыть хранилище. Введите её ещё раз, чтобы оставить, или введите вместо неё более надёжную: хорошо подходят несколько несвязанных слов.
+
+# For this computer only
+t74f54351 = Только для этого компьютера
+
+# It keeps the vault's key here, and never leaves it. What syncs is sealed with other keys: the recovery key, and the sync passphrase if one is set.
+t2b0ec831 = Она хранит здесь ключ хранилища и никогда не покидает этот компьютер. То, что синхронизируется, запечатано другими ключами: ключом восстановления и, если задана, парольной фразой синхронизации.
+
 # A passphrase
 tf2500b30 = Парольная фраза
 

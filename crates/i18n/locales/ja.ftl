@@ -5023,6 +5023,18 @@ t25841dd8 = 保管庫のパスフレーズ
 # It opens the vault where the system keychain cannot. At least {min} characters.
 tf7ebf632 = システムのキーチェーンが使えない場合に保管庫を開きます。{ $min } 文字以上。
 
+# Easy to guess: strength {strength} of 4
+tfef8d16e = 推測されやすいパスフレーズです：強度 { $strength } / 4
+
+# Someone with this computer's files could find it and open the vault. Type it again to keep it, or type a stronger one instead: several unrelated words work well.
+t1c53c624 = このコンピューターのファイルを入手した人が突き止めて、保管庫を開けるおそれがあります。このまま使う場合はもう一度入力し、別のものにする場合はより強いものを入力してください。無関係な単語を複数並べると効果的です。
+
+# For this computer only
+t74f54351 = このコンピューター専用
+
+# It keeps the vault's key here, and never leaves it. What syncs is sealed with other keys: the recovery key, and the sync passphrase if one is set.
+t2b0ec831 = 保管庫の鍵をこのコンピューターで守るもので、外に出ることはありません。同期されるデータは別の鍵で封印されます：復旧キーと、設定されていれば同期パスフレーズです。
+
 # A passphrase
 tf2500b30 = パスフレーズ
 

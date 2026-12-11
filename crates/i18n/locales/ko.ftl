@@ -5023,6 +5023,18 @@ t25841dd8 = 보관함 암호 문구
 # It opens the vault where the system keychain cannot. At least {min} characters.
 tf7ebf632 = 시스템 키체인을 사용할 수 없을 때 보관함을 엽니다. 최소 { $min }자.
 
+# Easy to guess: strength {strength} of 4
+tfef8d16e = 추측하기 쉽습니다: 강도 { $strength }/4
+
+# Someone with this computer's files could find it and open the vault. Type it again to keep it, or type a stronger one instead: several unrelated words work well.
+t1c53c624 = 이 컴퓨터의 파일을 손에 넣은 사람이 알아내어 보관함을 열 수 있습니다. 그대로 쓰려면 다시 입력하고, 아니면 더 강한 것을 대신 입력하세요. 서로 관련 없는 단어 여러 개를 사용하면 좋습니다.
+
+# For this computer only
+t74f54351 = 이 컴퓨터 전용
+
+# It keeps the vault's key here, and never leaves it. What syncs is sealed with other keys: the recovery key, and the sync passphrase if one is set.
+t2b0ec831 = 보관함의 키를 이 컴퓨터에서 지키며, 이 컴퓨터 밖으로 나가지 않습니다. 동기화되는 데이터는 다른 키로 봉인됩니다: 복구 키, 그리고 설정된 경우 동기화 암호 문구입니다.
+
 # A passphrase
 tf2500b30 = 암호 문구
 

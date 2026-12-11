@@ -3314,6 +3314,24 @@ impl Workspace {
                 min = min
             ))
         }];
+        match first.as_deref().map(weak_passphrase) {
+            // Long enough, but easy to guess: said, and it can be kept.
+            Some(Some(strength)) => notes.push(
+                Entry::new(
+                    Kind::Note,
+                    "",
+                    tr!("Easy to guess: strength {strength} of 4", strength = strength),
+                )
+                .detail(tr!(
+                    "Someone with this computer's files could find it and open the vault. Type it again to keep it, or type a stronger one instead: several unrelated words work well."
+                )),
+            ),
+            Some(None) => {}
+            // What it keeps, and what it does not.
+            None => notes.push(Entry::new(Kind::Note, "", tr!("For this computer only")).detail(tr!(
+                "It keeps the vault's key here, and never leaves it. What syncs is sealed with other keys: the recovery key, and the sync passphrase if one is set."
+            ))),
+        }
         if let Some(p) = problem {
             notes.insert(0, Entry::new(Kind::Note, "", p.to_string()));
         }
@@ -3382,6 +3400,11 @@ impl Workspace {
                 new,
             }) => {
                 self.close_palette(window, cx);
+                if first != text && weak_passphrase(&first).is_some() {
+                    // Not kept: the stronger one typed instead, asked again.
+                    self.asking = Some(Asking::VaultPassphrase { first: None, new });
+                    return self.answer_vault(text, window, cx);
+                }
                 if first != text {
                     self.asking = Some(Asking::VaultPassphrase { first: None, new });
                     return self.ask_passphrase(
@@ -8399,4 +8422,12 @@ mod tests {
             "Alt+Shift+Left selects"
         );
     }
+}
+
+/// The strength of a vault passphrase too easy to guess (`zxcvbn`'s 0 to 2
+/// of 4), or None. Unlike the sync passphrase, which anyone who can read the
+/// sync place can guess at, it is only said: it guards this computer's files.
+fn weak_passphrase(passphrase: &str) -> Option<u8> {
+    let strength = shellwing_vault::passphrase_strength(passphrase);
+    (strength < 3).then_some(strength)
 }

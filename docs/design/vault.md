@@ -61,6 +61,12 @@ sync; see [collections.md](collections.md).
 - Linux without Secret Service falls back to the passphrase (built: the
   account key wrapped by Argon2id(passphrase), m = 64 MiB, t = 3, p = 1, with
   its salt and parameters in `meta`; `wrapped_by = 'passphrase'`).
+- This device passphrase never leaves the device: what syncs is sealed with
+  the recovery key and, if set, the sync passphrase (below). So it needs only
+  10 characters, and one easy to guess (`zxcvbn` below 3 of 4) is said, not
+  refused: it guards this device's `vault.db`, whose thief could guess at it
+  offline, and through its account key the recovery key kept there. Setting
+  it says it is for this device only.
 - The account key is also wrapped by the recovery key (`wrapped_by =
   'recovery'`), and every vault has one, synced or not: it opens a vault whose
   keychain lost the key, or whose passphrase is forgotten. A vault that holds

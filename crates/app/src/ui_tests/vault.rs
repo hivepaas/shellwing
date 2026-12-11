@@ -206,3 +206,45 @@ scenario!(
         ui.login();
     }
 );
+
+scenario!(
+    /// Setting the vault's passphrase says it is for this computer only. One
+    /// easy to guess is said when it is typed again: a stronger one typed
+    /// then is asked for again instead, and the weak one typed twice is kept.
+    a_weak_vault_passphrase_is_said_and_can_be_kept,
+    |ui| {
+        const WEAK: &str = "password123";
+        const STRONG: &str = "violet canyon ledger mosaic";
+        let titles = |ui: &mut Ui| -> Vec<String> {
+            let (list, _) = ui.palette_list().expect("the palette");
+            list.into_iter().map(|(_, title)| title).collect()
+        };
+        let weak = |titles: &[String]| titles.iter().any(|t| t.starts_with("Easy to guess"));
+        ui.open();
+        ui.palette("Settings");
+        ui.wait_until("Settings", |ui| ui.settings_page().is_some());
+        ui.click("settings-page:Vault");
+        ui.click("vault-pass");
+        let first = titles(ui);
+        assert!(first.iter().any(|t| t == "For this computer only"), "{first:?}");
+        assert!(!weak(&first), "{first:?}");
+        ui.line(WEAK);
+        let again = titles(ui);
+        assert!(again.iter().any(|t| t == "Type it again"), "{again:?}");
+        assert!(weak(&again), "said: {again:?}");
+        // A stronger one instead: it is the one asked for again.
+        ui.line(STRONG);
+        let again = titles(ui);
+        assert!(again.iter().any(|t| t == "Type it again"), "{again:?}");
+        assert!(!weak(&again), "{again:?}");
+        assert!(!again.iter().any(|t| t.contains("not the same")), "{again:?}");
+        ui.line(STRONG);
+        ui.wait_for_notice("The passphrase opens the vault too now.");
+        // The weak one, typed twice: kept.
+        ui.click("vault-pass");
+        ui.line(WEAK);
+        assert!(weak(&titles(ui)));
+        ui.line(WEAK);
+        ui.wait_for_notice("The passphrase opens the vault too now.");
+    }
+);
