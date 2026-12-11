@@ -3715,6 +3715,15 @@ td09ac71d = La clave de la bóveda
 # What opens vault.db. A passphrase keeps it where there is no system keychain (or as well as one); the recovery key always opens it, if the passphrase is forgotten or the keychain loses it.
 t6a54a5a7 = Lo que abre vault.db. Una frase de contraseña la protege donde no hay llavero del sistema (o además de este); la clave de recuperación siempre la abre, si se olvida la frase de contraseña o el llavero la pierde.
 
+# From shellwing.app
+te789423d = Desde shellwing.app
+
+# Copies the hosts, settings and vault of the shellwing downloaded from shellwing.app on this Mac: they take the place of what is here when shellwing starts again, and what is here is kept beside them. shellwing.app keeps its own.
+t6052b22d = Copia los hosts, los ajustes y la bóveda del shellwing descargado de shellwing.app en este Mac: ocupan el lugar de lo que hay aquí cuando shellwing vuelve a abrirse, y lo que hay aquí se guarda al lado. shellwing.app conserva los suyos.
+
+# Use the vault from shellwing.app…
+t070f28a3 = Usar la bóveda de shellwing.app…
+
 # When the vault is locked, {name} opens it, as its passphrase does (which still works). The fingers enrolled now: adding one stops it, until it is turned on again. Needs a signed build of shellwing.
 t056f7fb9 = Cuando la bóveda está bloqueada, { $name } la abre, igual que su frase de contraseña (que sigue funcionando). Solo los dedos registrados ahora: añadir uno lo desactiva hasta que se vuelva a activar. Requiere una versión firmada de shellwing.
 
@@ -4783,6 +4792,15 @@ t43080182 = shellwing sincroniza tu bóveda a través de esta carpeta.
 
 # shellwing keeps session logs in this folder.
 t376f3374 = shellwing guarda los registros de sesión en esta carpeta.
+
+# shellwing copies your hosts, settings and vault from this folder, shellwing.app's. shellwing.app keeps them too.
+tf6a02287 = shellwing copia tus hosts, ajustes y bóveda de esta carpeta, la de shellwing.app. shellwing.app también los conserva.
+
+# Copied. Quit shellwing and open it again: it opens with the vault from shellwing.app.
+t3d64bce0 = Copiado. Cierra shellwing y vuelve a abrirlo: se abrirá con la bóveda de shellwing.app.
+
+# Copied, without its key: quit shellwing and open it again, then open the vault with its passphrase or recovery key.
+tc0528c95 = Copiado, sin su clave: cierra shellwing y vuelve a abrirlo, y abre la bóveda con su frase de contraseña o su clave de recuperación.
 
 # Over SSH only
 t14e43465 = Solo por SSH

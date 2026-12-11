@@ -3715,6 +3715,15 @@ td09ac71d = La chiave della cassaforte
 # What opens vault.db. A passphrase keeps it where there is no system keychain (or as well as one); the recovery key always opens it, if the passphrase is forgotten or the keychain loses it.
 t6a54a5a7 = Ciò che apre vault.db. Una passphrase la custodisce dove non c'è un portachiavi di sistema (o insieme a esso); la chiave di recupero lo apre sempre, se la passphrase viene dimenticata o il portachiavi la perde.
 
+# From shellwing.app
+te789423d = Da shellwing.app
+
+# Copies the hosts, settings and vault of the shellwing downloaded from shellwing.app on this Mac: they take the place of what is here when shellwing starts again, and what is here is kept beside them. shellwing.app keeps its own.
+t6052b22d = Copia gli host, le impostazioni e la cassaforte dello shellwing scaricato da shellwing.app su questo Mac: prendono il posto di ciò che c'è qui quando shellwing si riapre, e ciò che c'è qui viene tenuto accanto. shellwing.app tiene i suoi.
+
+# Use the vault from shellwing.app…
+t070f28a3 = Usa la cassaforte di shellwing.app…
+
 # When the vault is locked, {name} opens it, as its passphrase does (which still works). The fingers enrolled now: adding one stops it, until it is turned on again. Needs a signed build of shellwing.
 t056f7fb9 = Quando la cassaforte è bloccata, { $name } la apre, come fa la sua passphrase (che continua a funzionare). Valgono le dita registrate ora: aggiungerne una lo disattiva, finché non viene riattivato. Serve una build firmata di shellwing.
 
@@ -4783,6 +4792,15 @@ t43080182 = shellwing sincronizza la tua cassaforte tramite questa cartella.
 
 # shellwing keeps session logs in this folder.
 t376f3374 = shellwing tiene i log delle sessioni in questa cartella.
+
+# shellwing copies your hosts, settings and vault from this folder, shellwing.app's. shellwing.app keeps them too.
+tf6a02287 = shellwing copia i tuoi host, le impostazioni e la cassaforte da questa cartella, quella di shellwing.app. Anche shellwing.app li tiene.
+
+# Copied. Quit shellwing and open it again: it opens with the vault from shellwing.app.
+t3d64bce0 = Copiato. Esci da shellwing e riaprilo: si aprirà con la cassaforte di shellwing.app.
+
+# Copied, without its key: quit shellwing and open it again, then open the vault with its passphrase or recovery key.
+tc0528c95 = Copiato, senza la sua chiave: esci da shellwing e riaprilo, poi apri la cassaforte con la sua passphrase o con la chiave di recupero.
 
 # Over SSH only
 t14e43465 = Solo tramite SSH

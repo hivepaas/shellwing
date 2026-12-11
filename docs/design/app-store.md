@@ -235,11 +235,15 @@ app made makes macOS ask for the login password, and a start must not ask it
 (seen with `scripts/run_sandboxed.sh` before the name was its own). A new
 vault in the container starts empty, and offers:
 
-- **Use the vault from shellwing.app**: an open panel at that folder; its files
-  are copied into the container, never moved, and the DMG's build keeps
-  working. Its key is then read from the DMG's item, once, when the person
-  asks for it: macOS asks for their login password, and the key is kept under
-  the store's name. Else the vault's recovery key opens it;
+- **Use the vault from shellwing.app** (Settings › Vault, `move_in.rs`): an
+  open panel at that folder; its files are copied beside the container's
+  folder, never moved (session logs stay), and the DMG's build keeps working.
+  Its key is read from the DMG's item in the same step, which the person just
+  asked for: macOS asks for their login password, and the key is kept under
+  the store's name. Else its passphrase or recovery key opens it. The copy
+  takes the folder's place when shellwing starts again, before anything reads
+  it; what was there is kept beside it, as `shellwing.before-move`, and the
+  folders given to the store's build stay given;
 - or **sync**: signed in to the same place, the vault comes down as on a new
   device.
 

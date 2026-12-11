@@ -3382,6 +3382,19 @@ impl SettingsView {
                 &tr!("What opens vault.db. A passphrase keeps it where there is no system keychain (or as well as one); the recovery key always opens it, if the passphrase is forgotten or the keychain loses it."),
                 div().flex().flex_col().gap_2().child(div().text_size(ui(12.5)).child(state)).child(buttons),
             ))
+            // The App Store's build, on a Mac where shellwing.app was used.
+            .when(crate::app_store::BUILD, |d| {
+                d.child(setting(
+                    &tr!("From shellwing.app"),
+                    &tr!("Copies the hosts, settings and vault of the shellwing downloaded from shellwing.app on this Mac: they take the place of what is here when shellwing starts again, and what is here is kept beside them. shellwing.app keeps its own."),
+                    div().flex().child(
+                        small_button("vault-from-dmg", &tr!("Use the vault from shellwing.app…"))
+                            .on_click(cx.listener(|v, _, _, cx| {
+                                let _ = v.workspace.update(cx, |ws, cx| ws.move_from_dmg(cx));
+                            })),
+                    ),
+                ))
+            })
             .when_some(
                 self.snap
                     .presence

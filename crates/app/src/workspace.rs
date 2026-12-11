@@ -761,6 +761,46 @@ impl Workspace {
         .detach();
     }
 
+    /// The App Store's build: copies shellwing.app's folder, once given, and
+    /// its vault key (macOS asks for the login password), to take this
+    /// folder's place at the next start (move_in.rs).
+    pub(crate) fn move_from_dmg(&mut self, cx: &mut Context<Self>) {
+        let (Some(from), Some(store)) = (crate::move_in::dmg_dir(), self.live.store()) else {
+            return;
+        };
+        let dir = store.dir().to_path_buf();
+        let service = store.keychain_service();
+        let message = tr!(
+            "shellwing copies your hosts, settings and vault from this folder, shellwing.app's. shellwing.app keeps them too."
+        );
+        let asked = crate::access::ensure(from.clone(), crate::access::Need::Read, message, cx);
+        cx.spawn(async move |this, cx| {
+            if !asked.await {
+                return;
+            }
+            let reading = from.clone();
+            let copied = cx
+                .background_executor()
+                .spawn(async move { crate::move_in::copy(&reading, &dir, &service) })
+                .await;
+            let _ = this.update(cx, |ws, cx| {
+                // Read once: not kept for the next starts.
+                crate::access::forget(cx, &from);
+                let notice = match copied {
+                    Ok(c) if c.key => Notice::good(tr!(
+                        "Copied. Quit shellwing and open it again: it opens with the vault from shellwing.app."
+                    )),
+                    Ok(_) => Notice::warn(tr!(
+                        "Copied, without its key: quit shellwing and open it again, then open the vault with its passphrase or recovery key."
+                    )),
+                    Err(e) => Notice::bad(tr!("Not copied: {e}", e = e)),
+                };
+                ws.say(notice, KEPT_NOTICE, cx);
+            });
+        })
+        .detach();
+    }
+
     /// `~/.ssh` was given: its hosts and keys are read again.
     fn ssh_given(&mut self, cx: &mut Context<Self>) {
         self.ssh_aliases = ssh_config::aliases(ssh_config::default_config_path().as_deref());

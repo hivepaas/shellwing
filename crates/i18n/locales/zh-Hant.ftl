@@ -3682,6 +3682,15 @@ td09ac71d = 保險庫的金鑰
 # What opens vault.db. A passphrase keeps it where there is no system keychain (or as well as one); the recovery key always opens it, if the passphrase is forgotten or the keychain loses it.
 t6a54a5a7 = 用於開啟 vault.db。密碼片語可在沒有系統鑰匙圈的地方保護它（也可與鑰匙圈同時使用）；如果忘記了密碼片語或鑰匙圈遺失了金鑰，復原金鑰都能開啟它。
 
+# From shellwing.app
+te789423d = 來自 shellwing.app
+
+# Copies the hosts, settings and vault of the shellwing downloaded from shellwing.app on this Mac: they take the place of what is here when shellwing starts again, and what is here is kept beside them. shellwing.app keeps its own.
+t6052b22d = 複製這台 Mac 上從 shellwing.app 下載的 shellwing 的主機、設定與保險庫：shellwing 下次啟動時會取代這裡現有的內容，現有內容則保留在旁邊。shellwing.app 會保留它自己的。
+
+# Use the vault from shellwing.app…
+t070f28a3 = 使用 shellwing.app 的保險庫…
+
 # When the vault is locked, {name} opens it, as its passphrase does (which still works). The fingers enrolled now: adding one stops it, until it is turned on again. Needs a signed build of shellwing.
 t056f7fb9 = 保險庫鎖定時，{ $name } 可將其開啟，與密碼片語的作用相同（密碼片語仍然有效）。僅限目前已登錄的指紋：新增指紋會使其停用，直到再次開啟。需要已簽署的 shellwing 版本。
 
@@ -4728,6 +4737,15 @@ t43080182 = shellwing 透過這個資料夾同步你的保險庫。
 
 # shellwing keeps session logs in this folder.
 t376f3374 = shellwing 把工作階段記錄存在這個資料夾。
+
+# shellwing copies your hosts, settings and vault from this folder, shellwing.app's. shellwing.app keeps them too.
+tf6a02287 = shellwing 會從這個資料夾（shellwing.app 的資料夾）複製你的主機、設定與保險庫。shellwing.app 也會保留它們。
+
+# Copied. Quit shellwing and open it again: it opens with the vault from shellwing.app.
+t3d64bce0 = 已複製。結束 shellwing 再重新開啟，就會使用 shellwing.app 的保險庫。
+
+# Copied, without its key: quit shellwing and open it again, then open the vault with its passphrase or recovery key.
+tc0528c95 = 已複製，但沒有它的金鑰：結束 shellwing 再重新開啟，然後用密碼片語或復原金鑰開啟保險庫。
 
 # Over SSH only
 t14e43465 = 僅限 SSH

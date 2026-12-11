@@ -3775,6 +3775,15 @@ td09ac71d = Ключ хранилища
 # What opens vault.db. A passphrase keeps it where there is no system keychain (or as well as one); the recovery key always opens it, if the passphrase is forgotten or the keychain loses it.
 t6a54a5a7 = То, что открывает vault.db. Парольная фраза хранит его там, где нет системной связки ключей (или вместе с ней); ключ восстановления открывает его всегда, если парольная фраза забыта или связка ключей его потеряла.
 
+# From shellwing.app
+te789423d = Из shellwing.app
+
+# Copies the hosts, settings and vault of the shellwing downloaded from shellwing.app on this Mac: they take the place of what is here when shellwing starts again, and what is here is kept beside them. shellwing.app keeps its own.
+t6052b22d = Копирует хосты, настройки и хранилище shellwing, скачанного с shellwing.app на этом Mac: при следующем запуске shellwing они заменят то, что есть здесь, а то, что есть здесь, сохранится рядом. В shellwing.app всё останется.
+
+# Use the vault from shellwing.app…
+t070f28a3 = Взять хранилище из shellwing.app…
+
 # When the vault is locked, {name} opens it, as its passphrase does (which still works). The fingers enrolled now: adding one stops it, until it is turned on again. Needs a signed build of shellwing.
 t056f7fb9 = Когда хранилище заблокировано, { $name } открывает его, как и парольная фраза (она по-прежнему работает). Только отпечатки, зарегистрированные сейчас: добавление нового отключает функцию, пока её не включат снова. Нужна подписанная сборка shellwing.
 
@@ -4887,6 +4896,15 @@ t43080182 = shellwing синхронизирует ваше хранилище �
 
 # shellwing keeps session logs in this folder.
 t376f3374 = shellwing хранит журналы сеансов в этой папке.
+
+# shellwing copies your hosts, settings and vault from this folder, shellwing.app's. shellwing.app keeps them too.
+tf6a02287 = shellwing копирует ваши хосты, настройки и хранилище из этой папки — папки shellwing.app. В shellwing.app они тоже останутся.
+
+# Copied. Quit shellwing and open it again: it opens with the vault from shellwing.app.
+t3d64bce0 = Скопировано. Закройте shellwing и откройте снова: он откроется с хранилищем из shellwing.app.
+
+# Copied, without its key: quit shellwing and open it again, then open the vault with its passphrase or recovery key.
+tc0528c95 = Скопировано, но без ключа: закройте shellwing, откройте снова и откройте хранилище парольной фразой или ключом восстановления.
 
 # Over SSH only
 t14e43465 = Только по SSH

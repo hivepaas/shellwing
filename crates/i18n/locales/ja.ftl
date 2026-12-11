@@ -3652,6 +3652,15 @@ td09ac71d = 保管庫の鍵
 # What opens vault.db. A passphrase keeps it where there is no system keychain (or as well as one); the recovery key always opens it, if the passphrase is forgotten or the keychain loses it.
 t6a54a5a7 = vault.db を開くための鍵です。パスフレーズは、システムのキーチェーンがない環境で（またはキーチェーンと併用して）この鍵を保持します。パスフレーズを忘れた場合やキーチェーンから失われた場合でも、復旧キーで必ず開けます。
 
+# From shellwing.app
+te789423d = shellwing.app から
+
+# Copies the hosts, settings and vault of the shellwing downloaded from shellwing.app on this Mac: they take the place of what is here when shellwing starts again, and what is here is kept beside them. shellwing.app keeps its own.
+t6052b22d = この Mac で shellwing.app からダウンロードした shellwing のホスト、設定、保管庫をコピーします。次に shellwing を起動したときに今のものと置き換わり、今のものはその隣に残ります。shellwing.app 側のものもそのまま残ります。
+
+# Use the vault from shellwing.app…
+t070f28a3 = shellwing.app の保管庫を使う…
+
 # When the vault is locked, {name} opens it, as its passphrase does (which still works). The fingers enrolled now: adding one stops it, until it is turned on again. Needs a signed build of shellwing.
 t056f7fb9 = 保管庫がロックされているとき、パスフレーズと同様に { $name } で開けます（パスフレーズも引き続き使えます）。対象は現在登録されている指紋で、指紋を追加すると再びオンにするまで無効になります。署名済みビルドの shellwing が必要です。
 
@@ -4671,6 +4680,15 @@ t43080182 = shellwing はこのフォルダを通して保管庫を同期しま�
 
 # shellwing keeps session logs in this folder.
 t376f3374 = shellwing はセッションログをこのフォルダに保存します。
+
+# shellwing copies your hosts, settings and vault from this folder, shellwing.app's. shellwing.app keeps them too.
+tf6a02287 = shellwing はこのフォルダ（shellwing.app のもの）からホスト、設定、保管庫をコピーします。shellwing.app 側にも残ります。
+
+# Copied. Quit shellwing and open it again: it opens with the vault from shellwing.app.
+t3d64bce0 = コピーしました。shellwing を終了してもう一度開くと、shellwing.app の保管庫で起動します。
+
+# Copied, without its key: quit shellwing and open it again, then open the vault with its passphrase or recovery key.
+tc0528c95 = 鍵なしでコピーしました。shellwing を終了してもう一度開き、パスフレーズまたは復旧キーで保管庫を開いてください。
 
 # Over SSH only
 t14e43465 = SSH のみ
