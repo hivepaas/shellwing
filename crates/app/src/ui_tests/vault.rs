@@ -3,6 +3,7 @@
 //! system keychain.)
 
 use super::{Policy, USER, Ui, WELCOME, scenario};
+use crate::palette::Tone;
 
 /// Waits for the offer to save the password and answers it.
 fn answer_offer(ui: &mut Ui, save: bool) {
@@ -209,9 +210,8 @@ scenario!(
 
 scenario!(
     /// Setting the vault's passphrase says it is for this computer only, and
-    /// takes 12 characters or more (a shorter one said in the warning color).
-    /// One easy to guess is said, in the warning color too, when it is typed
-    /// again: a stronger one typed then is asked for
+    /// takes 12 characters or more (a shorter one refused, in red). One easy
+    /// to guess is a warning, in orange, when it is typed again: a stronger one typed then is asked for
     /// again instead, and the weak one typed twice is kept.
     a_weak_vault_passphrase_is_said_and_can_be_kept,
     |ui| {
@@ -222,9 +222,9 @@ scenario!(
             list.into_iter().map(|(_, title)| title).collect()
         };
         let weak = |titles: &[String]| titles.iter().any(|t| t.starts_with("Easy to guess"));
-        let warned = |ui: &mut Ui| -> Vec<String> {
+        let toned = |ui: &mut Ui| -> Vec<(Tone, String)> {
             let p = ui.ws(|ws, _, _| ws.palette_view()).expect("the palette");
-            ui.cx.read(|cx| p.read(cx).warned())
+            ui.cx.read(|cx| p.read(cx).toned())
         };
         ui.open();
         ui.palette("Settings");
@@ -242,18 +242,18 @@ scenario!(
             "{short:?}"
         );
         assert_eq!(
-            warned(ui),
-            ["Too short: at least 12 characters."],
-            "in the warning color"
+            toned(ui),
+            [(Tone::Bad, "Too short: at least 12 characters.".to_string())],
+            "an error: red"
         );
         ui.line(WEAK);
         let again = titles(ui);
         assert!(again.iter().any(|t| t == "Type it again"), "{again:?}");
         assert!(weak(&again), "said: {again:?}");
-        let said = warned(ui);
+        let said = toned(ui);
         assert!(
-            said.len() == 1 && said[0].starts_with("Easy to guess"),
-            "in the warning color: {said:?}"
+            said.len() == 1 && said[0].0 == Tone::Warn && said[0].1.starts_with("Easy to guess"),
+            "a warning, as it can be kept: orange: {said:?}"
         );
         // A stronger one instead: it is the one asked for again.
         ui.line(STRONG);

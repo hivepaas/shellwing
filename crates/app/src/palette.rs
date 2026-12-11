@@ -238,8 +238,9 @@ pub struct Entry {
     pub title: SharedString,
     pub detail: SharedString,
     pub status: Option<Status>,
-    /// A warning: its title and detail in the warning color.
-    pub warn: bool,
+    /// How it is said: a warning or an error has its title and detail in
+    /// their color.
+    pub tone: Tone,
     pub hint: SharedString,
     pub section: Part,
     /// More words that find it, lowercase: a library command's tool, task,
@@ -255,7 +256,7 @@ impl Entry {
             title: title.into(),
             detail: SharedString::default(),
             status: None,
-            warn: false,
+            tone: Tone::Plain,
             hint: SharedString::default(),
             section: Part::Other,
             keywords: String::new(),
@@ -287,10 +288,38 @@ impl Entry {
         self
     }
 
-    /// Says it as a warning, in the warning color.
+    /// Says it as a warning, in the warning color (orange): something that
+    /// can still be done.
     pub fn warn(mut self) -> Self {
-        self.warn = true;
+        self.tone = Tone::Warn;
         self
+    }
+
+    /// Says it as an error, in the error color (red): something refused.
+    pub fn bad(mut self) -> Self {
+        self.tone = Tone::Bad;
+        self
+    }
+}
+
+/// How an entry is said.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Tone {
+    Plain,
+    /// A warning: orange.
+    Warn,
+    /// An error: red.
+    Bad,
+}
+
+impl Tone {
+    /// The color of a title in this tone, or of a detail (`muted`).
+    fn color(self, plain: u32) -> u32 {
+        match self {
+            Tone::Plain => plain,
+            Tone::Warn => colors().warn,
+            Tone::Bad => colors().bad,
+        }
     }
 }
 
@@ -747,13 +776,13 @@ impl Palette {
         (list, self.selected)
     }
 
-    /// The titles of the entries said as warnings.
+    /// The entries said as warnings or errors: each one's tone and title.
     #[cfg(all(test, feature = "ui-tests"))]
-    pub fn warned(&self) -> Vec<String> {
+    pub fn toned(&self) -> Vec<(Tone, String)> {
         self.shown
             .iter()
-            .filter(|e| e.warn)
-            .map(|e| e.title.to_string())
+            .filter(|e| e.tone != Tone::Plain)
+            .map(|e| (e.tone, e.title.to_string()))
             .collect()
     }
 
@@ -875,11 +904,7 @@ impl Render for Palette {
                             .min_w_0()
                             .child(
                                 div()
-                                    .text_color(rgb(if e.warn {
-                                        colors().warn
-                                    } else {
-                                        colors().text
-                                    }))
+                                    .text_color(rgb(e.tone.color(colors().text)))
                                     .overflow_hidden()
                                     .text_ellipsis()
                                     .whitespace_nowrap()
@@ -889,11 +914,7 @@ impl Render for Palette {
                                 d.child(
                                     div()
                                         .text_xs()
-                                        .text_color(rgb(if e.warn {
-                                            colors().warn
-                                        } else {
-                                            colors().muted
-                                        }))
+                                        .text_color(rgb(e.tone.color(colors().muted)))
                                         .overflow_hidden()
                                         .text_ellipsis()
                                         .whitespace_nowrap()

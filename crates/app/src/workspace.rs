@@ -3226,7 +3226,7 @@ impl Workspace {
             ))
         }];
         if let Some(p) = problem {
-            notes.insert(0, Entry::new(Kind::Note, "", p.to_string()).warn());
+            notes.insert(0, Entry::new(Kind::Note, "", p.to_string()).bad());
         }
         // Windows Hello or Touch ID asks too, where it opens the vault; the
         // passphrase can be typed meanwhile. Not again after a wrong one.
@@ -3334,7 +3334,7 @@ impl Workspace {
             ))),
         }
         if let Some(p) = problem {
-            notes.insert(0, Entry::new(Kind::Note, "", p.to_string()).warn());
+            notes.insert(0, Entry::new(Kind::Note, "", p.to_string()).bad());
         }
         let placeholder = if first.is_some() {
             tr!("The passphrase again")
@@ -3480,7 +3480,7 @@ impl Workspace {
             ))
         }];
         if let Some(p) = problem {
-            notes.insert(0, Entry::new(Kind::Note, "", p.to_string()).warn());
+            notes.insert(0, Entry::new(Kind::Note, "", p.to_string()).bad());
         }
         let placeholder = if first.is_some() {
             tr!("The passphrase again")
@@ -3513,7 +3513,7 @@ impl Workspace {
             .detail(tr!("The one set on a device that syncs (Settings › Sync). Secrets saved here are kept and merged.")),
         ];
         if let Some(p) = problem {
-            notes.insert(0, Entry::new(Kind::Note, "", p.to_string()).warn());
+            notes.insert(0, Entry::new(Kind::Note, "", p.to_string()).bad());
         }
         let placeholder = tr!("The sync passphrase");
         let palette = cx.new(|cx| Palette::ask_secret(&placeholder, notes, cx));
