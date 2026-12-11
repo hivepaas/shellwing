@@ -6223,6 +6223,9 @@ tc5fceb9b = Không đọc được ảnh đó.
 # For hosts
 t350fa483 = Cho máy chủ
 
+# Paid through your Apple Account, and renewed until you cancel it in the App Store. Plus bought on your Mac counts here too.
+t19519013 = Thanh toán qua Tài khoản Apple của bạn, và tự gia hạn cho đến khi bạn huỷ trong App Store. Plus mua trên Mac cũng dùng được ở đây.
+
 # Bold
 t45768d96 = Đậm
 

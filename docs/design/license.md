@@ -134,8 +134,10 @@ A page of its own, just before About, as packwing's:
 The Mac App Store's build sells Plus as an App Store subscription and still
 takes a key; its page is in [app-store.md](app-store.md).
 
-Android has the same page under Settings, through the mobile crate. The iPhone
-app does not ship, and gets it with the rest when it does.
+Android has the same page under Settings, through the mobile crate. So has the
+iPhone, with Plus as an App Store subscription besides the key, as the Mac App
+Store's build ([app-store.md](app-store.md)): one record, a subscription bought
+on either is Plus on both.
 
 ## What else changes
 

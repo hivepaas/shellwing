@@ -5,8 +5,11 @@
 //!
 //! What Free stops on the phone: syncing through Google Drive, OneDrive,
 //! iCloud or Dropbox, and session logs. A limit stops what is started, not
-//! what runs, and nothing is deleted. On iOS nothing is limited: Plus is
-//! not sold there yet.
+//! what runs, and nothing is deleted.
+//!
+//! On iOS, Plus is also an App Store subscription (docs/design/app-store.md),
+//! which the app's StoreKit checks and tells of ([`Shellwing::set_app_store_plus`]):
+//! the plan is the better of the key's and the subscription's.
 
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime};
@@ -19,8 +22,9 @@ use shellwing_i18n::tr;
 
 use crate::{MobileError, Shellwing};
 
-/// Whether a plan limits anything here: not on iOS, where Plus is not sold.
-pub(crate) const LIMITS: bool = !cfg!(target_os = "ios");
+/// Whether a plan limits anything here: on every phone, now that the App
+/// Store sells Plus on iOS too.
+pub(crate) const LIMITS: bool = true;
 
 /// How often the portal is asked.
 const REFRESH_EVERY: Duration = Duration::from_secs(24 * 60 * 60);
@@ -36,14 +40,24 @@ pub(crate) struct Held {
     refreshed_at: Option<u64>,
     /// What went wrong the last time the portal was asked, if it did.
     problem: Option<String>,
+    /// The App Store's subscription to Plus is held (iOS, as StoreKit says).
+    app_store: bool,
 }
 
 impl Held {
-    /// What the key gives now: Free without one, or past its end and grace.
+    /// What this phone has now: the key's (Free without one, or past its end
+    /// and grace), or Plus while the App Store's subscription is held, the
+    /// better of the two.
     fn plan(&self) -> Plan {
-        self.key
+        let key = self
+            .key
             .as_ref()
-            .map_or(Plan::Free, |(l, _)| l.plan(chrono::Utc::now()))
+            .map_or(Plan::Free, |(l, _)| l.plan(chrono::Utc::now()));
+        if self.app_store {
+            key.max(Plan::Plus)
+        } else {
+            key
+        }
     }
 
     /// Whether syncing through `place` waits for a plan that gives it.
@@ -158,8 +172,10 @@ pub struct LicenseStatus {
     pub refresh: bool,
     /// What went wrong the last time the portal was asked.
     pub problem: Option<String>,
-    /// Whether a plan limits anything on this phone (not on iOS).
+    /// Whether a plan limits anything on this phone.
     pub limits: bool,
+    /// The App Store's subscription to Plus is held (iOS).
+    pub app_store: bool,
 }
 
 /// What `plan` gives, in a line, as Settings › License lists the plans.
@@ -211,7 +227,25 @@ impl Shellwing {
             refresh: self.store.settings().unwrap_or_default().license.refresh,
             problem: h.problem.clone(),
             limits: LIMITS,
+            app_store: h.app_store,
         }
+    }
+
+    /// The App Store's subscription to Plus, as the app's StoreKit says it
+    /// (iOS): held or not. The plan applies at once.
+    pub fn set_app_store_plus(&self, held: bool) {
+        lock(&self.license).app_store = held;
+        apply(&self.license, &self.sync.worker);
+    }
+
+    /// Gives the portal the App Store subscription held, as the App Store
+    /// signed it (StoreKit 2's jwsRepresentation), for the person's other
+    /// devices (docs/design/app-store.md): the portal's page to open in the
+    /// browser, where they sign in and link it to their account. Blocks on the
+    /// network: off the main thread.
+    pub fn link_app_store(&self, signed_transaction: String) -> Result<String, MobileError> {
+        license::link_app_store_blocking(&license::portal(), &signed_transaction)
+            .map_err(MobileError::Failed)
     }
 
     /// Takes `text` as this phone's key, if it is one: kept in the vault in

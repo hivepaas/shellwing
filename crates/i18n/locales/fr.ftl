@@ -6381,6 +6381,9 @@ tc5fceb9b = Cette image est illisible.
 # For hosts
 t350fa483 = Pour les serveurs
 
+# Paid through your Apple Account, and renewed until you cancel it in the App Store. Plus bought on your Mac counts here too.
+t19519013 = Payé avec votre compte Apple, et renouvelé jusqu'à ce que vous l'annuliez dans l'App Store. Plus acheté sur votre Mac compte aussi ici.
+
 # Bold
 t45768d96 = Gras
 

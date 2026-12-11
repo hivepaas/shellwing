@@ -2309,6 +2309,7 @@ t2d3653b2 = Insert an image…
 t1440c15d = Note
 tc5fceb9b = That image cannot be read.
 t350fa483 = For hosts
+t19519013 = Paid through your Apple Account, and renewed until you cancel it in the App Store. Plus bought on your Mac counts here too.
 t45768d96 = Bold
 t8db0c08d = Italic
 t2504f1e4 = Strikethrough

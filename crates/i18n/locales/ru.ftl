@@ -6517,6 +6517,9 @@ tc5fceb9b = Не удаётся прочитать это изображение
 # For hosts
 t350fa483 = Для хостов
 
+# Paid through your Apple Account, and renewed until you cancel it in the App Store. Plus bought on your Mac counts here too.
+t19519013 = Оплачивается через ваш аккаунт Apple и продлевается, пока вы не отмените её в App Store. Plus, купленный на Mac, действует и здесь.
+
 # Bold
 t45768d96 = Жирный
 

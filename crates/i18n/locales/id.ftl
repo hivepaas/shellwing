@@ -6310,6 +6310,9 @@ tc5fceb9b = Gambar itu tidak dapat dibaca.
 # For hosts
 t350fa483 = Untuk host
 
+# Paid through your Apple Account, and renewed until you cancel it in the App Store. Plus bought on your Mac counts here too.
+t19519013 = Dibayar lewat Akun Apple Anda, dan diperpanjang sampai Anda membatalkannya di App Store. Plus yang dibeli di Mac Anda juga berlaku di sini.
+
 # Bold
 t45768d96 = Tebal
 

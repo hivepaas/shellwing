@@ -76,3 +76,14 @@ targets:
         EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
         # What the Rust library needs from the system.
         OTHER_LDFLAGS: ["-lc++", "-lz", "-liconv", "-framework", "Security", "-framework", "SystemConfiguration"]
+# The scheme Xcode runs: in the Simulator, StoreKit answers from Plus.storekit
+# (the two Plus subscriptions, their prices and the 14 days free), so buying
+# and restoring are tried with no App Store Connect (docs/design/app-store.md).
+schemes:
+  Shellwing:
+    build:
+      targets:
+        Shellwing: all
+    run:
+      config: Debug
+      storeKitConfiguration: Plus.storekit

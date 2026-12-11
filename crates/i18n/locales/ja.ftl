@@ -6223,6 +6223,9 @@ tc5fceb9b = その画像は読み込めません。
 # For hosts
 t350fa483 = 対象ホスト
 
+# Paid through your Apple Account, and renewed until you cancel it in the App Store. Plus bought on your Mac counts here too.
+t19519013 = Apple アカウントで支払われ、App Store で解約するまで自動更新されます。Mac で購入した Plus もここで使えます。
+
 # Bold
 t45768d96 = 太字
 

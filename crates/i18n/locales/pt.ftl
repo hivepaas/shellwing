@@ -6381,6 +6381,9 @@ tc5fceb9b = Não é possível ler essa imagem.
 # For hosts
 t350fa483 = Para servidores
 
+# Paid through your Apple Account, and renewed until you cancel it in the App Store. Plus bought on your Mac counts here too.
+t19519013 = Pago pela sua Conta Apple e renovado até você cancelar na App Store. O Plus comprado no seu Mac também vale aqui.
+
 # Bold
 t45768d96 = Negrito
 

@@ -175,6 +175,12 @@ struct SettingsView: View {
 
                 Section {
                     NavigationLink {
+                        LicenseView()
+                    } label: {
+                        Text(tr("License"))
+                    }
+                    .accessibilityIdentifier("settings-license")
+                    NavigationLink {
                         AboutView()
                     } label: {
                         HStack(spacing: 12) {
@@ -214,6 +220,11 @@ struct SettingsView: View {
                 get: { debugScreen == "about" },
                 set: { if !$0 { debugScreen = nil } }
             )) { AboutView() }
+            // `-screen license`: License.
+            .navigationDestination(isPresented: Binding(
+                get: { debugScreen == "license" },
+                set: { if !$0 { debugScreen = nil } }
+            )) { LicenseView() }
             #endif
             .onAppear { settings = app.core?.settings() }
             .onChange(of: app.sync?.last) { _, _ in settings = app.core?.settings() }
