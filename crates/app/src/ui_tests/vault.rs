@@ -209,8 +209,9 @@ scenario!(
 
 scenario!(
     /// Setting the vault's passphrase says it is for this computer only, and
-    /// takes 12 characters or more. One easy to guess is said, in the warning
-    /// color, when it is typed again: a stronger one typed then is asked for
+    /// takes 12 characters or more (a shorter one said in the warning color).
+    /// One easy to guess is said, in the warning color too, when it is typed
+    /// again: a stronger one typed then is asked for
     /// again instead, and the weak one typed twice is kept.
     a_weak_vault_passphrase_is_said_and_can_be_kept,
     |ui| {
@@ -239,6 +240,11 @@ scenario!(
         assert!(
             short.iter().any(|t| t == "Too short: at least 12 characters."),
             "{short:?}"
+        );
+        assert_eq!(
+            warned(ui),
+            ["Too short: at least 12 characters."],
+            "in the warning color"
         );
         ui.line(WEAK);
         let again = titles(ui);
