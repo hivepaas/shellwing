@@ -6223,6 +6223,9 @@ tc5fceb9b = 이미지를 읽을 수 없습니다.
 # For hosts
 t350fa483 = 사용 호스트
 
+# Paid through your Apple Account, and renewed until you cancel it in the App Store. Plus bought on your Mac counts here too.
+t19519013 = Apple 계정으로 결제되며, App Store에서 취소할 때까지 갱신됩니다. Mac에서 구입한 Plus도 여기서 사용할 수 있습니다.
+
 # Bold
 t45768d96 = 굵게
 

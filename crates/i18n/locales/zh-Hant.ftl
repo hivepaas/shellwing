@@ -6310,6 +6310,9 @@ tc5fceb9b = 無法讀取該圖片。
 # For hosts
 t350fa483 = 適用主機
 
+# Paid through your Apple Account, and renewed until you cancel it in the App Store. Plus bought on your Mac counts here too.
+t19519013 = 透過你的 Apple 帳號付款，並持續續訂，直到你在 App Store 取消。在 Mac 上購買的 Plus 在這裡也有效。
+
 # Bold
 t45768d96 = 粗體
 

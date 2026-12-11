@@ -6381,6 +6381,9 @@ tc5fceb9b = Dieses Bild ist nicht lesbar.
 # For hosts
 t350fa483 = Für Hosts
 
+# Paid through your Apple Account, and renewed until you cancel it in the App Store. Plus bought on your Mac counts here too.
+t19519013 = Bezahlt über deinen Apple Account und verlängert, bis du es im App Store kündigst. Auf deinem Mac gekauftes Plus gilt auch hier.
+
 # Bold
 t45768d96 = Fett
 

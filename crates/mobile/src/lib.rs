@@ -1491,6 +1491,28 @@ mod tests {
         let _ = std::fs::remove_dir_all(dir);
     }
 
+    /// The App Store's subscription is Plus while it is held, with no key;
+    /// it ending, the phone is Free again. A key held stays the key's.
+    #[test]
+    fn the_app_stores_subscription_is_plus() {
+        let (dir, app) = opened("");
+        app.set_app_store_plus(true);
+        let s = app.license_status();
+        assert_eq!(s.plan, license::PlanKind::Plus);
+        assert!(s.app_store && s.key.is_none() && s.limits);
+        assert!(app.session_logs());
+
+        app.set_app_store_plus(false);
+        assert_eq!(app.license_status().plan, license::PlanKind::Free);
+        assert!(!app.session_logs());
+
+        take_plus(&app);
+        app.set_app_store_plus(true);
+        app.set_app_store_plus(false);
+        assert_eq!(app.license_status().plan, license::PlanKind::Plus, "the key's");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
     /// Syncing through Dropbox without a key is held and says why; signing
     /// in to a service is refused; a key lets the sync go on. Nothing
     /// reaches Dropbox: there is no token to reach it with.

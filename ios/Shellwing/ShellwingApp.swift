@@ -6,6 +6,8 @@ struct ShellwingApp: App {
     @UIApplicationDelegateAdaptor(CloudNotices.self) private var notices
     @StateObject private var app = AppModel()
     @StateObject private var lock = AppLock()
+    /// Plus as an App Store subscription (PlusStore.swift).
+    @StateObject private var plus = PlusStore()
     @Environment(\.scenePhase) private var phase
     /// `-tab sessions` at launch (debug builds) starts on that tab.
     @State private var tab = UserDefaults.standard.string(forKey: "tab") ?? "hosts"
@@ -42,6 +44,8 @@ struct ShellwingApp: App {
             }
             .environmentObject(app)
             .environmentObject(lock)
+            .environmentObject(plus)
+            .task { plus.start(core: app.core) }
             .environment(\.locale, Locale(identifier: app.language))
             #if DEBUG
             // `-open <host>` at launch: the session opens whichever tab shows.
