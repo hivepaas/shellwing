@@ -39,7 +39,7 @@ security-scoped bookmarks, `scripts/package_macos_appstore.sh` and
 | `files.user-selected.read-write` | `~/.ssh`, a sync folder, a log folder, Downloads, files dropped on SFTP: each one the person picks |
 | `files.bookmarks.app-scope` | So that a folder picked once stays given |
 | `keychain-access-groups` | The vault's key, which Touch ID opens |
-| iCloud (CloudKit), `aps-environment` | Sync through iCloud and its pushes |
+| iCloud (CloudKit, `icloud-container-environment` Production), `aps-environment` | Sync through iCloud and its pushes; the store refuses iCloud without the environment said as Production |
 
 **No Downloads entitlement.** packwing's 0.3.0 was rejected under guideline
 2.4.5(i) for `files.downloads.read-write`; it now asks for Downloads as for any
