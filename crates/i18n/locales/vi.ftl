@@ -3652,6 +3652,15 @@ td09ac71d = Khoá của kho
 # What opens vault.db. A passphrase keeps it where there is no system keychain (or as well as one); the recovery key always opens it, if the passphrase is forgotten or the keychain loses it.
 t6a54a5a7 = Thứ mở được vault.db. Cụm mật khẩu giữ nó ở nơi không có kho khoá của hệ thống (hoặc cùng với kho khoá đó); khoá khôi phục luôn mở được, khi quên cụm mật khẩu hoặc kho khoá làm mất nó.
 
+# From shellwing.app
+te789423d = Từ shellwing.app
+
+# Copies the hosts, settings and vault of the shellwing downloaded from shellwing.app on this Mac: they take the place of what is here when shellwing starts again, and what is here is kept beside them. shellwing.app keeps its own.
+t6052b22d = Chép các host, cài đặt và kho của bản shellwing tải từ shellwing.app trên máy Mac này: chúng thay chỗ những gì đang có ở đây khi shellwing mở lại, còn những gì đang có được giữ bên cạnh. shellwing.app vẫn giữ bản của nó.
+
+# Use the vault from shellwing.app…
+t070f28a3 = Dùng kho từ shellwing.app…
+
 # When the vault is locked, {name} opens it, as its passphrase does (which still works). The fingers enrolled now: adding one stops it, until it is turned on again. Needs a signed build of shellwing.
 t056f7fb9 = Khi kho bị khoá, { $name } sẽ mở nó, như cụm mật khẩu (vẫn dùng được). Theo các ngón tay đang đăng ký: thêm một ngón thì cách này ngừng hoạt động, cho tới khi bật lại. Cần bản shellwing đã được ký.
 
@@ -4671,6 +4680,15 @@ t43080182 = shellwing đồng bộ kho của bạn qua thư mục này.
 
 # shellwing keeps session logs in this folder.
 t376f3374 = shellwing lưu log của các phiên trong thư mục này.
+
+# shellwing copies your hosts, settings and vault from this folder, shellwing.app's. shellwing.app keeps them too.
+tf6a02287 = shellwing chép các host, cài đặt và kho của bạn từ thư mục này, thư mục của shellwing.app. shellwing.app vẫn giữ chúng.
+
+# Copied. Quit shellwing and open it again: it opens with the vault from shellwing.app.
+t3d64bce0 = Đã chép. Thoát shellwing rồi mở lại: app sẽ mở với kho từ shellwing.app.
+
+# Copied, without its key: quit shellwing and open it again, then open the vault with its passphrase or recovery key.
+tc0528c95 = Đã chép, nhưng không có khoá của kho: thoát shellwing rồi mở lại, sau đó mở kho bằng cụm mật khẩu hoặc khoá khôi phục.
 
 # Over SSH only
 t14e43465 = Chỉ qua SSH

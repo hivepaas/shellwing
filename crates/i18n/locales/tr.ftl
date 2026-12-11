@@ -3711,6 +3711,15 @@ td09ac71d = Kasanın anahtarı
 # What opens vault.db. A passphrase keeps it where there is no system keychain (or as well as one); the recovery key always opens it, if the passphrase is forgotten or the keychain loses it.
 t6a54a5a7 = vault.db'yi açan şey. Parola ifadesi, sistem anahtarlığı olmayan yerlerde (veya ona ek olarak) anahtarı korur; parola ifadesi unutulursa ya da anahtarlık onu kaybederse kurtarma anahtarı her zaman açar.
 
+# From shellwing.app
+te789423d = shellwing.app'ten
+
+# Copies the hosts, settings and vault of the shellwing downloaded from shellwing.app on this Mac: they take the place of what is here when shellwing starts again, and what is here is kept beside them. shellwing.app keeps its own.
+t6052b22d = Bu Mac'te shellwing.app'ten indirilen shellwing'in host'larını, ayarlarını ve kasasını kopyalar: shellwing yeniden açıldığında buradakilerin yerini alırlar, buradakiler de yanlarında saklanır. shellwing.app kendininkileri korur.
+
+# Use the vault from shellwing.app…
+t070f28a3 = shellwing.app'in kasasını kullan…
+
 # When the vault is locked, {name} opens it, as its passphrase does (which still works). The fingers enrolled now: adding one stops it, until it is turned on again. Needs a signed build of shellwing.
 t056f7fb9 = Kasa kilitliyken, parola ifadesi gibi { $name } de onu açar (parola ifadesi çalışmaya devam eder). Yalnızca şu an kayıtlı parmaklar: yeni bir parmak eklemek, yeniden açılana kadar bunu durdurur. shellwing'in imzalı bir derlemesini gerektirir.
 
@@ -4779,6 +4788,15 @@ t43080182 = shellwing kasanızı bu klasör üzerinden eşitler.
 
 # shellwing keeps session logs in this folder.
 t376f3374 = shellwing oturum günlüklerini bu klasörde tutar.
+
+# shellwing copies your hosts, settings and vault from this folder, shellwing.app's. shellwing.app keeps them too.
+tf6a02287 = shellwing host'larınızı, ayarlarınızı ve kasanızı bu klasörden, shellwing.app'inkinden kopyalar. shellwing.app de onları korur.
+
+# Copied. Quit shellwing and open it again: it opens with the vault from shellwing.app.
+t3d64bce0 = Kopyalandı. shellwing'den çıkıp yeniden açın: shellwing.app'in kasasıyla açılacak.
+
+# Copied, without its key: quit shellwing and open it again, then open the vault with its passphrase or recovery key.
+tc0528c95 = Anahtarı olmadan kopyalandı: shellwing'den çıkıp yeniden açın, ardından kasayı parola ifadesi veya kurtarma anahtarıyla açın.
 
 # Over SSH only
 t14e43465 = Yalnızca SSH üzerinden

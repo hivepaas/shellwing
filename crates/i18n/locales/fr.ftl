@@ -3715,6 +3715,15 @@ td09ac71d = La clé du coffre
 # What opens vault.db. A passphrase keeps it where there is no system keychain (or as well as one); the recovery key always opens it, if the passphrase is forgotten or the keychain loses it.
 t6a54a5a7 = Ce qui ouvre vault.db. Une phrase secrète la conserve là où il n'y a pas de trousseau du système (ou en plus de celui-ci) ; la clé de récupération l'ouvre toujours, si la phrase secrète est oubliée ou si le trousseau la perd.
 
+# From shellwing.app
+te789423d = Depuis shellwing.app
+
+# Copies the hosts, settings and vault of the shellwing downloaded from shellwing.app on this Mac: they take the place of what is here when shellwing starts again, and what is here is kept beside them. shellwing.app keeps its own.
+t6052b22d = Copie les hôtes, les réglages et le coffre du shellwing téléchargé sur shellwing.app sur ce Mac : ils prennent la place de ce qui est ici au prochain démarrage de shellwing, et ce qui est ici est gardé à côté. shellwing.app garde les siens.
+
+# Use the vault from shellwing.app…
+t070f28a3 = Utiliser le coffre de shellwing.app…
+
 # When the vault is locked, {name} opens it, as its passphrase does (which still works). The fingers enrolled now: adding one stops it, until it is turned on again. Needs a signed build of shellwing.
 t056f7fb9 = Quand le coffre est verrouillé, { $name } l'ouvre, comme sa phrase secrète (qui fonctionne toujours). Seuls les doigts enregistrés actuellement : en ajouter un le désactive, jusqu'à ce qu'il soit réactivé. Nécessite une version signée de shellwing.
 
@@ -4783,6 +4792,15 @@ t43080182 = shellwing synchronise votre coffre par ce dossier.
 
 # shellwing keeps session logs in this folder.
 t376f3374 = shellwing garde les journaux de session dans ce dossier.
+
+# shellwing copies your hosts, settings and vault from this folder, shellwing.app's. shellwing.app keeps them too.
+tf6a02287 = shellwing copie vos hôtes, vos réglages et votre coffre depuis ce dossier, celui de shellwing.app. shellwing.app les garde aussi.
+
+# Copied. Quit shellwing and open it again: it opens with the vault from shellwing.app.
+t3d64bce0 = Copié. Quittez shellwing et rouvrez-le : il s'ouvrira avec le coffre de shellwing.app.
+
+# Copied, without its key: quit shellwing and open it again, then open the vault with its passphrase or recovery key.
+tc0528c95 = Copié, sans sa clé : quittez shellwing et rouvrez-le, puis ouvrez le coffre avec sa phrase secrète ou sa clé de récupération.
 
 # Over SSH only
 t14e43465 = Par SSH uniquement

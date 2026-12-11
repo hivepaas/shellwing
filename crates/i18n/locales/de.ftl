@@ -3715,6 +3715,15 @@ td09ac71d = Schlüssel des Tresors
 # What opens vault.db. A passphrase keeps it where there is no system keychain (or as well as one); the recovery key always opens it, if the passphrase is forgotten or the keychain loses it.
 t6a54a5a7 = Was vault.db öffnet. Eine Passphrase bewahrt ihn, wo es keinen Schlüsselbund des Systems gibt (oder zusätzlich dazu); der Wiederherstellungsschlüssel öffnet ihn immer, falls die Passphrase vergessen ist oder der Schlüsselbund ihn verliert.
 
+# From shellwing.app
+te789423d = Aus shellwing.app
+
+# Copies the hosts, settings and vault of the shellwing downloaded from shellwing.app on this Mac: they take the place of what is here when shellwing starts again, and what is here is kept beside them. shellwing.app keeps its own.
+t6052b22d = Kopiert die Hosts, Einstellungen und den Tresor des shellwing, das auf diesem Mac von shellwing.app geladen wurde: Sie treten beim nächsten Start von shellwing an die Stelle dessen, was hier ist, und das Bisherige wird daneben aufbewahrt. shellwing.app behält seine eigenen.
+
+# Use the vault from shellwing.app…
+t070f28a3 = Tresor aus shellwing.app verwenden…
+
 # When the vault is locked, {name} opens it, as its passphrase does (which still works). The fingers enrolled now: adding one stops it, until it is turned on again. Needs a signed build of shellwing.
 t056f7fb9 = Ist der Tresor gesperrt, öffnet { $name } ihn wie seine Passphrase (die weiterhin funktioniert). Gilt für die jetzt registrierten Finger: Fügst du einen hinzu, wird es deaktiviert, bis du es wieder einschaltest. Erfordert einen signierten Build von shellwing.
 
@@ -4783,6 +4792,15 @@ t43080182 = shellwing synchronisiert deinen Tresor über diesen Ordner.
 
 # shellwing keeps session logs in this folder.
 t376f3374 = shellwing speichert Sitzungsprotokolle in diesem Ordner.
+
+# shellwing copies your hosts, settings and vault from this folder, shellwing.app's. shellwing.app keeps them too.
+tf6a02287 = shellwing kopiert deine Hosts, Einstellungen und deinen Tresor aus diesem Ordner, dem von shellwing.app. shellwing.app behält sie auch.
+
+# Copied. Quit shellwing and open it again: it opens with the vault from shellwing.app.
+t3d64bce0 = Kopiert. Beende shellwing und öffne es wieder: Es startet mit dem Tresor aus shellwing.app.
+
+# Copied, without its key: quit shellwing and open it again, then open the vault with its passphrase or recovery key.
+tc0528c95 = Kopiert, ohne seinen Schlüssel: Beende shellwing, öffne es wieder und öffne dann den Tresor mit seiner Passphrase oder dem Wiederherstellungsschlüssel.
 
 # Over SSH only
 t14e43465 = Nur über SSH

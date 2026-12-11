@@ -3682,6 +3682,15 @@ td09ac71d = Kunci brankas
 # What opens vault.db. A passphrase keeps it where there is no system keychain (or as well as one); the recovery key always opens it, if the passphrase is forgotten or the keychain loses it.
 t6a54a5a7 = Yang membuka vault.db. Frasa sandi melindunginya jika tidak ada rantai kunci sistem (atau sebagai tambahan); kunci pemulihan selalu dapat membukanya, jika frasa sandi terlupa atau rantai kunci kehilangannya.
 
+# From shellwing.app
+te789423d = Dari shellwing.app
+
+# Copies the hosts, settings and vault of the shellwing downloaded from shellwing.app on this Mac: they take the place of what is here when shellwing starts again, and what is here is kept beside them. shellwing.app keeps its own.
+t6052b22d = Menyalin host, pengaturan, dan brankas dari shellwing yang diunduh dari shellwing.app di Mac ini: semuanya menggantikan isi yang ada di sini saat shellwing dibuka lagi, dan isi yang ada di sini disimpan di sebelahnya. shellwing.app tetap menyimpan miliknya.
+
+# Use the vault from shellwing.app…
+t070f28a3 = Gunakan brankas dari shellwing.app…
+
 # When the vault is locked, {name} opens it, as its passphrase does (which still works). The fingers enrolled now: adding one stops it, until it is turned on again. Needs a signed build of shellwing.
 t056f7fb9 = Saat brankas terkunci, { $name } dapat membukanya, sama seperti frasa sandinya (yang tetap berfungsi). Hanya jari yang terdaftar saat ini: menambahkan jari baru menonaktifkannya, sampai diaktifkan lagi. Memerlukan build shellwing yang ditandatangani.
 
@@ -4728,6 +4737,15 @@ t43080182 = shellwing menyinkronkan brankas Anda lewat folder ini.
 
 # shellwing keeps session logs in this folder.
 t376f3374 = shellwing menyimpan log sesi di folder ini.
+
+# shellwing copies your hosts, settings and vault from this folder, shellwing.app's. shellwing.app keeps them too.
+tf6a02287 = shellwing menyalin host, pengaturan, dan brankas Anda dari folder ini, milik shellwing.app. shellwing.app juga tetap menyimpannya.
+
+# Copied. Quit shellwing and open it again: it opens with the vault from shellwing.app.
+t3d64bce0 = Tersalin. Keluar dari shellwing lalu buka lagi: shellwing akan terbuka dengan brankas dari shellwing.app.
+
+# Copied, without its key: quit shellwing and open it again, then open the vault with its passphrase or recovery key.
+tc0528c95 = Tersalin, tanpa kuncinya: keluar dari shellwing lalu buka lagi, kemudian buka brankas dengan frasa sandi atau kunci pemulihannya.
 
 # Over SSH only
 t14e43465 = Hanya melalui SSH

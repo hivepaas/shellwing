@@ -3652,6 +3652,15 @@ td09ac71d = 保险库的密钥
 # What opens vault.db. A passphrase keeps it where there is no system keychain (or as well as one); the recovery key always opens it, if the passphrase is forgotten or the keychain loses it.
 t6a54a5a7 = 用于打开 vault.db。密码短语可在没有系统钥匙串的地方保护它（也可与钥匙串同时使用）；如果忘记了密码短语或钥匙串丢失了密钥，恢复密钥始终可以打开它。
 
+# From shellwing.app
+te789423d = 来自 shellwing.app
+
+# Copies the hosts, settings and vault of the shellwing downloaded from shellwing.app on this Mac: they take the place of what is here when shellwing starts again, and what is here is kept beside them. shellwing.app keeps its own.
+t6052b22d = 复制这台 Mac 上从 shellwing.app 下载的 shellwing 的主机、设置和保险库：shellwing 下次启动时会取代这里现有的内容，现有内容则保留在旁边。shellwing.app 会保留它自己的。
+
+# Use the vault from shellwing.app…
+t070f28a3 = 使用 shellwing.app 的保险库…
+
 # When the vault is locked, {name} opens it, as its passphrase does (which still works). The fingers enrolled now: adding one stops it, until it is turned on again. Needs a signed build of shellwing.
 t056f7fb9 = 保险库锁定时，{ $name } 可将其打开，与密码短语的作用相同（密码短语仍然有效）。仅限当前已录入的指纹：添加新指纹会使其停用，直到再次开启。需要已签名的 shellwing 版本。
 
@@ -4671,6 +4680,15 @@ t43080182 = shellwing 通过这个文件夹同步你的保险库。
 
 # shellwing keeps session logs in this folder.
 t376f3374 = shellwing 把会话日志存在这个文件夹。
+
+# shellwing copies your hosts, settings and vault from this folder, shellwing.app's. shellwing.app keeps them too.
+tf6a02287 = shellwing 会从这个文件夹（shellwing.app 的文件夹）复制你的主机、设置和保险库。shellwing.app 也会保留它们。
+
+# Copied. Quit shellwing and open it again: it opens with the vault from shellwing.app.
+t3d64bce0 = 已复制。退出 shellwing 再重新打开，就会使用 shellwing.app 的保险库。
+
+# Copied, without its key: quit shellwing and open it again, then open the vault with its passphrase or recovery key.
+tc0528c95 = 已复制，但没有它的密钥：退出 shellwing 再重新打开，然后用密码短语或恢复密钥打开保险库。
 
 # Over SSH only
 t14e43465 = 仅限 SSH

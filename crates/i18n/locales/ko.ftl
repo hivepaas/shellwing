@@ -3652,6 +3652,15 @@ td09ac71d = 보관함 키
 # What opens vault.db. A passphrase keeps it where there is no system keychain (or as well as one); the recovery key always opens it, if the passphrase is forgotten or the keychain loses it.
 t6a54a5a7 = vault.db를 여는 키입니다. 시스템 키체인이 없는 경우(또는 키체인과 함께) 암호 문구로 보호할 수 있습니다. 암호 문구를 잊거나 키체인에서 키가 사라져도 복구 키로는 항상 열 수 있습니다.
 
+# From shellwing.app
+te789423d = shellwing.app에서
+
+# Copies the hosts, settings and vault of the shellwing downloaded from shellwing.app on this Mac: they take the place of what is here when shellwing starts again, and what is here is kept beside them. shellwing.app keeps its own.
+t6052b22d = 이 Mac에서 shellwing.app으로부터 내려받은 shellwing의 호스트, 설정, 보관함을 복사합니다. shellwing을 다시 시작하면 지금 있는 것을 대신하며, 지금 있는 것은 그 옆에 보관됩니다. shellwing.app의 것은 그대로 남습니다.
+
+# Use the vault from shellwing.app…
+t070f28a3 = shellwing.app의 보관함 사용…
+
 # When the vault is locked, {name} opens it, as its passphrase does (which still works). The fingers enrolled now: adding one stops it, until it is turned on again. Needs a signed build of shellwing.
 t056f7fb9 = 보관함이 잠겨 있으면 암호 문구뿐 아니라 { $name }(으)로도 열 수 있습니다(암호 문구도 계속 사용 가능). 현재 등록된 지문만 사용할 수 있으며, 지문을 추가하면 다시 켤 때까지 사용이 중지됩니다. 서명된 shellwing 빌드가 필요합니다.
 
@@ -4671,6 +4680,15 @@ t43080182 = shellwing은 이 폴더를 통해 보관함을 동기화합니다.
 
 # shellwing keeps session logs in this folder.
 t376f3374 = shellwing은 세션 로그를 이 폴더에 보관합니다.
+
+# shellwing copies your hosts, settings and vault from this folder, shellwing.app's. shellwing.app keeps them too.
+tf6a02287 = shellwing이 이 폴더(shellwing.app의 폴더)에서 호스트, 설정, 보관함을 복사합니다. shellwing.app에도 그대로 남습니다.
+
+# Copied. Quit shellwing and open it again: it opens with the vault from shellwing.app.
+t3d64bce0 = 복사했습니다. shellwing을 종료했다가 다시 열면 shellwing.app의 보관함으로 열립니다.
+
+# Copied, without its key: quit shellwing and open it again, then open the vault with its passphrase or recovery key.
+tc0528c95 = 키 없이 복사했습니다. shellwing을 종료했다가 다시 연 다음, 암호 문구 또는 복구 키로 보관함을 여세요.
 
 # Over SSH only
 t14e43465 = SSH 전용

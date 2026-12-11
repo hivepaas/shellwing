@@ -37,6 +37,7 @@ mod keys_view;
 mod known_hosts_view;
 mod library_window;
 mod look;
+mod move_in;
 mod note_images;
 mod note_window;
 mod notice;
@@ -516,6 +517,14 @@ fn main() -> anyhow::Result<()> {
     }
     // In the App Sandbox, the folders given before (~/.ssh, Downloads) are
     // reached again before anything reads them.
+    // The App Store's build, moving from shellwing.app: a copy made on the
+    // last run takes the folder's place, before anything reads it.
+    if app_store::BUILD
+        && let Some(dir) = Store::default_dir()
+        && let Some(Err(e)) = move_in::finish(&dir)
+    {
+        eprintln!("shellwing: the copy of shellwing.app's folder did not take its place: {e}");
+    }
     let access = Store::default_dir()
         .map(|d| access::Access::load(&d))
         .unwrap_or_default();
