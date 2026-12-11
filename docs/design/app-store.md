@@ -228,6 +228,29 @@ its bundle id), and only reads purchases. It is not the App Store Connect API
 key the releases use (`AuthKey_….p8`), which can change the apps, and which the
 portal never holds.
 
+## Ratings
+
+shellwing asks the person to rate it with the App Store's own prompt (StoreKit's
+`requestReview`, as guideline 5.6.1 requires: no prompt of our own before it).
+The rule is `shellwing_core::review`, the same on the Mac and the iPhone:
+
+- a session **ends well** when it connected and is closed while connected, or
+  its shell ended (`exit`); one that failed or whose connection was lost does
+  not count. On the Mac, as its tab or pane closes; on the iPhone, as the person
+  leaves its screen or closes it, counted once a session;
+- it asks once **5** sessions have ended well, on **3** different days, and the
+  first was **5** days ago or more;
+- **once a version**, and not again within **120** days.
+
+The App Store may still show nothing (it keeps to three times in 365 days), and
+never says whether the person rated. What is counted is `state/review.json`, on
+this device alone; nothing is sent. Only the App Store's builds ask: the Mac
+build's `app-store` feature, and the iPhone app. TestFlight never shows the
+prompt; a debug build shows it each time.
+
+*Settings › About* also has **Rate shellwing**, which opens the App Store's page
+to write a review (`?action=write-review`), whenever the person wants.
+
 ## Moving from the DMG
 
 The store's build cannot read `~/Library/Application Support/shellwing`, and

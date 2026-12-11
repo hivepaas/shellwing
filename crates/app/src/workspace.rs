@@ -1864,10 +1864,11 @@ impl Workspace {
         let Some(ix) = self.tabs.iter().position(|t| t.views().contains(view)) else {
             return;
         };
-        let tab = &mut self.tabs[ix];
-        if tab.views().len() < 2 {
+        if self.tabs[ix].views().len() < 2 {
             return self.close(ix, window, cx);
         }
+        self.closing(std::slice::from_ref(view), cx);
+        let tab = &mut self.tabs[ix];
         tab.root = tab.root.take().and_then(|r| r.without(view));
         if tab.focused.as_ref() == Some(view)
             && let Some(r) = &tab.root
@@ -2436,6 +2437,7 @@ impl Workspace {
         if ix >= self.tabs.len() {
             return;
         }
+        self.closing(&self.tabs[ix].views(), cx);
         // Dropping the view drops its session, which disconnects.
         self.tabs.remove(ix);
         if self.active > ix || self.active >= self.tabs.len() {
@@ -2443,6 +2445,21 @@ impl Workspace {
         }
         self.activate(self.active, window, cx);
         self.refresh_sidebar(cx);
+    }
+
+    /// Panes the person is closing: one whose session connected and stands
+    /// connected, or whose shell ended, ended well, which may be the moment to
+    /// ask for a rating in the App Store (store.rs).
+    fn closing(&self, views: &[Entity<TermView>], cx: &gpui::App) {
+        let well = views.iter().any(|v| {
+            let s = v.read(cx).session();
+            !s.is_local()
+                && s.ever_connected()
+                && matches!(s.status(), Status::Connected | Status::Closed)
+        });
+        if well {
+            crate::store::session_ended_well(self.live.store());
+        }
     }
 
     /// Connections open now, in every tab and pane.

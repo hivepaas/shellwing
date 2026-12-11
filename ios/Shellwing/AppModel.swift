@@ -22,6 +22,9 @@ final class AppModel: ObservableObject {
     @Published private(set) var sessions: [SessionModel] = []
     @Published private(set) var sync: SyncStatus?
     @Published var error: String?
+    /// Now is the moment to ask for a rating in the App Store: set by `left`,
+    /// taken by ShellwingApp's AsksForReview.
+    @Published var reviewDue = false
     /// The language spoken, by tag: the core's choice, from Settings or the phone.
     @Published private(set) var language = languageInUse()
     private let syncHears = SyncHears()
@@ -266,9 +269,17 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// The person left a session's screen, or closed it: when the core says
+    /// now is the moment (shellwing_core::review), the App Store's prompt to
+    /// rate shellwing shows (ShellwingApp's AsksForReview).
+    func left(_ model: SessionModel) {
+        if model.handle?.left() == true { reviewDue = true }
+    }
+
     /// Closes a session: the config files it placed until it ends go first
     /// (those it cannot take away are tidied when the host connects next).
     func close(_ model: SessionModel) {
+        left(model)
         sessions.removeAll { $0 === model }
         guard let core, let handle = model.handle, !model.placed.isEmpty else { return }
         Task { try? await core.removePlaced(session: handle, path: nil) }

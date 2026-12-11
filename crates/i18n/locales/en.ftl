@@ -987,6 +987,7 @@ t3d37483c = Copy version info
 t183c7f9f = Copied: { $info }
 t483075a5 = Updates
 tdd0bcfd9 = The App Store keeps shellwing up to date.
+t6ed327fe = Rate shellwing
 t378182cb = This build has no release keys, so it cannot tell of updates.
 t3f4cfe3f = shellwing { $version } is ready
 t6fecac86 = It is installed when you quit, or now with Restart.

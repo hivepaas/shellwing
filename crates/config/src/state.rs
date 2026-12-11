@@ -22,6 +22,27 @@ pub struct UpdateState {
     pub staged: Option<(String, String)>,
 }
 
+/// What shellwing has seen of the person's sessions, to ask for a rating in
+/// the App Store at a good moment (shellwing_core::review), and when it last
+/// asked (`state/review.json`). This device's alone: it never syncs.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ReviewState {
+    /// When the first session that ended well did, in seconds since 1970.
+    #[serde(default)]
+    pub first: Option<u64>,
+    /// How many sessions ended well.
+    #[serde(default)]
+    pub sessions: u32,
+    /// The days (since 1970) sessions ended well on, the latest few.
+    #[serde(default)]
+    pub days: Vec<u64>,
+    /// The version shellwing last asked in (`1.0.1`), and when.
+    #[serde(default)]
+    pub asked_version: Option<String>,
+    #[serde(default)]
+    pub asked_at: Option<u64>,
+}
+
 /// What a host was last seen running (`state/systems.json`, by what opens
 /// it): looked for at most once a day, while its icon is the system's.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]

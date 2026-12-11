@@ -2785,6 +2785,9 @@ t483075a5 = Оновлення
 # The App Store keeps shellwing up to date.
 tdd0bcfd9 = App Store підтримує shellwing в актуальному стані.
 
+# Rate shellwing
+t6ed327fe = Оцінити shellwing
+
 # This build has no release keys, so it cannot tell of updates.
 t378182cb = Ця збірка не має ключів випуску, тому не може повідомляти про оновлення.
 

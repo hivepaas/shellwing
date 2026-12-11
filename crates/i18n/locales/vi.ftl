@@ -2668,6 +2668,9 @@ t483075a5 = Cập nhật
 # The App Store keeps shellwing up to date.
 tdd0bcfd9 = App Store giữ cho shellwing luôn được cập nhật.
 
+# Rate shellwing
+t6ed327fe = Đánh giá shellwing
+
 # This build has no release keys, so it cannot tell of updates.
 t378182cb = Bản build này không có khoá phát hành, nên không thể báo khi có bản cập nhật.
 

@@ -110,6 +110,8 @@ struct TerminalScreen: View {
             }
         }
         #endif
+        // Back to the hosts (or closed): may be the moment to ask for a rating.
+        .onDisappear { app.left(model) }
         // After `exit`, with the setting Close: the session closes.
         .onChange(of: model.status) { _, now in
             if now == .closed, app.onDisconnect == .close {

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Settings › About, as the desktop has it (crates/app/src/settings_view/about.rs):
 /// what shellwing is and which build this is, that the App Store keeps it up to
-/// date, where its code is, and the other apps from the same author.
+/// date (and where to rate it there), where its code is, and the other apps from the same author.
 struct AboutView: View {
     @State private var copied = false
 
@@ -10,6 +10,8 @@ struct AboutView: View {
     private static let source = URL(string: "https://github.com/hivepaas/shellwing")!
     private static let issues = URL(string: "https://github.com/hivepaas/shellwing/issues/new")!
     private static let releases = URL(string: "https://github.com/hivepaas/shellwing/releases")!
+    /// Where the person writes a review in the App Store, when they choose to.
+    private static let writeReview = URL(string: "https://apps.apple.com/app/id6845932866?action=write-review")!
     /// The year in the copyright line, as the desktop's.
     private static let year = "2026"
     /// shellwing's own blue, as the desktop's button has it.
@@ -32,9 +34,16 @@ struct AboutView: View {
             .listRowBackground(Dusk.surface)
 
             Section {
-                Text(tr("The App Store keeps shellwing up to date."))
-                    .font(.system(size: 15))
-                    .foregroundStyle(Dusk.muted)
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(tr("The App Store keeps shellwing up to date."))
+                        .font(.system(size: 15))
+                        .foregroundStyle(Dusk.muted)
+                    Link(tr("Rate shellwing"), destination: Self.writeReview)
+                        .buttonStyle(.bordered)
+                        .font(.system(size: 14, weight: .semibold))
+                        .accessibilityIdentifier("about-rate")
+                }
+                .padding(.vertical, 6)
             } header: {
                 SectionHeading(text: tr("Updates"))
             }
