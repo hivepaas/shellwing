@@ -423,6 +423,64 @@ fn answer_of(status: u16, body: &[u8]) -> Result<Answer, String> {
 pub fn refresh_blocking(portal: &str, key: &str) -> Result<Answer, String> {
     let url = format!("{}/api/licenses/refresh", portal.trim_end_matches('/'));
     let body = serde_json::json!({ "key": key.trim() }).to_string();
+    let (status, bytes) = post_blocking(url, body)?;
+    answer_of(status, &bytes)
+}
+
+/// Gives `portal` the App Store subscription the person holds, as the App
+/// Store signed it (StoreKit 2's signed transaction), for the person's other
+/// devices (docs/design/app-store.md): the page to open in the browser, where
+/// they sign in to the portal and link it to their account. The transaction is
+/// all the request carries: no name, email or Apple Account.
+pub fn link_app_store_blocking(portal: &str, signed_transaction: &str) -> Result<String, String> {
+    let base = portal.trim_end_matches('/');
+    let url = format!("{base}/api/app-store/links");
+    let body = serde_json::json!({ "signedTransaction": signed_transaction.trim() }).to_string();
+    let (status, bytes) = post_blocking(url, body)?;
+    link_page_of(base, status, &bytes)
+}
+
+#[derive(Deserialize)]
+struct LinkEnvelope {
+    data: LinkData,
+}
+
+#[derive(Deserialize)]
+struct LinkData {
+    path: String,
+}
+
+/// The portal's refusal, as it says it: its words for the person.
+#[derive(Deserialize)]
+struct Refusal {
+    #[serde(default)]
+    detail: String,
+}
+
+/// The page the portal's answer to a link names, on the portal; or why not, in
+/// the portal's words when it said them.
+fn link_page_of(base: &str, status: u16, body: &[u8]) -> Result<String, String> {
+    if status != 200 {
+        let said = serde_json::from_slice::<Refusal>(body)
+            .map(|r| r.detail)
+            .unwrap_or_default();
+        return Err(if said.trim().is_empty() {
+            format!("the portal answered {status}")
+        } else {
+            said
+        });
+    }
+    let envelope: LinkEnvelope = serde_json::from_slice(body)
+        .map_err(|_| "the portal's answer cannot be read".to_owned())?;
+    // A page of the portal, never another site's.
+    if !envelope.data.path.starts_with('/') || envelope.data.path.starts_with("//") {
+        return Err("the portal's answer cannot be read".to_owned());
+    }
+    Ok(format!("{base}{}", envelope.data.path))
+}
+
+/// Posts the JSON `body` to `url`, and waits for the status and the answer.
+fn post_blocking(url: String, body: String) -> Result<(u16, Vec<u8>), String> {
     let work = async move {
         // reqwest, on rustls with ring. Once is enough; again is harmless.
         let _ = rustls::crypto::ring::default_provider().install_default();
@@ -449,7 +507,7 @@ pub fn refresh_blocking(portal: &str, key: &str) -> Result<Answer, String> {
         if bytes.len() > MOST_ANSWER {
             return Err("the portal's answer is too large".to_owned());
         }
-        answer_of(status, &bytes)
+        Ok((status, bytes.to_vec()))
     };
     tokio::runtime::Builder::new_current_thread()
         .enable_all()
@@ -461,6 +519,37 @@ pub fn refresh_blocking(portal: &str, key: &str) -> Result<Answer, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_link_is_a_page_of_the_portal() {
+        let base = "https://portal.example";
+        assert_eq!(
+            link_page_of(
+                base,
+                200,
+                br#"{"data":{"code":"c","path":"/link/app-store?code=c"}}"#
+            ),
+            Ok("https://portal.example/link/app-store?code=c".to_owned())
+        );
+        // Another site's page is never opened.
+        for path in ["https://evil.example/x", "//evil.example/x", "link"] {
+            let body = format!(r#"{{"data":{{"path":"{path}"}}}}"#);
+            assert!(link_page_of(base, 200, body.as_bytes()).is_err(), "{path}");
+        }
+        // A refusal says why, in the portal's words.
+        assert_eq!(
+            link_page_of(
+                base,
+                412,
+                br#"{"code":"ERR_APP_STORE_SUBSCRIPTION_ENDED","detail":"It has ended."}"#
+            ),
+            Err("It has ended.".to_owned())
+        );
+        assert_eq!(
+            link_page_of(base, 503, b"down"),
+            Err("the portal answered 503".to_owned())
+        );
+    }
 
     const PLUS: &str = include_str!("../testdata/license/plus.key");
     const PLUS_RENEWED: &str = include_str!("../testdata/license/plus-renewed.key");

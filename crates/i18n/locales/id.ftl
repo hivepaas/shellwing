@@ -2920,6 +2920,18 @@ t28aa1e33 = Langganan Anda
 # Manage Subscription
 t11820d57 = Kelola Langganan
 
+# Your other devices
+t347df3d7 = Perangkat Anda yang lain
+
+# Link the subscription to an account on the portal, in your browser: its key then works in shellwing on your other devices, and renews with the subscription. Only the App Store's record of the subscription is sent.
+tde84d8f9 = Tautkan langganan ke akun di portal, di browser Anda: kuncinya lalu berfungsi di shellwing pada perangkat Anda yang lain, dan diperpanjang bersama langganan. Hanya catatan langganan dari App Store yang dikirim.
+
+# Use Plus on your other devices
+tecf0e2cd = Gunakan Plus di perangkat Anda yang lain
+
+# Not linked: {why}
+taa104503 = Tidak ditautkan: { $why }
+
 # {yearly} a year, or {monthly} a month
 t4341aaa0 = { $yearly } per tahun, atau { $monthly } per bulan
 
@@ -4071,6 +4083,9 @@ t1d5d16cc = Berkas yang ditempatkan ada di disk server, dengan izinnya: siapa pu
 
 # {{host}}, {{user}} and {{address}} are filled in for the pane's host; any other {{name}} is asked for when the snippet runs.
 t95cfcc45 = {"{{"}host{"}}"}, {"{{"}user{"}}"}, dan {"{{"}address{"}}"} diisi sesuai host panel; {"{{"}name{"}}"} lainnya ditanyakan saat snippet dijalankan.
+
+# The App Store has no subscription of yours to link.
+t9dee58ba = App Store tidak punya langganan Anda untuk ditautkan.
 
 # {n} password | {n} passwords
 tf07ec59c =

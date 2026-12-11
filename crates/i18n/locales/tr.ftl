@@ -2948,6 +2948,18 @@ t28aa1e33 = Aboneliğiniz
 # Manage Subscription
 t11820d57 = Aboneliği Yönet
 
+# Your other devices
+t347df3d7 = Diğer cihazlarınız
+
+# Link the subscription to an account on the portal, in your browser: its key then works in shellwing on your other devices, and renews with the subscription. Only the App Store's record of the subscription is sent.
+tde84d8f9 = Aboneliği tarayıcınızda portaldaki bir hesaba bağlayın: anahtarı diğer cihazlarınızdaki shellwing'de de çalışır ve abonelikle birlikte yenilenir. Yalnızca App Store'un abonelik kaydı gönderilir.
+
+# Use Plus on your other devices
+tecf0e2cd = Plus'ı diğer cihazlarınızda kullanın
+
+# Not linked: {why}
+taa104503 = Bağlanmadı: { $why }
+
 # {yearly} a year, or {monthly} a month
 t4341aaa0 = Yılda { $yearly } veya ayda { $monthly }
 
@@ -4106,6 +4118,9 @@ t1d5d16cc = Yerleştirilen dosya, izinleriyle birlikte sunucunun diskinde durur:
 
 # {{host}}, {{user}} and {{address}} are filled in for the pane's host; any other {{name}} is asked for when the snippet runs.
 t95cfcc45 = {"{{"}host{"}}"}, {"{{"}user{"}}"} ve {"{{"}address{"}}"} bölmenin ana makinesine göre doldurulur; diğer her {"{{"}name{"}}"} kod parçacığı çalışırken sorulur.
+
+# The App Store has no subscription of yours to link.
+t9dee58ba = App Store'da bağlanacak bir aboneliğiniz yok.
 
 # {n} password | {n} passwords
 tf07ec59c =

@@ -2893,6 +2893,18 @@ t28aa1e33 = Gói đăng ký của bạn
 # Manage Subscription
 t11820d57 = Quản lý gói đăng ký
 
+# Your other devices
+t347df3d7 = Các thiết bị khác của bạn
+
+# Link the subscription to an account on the portal, in your browser: its key then works in shellwing on your other devices, and renews with the subscription. Only the App Store's record of the subscription is sent.
+tde84d8f9 = Liên kết gói đăng ký với một tài khoản trên portal, trong trình duyệt: key của nó sẽ dùng được trong shellwing trên các thiết bị khác của bạn, và gia hạn theo gói đăng ký. Chỉ bản ghi của App Store về gói đăng ký được gửi đi.
+
+# Use Plus on your other devices
+tecf0e2cd = Dùng Plus trên các thiết bị khác
+
+# Not linked: {why}
+taa104503 = Chưa liên kết: { $why }
+
 # {yearly} a year, or {monthly} a month
 t4341aaa0 = { $yearly } một năm, hoặc { $monthly } một tháng
 
@@ -4041,6 +4053,9 @@ t1d5d16cc = Tệp đã đặt nằm trên đĩa của máy chủ, với quyền 
 
 # {{host}}, {{user}} and {{address}} are filled in for the pane's host; any other {{name}} is asked for when the snippet runs.
 t95cfcc45 = {"{{"}host{"}}"}, {"{{"}user{"}}"} và {"{{"}address{"}}"} được điền theo máy chủ của khung; mọi {"{{"}name{"}}"} khác sẽ được hỏi khi đoạn lệnh chạy.
+
+# The App Store has no subscription of yours to link.
+t9dee58ba = App Store không có gói đăng ký nào của bạn để liên kết.
 
 # {n} password | {n} passwords
 tf07ec59c = { $n } mật khẩu

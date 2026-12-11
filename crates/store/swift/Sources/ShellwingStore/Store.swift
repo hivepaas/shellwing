@@ -70,6 +70,20 @@ private func tellHeld(_ done: Done, _ context: UnsafeMutableRawPointer?, _ ids: 
     }
 }
 
+/// The subscription the person holds, as the App Store signed it: StoreKit 2's
+/// jwsRepresentation of its transaction, for the portal to check.
+private func signed(_ ids: Set<String>) async -> String? {
+    for await result in Transaction.currentEntitlements {
+        if case .verified(let transaction) = result,
+           ids.contains(transaction.productID),
+           transaction.revocationDate == nil
+        {
+            return result.jwsRepresentation
+        }
+    }
+    return nil
+}
+
 private func product(_ id: String) async throws -> Product? {
     try await Product.products(for: [id]).first
 }
@@ -80,6 +94,20 @@ public func shellwingStoreHeld(_ ids: UnsafePointer<CChar>, _ context: UnsafeMut
     let ids = idsOf(String(cString: ids))
     Task.detached {
         await tellHeld(done, context, ids)
+    }
+}
+
+/// The subscription the person holds as the App Store signed it: `yes` and its
+/// JWS, or `no`.
+@_cdecl("shellwing_store_signed")
+public func shellwingStoreSigned(_ ids: UnsafePointer<CChar>, _ context: UnsafeMutableRawPointer?, _ done: Done) {
+    let ids = idsOf(String(cString: ids))
+    Task.detached {
+        if let jws = await signed(ids) {
+            tell(done, context, .yes, jws)
+        } else {
+            tell(done, context, .no)
+        }
     }
 }
 

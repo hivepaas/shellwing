@@ -2952,6 +2952,18 @@ t28aa1e33 = Sua assinatura
 # Manage Subscription
 t11820d57 = Gerenciar assinatura
 
+# Your other devices
+t347df3d7 = Seus outros dispositivos
+
+# Link the subscription to an account on the portal, in your browser: its key then works in shellwing on your other devices, and renews with the subscription. Only the App Store's record of the subscription is sent.
+tde84d8f9 = Vincule a assinatura a uma conta do portal, no navegador: a chave dela passa a funcionar no shellwing nos seus outros dispositivos e é renovada com a assinatura. Só o registro da assinatura feito pela App Store é enviado.
+
+# Use Plus on your other devices
+tecf0e2cd = Usar o Plus nos seus outros dispositivos
+
+# Not linked: {why}
+taa104503 = Não vinculada: { $why }
+
 # {yearly} a year, or {monthly} a month
 t4341aaa0 = { $yearly } por ano, ou { $monthly } por mês
 
@@ -4110,6 +4122,9 @@ t1d5d16cc = Um arquivo colocado fica no disco do servidor, com suas permissões:
 
 # {{host}}, {{user}} and {{address}} are filled in for the pane's host; any other {{name}} is asked for when the snippet runs.
 t95cfcc45 = {"{{"}host{"}}"}, {"{{"}user{"}}"} e {"{{"}address{"}}"} são preenchidos com os dados do servidor do painel; qualquer outro {"{{"}name{"}}"} é pedido quando o trecho é executado.
+
+# The App Store has no subscription of yours to link.
+t9dee58ba = A App Store não tem nenhuma assinatura sua para vincular.
 
 # {n} password | {n} passwords
 tf07ec59c =

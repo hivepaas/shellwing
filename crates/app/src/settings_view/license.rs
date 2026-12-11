@@ -65,6 +65,39 @@ impl SettingsView {
                         .on_click(cx.listener(|_, _, _, cx| cx.open_url(crate::store::MANAGE))),
                 ),
             )
+            .child(self.store_other_devices(cx))
+    }
+
+    /// Use Plus on your other devices: the subscription linked to a portal
+    /// account, whose key works on Windows, Linux, Android and the build from
+    /// shellwing.app.
+    fn store_other_devices(&self, cx: &mut Context<Self>) -> gpui::Div {
+        let store = crate::store::read(cx);
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(6.))
+            .pt(px(6.))
+            .child(heading(&tr!("Your other devices")))
+            .child(label(&tr!(
+                "Link the subscription to an account on the portal, in your browser: its key then works in shellwing on your other devices, and renews with the subscription. Only the App Store's record of the subscription is sent."
+            )))
+            .child(
+                div().flex().child(
+                    small_button("store-other-devices", &tr!("Use Plus on your other devices"))
+                        .when(store.linking, |d| d.opacity(0.5))
+                        .on_click(cx.listener(|_, _, _, cx| crate::store::link_other_devices(cx))),
+                ),
+            )
+            .when_some(store.link_failed, |d, why| {
+                d.child(
+                    div()
+                        .debug_selector(|| "store-link-failed".into())
+                        .text_size(ui(12.))
+                        .text_color(rgb(colors().warn_text))
+                        .child(tr!("Not linked: {why}", why = why)),
+                )
+            })
     }
 
     /// The plans with the App Store's prices, Subscribe and Restore
