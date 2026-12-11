@@ -63,7 +63,7 @@ sync; see [collections.md](collections.md).
   its salt and parameters in `meta`; `wrapped_by = 'passphrase'`).
 - This device passphrase never leaves the device: what syncs is sealed with
   the recovery key and, if set, the sync passphrase (below). So it needs only
-  10 characters, and one easy to guess (`zxcvbn` below 3 of 4) is said, not
+  12 characters, and one easy to guess (`zxcvbn` below 3 of 4) is said, not
   refused: it guards this device's `vault.db`, whose thief could guess at it
   offline, and through its account key the recovery key kept there. Setting
   it says it is for this device only.
@@ -105,7 +105,7 @@ sync; see [collections.md](collections.md).
    The store holds it, so a leaked store allows offline guessing. Two
    defences:
    - Argon2id, m = 64 MiB, t = 3: about half a second per guess.
-   - A strength check: `zxcvbn` score 3 of 4 or more, and 10 characters.
+   - A strength check: `zxcvbn` score 3 of 4 or more, and 12 characters.
    Turning it off removes the field.
 
 **Rotation.**

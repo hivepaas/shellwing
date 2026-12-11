@@ -208,18 +208,23 @@ scenario!(
 );
 
 scenario!(
-    /// Setting the vault's passphrase says it is for this computer only. One
-    /// easy to guess is said when it is typed again: a stronger one typed
-    /// then is asked for again instead, and the weak one typed twice is kept.
+    /// Setting the vault's passphrase says it is for this computer only, and
+    /// takes 12 characters or more. One easy to guess is said, in the warning
+    /// color, when it is typed again: a stronger one typed then is asked for
+    /// again instead, and the weak one typed twice is kept.
     a_weak_vault_passphrase_is_said_and_can_be_kept,
     |ui| {
-        const WEAK: &str = "password123";
+        const WEAK: &str = "password1234";
         const STRONG: &str = "violet canyon ledger mosaic";
         let titles = |ui: &mut Ui| -> Vec<String> {
             let (list, _) = ui.palette_list().expect("the palette");
             list.into_iter().map(|(_, title)| title).collect()
         };
         let weak = |titles: &[String]| titles.iter().any(|t| t.starts_with("Easy to guess"));
+        let warned = |ui: &mut Ui| -> Vec<String> {
+            let p = ui.ws(|ws, _, _| ws.palette_view()).expect("the palette");
+            ui.cx.read(|cx| p.read(cx).warned())
+        };
         ui.open();
         ui.palette("Settings");
         ui.wait_until("Settings", |ui| ui.settings_page().is_some());
@@ -228,10 +233,22 @@ scenario!(
         let first = titles(ui);
         assert!(first.iter().any(|t| t == "For this computer only"), "{first:?}");
         assert!(!weak(&first), "{first:?}");
+        // Eleven characters: too short, asked for again.
+        ui.line("password123");
+        let short = titles(ui);
+        assert!(
+            short.iter().any(|t| t == "Too short: at least 12 characters."),
+            "{short:?}"
+        );
         ui.line(WEAK);
         let again = titles(ui);
         assert!(again.iter().any(|t| t == "Type it again"), "{again:?}");
         assert!(weak(&again), "said: {again:?}");
+        let said = warned(ui);
+        assert!(
+            said.len() == 1 && said[0].starts_with("Easy to guess"),
+            "in the warning color: {said:?}"
+        );
         // A stronger one instead: it is the one asked for again.
         ui.line(STRONG);
         let again = titles(ui);

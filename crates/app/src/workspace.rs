@@ -3324,7 +3324,8 @@ impl Workspace {
                 )
                 .detail(tr!(
                     "Someone with this computer's files could find it and open the vault. Type it again to keep it, or type a stronger one instead: several unrelated words work well."
-                )),
+                ))
+                .warn(),
             ),
             Some(None) => {}
             // What it keeps, and what it does not.

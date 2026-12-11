@@ -264,7 +264,7 @@ pub enum Unlock<'a> {
 }
 
 /// The shortest passphrase taken.
-pub const MIN_PASSPHRASE: usize = 10;
+pub const MIN_PASSPHRASE: usize = 12;
 
 /// How hard `passphrase` is to guess, `zxcvbn`'s 0 (very easy) to 4.
 pub fn passphrase_strength(passphrase: &str) -> u8 {

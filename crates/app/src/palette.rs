@@ -238,6 +238,8 @@ pub struct Entry {
     pub title: SharedString,
     pub detail: SharedString,
     pub status: Option<Status>,
+    /// A warning: its title and detail in the warning color.
+    pub warn: bool,
     pub hint: SharedString,
     pub section: Part,
     /// More words that find it, lowercase: a library command's tool, task,
@@ -253,6 +255,7 @@ impl Entry {
             title: title.into(),
             detail: SharedString::default(),
             status: None,
+            warn: false,
             hint: SharedString::default(),
             section: Part::Other,
             keywords: String::new(),
@@ -281,6 +284,12 @@ impl Entry {
 
     pub fn status(mut self, s: Option<Status>) -> Self {
         self.status = s;
+        self
+    }
+
+    /// Says it as a warning, in the warning color.
+    pub fn warn(mut self) -> Self {
+        self.warn = true;
         self
     }
 }
@@ -738,6 +747,16 @@ impl Palette {
         (list, self.selected)
     }
 
+    /// The titles of the entries said as warnings.
+    #[cfg(all(test, feature = "ui-tests"))]
+    pub fn warned(&self) -> Vec<String> {
+        self.shown
+            .iter()
+            .filter(|e| e.warn)
+            .map(|e| e.title.to_string())
+            .collect()
+    }
+
     /// The row of badges under the field, one a section listed; the
     /// selected entry's lit. A click jumps there.
     fn badges(&self, cx: &mut Context<Self>) -> Option<gpui::Div> {
@@ -856,7 +875,11 @@ impl Render for Palette {
                             .min_w_0()
                             .child(
                                 div()
-                                    .text_color(rgb(colors().text))
+                                    .text_color(rgb(if e.warn {
+                                        colors().warn
+                                    } else {
+                                        colors().text
+                                    }))
                                     .overflow_hidden()
                                     .text_ellipsis()
                                     .whitespace_nowrap()
@@ -866,7 +889,11 @@ impl Render for Palette {
                                 d.child(
                                     div()
                                         .text_xs()
-                                        .text_color(rgb(colors().muted))
+                                        .text_color(rgb(if e.warn {
+                                            colors().warn
+                                        } else {
+                                            colors().muted
+                                        }))
                                         .overflow_hidden()
                                         .text_ellipsis()
                                         .whitespace_nowrap()
