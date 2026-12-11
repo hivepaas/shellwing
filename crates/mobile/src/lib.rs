@@ -1509,7 +1509,11 @@ mod tests {
         take_plus(&app);
         app.set_app_store_plus(true);
         app.set_app_store_plus(false);
-        assert_eq!(app.license_status().plan, license::PlanKind::Plus, "the key's");
+        assert_eq!(
+            app.license_status().plan,
+            license::PlanKind::Plus,
+            "the key's"
+        );
         let _ = std::fs::remove_dir_all(dir);
     }
 
