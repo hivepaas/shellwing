@@ -201,6 +201,12 @@ codesign --verify --deep --strict "$APP"
 codesign -d --entitlements - --xml "$APP" 2>/dev/null >"$WORK/signed.entitlements"
 [ "$(plutil -extract com\\.apple\\.security\\.app-sandbox raw "$WORK/signed.entitlements")" = true ] ||
 	{ echo "shellwing.app is not sandboxed" >&2; exit 1; }
+# With iCloud, the store wants its environment said, as Production: checked
+# here rather than by the upload's validation, after a whole build.
+if [ -n "$TEAM" ]; then
+	[ "$(plutil -extract com\\.apple\\.developer\\.icloud-container-environment raw "$WORK/signed.entitlements" 2>/dev/null)" = Production ] ||
+		{ echo "shellwing.app's com.apple.developer.icloud-container-environment is not Production" >&2; exit 1; }
+fi
 
 ## The installer package, which installs shellwing.app in /Applications
 PKG="$DIST/shellwing_${VERSION}_macos_appstore.pkg"

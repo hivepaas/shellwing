@@ -39,6 +39,11 @@
 	<array>
 		<string>CloudKit</string>
 	</array>
+	<!-- The store refuses a package without it ("This value should be a
+	     string value of 'Production'"), which Xcode would have put in when
+	     exporting; the same container as the Developer ID build's. -->
+	<key>com.apple.developer.icloud-container-environment</key>
+	<string>Production</string>
 	<key>com.apple.developer.aps-environment</key>
 	<string>production</string>
 </dict>
