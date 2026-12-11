@@ -53,6 +53,9 @@ targets:
         NSLocalNetworkUsageDescription: shellwing connects to servers on your network over SSH.
         # iCloud's silent pushes when the vault changed on another device.
         UIBackgroundModes: [remote-notification]
+        # Export compliance, as the Mac App Store's (docs/releasing.md):
+        # standard algorithms only, so App Store Connect asks nothing more.
+        ITSAppUsesNonExemptEncryption: false
     # CloudKit: sync through the user's own private database
     # (docs/design/sync.md).
     entitlements:

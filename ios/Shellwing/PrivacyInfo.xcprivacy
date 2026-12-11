@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The iPhone app's privacy manifest, one of its resources (ios/project.yml),
+     as the Mac App Store's (packaging/macos/PrivacyInfo.xcprivacy): the same
+     core makes the same calls. shellwing tracks no one, and collects nothing
+     for itself. The APIs Apple asks a reason for, and why shellwing calls them:
+
+     - File timestamps (stat, by Rust's std): the dates of shellwing's own files
+       in its container, its settings and vault, to read them again when they
+       change (C617.1); and of the files in the sync folder the person chose, to
+       tell what another device changed (3B52.1).
+     - System boot time (mach_absolute_time, Rust's Instant): how long a
+       connection, a transfer or a command has taken, and when to try again
+       (35F9.1).
+     - Disk space (statvfs): whether there is room for a file an AI client
+       copies from a host, before writing it (E174.1).
+     - User defaults (UserDefaults, by SwiftUI's AppStorage): the app's own
+       settings (CA92.1).
+
+     A purchase (StoreKit) is the App Store's: nothing of it reaches
+     shellwing's servers unless the person asks (docs/design/app-store.md). -->
+<plist version="1.0">
+<dict>
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array/>
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>C617.1</string>
+				<string>3B52.1</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategorySystemBootTime</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>35F9.1</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryDiskSpace</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>E174.1</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>CA92.1</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>
