@@ -210,11 +210,15 @@ pub fn replace(path: &Path, host: &str, port: u16, key: &str) -> Result<(), crat
     Ok(())
 }
 
-/// Where known_hosts is: `$SHELLWING_KNOWN_HOSTS`, else `~/.ssh/known_hosts`.
+/// Where known_hosts is: `$SHELLWING_KNOWN_HOSTS`, else `~/.ssh/known_hosts`
+/// ([`crate::config::ssh_dir`]: the container's own in the App Store's build
+/// while `~/.ssh` is not given).
 pub fn default_path() -> Option<PathBuf> {
     std::env::var_os("SHELLWING_KNOWN_HOSTS")
         .map(PathBuf::from)
-        .or_else(|| shellwing_sandbox::home().map(|h| h.join(".ssh").join("known_hosts")))
+        .or_else(|| {
+            crate::config::ssh_dir(shellwing_sandbox::Need::Write).map(|d| d.join("known_hosts"))
+        })
 }
 
 #[cfg(test)]

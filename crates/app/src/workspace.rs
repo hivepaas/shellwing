@@ -4262,9 +4262,7 @@ impl Workspace {
             editors: self.editors.clone(),
             sync_place: self.sync.place(),
             config_dir: self.live.store().map(|s| s.dir().to_path_buf()),
-            known_hosts: std::env::var_os("SHELLWING_KNOWN_HOSTS")
-                .map(Into::into)
-                .or_else(|| shellwing_sandbox::home().map(|h| h.join(".ssh").join("known_hosts"))),
+            known_hosts: shellwing_ssh::known_hosts::default_path(),
             ssh_config: ssh_config::default_config_path(),
             vault_locked: self.vault.locked().is_some(),
             vault_passphrase: self

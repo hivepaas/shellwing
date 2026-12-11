@@ -152,7 +152,7 @@ impl Resolved {
         if !self.identity_files.is_empty() {
             return self.identity_files.clone();
         }
-        let Some(ssh) = shellwing_sandbox::home().map(|h| h.join(".ssh")) else {
+        let Some(ssh) = ssh_dir(shellwing_sandbox::Need::Read) else {
             return vec![];
         };
         // Security keys too, for the agent's to go first; the token signs there.
@@ -170,11 +170,25 @@ impl Resolved {
     }
 }
 
-/// The ssh config file in effect: `$SHELLWING_SSH_CONFIG`, else `~/.ssh/config`.
+/// The ssh config file in effect: `$SHELLWING_SSH_CONFIG`, else `~/.ssh/config`
+/// ([`ssh_dir`]).
 pub fn default_config_path() -> Option<PathBuf> {
     std::env::var_os("SHELLWING_SSH_CONFIG")
         .map(PathBuf::from)
-        .or_else(|| shellwing_sandbox::home().map(|h| h.join(".ssh").join("config")))
+        .or_else(|| ssh_dir(shellwing_sandbox::Need::Read).map(|d| d.join("config")))
+}
+
+/// `~/.ssh`, the person's. In the App Store's build, while the sandbox keeps it
+/// from shellwing (not given, docs/design/app-store.md), the container's own
+/// instead: no config and no key files there, and a known_hosts of its own, so
+/// that hosts.toml and the vault's keys connect as the design says, rather than
+/// every connection failing on a file it may not read.
+pub fn ssh_dir(need: shellwing_sandbox::Need) -> Option<PathBuf> {
+    let theirs = shellwing_sandbox::home()?.join(".ssh");
+    if shellwing_sandbox::allows(&theirs, need) {
+        return Some(theirs);
+    }
+    std::env::home_dir().map(|h| h.join(".ssh"))
 }
 
 /// The names `Host` lines give, in file order, leaving out patterns (`*`, `?`)

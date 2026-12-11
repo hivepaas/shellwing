@@ -66,7 +66,7 @@ pub(crate) struct Checker {
 }
 
 fn default_known_hosts() -> Option<PathBuf> {
-    shellwing_sandbox::home().map(|h| h.join(".ssh").join("known_hosts"))
+    crate::config::ssh_dir(shellwing_sandbox::Need::Write).map(|d| d.join("known_hosts"))
 }
 
 impl Checker {

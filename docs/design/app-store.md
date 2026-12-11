@@ -59,7 +59,7 @@ starts is in the same sandbox: it sees the container, the system's own folders
 | Feature | The DMG | The store's build |
 | --- | --- | --- |
 | SSH, SFTP, ProxyJump, port forwarding, snippets, running on many hosts | ✓ | ✓, unchanged |
-| `~/.ssh/config`, `known_hosts`, key files | Read where they are | **Asked for once**: an open panel at `~/.ssh` (*shellwing reads your SSH config and keys from here*), kept as a bookmark. Not given: `hosts.toml` and the vault's keys only, and Settings shows *Give access to ~/.ssh* |
+| `~/.ssh/config`, `known_hosts`, key files | Read where they are | **Asked for once**: an open panel at `~/.ssh` (*shellwing reads your SSH config and keys from here*), kept as a bookmark. Not given: `hosts.toml` and the vault's keys only (no config, no key files), a `known_hosts` of its own in the container, and Settings shows *Give access to ~/.ssh* |
 | A key file outside `~/.ssh` (`IdentityFile`, `Include`) | Read | Kept once chosen with *Browse…* in the host's editor. One out of reach fails the sign-in with what to do: give `~/.ssh` in Settings, or choose the key |
 | `ssh-agent` (`SSH_AUTH_SOCK`, 1Password's), `ForwardAgent` | ✓ | **Left out**: their sockets are outside the container. Keys come from the vault or `~/.ssh`. Hosts that ask for an agent say *Not in the App Store's shellwing* |
 | `ProxyCommand`, `Match exec`, X11 forwarding (`xauth`) | ✓ | **Left out**: each runs a program of the person's, which cannot see their files. The lines are read and said to be unsupported, never run |
