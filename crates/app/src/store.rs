@@ -16,6 +16,21 @@ pub use shellwing_store::{Held, Plan};
 /// account page.
 pub const MANAGE: &str = "https://apps.apple.com/account/subscriptions";
 
+/// Where the person writes a review of shellwing, when they choose to
+/// (Settings › About).
+pub const WRITE_REVIEW: &str = shellwing_store::WRITE_REVIEW;
+
+/// A session ended well (shellwing_core::review): the App Store's prompt to
+/// rate shellwing, when the person has used it a while and was not asked in
+/// this version. Only the App Store's build asks.
+pub fn session_ended_well(store: Option<&shellwing_config::Store>) {
+    if let Some(store) = store.filter(|_| there())
+        && shellwing_core::review::ended_well(store, true)
+    {
+        shellwing_store::request_review();
+    }
+}
+
 /// What the App Store said.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Store {

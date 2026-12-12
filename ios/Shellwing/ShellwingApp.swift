@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 
 @main
@@ -42,6 +43,7 @@ struct ShellwingApp: App {
                         .transition(.opacity)
                 }
             }
+            .modifier(AsksForReview())
             .environmentObject(app)
             .environmentObject(lock)
             .environmentObject(plus)
@@ -71,6 +73,27 @@ struct ShellwingApp: App {
                     app.cameBack()
                 default: break
                 }
+            }
+        }
+    }
+}
+
+/// The App Store's prompt to rate shellwing, when the core says now is the
+/// moment (AppModel.left, shellwing_core::review): a moment after the session's
+/// screen went away, and not over the lock. The App Store may still show
+/// nothing; it keeps to three times a year by itself.
+private struct AsksForReview: ViewModifier {
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var lock: AppLock
+    @Environment(\.requestReview) private var requestReview
+
+    func body(content: Content) -> some View {
+        content.onChange(of: app.reviewDue) { _, due in
+            guard due else { return }
+            app.reviewDue = false
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(1))
+                if !lock.locked { requestReview() }
             }
         }
     }

@@ -19,6 +19,7 @@ pub mod license;
 pub mod local;
 pub mod logs;
 pub mod placing;
+pub mod review;
 pub mod run;
 pub mod secrets;
 pub mod session;

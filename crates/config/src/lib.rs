@@ -35,8 +35,8 @@ pub use settings::{
 pub use shortcuts::{Chord, Hotkey, Keymap, Mods, Os, ShortcutSettings};
 pub use state::{
     AI_ACTIVITY_MB, AI_HTTP_PORT, AiClient, AiGrant, AiHow, AiHttp, AiMode, AiState, DEFAULT_RISKY,
-    MOST_SUDO_MINUTES, NoteWindowState, PaneState, PlacedFile, SUDO_MINUTES, SessionState,
-    SidebarState, SystemSeen, TabState, UpdateState, WindowMode, WindowState,
+    MOST_SUDO_MINUTES, NoteWindowState, PaneState, PlacedFile, ReviewState, SUDO_MINUTES,
+    SessionState, SidebarState, SystemSeen, TabState, UpdateState, WindowMode, WindowState,
 };
 pub use store::{EditFile, LoadError, SettingValue, Stamp, Store, SyncPlaceText, WriteError};
 pub use theme::{DEFAULT_LIGHT_THEME, DEFAULT_THEME, GROUPS, Gradient, Theme, Themes};

@@ -2723,6 +2723,9 @@ t483075a5 = Güncellemeler
 # The App Store keeps shellwing up to date.
 tdd0bcfd9 = App Store, shellwing’i güncel tutar.
 
+# Rate shellwing
+t6ed327fe = shellwing'i değerlendir
+
 # This build has no release keys, so it cannot tell of updates.
 t378182cb = Bu derlemede sürüm anahtarları yok, bu yüzden güncellemeleri bildiremez.
 

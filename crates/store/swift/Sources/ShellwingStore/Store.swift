@@ -6,6 +6,7 @@
 // alone. Only a transaction the App Store signed (StoreKit's `.verified`)
 // counts.
 
+import AppKit
 import Foundation
 import StoreKit
 
@@ -197,6 +198,21 @@ public func shellwingStoreWatch(_ ids: UnsafePointer<CChar>, _ context: UnsafeMu
                 await transaction.finish()
             }
             await tellHeld(done, context, ids)
+        }
+    }
+}
+
+/// Asks the person to rate shellwing, with the App Store's own prompt: in the
+/// key window's view controller when it has one, else in a window of its own
+/// (shellwing's windows have none). The App Store may show nothing: it keeps
+/// to a few times a year by itself, and says nothing back either way.
+@_cdecl("shellwing_store_request_review")
+public func shellwingStoreRequestReview() {
+    DispatchQueue.main.async {
+        if let controller = NSApp.keyWindow?.contentViewController {
+            AppStore.requestReview(in: controller)
+        } else {
+            SKStoreReviewController.requestReview()
         }
     }
 }

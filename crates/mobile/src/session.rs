@@ -159,6 +159,9 @@ pub struct MobileSession {
     /// A connection that worked was lost since keeping the shell on the
     /// host was last suggested: the suggestion is marked.
     lost_unread: std::sync::atomic::AtomicBool,
+    /// It ended well once, and was counted toward asking for a rating
+    /// (shellwing_core::review): it is not counted again.
+    counted: std::sync::atomic::AtomicBool,
 }
 
 /// A collection's host that connected without what it asks, and what that
@@ -238,6 +241,7 @@ impl MobileSession {
             held: Mutex::default(),
             system_seen: Default::default(),
             lost_unread: Default::default(),
+            counted: Default::default(),
             rt: rt.clone(),
             store,
             retry: Mutex::default(),
@@ -569,6 +573,24 @@ impl MobileSession {
             }
             _ => {}
         }
+    }
+
+    /// The person left the session's screen, or closed it. One that connected
+    /// and stands connected, or whose shell ended, ended well: counted once
+    /// toward asking for a rating (shellwing_core::review). True when now is
+    /// the moment to ask, with the App Store's own prompt.
+    pub fn left(&self) -> bool {
+        let well = {
+            let s = lock(&self.session);
+            s.ever_connected() && matches!(s.status(), Status::Connected | Status::Closed)
+        };
+        if !well {
+            return false;
+        }
+        let first = !self
+            .counted
+            .swap(true, std::sync::atomic::Ordering::Relaxed);
+        shellwing_core::review::ended_well(&self.store, first)
     }
 
     /// Something to say once (an environment loaded, a load given up); taken.

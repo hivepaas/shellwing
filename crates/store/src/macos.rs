@@ -20,6 +20,7 @@ unsafe extern "C" {
     fn shellwing_store_buy(id: *const c_char, context: *mut c_void, done: Done);
     fn shellwing_store_restore(id: *const c_char, context: *mut c_void, done: Done);
     fn shellwing_store_watch(id: *const c_char, context: *mut c_void, done: Done);
+    fn shellwing_store_request_review();
 }
 
 /// The Swift code's statuses.
@@ -128,4 +129,9 @@ pub fn watch(ids: &str, f: impl Fn(Option<Held>) + Send + Sync + 'static) {
     // SAFETY: the ids last for the call (Swift copies them); the context is
     // never freed.
     unsafe { shellwing_store_watch(ids.as_ptr(), context, changed) };
+}
+
+pub fn request_review() {
+    // SAFETY: it takes nothing, and only queues the prompt on the main thread.
+    unsafe { shellwing_store_request_review() };
 }

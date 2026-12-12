@@ -2668,6 +2668,9 @@ t483075a5 = 更新
 # The App Store keeps shellwing up to date.
 tdd0bcfd9 = App Store 会让 shellwing 保持最新。
 
+# Rate shellwing
+t6ed327fe = 为 shellwing 评分
+
 # This build has no release keys, so it cannot tell of updates.
 t378182cb = 此版本没有发布密钥，因此无法提示更新。
 

@@ -2727,6 +2727,9 @@ t483075a5 = Atualizações
 # The App Store keeps shellwing up to date.
 tdd0bcfd9 = A App Store mantém o shellwing atualizado.
 
+# Rate shellwing
+t6ed327fe = Avaliar o shellwing
+
 # This build has no release keys, so it cannot tell of updates.
 t378182cb = Esta compilação não tem chaves de publicação, então não pode avisar sobre atualizações.
 

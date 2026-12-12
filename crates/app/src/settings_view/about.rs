@@ -114,7 +114,15 @@ impl SettingsView {
         if crate::app_store::BUILD {
             return section(
                 &tr!("Updates"),
-                card().child(label(&tr!("The App Store keeps shellwing up to date."))),
+                card()
+                    .child(label(&tr!("The App Store keeps shellwing up to date.")))
+                    .child(
+                        div().flex().child(
+                            small_button("about-rate", &tr!("Rate shellwing"))
+                                .debug_selector(|| "about-rate".into())
+                                .on_click(|_, _, cx| cx.open_url(crate::store::WRITE_REVIEW)),
+                        ),
+                    ),
             );
         }
         let u = &self.snap.update;

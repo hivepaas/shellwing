@@ -2668,6 +2668,9 @@ t483075a5 = 업데이트
 # The App Store keeps shellwing up to date.
 tdd0bcfd9 = App Store가 shellwing을 최신 상태로 유지합니다.
 
+# Rate shellwing
+t6ed327fe = shellwing 평가하기
+
 # This build has no release keys, so it cannot tell of updates.
 t378182cb = 이 빌드에는 릴리스 키가 없어 업데이트를 알릴 수 없습니다.
 

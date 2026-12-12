@@ -43,6 +43,7 @@ const UPDATES: &str = "updates.json";
 const SYSTEMS: &str = "systems.json";
 const SIDEBAR: &str = "sidebar.json";
 const AI: &str = "ai.json";
+const REVIEW: &str = "review.json";
 const KEEP_SHELL_HIDDEN: &str = "keep-shell-hidden.json";
 const MAX_RECENT: usize = 10;
 
@@ -648,6 +649,16 @@ impl Store {
             )?;
         }
         Ok(())
+    }
+
+    /// What shellwing has seen of the person's sessions for asking for a
+    /// rating, and when it asked (`state/review.json`).
+    pub fn review_state(&self) -> crate::ReviewState {
+        self.load_state(REVIEW).unwrap_or_default()
+    }
+
+    pub fn save_review_state(&self, state: &crate::ReviewState) -> io::Result<()> {
+        self.save_state(REVIEW, state)
     }
 
     /// What the host list has folded (`state/sidebar.json`).
