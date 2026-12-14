@@ -2182,6 +2182,48 @@ tdd571ace = Світлі, теплі
 # Your themes
 tb2e83d5c = Ваші теми
 
+# About shellwing
+t884dc61f = Про shellwing
+
+# Settings…
+t64d0d0b4 = Налаштування…
+
+# Services
+t63b30055 = Послуги
+
+# Hide shellwing
+t0b646e04 = Сховати shellwing
+
+# Hide Others
+tb1ea29d0 = Сховати інші
+
+# Show All
+ta23c130f = Показати всі
+
+# Edit
+tc2c76cb1 = Редагувати
+
+# Cut
+t58e25863 = Вирізати
+
+# Select All
+tcd7e3b12 = Вибрати все
+
+# Window
+te78631fd = Вікно
+
+# Minimize
+tf0ffec5d = Згорнути
+
+# Zoom
+t62399752 = Масштаб
+
+# Help
+tb89df01a = Довідка
+
+# shellwing Website
+t2900a847 = Сайт shellwing
+
 # Image from {host}
 t4b45629c = Зображення з { $host }
 
@@ -2308,9 +2350,6 @@ t8a6979e4 = Збережено
 # Plain text
 tb7fc0ade = Звичайний текст
 
-# Edit
-tc2c76cb1 = Редагувати
-
 # Preview
 tfdda4cf7 = Перегляд
 
@@ -2352,9 +2391,6 @@ t825e7370 = Немає оболонки для вставлення
 
 # Insert Image…
 t012e861b = Вставити зображення…
-
-# Cut
-t58e25863 = Вирізати
 
 # Copy as Markdown
 t944799cd = Копіювати як Markdown
@@ -3883,9 +3919,6 @@ t0e963f08 = + Хост
 # + Group
 t9585c651 = + Група
 
-# About shellwing
-t884dc61f = Про shellwing
-
 # HOSTS
 t0d325d34 = ХОСТИ
 
@@ -5142,9 +5175,6 @@ t74de6b57 = Синхронізувати паролі через папку…
 
 # Sync passwords with a server…
 tc73a9bf6 = Синхронізувати паролі через сервер…
-
-# Settings…
-t64d0d0b4 = Налаштування…
 
 # Restart to install shellwing {version}
 taadea299 = Перезапустити, щоб встановити shellwing { $version }

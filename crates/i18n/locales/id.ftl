@@ -2119,6 +2119,48 @@ tdd571ace = Terang, hangat
 # Your themes
 tb2e83d5c = Tema Anda
 
+# About shellwing
+t884dc61f = Tentang shellwing
+
+# Settings…
+t64d0d0b4 = Pengaturan…
+
+# Services
+t63b30055 = Layanan
+
+# Hide shellwing
+t0b646e04 = Sembunyikan shellwing
+
+# Hide Others
+tb1ea29d0 = Sembunyikan Lainnya
+
+# Show All
+ta23c130f = Tampilkan Semua
+
+# Edit
+tc2c76cb1 = Edit
+
+# Cut
+t58e25863 = Potong
+
+# Select All
+tcd7e3b12 = Pilih Semua
+
+# Window
+te78631fd = Jendela
+
+# Minimize
+tf0ffec5d = Minimalkan
+
+# Zoom
+t62399752 = Perbesar
+
+# Help
+tb89df01a = Bantuan
+
+# shellwing Website
+t2900a847 = Situs web shellwing
+
 # Image from {host}
 t4b45629c = Gambar dari { $host }
 
@@ -2239,9 +2281,6 @@ t8a6979e4 = Tersimpan
 # Plain text
 tb7fc0ade = Teks biasa
 
-# Edit
-tc2c76cb1 = Edit
-
 # Preview
 tfdda4cf7 = Pratinjau
 
@@ -2280,9 +2319,6 @@ t825e7370 = Tidak ada shell untuk disisipi
 
 # Insert Image…
 t012e861b = Sisipkan Gambar…
-
-# Cut
-t58e25863 = Potong
 
 # Copy as Markdown
 t944799cd = Salin sebagai Markdown
@@ -3787,9 +3823,6 @@ t0e963f08 = + Host
 # + Group
 t9585c651 = + Grup
 
-# About shellwing
-t884dc61f = Tentang shellwing
-
 # HOSTS
 t0d325d34 = HOST
 
@@ -4968,9 +5001,6 @@ t74de6b57 = Sinkronkan kata sandi dengan folder…
 
 # Sync passwords with a server…
 tc73a9bf6 = Sinkronkan kata sandi dengan server…
-
-# Settings…
-t64d0d0b4 = Pengaturan…
 
 # Restart to install shellwing {version}
 taadea299 = Mulai ulang untuk memasang shellwing { $version }

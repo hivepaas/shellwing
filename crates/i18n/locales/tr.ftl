@@ -2138,6 +2138,48 @@ tdd571ace = Açık, sıcak
 # Your themes
 tb2e83d5c = Temalarınız
 
+# About shellwing
+t884dc61f = shellwing hakkında
+
+# Settings…
+t64d0d0b4 = Ayarlar…
+
+# Services
+t63b30055 = Servisler
+
+# Hide shellwing
+t0b646e04 = shellwing’i Gizle
+
+# Hide Others
+tb1ea29d0 = Diğerlerini Gizle
+
+# Show All
+ta23c130f = Tümünü Göster
+
+# Edit
+tc2c76cb1 = Düzenle
+
+# Cut
+t58e25863 = Kes
+
+# Select All
+tcd7e3b12 = Tümünü Seç
+
+# Window
+te78631fd = Pencere
+
+# Minimize
+tf0ffec5d = Küçült
+
+# Zoom
+t62399752 = Büyüt/Küçült
+
+# Help
+tb89df01a = Yardım
+
+# shellwing Website
+t2900a847 = shellwing web sitesi
+
 # Image from {host}
 t4b45629c = { $host } kaynaklı görsel
 
@@ -2260,9 +2302,6 @@ t8a6979e4 = Kaydedildi
 # Plain text
 tb7fc0ade = Düz metin
 
-# Edit
-tc2c76cb1 = Düzenle
-
 # Preview
 tfdda4cf7 = Önizleme
 
@@ -2302,9 +2341,6 @@ t825e7370 = Eklenecek kabuk yok
 
 # Insert Image…
 t012e861b = Görsel ekle…
-
-# Cut
-t58e25863 = Kes
 
 # Copy as Markdown
 t944799cd = Markdown olarak kopyala
@@ -3817,9 +3853,6 @@ t0e963f08 = + Ana makine
 # + Group
 t9585c651 = + Grup
 
-# About shellwing
-t884dc61f = shellwing hakkında
-
 # HOSTS
 t0d325d34 = ANA MAKİNELER
 
@@ -5024,9 +5057,6 @@ t74de6b57 = Parolaları bir klasörle eşitle…
 
 # Sync passwords with a server…
 tc73a9bf6 = Parolaları bir sunucuyla eşitle…
-
-# Settings…
-t64d0d0b4 = Ayarlar…
 
 # Restart to install shellwing {version}
 taadea299 = shellwing { $version } sürümünü kurmak için yeniden başlat

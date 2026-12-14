@@ -2092,6 +2092,48 @@ tdd571ace = Sáng, ấm
 # Your themes
 tb2e83d5c = Chủ đề của bạn
 
+# About shellwing
+t884dc61f = Giới thiệu shellwing
+
+# Settings…
+t64d0d0b4 = Cài đặt…
+
+# Services
+t63b30055 = Dịch vụ
+
+# Hide shellwing
+t0b646e04 = Ẩn shellwing
+
+# Hide Others
+tb1ea29d0 = Ẩn ứng dụng khác
+
+# Show All
+ta23c130f = Hiện tất cả
+
+# Edit
+tc2c76cb1 = Sửa
+
+# Cut
+t58e25863 = Cắt
+
+# Select All
+tcd7e3b12 = Chọn tất cả
+
+# Window
+te78631fd = Cửa sổ
+
+# Minimize
+tf0ffec5d = Thu nhỏ
+
+# Zoom
+t62399752 = Phóng to/thu nhỏ
+
+# Help
+tb89df01a = Trợ giúp
+
+# shellwing Website
+t2900a847 = Trang web shellwing
+
 # Image from {host}
 t4b45629c = Ảnh từ { $host }
 
@@ -2212,9 +2254,6 @@ t8a6979e4 = Đã lưu
 # Plain text
 tb7fc0ade = Văn bản thường
 
-# Edit
-tc2c76cb1 = Sửa
-
 # Preview
 tfdda4cf7 = Xem trước
 
@@ -2253,9 +2292,6 @@ t825e7370 = Không có shell để chèn vào
 
 # Insert Image…
 t012e861b = Chèn ảnh…
-
-# Cut
-t58e25863 = Cắt
 
 # Copy as Markdown
 t944799cd = Sao chép dạng Markdown
@@ -3757,9 +3793,6 @@ t0e963f08 = + Máy chủ
 # + Group
 t9585c651 = + Nhóm
 
-# About shellwing
-t884dc61f = Giới thiệu shellwing
-
 # HOSTS
 t0d325d34 = MÁY CHỦ
 
@@ -4899,9 +4932,6 @@ t74de6b57 = Đồng bộ mật khẩu qua một thư mục…
 
 # Sync passwords with a server…
 tc73a9bf6 = Đồng bộ mật khẩu qua một máy chủ…
-
-# Settings…
-t64d0d0b4 = Cài đặt…
 
 # Restart to install shellwing {version}
 taadea299 = Khởi động lại để cài shellwing { $version }

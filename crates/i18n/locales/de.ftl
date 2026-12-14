@@ -2142,6 +2142,48 @@ tdd571ace = Hell, warm
 # Your themes
 tb2e83d5c = Deine Designs
 
+# About shellwing
+t884dc61f = Über shellwing
+
+# Settings…
+t64d0d0b4 = Einstellungen…
+
+# Services
+t63b30055 = Dienste
+
+# Hide shellwing
+t0b646e04 = shellwing ausblenden
+
+# Hide Others
+tb1ea29d0 = Andere ausblenden
+
+# Show All
+ta23c130f = Alle einblenden
+
+# Edit
+tc2c76cb1 = Bearbeiten
+
+# Cut
+t58e25863 = Ausschneiden
+
+# Select All
+tcd7e3b12 = Alles auswählen
+
+# Window
+te78631fd = Fenster
+
+# Minimize
+tf0ffec5d = Im Dock ablegen
+
+# Zoom
+t62399752 = Zoomen
+
+# Help
+tb89df01a = Hilfe
+
+# shellwing Website
+t2900a847 = shellwing-Website
+
 # Image from {host}
 t4b45629c = Bild von { $host }
 
@@ -2264,9 +2306,6 @@ t8a6979e4 = Gespeichert
 # Plain text
 tb7fc0ade = Reiner Text
 
-# Edit
-tc2c76cb1 = Bearbeiten
-
 # Preview
 tfdda4cf7 = Vorschau
 
@@ -2306,9 +2345,6 @@ t825e7370 = Keine Shell zum Einfügen
 
 # Insert Image…
 t012e861b = Bild einfügen…
-
-# Cut
-t58e25863 = Ausschneiden
 
 # Copy as Markdown
 t944799cd = Als Markdown kopieren
@@ -3821,9 +3857,6 @@ t0e963f08 = + Host
 # + Group
 t9585c651 = + Gruppe
 
-# About shellwing
-t884dc61f = Über shellwing
-
 # HOSTS
 t0d325d34 = HOSTS
 
@@ -5028,9 +5061,6 @@ t74de6b57 = Passwörter mit einem Ordner synchronisieren…
 
 # Sync passwords with a server…
 tc73a9bf6 = Passwörter mit einem Server synchronisieren…
-
-# Settings…
-t64d0d0b4 = Einstellungen…
 
 # Restart to install shellwing {version}
 taadea299 = Neu starten, um shellwing { $version } zu installieren

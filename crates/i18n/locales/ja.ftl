@@ -2092,6 +2092,48 @@ tdd571ace = ライト（ウォーム）
 # Your themes
 tb2e83d5c = マイテーマ
 
+# About shellwing
+t884dc61f = shellwing について
+
+# Settings…
+t64d0d0b4 = 設定…
+
+# Services
+t63b30055 = サービス
+
+# Hide shellwing
+t0b646e04 = shellwingを非表示
+
+# Hide Others
+tb1ea29d0 = ほかを非表示
+
+# Show All
+ta23c130f = すべてを表示
+
+# Edit
+tc2c76cb1 = 編集
+
+# Cut
+t58e25863 = 切り取り
+
+# Select All
+tcd7e3b12 = すべてを選択
+
+# Window
+te78631fd = ウインドウ
+
+# Minimize
+tf0ffec5d = しまう
+
+# Zoom
+t62399752 = 拡大/縮小
+
+# Help
+tb89df01a = ヘルプ
+
+# shellwing Website
+t2900a847 = shellwingのWebサイト
+
 # Image from {host}
 t4b45629c = { $host } の画像
 
@@ -2212,9 +2254,6 @@ t8a6979e4 = 保存済み
 # Plain text
 tb7fc0ade = プレーンテキスト
 
-# Edit
-tc2c76cb1 = 編集
-
 # Preview
 tfdda4cf7 = プレビュー
 
@@ -2253,9 +2292,6 @@ t825e7370 = 挿入先のシェルがありません
 
 # Insert Image…
 t012e861b = 画像を挿入…
-
-# Cut
-t58e25863 = 切り取り
 
 # Copy as Markdown
 t944799cd = Markdown としてコピー
@@ -3757,9 +3793,6 @@ t0e963f08 = + ホスト
 # + Group
 t9585c651 = + グループ
 
-# About shellwing
-t884dc61f = shellwing について
-
 # HOSTS
 t0d325d34 = ホスト
 
@@ -4899,9 +4932,6 @@ t74de6b57 = フォルダとパスワードを同期…
 
 # Sync passwords with a server…
 tc73a9bf6 = サーバーとパスワードを同期…
-
-# Settings…
-t64d0d0b4 = 設定…
 
 # Restart to install shellwing {version}
 taadea299 = 再起動して shellwing { $version } をインストール

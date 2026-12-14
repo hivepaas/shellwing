@@ -37,6 +37,8 @@ mod keys_view;
 mod known_hosts_view;
 mod library_window;
 mod look;
+#[cfg(target_os = "macos")]
+mod menus;
 mod move_in;
 mod note_images;
 mod note_window;
@@ -560,6 +562,9 @@ fn main() -> anyhow::Result<()> {
             cx.set_global(access);
             // The notes' editor: its keys, while it has the focus.
             shellwing_note_editor::bind_keys(cx);
+            // The Mac's menu bar: shellwing's menu, Edit, Window and Help.
+            #[cfg(target_os = "macos")]
+            menus::install(cx);
             app_lock::guard_other_windows(cx);
             let window_bounds = placement::initial(live.store().and_then(|s| s.window_state()), cx);
             // GNOME's Wayland compositor draws no window frame, so Linux gets

@@ -2092,6 +2092,48 @@ tdd571ace = 밝은 따뜻한 톤
 # Your themes
 tb2e83d5c = 내 테마
 
+# About shellwing
+t884dc61f = shellwing 정보
+
+# Settings…
+t64d0d0b4 = 설정…
+
+# Services
+t63b30055 = 서비스
+
+# Hide shellwing
+t0b646e04 = shellwing 가리기
+
+# Hide Others
+tb1ea29d0 = 기타 가리기
+
+# Show All
+ta23c130f = 모두 보기
+
+# Edit
+tc2c76cb1 = 편집
+
+# Cut
+t58e25863 = 잘라내기
+
+# Select All
+tcd7e3b12 = 모두 선택
+
+# Window
+te78631fd = 윈도우
+
+# Minimize
+tf0ffec5d = 최소화
+
+# Zoom
+t62399752 = 확대/축소
+
+# Help
+tb89df01a = 도움말
+
+# shellwing Website
+t2900a847 = shellwing 웹사이트
+
 # Image from {host}
 t4b45629c = { $host }의 이미지
 
@@ -2212,9 +2254,6 @@ t8a6979e4 = 저장됨
 # Plain text
 tb7fc0ade = 일반 텍스트
 
-# Edit
-tc2c76cb1 = 편집
-
 # Preview
 tfdda4cf7 = 미리 보기
 
@@ -2253,9 +2292,6 @@ t825e7370 = 삽입할 셸이 없습니다
 
 # Insert Image…
 t012e861b = 이미지 삽입…
-
-# Cut
-t58e25863 = 잘라내기
 
 # Copy as Markdown
 t944799cd = Markdown으로 복사
@@ -3757,9 +3793,6 @@ t0e963f08 = + 호스트
 # + Group
 t9585c651 = + 그룹
 
-# About shellwing
-t884dc61f = shellwing 정보
-
 # HOSTS
 t0d325d34 = 호스트
 
@@ -4899,9 +4932,6 @@ t74de6b57 = 폴더와 비밀번호 동기화…
 
 # Sync passwords with a server…
 tc73a9bf6 = 서버와 비밀번호 동기화…
-
-# Settings…
-t64d0d0b4 = 설정…
 
 # Restart to install shellwing {version}
 taadea299 = 다시 시작하여 shellwing { $version } 설치
