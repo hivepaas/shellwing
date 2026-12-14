@@ -294,6 +294,8 @@ scenario!(
         }
         ui.open();
         ui.wait_until("the vault to open", |ui| ui.vault().is_some());
+        // Signing in to a service needs Plus.
+        crate::ui_tests::license::plus(ui);
         sync_page(ui);
         ui.click("sync-kind:0");
         assert!(ui.find("sync-field:Address").is_none(), "nothing to type");
@@ -1229,7 +1231,14 @@ scenario!(
         ui.ws(|ws, _, cx| ws.place_work_for_tests(Some("Connecting…".into()), cx));
         ui.advance(std::time::Duration::from_millis(500));
         assert!(ui.find("sync-busy").is_none(), "not yet");
-        ui.advance(std::time::Duration::from_millis(700));
+        // Looked at each step, so that it is done as soon as it is said: the time is
+        // the clock's, and a slow runner (macOS) spent the hold before it looked.
+        for _ in 0..30 {
+            if busy(ui) {
+                break;
+            }
+            ui.advance(std::time::Duration::from_millis(100));
+        }
         assert!(busy(ui), "said once it took a second");
         assert_eq!(ui.ws(|ws, _, _| ws.busy_shown()).as_deref(), Some("Connecting…"));
 

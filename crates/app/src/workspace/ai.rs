@@ -417,7 +417,7 @@ impl Workspace {
     }
 
     /// The command AI activity shows now: for the UI tests.
-    #[cfg(all(test, feature = "ui-tests"))]
+    #[cfg(all(test, feature = "ui-tests", unix))]
     pub fn activity_shown(&self, cx: &gpui::App) -> Option<String> {
         let all = self.ai_activity();
         self.tabs.iter().find_map(|t| match &t.page {
@@ -428,7 +428,7 @@ impl Workspace {
 
     /// The output AI activity shows now, as its terminal has it: for the UI
     /// tests.
-    #[cfg(all(test, feature = "ui-tests"))]
+    #[cfg(all(test, feature = "ui-tests", unix))]
     pub fn activity_text(&self, cx: &gpui::App) -> String {
         self.tabs
             .iter()
