@@ -2142,6 +2142,48 @@ tdd571ace = Chiaro, caldo
 # Your themes
 tb2e83d5c = I tuoi temi
 
+# About shellwing
+t884dc61f = Informazioni su shellwing
+
+# Settings…
+t64d0d0b4 = Impostazioni…
+
+# Services
+t63b30055 = Servizi
+
+# Hide shellwing
+t0b646e04 = Nascondi shellwing
+
+# Hide Others
+tb1ea29d0 = Nascondi altre
+
+# Show All
+ta23c130f = Mostra tutte
+
+# Edit
+tc2c76cb1 = Modifica
+
+# Cut
+t58e25863 = Taglia
+
+# Select All
+tcd7e3b12 = Seleziona tutto
+
+# Window
+te78631fd = Finestra
+
+# Minimize
+tf0ffec5d = Contrai
+
+# Zoom
+t62399752 = Zoom
+
+# Help
+tb89df01a = Aiuto
+
+# shellwing Website
+t2900a847 = Sito web di shellwing
+
 # Image from {host}
 t4b45629c = Immagine da { $host }
 
@@ -2264,9 +2306,6 @@ t8a6979e4 = Salvato
 # Plain text
 tb7fc0ade = Testo semplice
 
-# Edit
-tc2c76cb1 = Modifica
-
 # Preview
 tfdda4cf7 = Anteprima
 
@@ -2306,9 +2345,6 @@ t825e7370 = Nessuna shell in cui inserire
 
 # Insert Image…
 t012e861b = Inserisci immagine…
-
-# Cut
-t58e25863 = Taglia
 
 # Copy as Markdown
 t944799cd = Copia come Markdown
@@ -3821,9 +3857,6 @@ t0e963f08 = + Host
 # + Group
 t9585c651 = + Gruppo
 
-# About shellwing
-t884dc61f = Informazioni su shellwing
-
 # HOSTS
 t0d325d34 = HOST
 
@@ -5028,9 +5061,6 @@ t74de6b57 = Sincronizza le password con una cartella…
 
 # Sync passwords with a server…
 tc73a9bf6 = Sincronizza le password con un server…
-
-# Settings…
-t64d0d0b4 = Impostazioni…
 
 # Restart to install shellwing {version}
 taadea299 = Riavvia per installare shellwing { $version }

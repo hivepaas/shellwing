@@ -2092,6 +2092,48 @@ tdd571ace = 浅色，暖调
 # Your themes
 tb2e83d5c = 你的主题
 
+# About shellwing
+t884dc61f = 关于 shellwing
+
+# Settings…
+t64d0d0b4 = 设置…
+
+# Services
+t63b30055 = 服务
+
+# Hide shellwing
+t0b646e04 = 隐藏 shellwing
+
+# Hide Others
+tb1ea29d0 = 隐藏其他
+
+# Show All
+ta23c130f = 全部显示
+
+# Edit
+tc2c76cb1 = 编辑
+
+# Cut
+t58e25863 = 剪切
+
+# Select All
+tcd7e3b12 = 全选
+
+# Window
+te78631fd = 窗口
+
+# Minimize
+tf0ffec5d = 最小化
+
+# Zoom
+t62399752 = 缩放
+
+# Help
+tb89df01a = 帮助
+
+# shellwing Website
+t2900a847 = shellwing 网站
+
 # Image from {host}
 t4b45629c = 来自 { $host } 的图片
 
@@ -2212,9 +2254,6 @@ t8a6979e4 = 已保存
 # Plain text
 tb7fc0ade = 纯文本
 
-# Edit
-tc2c76cb1 = 编辑
-
 # Preview
 tfdda4cf7 = 预览
 
@@ -2253,9 +2292,6 @@ t825e7370 = 没有可插入的 shell
 
 # Insert Image…
 t012e861b = 插入图片…
-
-# Cut
-t58e25863 = 剪切
 
 # Copy as Markdown
 t944799cd = 复制为 Markdown
@@ -3757,9 +3793,6 @@ t0e963f08 = + 主机
 # + Group
 t9585c651 = + 分组
 
-# About shellwing
-t884dc61f = 关于 shellwing
-
 # HOSTS
 t0d325d34 = 主机
 
@@ -4899,9 +4932,6 @@ t74de6b57 = 与文件夹同步密码…
 
 # Sync passwords with a server…
 tc73a9bf6 = 与服务器同步密码…
-
-# Settings…
-t64d0d0b4 = 设置…
 
 # Restart to install shellwing {version}
 taadea299 = 重新启动以安装 shellwing { $version }
