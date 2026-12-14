@@ -544,7 +544,10 @@ scenario!(
         let (said, _) = c.tool_in(ui, "list_dir", json!({"host": "web"}));
         assert!(said.contains("-  notes.txt  10 B") && said.contains("-  bin.dat  4 B"), "{said}");
         let (said, _) = c.tool_in(ui, "list_dir", json!({"host": "web", "pattern": "*.dat"}));
-        assert!(said.starts_with(&format!("{}: 1 entry like *.dat", home.display())) && !said.contains("notes.txt"), "{said}");
+        // As the server names it: on macOS the temporary folder is reached through a
+        // link (/var is /private/var).
+        let named = home.canonicalize().unwrap_or_else(|_| home.clone());
+        assert!(said.starts_with(&format!("{}: 1 entry like *.dat", named.display())) && !said.contains("notes.txt"), "{said}");
         let (said, _) = c.tool_in(ui, "list_dir", json!({"host": "web", "limit": 1}));
         assert!(said.contains("showing 1 to 1; the rest from offset 1") && said.lines().count() == 2, "{said}");
         let (said, error) = c.tool_in(ui, "read_file", json!({"host": "web", "path": "nope.txt"}));
@@ -922,7 +925,9 @@ scenario!(
         let (token, id) = snippet_with_env(ui, "background");
         let (mut c, _) = Client::open(ui, &token);
         let rest = allowed_snippet(ui, &mut c, &id);
-        assert!(rest.contains("exit 0 after") && rest.contains("prod token: 17 bytes, 1 newline"), "{rest}");
+        // macOS's wc pads the count with spaces.
+        let words = rest.split_whitespace().collect::<Vec<_>>().join(" ");
+        assert!(rest.contains("exit 0 after") && words.contains("prod token: 17 bytes, 1 newline"), "{rest}");
         assert!(!rest.contains("s3cret"), "{rest}");
     }
 );
@@ -935,7 +940,9 @@ scenario!(
         let (token, id) = snippet_with_env(ui, "tab");
         let (mut c, _) = Client::open(ui, &token);
         let rest = allowed_snippet(ui, &mut c, &id);
-        assert!(rest.contains("exit 0 after") && rest.contains("prod token: 17 bytes, 1 newline"), "{rest}");
+        // macOS's wc pads the count with spaces.
+        let words = rest.split_whitespace().collect::<Vec<_>>().join(" ");
+        assert!(rest.contains("exit 0 after") && words.contains("prod token: 17 bytes, 1 newline"), "{rest}");
         assert!(!rest.contains("s3cret"), "{rest}");
         assert!(!ui.screen().contains("s3cret"), "not on the tab's screen:\n{}", ui.screen());
     }
@@ -1718,11 +1725,11 @@ scenario!(
         assert_eq!(chosen(ui), None, "the usual, not written");
 
         ui.click("ai-activity-mb");
-        ui.keys("ctrl-a");
+        ui.keys("secondary-a");
         ui.type_text("500");
         assert_eq!(kept(ui).1, 500 * mb, "as typed, no most");
         assert_eq!(chosen(ui), Some(500));
-        ui.keys("ctrl-a");
+        ui.keys("secondary-a");
         ui.type_text("10");
         assert_eq!(kept(ui).1, 500 * mb, "under 32: not taken");
         assert_eq!(chosen(ui), Some(500));
@@ -1868,7 +1875,7 @@ scenario!(
         assert!(ui.find("ai-risky-verdict:runs").is_none(), "nothing tried yet");
         let tried = |ui: &mut Ui, command: &str, verdict: &str| {
             ui.click("ai-risky-try");
-            ui.keys("ctrl-a");
+            ui.keys("secondary-a");
             ui.type_text(command);
             let selector = format!("ai-risky-verdict:{verdict}");
             assert!(ui.find(&selector).is_some(), "{command}: not {verdict}");
@@ -1880,7 +1887,7 @@ scenario!(
 
         // A list of the person's own: tried against it, as typed.
         ui.click("ai-risky");
-        ui.keys("ctrl-a");
+        ui.keys("secondary-a");
         ui.type_text("rm -rf\nhostname");
         let kept = ui.ws(|ws, _, cx| ws.ai_snapshot(cx).state.risky.clone());
         assert_eq!(kept, Some(vec!["rm -rf".to_string(), "hostname".to_string()]));
@@ -1940,7 +1947,7 @@ scenario!(
 
         // One step undoes it.
         ui.click("ai-risky");
-        ui.keys("ctrl-z");
+        ui.keys("secondary-z");
         assert_eq!(kept(ui), "dd | mkfs | rm -rf | hostname | shred");
 
         // After a new line at the end: on that line.
@@ -2002,7 +2009,12 @@ scenario!(
         assert!(!error, "{said}");
         assert!(said.starts_with("exit 3"), "{said}");
         let home = std::env::var("HOME").expect("a home");
-        assert!(said.contains(&format!("here: {home}")), "in the home folder: {said}");
+        // The shell may say it through its links resolved (macOS: /var is /private/var).
+        let resolved = std::fs::canonicalize(&home).map_or_else(|_| home.clone(), |p| p.display().to_string());
+        assert!(
+            said.contains(&format!("here: {home}")) || said.contains(&format!("here: {resolved}")),
+            "in the home folder: {said}"
+        );
         let (said, _) = c.tool(
             "run",
             json!({"host": "local", "command": "printf 'from a command' > note.txt", "wait_seconds": 10}),

@@ -210,7 +210,7 @@ impl ActivityView {
     }
 
     /// The output shown, for the UI tests.
-    #[cfg(all(test, feature = "ui-tests"))]
+    #[cfg(all(test, feature = "ui-tests", unix))]
     pub fn shown_text(&self, cx: &App) -> String {
         self.viewer
             .as_ref()
@@ -302,7 +302,7 @@ impl ActivityView {
     }
 
     /// The command shown now, for the UI tests.
-    #[cfg(all(test, feature = "ui-tests"))]
+    #[cfg(all(test, feature = "ui-tests", unix))]
     pub fn shown_id(&self, all: &[Arc<Activity>]) -> Option<String> {
         self.shown_in(all)
     }
