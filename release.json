@@ -1,6 +1,6 @@
 {
   "channels": {
-    "stable": "v1.0.0"
+    "stable": "v1.0.1"
   },
   "releases": {
     "v0.2.0": {
@@ -265,6 +265,49 @@
         "rpm_aarch64": {
           "file": "shellwing_1.0.0_aarch64.rpm",
           "sha256": "78fd42ea48f4fbeaaa76d5e7e9b436e20ee6733a641bf4968f1711a061478d98"
+        }
+      }
+    },
+    "v1.0.1": {
+      "releaseDate": "2026-12-14",
+      "archives": {
+        "linux_x86_64": {
+          "file": "shellwing_1.0.1_linux_x86_64.AppImage",
+          "sha256": "c528a95b0b1241c21107a4a2b4ea6a9bf8c5a352a148a593507e286e8094c67e"
+        },
+        "linux_aarch64": {
+          "file": "shellwing_1.0.1_linux_aarch64.AppImage",
+          "sha256": "f693a0ae247c23f6bf8f99e1fc1c24a86e7ead6924c4dd7220bd7fbccbb8daf8"
+        },
+        "macos_aarch64": {
+          "file": "shellwing_1.0.1_macos_aarch64.app.tar.gz",
+          "sha256": "74ecf9d2bd7f414caef225acda1941f3cc823b8fb099509cebec41fed02d5928"
+        },
+        "macos_x86_64": {
+          "file": "shellwing_1.0.1_macos_x86_64.app.tar.gz",
+          "sha256": "cbf847e104087cc5177f6c240fbf322733f05ea191292a74d0d28f2842621323"
+        },
+        "windows_x86_64": {
+          "file": "shellwing_1.0.1_windows_x86_64-setup.exe",
+          "sha256": "3a7f8cef0c42e40d892ce7ced9f7e9e91bb2936e1c29edc791b7ded5bd72c23f"
+        }
+      },
+      "packages": {
+        "deb_x86_64": {
+          "file": "shellwing_1.0.1_amd64.deb",
+          "sha256": "0c339995a0d0745ac9d9fbaab53eb64d2d3b87b0254a9a428e286abf93b6063b"
+        },
+        "deb_aarch64": {
+          "file": "shellwing_1.0.1_arm64.deb",
+          "sha256": "011b732bcf14b4792420ab1f41c2067caa578c08d2536e3fce870ff43a0ec5fd"
+        },
+        "rpm_x86_64": {
+          "file": "shellwing_1.0.1_x86_64.rpm",
+          "sha256": "fb0d019878e5e3491c614b7742084c7f96ef07dfa00b5df5e4534fa8c543d234"
+        },
+        "rpm_aarch64": {
+          "file": "shellwing_1.0.1_aarch64.rpm",
+          "sha256": "6ffa9a63573f1edc698e463aac7140d3a3a1bbe2a3c2ecb8fd61f22977f67421"
         }
       }
     }
