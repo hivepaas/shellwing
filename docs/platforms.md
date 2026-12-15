@@ -37,6 +37,28 @@ leaves the servers running to look at, and `scripts/e2e_openssh.sh -- <filter>`
 runs some of the tests. Without the script's environment, `cargo test` skips
 them.
 
+## Against the sudo distributions ship
+
+`make e2e-sudo` (`scripts/e2e_sudo.sh`) runs `crates/core/tests/sudo.rs`
+against the sudo of Ubuntu 22.04 to 26.04, Debian 12 and 13, Fedora 43,
+AlmaLinux 10, Rocky 9, Amazon Linux 2023, Arch, openSUSE Tumbleweed and
+Alpine, in Docker:
+
+- sudo-rs as well as sudo: Ubuntu's own from 25.10, and Arch's newest.
+- On one Ubuntu 26.04, `/tmp` is mounted `noexec`, as hardened hosts have it.
+- A user with a password made for each run, holding a space and quotes.
+
+Each test sends every container what *Run on hosts* and the agents' `run`
+send a host (`run::invocation`), run by `sh -c` as the login shell runs it:
+sudo gets the password, a pipe into sudo's command reaches it, the password
+is in no file and no variable the script sees, the askpass is gone after the
+run, and sudo's words for a wrong password or none are read as such. SSH is
+not in it: the OpenSSH tests cover that. CI runs them daily and when started
+by hand (`gh workflow run sudo-e2e.yml --ref <branch>`).
+`SHELLWING_E2E_KEEP=1` leaves the containers running, and
+`scripts/e2e_sudo.sh -- <filter>` runs some of the tests. Without the
+script's environment, `cargo test` skips them.
+
 ## Toolchain (to build locally)
 
 All platforms need Rust (via [rustup](https://rustup.rs)) and **Zig 0.17**
