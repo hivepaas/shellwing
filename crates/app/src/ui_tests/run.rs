@@ -15,7 +15,8 @@ fn host(name: &str, port: u16, group: &str) -> String {
 
 /// A server that runs what it is sent with `sh -c`, in a home of its own,
 /// with a stand-in for sudo first in `PATH`: it asks its askpass, as
-/// `sudo -A` does, and runs the command for the password `pa ss`.
+/// sudo-rs does (`[sudo: <prompt>] Password: `), and runs the command for
+/// the password `pa ss`.
 fn shell_server(ui: &mut Ui) -> (Server, PathBuf) {
     let home = ui.config_dir().join("remote-home");
     let bin = ui.config_dir().join("remote-bin");
@@ -27,7 +28,7 @@ fn shell_server(ui: &mut Ui) -> (Server, PathBuf) {
         "#!/bin/sh\n\
          [ \"$1\" = -A ] || { echo 'sudo: a terminal is required to read the password' >&2; exit 1; }\n\
          shift; [ \"$1\" = -p ] && { prompt=$2; shift 2; }\n\
-         pw=$(\"$SUDO_ASKPASS\" \"$prompt\")\n\
+         pw=$(\"$SUDO_ASKPASS\" \"[sudo: $prompt] Password: \")\n\
          [ \"$pw\" = 'pa ss' ] && exec \"$@\"\n\
          echo 'sudo: 3 incorrect password attempts' >&2; exit 1\n",
     )

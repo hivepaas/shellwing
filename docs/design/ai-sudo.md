@@ -46,7 +46,10 @@ too: AI activity shows the command, with a field for sudo's password and
 
 As *Run on hosts* gives it (`run::invocation`): the password goes first on
 the command's input; the command line holds a shell that reads it, then
-defines `sudo` as `sudo -A` with `printenv` as its askpass, so only sudo's
+defines `sudo` as `sudo -A` with an askpass that prints `$SHELLWING_SUDO`
+whatever prompt it is asked with (sudo-rs wraps the prompt in words of its
+own): a two-line script made for the run, holding no secret and taken away
+when it ends, or `printenv` where none can run. So only sudo's
 own process gets it, from its environment. The command itself is read from
 the input after it. The password is never on a command line, in a file, in
 what the activity keeps or in what the agent is told.

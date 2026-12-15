@@ -1224,7 +1224,7 @@ scenario!(
             "#!/bin/sh\n\
              [ \"$1\" = -A ] || { echo 'sudo: a terminal is required to read the password' >&2; exit 1; }\n\
              shift; [ \"$1\" = -p ] && { prompt=$2; shift 2; }\n\
-             pw=$(\"$SUDO_ASKPASS\" \"$prompt\")\n\
+             pw=$(\"$SUDO_ASKPASS\" \"[sudo: $prompt] Password: \")\n\
              [ \"$pw\" = 'pa ss' ] && exec \"$@\"\n\
              echo 'sudo: 3 incorrect password attempts' >&2; exit 1\n",
         )

@@ -1211,8 +1211,11 @@ rest of it; what reads its input gets nothing.
 
 **sudo**: when the script calls `sudo`, the confirm step asks for sudo's
 password, the same for every host or one per host. It goes to each host on the
-script's input and sudo there gets it from `printenv`, as its askpass program
-(`sudo -A`): never on a command line, in a file or in what is shown. A host
+script's input and sudo there gets it from an askpass program (`sudo -A`):
+a two-line script shellwing makes for the run, which holds no secret and is
+gone when the run ends (or `printenv`, where no such script can run). The
+password is never on a command line, in a file or in what is shown. sudo and
+sudo-rs (Ubuntu's sudo from 25.10) both take it. A host
 whose sudo needs no password never asks for it. The password is forgotten
 once the run starts, so *Run again* asks again. Only sudo the script calls
 itself gets it: not `sudo` inside another program.

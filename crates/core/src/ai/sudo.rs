@@ -1,7 +1,7 @@
 //! sudo's password for an agent's command on a connection of its own
 //! (docs/design/ai-sudo.md): asked of the person each time, typed or the
 //! host's saved one, and given to the command as Run on hosts gives it (on
-//! its input, read by sudo through `printenv` as its askpass). The agent
+//! its input, read by sudo through its askpass). The agent
 //! never sees it. Kept a while for that client on that host when the person
 //! says so, never for good.
 
@@ -22,16 +22,23 @@ pub const SAVED: &str = ":saved";
 /// What the agent is told when sudo wanted a password it was not given.
 pub const HINT: &str = "sudo needs a password on this host: run the command again with sudo: true, and the user is asked for it (you never see it).";
 
+/// What the agent is told when sudo got no password from shellwing's
+/// askpass: not the person's doing, nor a wrong password.
+pub const NO_PASSWORD_GIVEN: &str = "shellwing's askpass gave sudo no password on this host: the password was not wrong, and asking again will not help. Tell the user, who can report it to shellwing.";
+
 /// Whether `output` says sudo wanted a password, or a terminal to ask on.
 pub fn wanted_password(output: &str) -> bool {
-    output.contains("sudo: a password is required")
-        || output.contains("sudo: a terminal is required")
-        || output.contains("you must have a tty to run sudo")
+    crate::run::sudo_wanted_password(output)
 }
 
 /// Whether `output` says sudo turned the password down.
 pub fn refused(output: &str) -> bool {
-    output.contains("incorrect password attempt")
+    crate::run::sudo_refused_password(output)
+}
+
+/// Whether `output` says sudo got no password from the askpass.
+pub fn got_no_password(output: &str) -> bool {
+    crate::run::sudo_got_no_password(output)
 }
 
 /// sudo's password for a run: one kept for the host, or the person's answer.
@@ -361,5 +368,21 @@ mod tests {
         ));
         assert!(!wanted_password("permission denied"));
         assert!(refused("sudo: 3 incorrect password attempts"));
+        // sudo-rs's words.
+        assert!(wanted_password(
+            "sudo: A terminal is required to authenticate\nsudo: interactive authentication is required\n"
+        ));
+        assert!(refused(
+            "sudo: Authentication failed, try again.\nsudo: maximum 3 incorrect authentication attempts\n"
+        ));
+        assert!(got_no_password(
+            "sudo: Authentication required but not attempted\n"
+        ));
+        assert!(!refused(
+            "sudo: Authentication required but not attempted\n"
+        ));
+        assert!(!wanted_password(
+            "sudo: Authentication required but not attempted\n"
+        ));
     }
 }
