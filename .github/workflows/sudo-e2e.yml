@@ -32,6 +32,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # shellwing-core links PAM (shellwing-presence), as ci.yml installs it.
+      - name: PAM
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libpam0g-dev
+
       # libghostty-vt, which shellwing-core takes in, is built from source
       # with Zig: the version ci.yml uses.
       - uses: mlugg/setup-zig@v2
