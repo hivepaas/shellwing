@@ -1,6 +1,6 @@
 {
   "channels": {
-    "stable": "v1.0.1"
+    "stable": "v1.0.2"
   },
   "releases": {
     "v0.2.0": {
@@ -308,6 +308,49 @@
         "rpm_aarch64": {
           "file": "shellwing_1.0.1_aarch64.rpm",
           "sha256": "6ffa9a63573f1edc698e463aac7140d3a3a1bbe2a3c2ecb8fd61f22977f67421"
+        }
+      }
+    },
+    "v1.0.2": {
+      "releaseDate": "2026-12-16",
+      "archives": {
+        "linux_x86_64": {
+          "file": "shellwing_1.0.2_linux_x86_64.AppImage",
+          "sha256": "b6dbaa61689a7989b0b5a805d4efa2fd77880a17bdc31325a10c7f3278273282"
+        },
+        "linux_aarch64": {
+          "file": "shellwing_1.0.2_linux_aarch64.AppImage",
+          "sha256": "99c00fe7f2b2204c96aa883da6bfdc80060fe32452714ed0bd105752e2d12234"
+        },
+        "macos_aarch64": {
+          "file": "shellwing_1.0.2_macos_aarch64.app.tar.gz",
+          "sha256": "bdf6f7b4d3a75192ce51e081363efd2a91f90e2d35dca6101c5d3b4e9ff14111"
+        },
+        "macos_x86_64": {
+          "file": "shellwing_1.0.2_macos_x86_64.app.tar.gz",
+          "sha256": "07eb58e8e69e6ed90d2fd4ef3ca48915ab877406f68f675b6963028aa7617a81"
+        },
+        "windows_x86_64": {
+          "file": "shellwing_1.0.2_windows_x86_64-setup.exe",
+          "sha256": "543235121095ffbdb7457580e92791301d90159d63a8c3fb24ebd3316b8dd87e"
+        }
+      },
+      "packages": {
+        "deb_x86_64": {
+          "file": "shellwing_1.0.2_amd64.deb",
+          "sha256": "c0caece8c940abcdb49a53ac2aeb5fbdafde0dd5a7a548b9dc15e2b11f5907f3"
+        },
+        "deb_aarch64": {
+          "file": "shellwing_1.0.2_arm64.deb",
+          "sha256": "742bd7b10532eba8f11cb5dde9c2dcf939d96f2dc706e9c6610483e4db3e689d"
+        },
+        "rpm_x86_64": {
+          "file": "shellwing_1.0.2_x86_64.rpm",
+          "sha256": "b7e7e4c36ae9cc6d6fa1b19010c0af7e2b69ff54c02affa8a9efefed4d140c6e"
+        },
+        "rpm_aarch64": {
+          "file": "shellwing_1.0.2_aarch64.rpm",
+          "sha256": "2ca93fdeff5110708179c2c1e434906d96f7e96626ab4019472aad66dd90beca"
         }
       }
     }
