@@ -2797,6 +2797,12 @@ teeda06a8 = очікування
 # sudo refused
 tdd8b1f54 = sudo відмовив
 
+# sudo takes no askpass
+teac38fc7 = sudo не приймає askpass
+
+# An old sudo-rs: the password cannot reach it. The host's classic sudo takes it.
+tb15d7c10 = Старий sudo-rs: пароль не може до нього дійти. Класичний sudo хоста його приймає.
+
 # What each host says shows here, grouped by output.
 taede9a2c = Тут з'явиться те, що виведе кожен хост, з групуванням за виводом.
 

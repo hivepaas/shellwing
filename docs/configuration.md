@@ -1216,7 +1216,9 @@ script's input and sudo there gets it from an askpass program (`sudo -A`):
 a two-line script shellwing makes for the run, which holds no secret and is
 gone when the run ends (or `printenv`, where no such script can run). The
 password is never on a command line, in a file or in what is shown. sudo and
-sudo-rs (Ubuntu's sudo from 25.10) both take it. A host
+sudo-rs (Ubuntu's sudo from 25.10) both take it; a sudo-rs from before it had
+an askpass (Debian 13's `sudo-rs` package, 0.2.5) cannot, and the host says
+*sudo takes no askpass*: Debian's own `/usr/bin/sudo` does. A host
 whose sudo needs no password never asks for it. The password is forgotten
 once the run starts, so *Run again* asks again. Only sudo the script calls
 itself gets it: not `sudo` inside another program.
@@ -1561,7 +1563,9 @@ they print:
     any command does; *Settings › AI* says how long (at most 480 minutes; 0:
     never kept). Locking shellwing, quitting, or pausing or taking back the
     grant forgets it. A command that ran into sudo's question without it tells
-    the agent to ask so. Through a tab, sudo asks you in the tab instead.
+    the agent to ask so; one whose sudo takes no askpass (an old sudo-rs) tells
+    it that asking again will not help. Through a tab, sudo asks you in the
+    tab instead.
 - `job_output(job, wait_seconds)`: what the job printed since the agent last
   asked, waiting for something new when there is nothing yet. So the agent
   follows a long command a few seconds behind it. A client that asks for

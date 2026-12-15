@@ -46,6 +46,8 @@ Alpine, in Docker:
 
 - sudo-rs as well as sudo: Ubuntu's own from 25.10, and Arch's newest.
 - On one Ubuntu 26.04, `/tmp` is mounted `noexec`, as hardened hosts have it.
+- Debian 13 with its `sudo-rs` package (0.2.5) as `sudo`, which takes no
+  askpass: there the tests expect it to be said as such.
 - A user with a password made for each run, holding a space and quotes.
 
 Each test sends every container what *Run on hosts* and the agents' `run`

@@ -26,6 +26,10 @@ pub const HINT: &str = "sudo needs a password on this host: run the command agai
 /// askpass: not the person's doing, nor a wrong password.
 pub const NO_PASSWORD_GIVEN: &str = "shellwing's askpass gave sudo no password on this host: the password was not wrong, and asking again will not help. Tell the user, who can report it to shellwing.";
 
+/// What the agent is told when the host's sudo takes no askpass: an old
+/// sudo-rs, which the password cannot reach.
+pub const NO_ASKPASS: &str = "sudo on this host takes no askpass (sudo -A): it is a sudo-rs from before it had one, such as Debian 13's 0.2.5, and shellwing cannot give it the password. The password was not wrong, and asking again will not help. Tell the user: the host's classic sudo takes it, where the host has one (on Debian, /usr/bin/sudo, unless sudo-rs was put before it).";
+
 /// Whether `output` says sudo wanted a password, or a terminal to ask on.
 pub fn wanted_password(output: &str) -> bool {
     crate::run::sudo_wanted_password(output)
@@ -34,6 +38,11 @@ pub fn wanted_password(output: &str) -> bool {
 /// Whether `output` says sudo turned the password down.
 pub fn refused(output: &str) -> bool {
     crate::run::sudo_refused_password(output)
+}
+
+/// Whether `output` says the host's sudo takes no askpass.
+pub fn lacks_askpass(output: &str) -> bool {
+    crate::run::sudo_lacks_askpass(output)
 }
 
 /// Whether `output` says sudo got no password from the askpass.
@@ -384,5 +393,10 @@ mod tests {
         assert!(!wanted_password(
             "sudo: Authentication required but not attempted\n"
         ));
+        // sudo-rs from before it had an askpass (Debian 13's 0.2.5).
+        let old = "invalid option provided\nusage: sudo -h | -K | -k | -V\nusage: sudo -v [-BknS] [-g group] [-u user]\n";
+        assert!(lacks_askpass(old));
+        assert!(!refused(old) && !wanted_password(old) && !got_no_password(old));
+        assert!(!lacks_askpass("ls: invalid option -- 'Z'\n"));
     }
 }

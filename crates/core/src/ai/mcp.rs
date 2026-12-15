@@ -609,6 +609,10 @@ async fn call(
                 out.push_str("\n\n");
                 out.push_str(super::sudo::NO_PASSWORD_GIVEN);
             }
+            if sudo && !job.tab && super::sudo::lacks_askpass(&said.new) {
+                out.push_str("\n\n");
+                out.push_str(super::sudo::NO_ASKPASS);
+            }
             Ok(out)
         }
         "list_snippets" => hub

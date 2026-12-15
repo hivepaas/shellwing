@@ -2614,6 +2614,15 @@ fn state_text(s: &State) -> (String, u32, String, String) {
                     (tr!("exit 0"), c.ok, line, took)
                 } else if r.sudo_refused() {
                     (tr!("sudo refused"), c.bad, last(&r.stderr), took)
+                } else if r.sudo_lacks_askpass() {
+                    (
+                        tr!("sudo takes no askpass"),
+                        c.bad,
+                        tr!(
+                            "An old sudo-rs: the password cannot reach it. The host's classic sudo takes it."
+                        ),
+                        took,
+                    )
                 } else {
                     let code = r.status.map_or_else(
                         || tr!("ended by a signal"),

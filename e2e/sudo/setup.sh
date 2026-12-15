@@ -30,6 +30,7 @@ if [ "$want" = sudo-rs ] && ! sudo --version 2>/dev/null | grep -q sudo-rs; then
 	rs=$(command -v sudo-rs || echo /usr/lib/cargo/bin/sudo)
 	[ -x "$rs" ] || { echo "setup: no sudo-rs" >&2; exit 1; }
 	ln -sf "$rs" /usr/local/bin/sudo
+	hash -r # this shell found sudo above: find it again
 fi
 
 # tester, and refused for the wrong passwords: pam_faillock (Fedora, RHEL,

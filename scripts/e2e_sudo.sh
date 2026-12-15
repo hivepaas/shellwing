@@ -14,8 +14,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 [[ "${1:-}" == "--" ]] && shift
 
-# label=image[,sudo-rs][,noexec]: sudo-rs in place of sudo; /tmp mounted
-# noexec, as hardened hosts have it.
+# label=image[,sudo-rs][,noexec][,noaskpass]: sudo-rs in place of sudo;
+# /tmp mounted noexec, as hardened hosts have it; a sudo that takes no
+# askpass, which the tests expect to be said as such, not to run.
 targets=(
 	ubuntu2604=ubuntu:26.04,sudo-rs   # sudo-rs 0.2.13, Ubuntu's own
 	ubuntu2604-noexec=ubuntu:26.04,sudo-rs,noexec
@@ -31,15 +32,15 @@ targets=(
 	arch-sudo-rs=archlinux:latest,sudo-rs  # sudo-rs, newest
 	opensuse=opensuse/tumbleweed
 	alpine=alpine:3                   # busybox sh and mktemp
+	debian13-sudo-rs=debian:13,sudo-rs,noaskpass  # sudo-rs 0.2.5: no -A
 )
-# Not here: Debian 13's sudo-rs package (0.2.5) has no askpass (-A) at all.
 
 run="sw-sudo-$$"
 cleanup() {
 	if [[ -n "${SHELLWING_E2E_KEEP:-}" ]]; then
 		echo "kept: containers $run-*; to test them again:"
-		printf 'SHELLWING_E2E_SUDO_TARGETS=%q SHELLWING_E2E_SUDO_PASSWORD=%q cargo test -p shellwing-core --test sudo\n' \
-			"${SHELLWING_E2E_SUDO_TARGETS:-}" "$SHELLWING_E2E_SUDO_PASSWORD"
+		printf 'SHELLWING_E2E_SUDO_TARGETS=%q SHELLWING_E2E_SUDO_NO_ASKPASS=%q SHELLWING_E2E_SUDO_PASSWORD=%q cargo test -p shellwing-core --test sudo\n' \
+			"${SHELLWING_E2E_SUDO_TARGETS:-}" "${SHELLWING_E2E_SUDO_NO_ASKPASS:-}" "$SHELLWING_E2E_SUDO_PASSWORD"
 		return
 	fi
 	docker rm -f $(docker ps -aq --filter "name=^$run-") >/dev/null 2>&1 || true
@@ -48,7 +49,7 @@ trap cleanup EXIT
 
 # The password: a space and the characters a shell would make something of.
 export SHELLWING_E2E_SUDO_PASSWORD
-SHELLWING_E2E_SUDO_PASSWORD="e2e $(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 12 || true) '\"\$x\`\\"
+SHELLWING_E2E_SUDO_PASSWORD="e2e $(od -An -tx1 -N6 /dev/urandom | tr -d ' \n') '\"\$x\`\\"
 
 setup() {
 	local label=$1 spec=$2 image want=sudo args=()
@@ -62,9 +63,10 @@ setup() {
 }
 
 log=$(mktemp -d)
-pids=() labels=()
+pids=() labels=() no_askpass=()
 for t in "${targets[@]}"; do
 	label=${t%%=*}
+	[[ $t == *,noaskpass* ]] && no_askpass+=("$label")
 	setup "$label" "${t#*=}" &
 	pids+=($!) labels+=("$label")
 done
@@ -83,5 +85,6 @@ rm -rf "$log"
 
 SHELLWING_E2E_SUDO_TARGETS=$(for l in "${labels[@]}"; do printf '%s=%s,' "$l" "$run-$l"; done)
 SHELLWING_E2E_SUDO_TARGETS=${SHELLWING_E2E_SUDO_TARGETS%,}
-export SHELLWING_E2E_SUDO_TARGETS
+export SHELLWING_E2E_SUDO_TARGETS SHELLWING_E2E_SUDO_NO_ASKPASS
+SHELLWING_E2E_SUDO_NO_ASKPASS=$(IFS=,; echo "${no_askpass[*]}")
 cargo test -p shellwing-core --test sudo -- "$@"

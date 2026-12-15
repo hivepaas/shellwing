@@ -2680,6 +2680,12 @@ teeda06a8 = 待機中
 # sudo refused
 tdd8b1f54 = sudo が拒否
 
+# sudo takes no askpass
+teac38fc7 = sudo が askpass を受け付けません
+
+# An old sudo-rs: the password cannot reach it. The host's classic sudo takes it.
+tb15d7c10 = 古い sudo-rs です。パスワードを渡せません。ホストの従来の sudo なら受け付けます。
+
 # What each host says shows here, grouped by output.
 taede9a2c = 各ホストの出力が、同じ出力ごとにまとめてここに表示されます。
 
