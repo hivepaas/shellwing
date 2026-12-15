@@ -1210,7 +1210,8 @@ input and is read whole before any of it runs, so nothing in it can read the
 rest of it; what reads its input gets nothing.
 
 **sudo**: when the script calls `sudo`, the confirm step asks for sudo's
-password, the same for every host or one per host. It goes to each host on the
+password, the same for every host or one per host; the eye beside a field
+shows what was typed, and hides it again. It goes to each host on the
 script's input and sudo there gets it from an askpass program (`sudo -A`):
 a two-line script shellwing makes for the run, which holds no secret and is
 gone when the run ends (or `printenv`, where no such script can run). The
@@ -1549,7 +1550,11 @@ they print:
   - `sudo: true`, where sudo needs a password, on a host given in the
     background: the command waits for you, whatever happens to a command,
     with a field for sudo's password (and *Use the saved password* when the
-    vault keeps one for the host). It goes in on the command's input, read by
+    vault keeps one for the host). The eye beside the field shows what was
+    typed, to check it, and hides it again. Enter in the field runs it; Tab
+    and Shift+Tab go through *Remember*, *Run it*, *Use the saved password*
+    and *Refuse it*, and Enter or Space presses the one Tab is on. It goes in
+    on the command's input, read by
     sudo as its askpass, as on *Run on hosts*: the agent never sees it, and no
     command line or log holds it. *Remember it for 15 minutes* keeps it for
     that agent on that host until then, so its next sudo commands there go as

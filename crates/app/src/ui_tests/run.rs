@@ -153,6 +153,7 @@ scenario!(
         ui.wait_until("signed in", |ui| {
             ui.find("run-sudo").is_some() && ui.run(|r, cx| !r.ready_to_go(cx))
         });
+        assert!(ui.find("run-sudo-eye").is_some(), "an eye beside it");
         ui.click("run-sudo");
         ui.type_text("pa ss");
         ui.wait_until("ready", |ui| ui.run(|r, cx| r.ready_to_go(cx)));

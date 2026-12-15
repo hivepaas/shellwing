@@ -1612,6 +1612,12 @@ t040b2da6 =
        *[other] 匯入 { $n } 台主機
     }
 
+# Hide the password
+te44ecfcb = 隱藏密碼
+
+# Show the password
+t6d746fd8 = 顯示密碼
+
 # Not read: the password was not given.
 tf6b727a9 = 未讀取：沒有輸入密碼。
 

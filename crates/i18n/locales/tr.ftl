@@ -1623,6 +1623,12 @@ t040b2da6 =
        *[other] { $n } ana makineyi içe aktar
     }
 
+# Hide the password
+te44ecfcb = Parolayı gizle
+
+# Show the password
+t6d746fd8 = Parolayı göster
+
 # Not read: the password was not given.
 tf6b727a9 = Okunmadı: parola girilmedi.
 

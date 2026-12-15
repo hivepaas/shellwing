@@ -916,7 +916,10 @@ impl RunView {
 
     fn forget_sudo(&mut self, cx: &mut Context<Self>) {
         for i in std::iter::once(&self.sudo).chain(self.sudo_hosts.values()) {
-            i.update(cx, |i, cx| i.set_text("", 0..0, cx));
+            i.update(cx, |i, cx| {
+                i.set_text("", 0..0, cx);
+                i.set_revealed(false, cx);
+            });
         }
     }
 
@@ -1846,7 +1849,9 @@ impl RunView {
                                 .items_center()
                                 .gap(px(10.))
                                 .child(div().w(px(120.)).child(name_in(&self.picks, h)))
-                                .child(self.field(input, 220., window, cx)),
+                                .child(self.field(input, 220., window, cx).child(
+                                    crate::input::eye(input, format!("run-sudo-eye:{h}"), cx),
+                                )),
                         );
                     }
                 }
@@ -1864,9 +1869,10 @@ impl RunView {
                             ),
                         )
                         .child(
-                            div()
-                                .debug_selector(|| "run-sudo".into())
-                                .child(self.field(&self.sudo, 220., window, cx)),
+                            div().debug_selector(|| "run-sudo".into()).child(
+                                self.field(&self.sudo, 220., window, cx)
+                                    .child(crate::input::eye(&self.sudo, "run-sudo-eye", cx)),
+                            ),
                         ),
                 );
             }

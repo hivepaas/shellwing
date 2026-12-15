@@ -1612,6 +1612,12 @@ t040b2da6 =
        *[other] Impor { $n } host
     }
 
+# Hide the password
+te44ecfcb = Sembunyikan kata sandi
+
+# Show the password
+t6d746fd8 = Tampilkan kata sandi
+
 # Not read: the password was not given.
 tf6b727a9 = Tidak dibaca: kata sandi tidak diberikan.
 

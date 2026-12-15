@@ -1627,6 +1627,12 @@ t040b2da6 =
        *[other] { $n } Hosts importieren
     }
 
+# Hide the password
+te44ecfcb = Passwort verbergen
+
+# Show the password
+t6d746fd8 = Passwort anzeigen
+
 # Not read: the password was not given.
 tf6b727a9 = Nicht gelesen: Das Passwort wurde nicht eingegeben.
 

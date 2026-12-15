@@ -1591,6 +1591,12 @@ tc2954bc2 = 返回
 # Import {n} host | Import {n} hosts
 t040b2da6 = 导入 { $n } 台主机
 
+# Hide the password
+te44ecfcb = 隐藏密码
+
+# Show the password
+t6d746fd8 = 显示密码
+
 # Not read: the password was not given.
 tf6b727a9 = 未读取：没有输入密码。
 

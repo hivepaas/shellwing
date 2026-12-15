@@ -575,6 +575,8 @@ t040b2da6 =
         [one] Import { $n } host
        *[other] Import { $n } hosts
     }
+te44ecfcb = Hide the password
+t6d746fd8 = Show the password
 tf6b727a9 = Not read: the password was not given.
 t0def7028 = Not read: the system did not allow it.
 t8f851e9c = This system cannot ask for an administrator's password.

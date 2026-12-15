@@ -1651,6 +1651,12 @@ t040b2da6 =
        *[other] Импортировать { $n } хоста
     }
 
+# Hide the password
+te44ecfcb = Скрыть пароль
+
+# Show the password
+t6d746fd8 = Показать пароль
+
 # Not read: the password was not given.
 tf6b727a9 = Не прочитано: пароль не введён.
 

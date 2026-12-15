@@ -90,6 +90,15 @@ impl Workspace {
         self.tabs.get(self.active).and_then(|t| t.run().cloned())
     }
 
+    /// The active tab's AI activity, if it is that tab.
+    #[cfg(all(test, feature = "ui-tests"))]
+    pub fn active_activity(&self) -> Option<Entity<crate::activity_view::ActivityView>> {
+        match self.tabs.get(self.active).and_then(|t| t.page.as_ref()) {
+            Some(super::TabPage::Activity(v)) => Some(v.clone()),
+            _ => None,
+        }
+    }
+
     /// The tabs `state/session.json` would keep, for the UI tests.
     #[cfg(all(test, feature = "ui-tests"))]
     pub fn saved_tab_count(&self, cx: &gpui::App) -> usize {
