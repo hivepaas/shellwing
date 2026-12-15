@@ -2674,6 +2674,12 @@ teeda06a8 = 대기 중
 # sudo refused
 tdd8b1f54 = sudo 거부
 
+# sudo takes no askpass
+teac38fc7 = sudo가 askpass를 받지 않음
+
+# An old sudo-rs: the password cannot reach it. The host's classic sudo takes it.
+tb15d7c10 = 오래된 sudo-rs: 비밀번호를 전달할 수 없습니다. 호스트의 기존 sudo는 받습니다.
+
 # What each host says shows here, grouped by output.
 taede9a2c = 각 호스트의 출력이 같은 출력끼리 묶여 여기에 표시됩니다.
 

@@ -5,7 +5,7 @@ name: sudo e2e
 # in a dozen containers takes minutes, so it runs daily and when started by
 # hand (Actions > sudo e2e > Run workflow, or
 # `gh workflow run sudo-e2e.yml --ref <branch>`), not on pushes or pull
-# requests.
+# requests. shellwing-core builds libghostty-vt from source, with Zig.
 
 on:
   schedule:
@@ -31,6 +31,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      # libghostty-vt, which shellwing-core takes in, is built from source
+      # with Zig: the version ci.yml uses.
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.0
 
       # The version and its components: rust-toolchain.toml.
       - name: Rust

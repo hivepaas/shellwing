@@ -2674,6 +2674,12 @@ teeda06a8 = đang chờ
 # sudo refused
 tdd8b1f54 = sudo đã từ chối
 
+# sudo takes no askpass
+teac38fc7 = sudo không nhận askpass
+
+# An old sudo-rs: the password cannot reach it. The host's classic sudo takes it.
+tb15d7c10 = sudo-rs bản cũ: không thể chuyển mật khẩu cho nó. sudo cổ điển trên host thì nhận được.
+
 # What each host says shows here, grouped by output.
 taede9a2c = Những gì từng máy chủ trả về hiện ở đây, nhóm theo đầu ra.
 

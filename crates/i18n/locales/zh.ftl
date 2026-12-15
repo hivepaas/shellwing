@@ -2674,6 +2674,12 @@ teeda06a8 = 等待中
 # sudo refused
 tdd8b1f54 = sudo 拒绝
 
+# sudo takes no askpass
+teac38fc7 = sudo 不接受 askpass
+
+# An old sudo-rs: the password cannot reach it. The host's classic sudo takes it.
+tb15d7c10 = 旧版 sudo-rs：密码无法传给它。主机上的传统 sudo 可以接受。
+
 # What each host says shows here, grouped by output.
 taede9a2c = 每台主机的输出会显示在这里，按输出分组。
 

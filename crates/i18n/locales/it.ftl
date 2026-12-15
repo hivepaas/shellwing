@@ -2733,6 +2733,12 @@ teeda06a8 = in attesa
 # sudo refused
 tdd8b1f54 = rifiutato da sudo
 
+# sudo takes no askpass
+teac38fc7 = sudo non accetta askpass
+
+# An old sudo-rs: the password cannot reach it. The host's classic sudo takes it.
+tb15d7c10 = Un vecchio sudo-rs: la password non può raggiungerlo. Il sudo classico dell’host la accetta.
+
 # What each host says shows here, grouped by output.
 taede9a2c = Qui compare ciò che dice ogni host, raggruppato per output.
 

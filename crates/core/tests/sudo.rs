@@ -11,13 +11,16 @@ use std::io::Write;
 use std::process::{Command, Stdio};
 
 use shellwing_core::run::{
-    self, Interpreter, sudo_got_no_password, sudo_refused_password, sudo_wanted_password,
+    self, Interpreter, sudo_got_no_password, sudo_lacks_askpass, sudo_refused_password,
+    sudo_wanted_password,
 };
 
 /// The containers the script started, and the password of their user.
 struct Lab {
-    /// (label, container)
+    /// (label, container): those whose sudo takes the askpass.
     targets: Vec<(String, String)>,
+    /// Those whose sudo takes no askpass (an old sudo-rs).
+    no_askpass: Vec<(String, String)>,
     password: String,
 }
 
@@ -25,12 +28,22 @@ impl Lab {
     fn get() -> Option<Lab> {
         let targets = std::env::var("SHELLWING_E2E_SUDO_TARGETS").ok()?;
         let password = std::env::var("SHELLWING_E2E_SUDO_PASSWORD").ok()?;
-        let targets = targets
+        let no: Vec<String> = std::env::var("SHELLWING_E2E_SUDO_NO_ASKPASS")
+            .unwrap_or_default()
+            .split(',')
+            .filter(|l| !l.is_empty())
+            .map(str::to_string)
+            .collect();
+        let (no_askpass, targets) = targets
             .split(',')
             .filter_map(|t| t.split_once('='))
             .map(|(l, c)| (l.to_string(), c.to_string()))
-            .collect();
-        Some(Lab { targets, password })
+            .partition(|(l, _)| no.contains(l));
+        Some(Lab {
+            targets,
+            no_askpass,
+            password,
+        })
     }
 }
 
@@ -73,16 +86,25 @@ fn on_as(user: &str, container: &str, script: &str, sudo: Option<&str>) -> Said 
     }
 }
 
-/// Runs `check` on every container at once, and fails naming those it
-/// failed on.
+/// Runs `check` on every container whose sudo takes the askpass, at once,
+/// and fails naming those it failed on.
 fn each(name: &str, check: impl Fn(&Lab, &str) -> Result<(), String> + Sync) {
+    each_of(name, |lab| &lab.targets, check)
+}
+
+/// As [`each`], on the containers `which` picks.
+fn each_of(
+    name: &str,
+    which: impl Fn(&Lab) -> &Vec<(String, String)>,
+    check: impl Fn(&Lab, &str) -> Result<(), String> + Sync,
+) {
     let Some(lab) = Lab::get() else {
         eprintln!("skipped {name}: run scripts/e2e_sudo.sh");
         return;
     };
+    assert!(!which(&lab).is_empty(), "{name}: no containers for it");
     let failed: Vec<String> = std::thread::scope(|scope| {
-        let runs: Vec<_> = lab
-            .targets
+        let runs: Vec<_> = which(&lab)
             .iter()
             .map(|(label, c)| (label, scope.spawn(|| check(&lab, c))))
             .collect();
@@ -190,4 +212,24 @@ fn without_the_password_sudo_is_said_to_want_it() {
             Err(format!("{:?} {}", s.code, s.err.trim()))
         }
     });
+}
+
+#[test]
+fn a_sudo_without_an_askpass_is_said_as_such() {
+    each_of(
+        "a_sudo_without_an_askpass_is_said_as_such",
+        |lab| &lab.no_askpass,
+        |lab, c| {
+            let s = on(c, "sudo id -u", Some(&lab.password));
+            if s.code != Some(0)
+                && sudo_lacks_askpass(&s.err)
+                && !sudo_refused_password(&s.err)
+                && !sudo_wanted_password(&s.err)
+            {
+                Ok(())
+            } else {
+                Err(format!("{:?} {:?} {}", s.code, s.out, s.err.trim()))
+            }
+        },
+    );
 }

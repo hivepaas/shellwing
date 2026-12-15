@@ -202,6 +202,13 @@ pub fn sudo_got_no_password(output: &str) -> bool {
     output.contains("sudo: Authentication required but not attempted")
 }
 
+/// Whether `output` says sudo takes no askpass at all: a sudo-rs from
+/// before it had one (Debian 13's 0.2.5) turns `-A` down as an option it
+/// does not know, and says how it is used. The password cannot reach it.
+pub fn sudo_lacks_askpass(output: &str) -> bool {
+    output.contains("invalid option provided") && output.contains("usage: sudo")
+}
+
 /// What the host is sent: the command its shell runs, and the command's
 /// input. `sudo`: the password sudo is given, for a shell's script.
 pub fn invocation(
@@ -297,6 +304,11 @@ impl Ran {
     /// terminal to ask on.
     pub fn sudo_asked(&self) -> bool {
         sudo_wanted_password(&self.stderr)
+    }
+
+    /// Whether the host's sudo takes no askpass, so not the password.
+    pub fn sudo_lacks_askpass(&self) -> bool {
+        sudo_lacks_askpass(&self.stderr)
     }
 }
 
@@ -925,10 +937,13 @@ mod tests {
     #[derive(Clone, Copy, Debug)]
     enum Sudo {
         /// sudo itself: asks its askpass with the prompt as given.
-        Sudo,
+        Classic,
         /// sudo-rs: asks with `[sudo: <prompt>] Password: `, and says so
         /// when the askpass gave nothing.
         Rs,
+        /// sudo-rs before it had an askpass (Debian 13's 0.2.5): `-A` is
+        /// an option it does not know.
+        Old,
     }
 
     /// A stand-in for sudo: asks its askpass with its prompt, as sudo -A
@@ -937,8 +952,15 @@ mod tests {
     fn fake_sudo(kind: Sudo) -> tempdir::Dir {
         let dir = tempdir::Dir::new(&format!("fake-sudo-{kind:?}"));
         let sudo = dir.path.join("sudo");
+        let old = match kind {
+            Sudo::Old => {
+                "for a; do [ \"$a\" = -A ] && { echo 'invalid option provided' >&2; \
+                 echo 'usage: sudo -h | -K | -k | -V' >&2; exit 1; }; done\n"
+            }
+            _ => "",
+        };
         let (ask, nothing, refused) = match kind {
-            Sudo::Sudo => ("\"$prompt\"", "", "sudo: 3 incorrect password attempts"),
+            Sudo::Classic | Sudo::Old => ("\"$prompt\"", "", "sudo: 3 incorrect password attempts"),
             Sudo::Rs => (
                 "\"[sudo: $prompt] Password: \"",
                 "[ -n \"$pw\" ] || { echo 'sudo: Authentication required but not attempted' >&2; exit 1; }\n",
@@ -949,6 +971,7 @@ mod tests {
             &sudo,
             format!(
                 "#!/bin/sh\n\
+                 {old}\
                  [ \"$1\" = -A ] || {{ echo 'sudo: a terminal is required to read the password' >&2; exit 1; }}\n\
                  shift; [ \"$1\" = -p ] && {{ prompt=$2; shift 2; }}\n\
                  pw=$(\"$SUDO_ASKPASS\" {ask})\n\
@@ -988,7 +1011,7 @@ mod tests {
 
     #[test]
     fn sudo_gets_the_password_and_nothing_else_does() {
-        for kind in [Sudo::Sudo, Sudo::Rs] {
+        for kind in [Sudo::Classic, Sudo::Rs] {
             let dir = fake_sudo(kind);
             let path = dir.path.to_string_lossy().into_owned();
             let script = "sudo echo \"as root: $1\" ok\necho \"seen: [$SHELLWING_SUDO]\"\nread x; echo \"read: [$x]\"";
@@ -1042,6 +1065,34 @@ mod tests {
         assert!(left.is_empty(), "left: {left:?}");
     }
 
+    /// A sudo-rs from before it had an askpass is said as such: not as a
+    /// password turned down, nor one wanted.
+    #[test]
+    fn a_sudo_without_an_askpass_is_said_as_such() {
+        let dir = fake_sudo(Sudo::Old);
+        let path = dir.path.to_string_lossy().into_owned();
+        let (code, out, err) = run(
+            "sudo echo ok",
+            &Interpreter::sh(),
+            Some("pa ss"),
+            Some(&path),
+        );
+        assert_eq!((code, out.as_str()), (Some(1), ""), "{err}");
+        assert!(sudo_lacks_askpass(&err), "{err}");
+        assert!(
+            !sudo_refused_password(&err)
+                && !sudo_wanted_password(&err)
+                && !sudo_got_no_password(&err),
+            "{err}"
+        );
+        // Without the password, it asks for a terminal, as any sudo.
+        let (_, _, err) = run("sudo echo ok", &Interpreter::sh(), None, Some(&path));
+        assert!(
+            sudo_wanted_password(&err) && !sudo_lacks_askpass(&err),
+            "{err}"
+        );
+    }
+
     /// Where no askpass of its own can be made, `printenv` is: sudo takes
     /// it, and sudo-rs says it got no password.
     #[test]
@@ -1051,7 +1102,7 @@ mod tests {
             ("TMPDIR", "/nonexistent/shellwing"),
             ("HOME", "/nonexistent/shellwing"),
         ];
-        let dir = fake_sudo(Sudo::Sudo);
+        let dir = fake_sudo(Sudo::Classic);
         let path = dir.path.to_string_lossy().into_owned();
         let (code, out, err) = run_with(
             "sudo echo ok",

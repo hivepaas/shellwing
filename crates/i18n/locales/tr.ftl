@@ -2729,6 +2729,12 @@ teeda06a8 = bekliyor
 # sudo refused
 tdd8b1f54 = sudo reddetti
 
+# sudo takes no askpass
+teac38fc7 = sudo askpass kabul etmiyor
+
+# An old sudo-rs: the password cannot reach it. The host's classic sudo takes it.
+tb15d7c10 = Eski bir sudo-rs: parola ona ulaşamaz. Sunucunun klasik sudo’su kabul eder.
+
 # What each host says shows here, grouped by output.
 taede9a2c = Her ana makinenin söyledikleri burada, çıktıya göre gruplanmış olarak görünür.
 

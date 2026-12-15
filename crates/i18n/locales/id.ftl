@@ -2701,6 +2701,12 @@ teeda06a8 = menunggu
 # sudo refused
 tdd8b1f54 = sudo menolak
 
+# sudo takes no askpass
+teac38fc7 = sudo tidak menerima askpass
+
+# An old sudo-rs: the password cannot reach it. The host's classic sudo takes it.
+tb15d7c10 = sudo-rs lama: kata sandi tidak bisa sampai kepadanya. sudo klasik di host menerimanya.
+
 # What each host says shows here, grouped by output.
 taede9a2c = Yang dikatakan setiap host tampil di sini, dikelompokkan per keluaran.
 
