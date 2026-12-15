@@ -5,8 +5,8 @@
 //! The script goes in on the command's input and is read whole before any
 //! of it runs, so nothing in it can read the rest of it. sudo's password,
 //! when the script uses sudo, goes in on the same input, ahead of it: sudo
-//! gets it from `printenv` as its askpass program, so it is never on a
-//! command line, in a file or typed into a terminal.
+//! gets it from an askpass program (see [`SUDO_ASKPASS`]), so it is never on
+//! a command line, in a file or typed into a terminal.
 
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
@@ -152,6 +152,56 @@ pub fn uses_sudo(script: &str, interpreter: &Interpreter) -> bool {
         })
 }
 
+/// How a shell's script gives sudo its password, read from the first line
+/// of the input: sudo runs an askpass that prints `$SHELLWING_SUDO`, and
+/// only sudo's own process has that in its environment.
+///
+/// The askpass is a two-line script of its own, made where the host lets
+/// it run, holding no secret, and taken away when the script ends: it
+/// prints the password whatever it is asked. sudo-rs (Ubuntu's sudo from
+/// 25.10) asks with `[sudo: <prompt>] Password: `, not with the prompt
+/// alone. Where no such script can be made or run (no `mktemp`, every
+/// place `noexec`), `printenv` is the askpass, asked with the prompt
+/// `SHELLWING_SUDO`: as sudo itself asks it, not sudo-rs.
+const SUDO_ASKPASS: &str = r#"IFS= read -r __shellwing_sudo
+__shellwing_askpass=
+for __shellwing_d in "${XDG_RUNTIME_DIR:-}" "${TMPDIR:-/tmp}" "${HOME:-}"; do
+[ -n "$__shellwing_d" ] && [ -d "$__shellwing_d" ] || continue
+__shellwing_a=$(umask 077 && mktemp "$__shellwing_d/.shellwing-askpass.XXXXXX" 2>/dev/null) || continue
+printf '#!/bin/sh\nprintf "%%s\\n" "$SHELLWING_SUDO"\n' >"$__shellwing_a" && chmod 700 "$__shellwing_a" && [ "$(SHELLWING_SUDO=ok "$__shellwing_a" '[sudo: x] Password: ' 2>/dev/null)" = ok ] && { __shellwing_askpass=$__shellwing_a; break; }
+rm -f "$__shellwing_a"
+done
+unset __shellwing_d __shellwing_a
+if [ -n "$__shellwing_askpass" ]; then trap 'rm -f "$__shellwing_askpass"' EXIT
+else __shellwing_askpass=$(command -v printenv) || { echo 'shellwing: no printenv on this host, for sudo to get the password from' >&2; exit 127; }
+fi
+sudo() ( SHELLWING_SUDO=$__shellwing_sudo; SUDO_ASKPASS=$__shellwing_askpass; export SHELLWING_SUDO SUDO_ASKPASS; command sudo -A -p SHELLWING_SUDO "$@" )
+"#;
+
+/// Whether `output` says sudo wanted a password it was not given, or a
+/// terminal to ask on: in sudo's words, or sudo-rs's.
+pub fn sudo_wanted_password(output: &str) -> bool {
+    output.contains("sudo: a password is required")
+        || output.contains("sudo: a terminal is required")
+        || output.contains("you must have a tty to run sudo")
+        || output.contains("sudo: A terminal is required to authenticate")
+        || output.contains("sudo: interactive authentication is required")
+}
+
+/// Whether `output` says sudo turned the password down: sudo's
+/// `3 incorrect password attempts`, sudo-rs's `maximum 3 incorrect
+/// authentication attempts`.
+pub fn sudo_refused_password(output: &str) -> bool {
+    output.contains("incorrect password attempt")
+        || output.contains("incorrect authentication attempt")
+}
+
+/// Whether `output` says sudo-rs got no password from its askpass: the
+/// password was not given to it, not turned down.
+pub fn sudo_got_no_password(output: &str) -> bool {
+    output.contains("sudo: Authentication required but not attempted")
+}
+
 /// What the host is sent: the command its shell runs, and the command's
 /// input. `sudo`: the password sudo is given, for a shell's script.
 pub fn invocation(
@@ -167,18 +217,7 @@ pub fn invocation(
             if let Some(password) = sudo {
                 input.extend_from_slice(password.as_bytes());
                 input.push(b'\n');
-                // sudo asks `printenv SHELLWING_SUDO` (its askpass, with
-                // the prompt as its argument) and gets the password; only
-                // sudo's own process has it in its environment.
-                body.push_str(concat!(
-                    "IFS= read -r __shellwing_sudo; ",
-                    "__shellwing_askpass=$(command -v printenv) || { ",
-                    "echo 'shellwing: no printenv on this host, for sudo to get the password from' >&2; ",
-                    "exit 127; }; ",
-                    "sudo() ( SHELLWING_SUDO=$__shellwing_sudo; SUDO_ASKPASS=$__shellwing_askpass; ",
-                    "export SHELLWING_SUDO SUDO_ASKPASS; ",
-                    "command sudo -A -p SHELLWING_SUDO \"$@\" ); ",
-                ));
+                body.push_str(SUDO_ASKPASS);
             }
             body.push_str("__shellwing_script=$(cat); eval \"$__shellwing_script\"");
             input.extend_from_slice(script.as_bytes());
@@ -251,15 +290,13 @@ impl Ran {
 
     /// Whether sudo turned the password down.
     pub fn sudo_refused(&self) -> bool {
-        self.stderr.contains("incorrect password attempt")
+        sudo_refused_password(&self.stderr)
     }
 
     /// Whether sudo wanted a password the script was not given, or a
     /// terminal to ask on.
     pub fn sudo_asked(&self) -> bool {
-        self.stderr.contains("sudo: a terminal is required")
-            || self.stderr.contains("sudo: a password is required")
-            || self.stderr.contains("you must have a tty to run sudo")
+        sudo_wanted_password(&self.stderr)
     }
 }
 
@@ -781,12 +818,30 @@ mod tests {
         sudo: Option<&str>,
         path: Option<&str>,
     ) -> (Option<i32>, String, String) {
+        run_with(script, interpreter, sudo, path, &[])
+    }
+
+    /// As [`run`], with `env` set too: an empty value unset.
+    fn run_with(
+        script: &str,
+        interpreter: &Interpreter,
+        sudo: Option<&str>,
+        path: Option<&str>,
+        env: &[(&str, &str)],
+    ) -> (Option<i32>, String, String) {
         let (command, input) = invocation(script, interpreter, sudo);
         let mut c = Command::new("sh");
         c.arg("-c").arg(&command);
         if let Some(dir) = path {
             let old = std::env::var("PATH").unwrap_or_default();
             c.env("PATH", format!("{dir}:{old}"));
+        }
+        for (k, v) in env {
+            if v.is_empty() {
+                c.env_remove(k);
+            } else {
+                c.env(k, v);
+            }
         }
         let mut child = c
             .stdin(Stdio::piped())
@@ -866,19 +921,41 @@ mod tests {
         assert_eq!(out, "read: []\nafter\n");
     }
 
+    /// Which sudo a stand-in is.
+    #[derive(Clone, Copy, Debug)]
+    enum Sudo {
+        /// sudo itself: asks its askpass with the prompt as given.
+        Sudo,
+        /// sudo-rs: asks with `[sudo: <prompt>] Password: `, and says so
+        /// when the askpass gave nothing.
+        Rs,
+    }
+
     /// A stand-in for sudo: asks its askpass with its prompt, as sudo -A
-    /// does, and runs the command for the right password.
-    fn fake_sudo() -> tempdir::Dir {
-        let dir = tempdir::Dir::new("fake-sudo");
+    /// does (or sudo-rs, with the prompt in its own words), and runs the
+    /// command for the right password.
+    fn fake_sudo(kind: Sudo) -> tempdir::Dir {
+        let dir = tempdir::Dir::new(&format!("fake-sudo-{kind:?}"));
         let sudo = dir.path.join("sudo");
+        let (ask, nothing, refused) = match kind {
+            Sudo::Sudo => ("\"$prompt\"", "", "sudo: 3 incorrect password attempts"),
+            Sudo::Rs => (
+                "\"[sudo: $prompt] Password: \"",
+                "[ -n \"$pw\" ] || { echo 'sudo: Authentication required but not attempted' >&2; exit 1; }\n",
+                "sudo: maximum 3 incorrect authentication attempts",
+            ),
+        };
         std::fs::write(
             &sudo,
-            "#!/bin/sh\n\
-             [ \"$1\" = -A ] || { echo 'sudo: a terminal is required to read the password' >&2; exit 1; }\n\
-             shift; [ \"$1\" = -p ] && { prompt=$2; shift 2; }\n\
-             pw=$(\"$SUDO_ASKPASS\" \"$prompt\")\n\
-             [ \"$pw\" = 'pa ss' ] && exec \"$@\"\n\
-             echo 'sudo: 3 incorrect password attempts' >&2; exit 1\n",
+            format!(
+                "#!/bin/sh\n\
+                 [ \"$1\" = -A ] || {{ echo 'sudo: a terminal is required to read the password' >&2; exit 1; }}\n\
+                 shift; [ \"$1\" = -p ] && {{ prompt=$2; shift 2; }}\n\
+                 pw=$(\"$SUDO_ASKPASS\" {ask})\n\
+                 {nothing}\
+                 [ \"$pw\" = 'pa ss' ] && exec \"$@\"\n\
+                 echo '{refused}' >&2; exit 1\n"
+            ),
         )
         .expect("sudo");
         use std::os::unix::fs::PermissionsExt;
@@ -911,23 +988,94 @@ mod tests {
 
     #[test]
     fn sudo_gets_the_password_and_nothing_else_does() {
-        let dir = fake_sudo();
-        let path = dir.path.to_string_lossy().into_owned();
-        let script = "sudo echo \"as root: $1\" ok\necho \"seen: [$SHELLWING_SUDO]\"\nread x; echo \"read: [$x]\"";
-        let (code, out, err) = run(script, &Interpreter::sh(), Some("pa ss"), Some(&path));
-        assert_eq!(code, Some(0), "{err}");
-        assert_eq!(out, "as root:  ok\nseen: []\nread: []\n");
+        for kind in [Sudo::Sudo, Sudo::Rs] {
+            let dir = fake_sudo(kind);
+            let path = dir.path.to_string_lossy().into_owned();
+            let script = "sudo echo \"as root: $1\" ok\necho \"seen: [$SHELLWING_SUDO]\"\nread x; echo \"read: [$x]\"";
+            let (code, out, err) = run(script, &Interpreter::sh(), Some("pa ss"), Some(&path));
+            assert_eq!(code, Some(0), "{kind:?}: {err}");
+            assert_eq!(out, "as root:  ok\nseen: []\nread: []\n", "{kind:?}");
 
-        let (code, _, err) = run("sudo true", &Interpreter::sh(), Some("wrong"), Some(&path));
+            // What is piped to sudo's command still reaches it.
+            let (code, out, err) = run(
+                "echo piped | sudo cat",
+                &Interpreter::sh(),
+                Some("pa ss"),
+                Some(&path),
+            );
+            assert_eq!(
+                (code, out.as_str()),
+                (Some(0), "piped\n"),
+                "{kind:?}: {err}"
+            );
+
+            let (code, _, err) = run("sudo true", &Interpreter::sh(), Some("wrong"), Some(&path));
+            assert_eq!(code, Some(1), "{kind:?}");
+            let ran = Ran {
+                status: Some(1),
+                stdout: String::new(),
+                stderr: err,
+                took: Duration::ZERO,
+                cut: false,
+            };
+            assert!(ran.sudo_refused(), "{kind:?}: {}", ran.stderr);
+        }
+    }
+
+    /// The askpass is made where the script runs and gone when it ends.
+    #[test]
+    fn the_askpass_is_taken_away() {
+        let dir = fake_sudo(Sudo::Rs);
+        let path = dir.path.to_string_lossy().into_owned();
+        let tmp = tempdir::Dir::new("askpass-tmp");
+        let at = tmp.path.to_string_lossy().into_owned();
+        let env = [("XDG_RUNTIME_DIR", ""), ("TMPDIR", at.as_str())];
+        let script = "sudo true; ls -A \"$TMPDIR\"";
+        let (code, out, err) =
+            run_with(script, &Interpreter::sh(), Some("pa ss"), Some(&path), &env);
+        assert_eq!(code, Some(0), "{err}");
+        assert!(
+            out.starts_with(".shellwing-askpass."),
+            "made there: {out:?}"
+        );
+        let left: Vec<_> = std::fs::read_dir(&tmp.path).expect("dir").collect();
+        assert!(left.is_empty(), "left: {left:?}");
+    }
+
+    /// Where no askpass of its own can be made, `printenv` is: sudo takes
+    /// it, and sudo-rs says it got no password.
+    #[test]
+    fn without_a_place_for_the_askpass_printenv_is_it() {
+        let env = [
+            ("XDG_RUNTIME_DIR", ""),
+            ("TMPDIR", "/nonexistent/shellwing"),
+            ("HOME", "/nonexistent/shellwing"),
+        ];
+        let dir = fake_sudo(Sudo::Sudo);
+        let path = dir.path.to_string_lossy().into_owned();
+        let (code, out, err) = run_with(
+            "sudo echo ok",
+            &Interpreter::sh(),
+            Some("pa ss"),
+            Some(&path),
+            &env,
+        );
+        assert_eq!((code, out.as_str()), (Some(0), "ok\n"), "{err}");
+
+        let dir = fake_sudo(Sudo::Rs);
+        let path = dir.path.to_string_lossy().into_owned();
+        let (code, _, err) = run_with(
+            "sudo echo ok",
+            &Interpreter::sh(),
+            Some("pa ss"),
+            Some(&path),
+            &env,
+        );
         assert_eq!(code, Some(1));
-        let ran = Ran {
-            status: Some(1),
-            stdout: String::new(),
-            stderr: err,
-            took: Duration::ZERO,
-            cut: false,
-        };
-        assert!(ran.sudo_refused());
+        assert!(
+            sudo_got_no_password(&err) && !sudo_refused_password(&err),
+            "{err}"
+        );
     }
 
     #[test]

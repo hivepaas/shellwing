@@ -1,0 +1,46 @@
+name: sudo e2e
+
+# sudo's password against the sudo distributions ship, sudo-rs among them,
+# in Docker (scripts/e2e_sudo.sh, crates/core/tests/sudo.rs). Installing sudo
+# in a dozen containers takes minutes, so it runs daily and when started by
+# hand (Actions > sudo e2e > Run workflow, or
+# `gh workflow run sudo-e2e.yml --ref <branch>`), not on pushes or pull
+# requests.
+
+on:
+  schedule:
+    # 02:45 in Vietnam, after the OpenSSH e2e tests start.
+    - cron: "45 19 * * *"
+  workflow_dispatch:
+    inputs:
+      filter:
+        description: Only tests whose name contains this (e.g. "refused")
+        type: string
+        default: ""
+
+concurrency:
+  group: sudo-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  sudo:
+    name: sudo-e2e (sudo and sudo-rs, 14 distributions)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The version and its components: rust-toolchain.toml.
+      - name: Rust
+        run: rustup toolchain install
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: sudo-e2e
+
+      - name: End-to-end against sudo
+        env:
+          FILTER: ${{ inputs.filter }}
+        run: scripts/e2e_sudo.sh -- ${FILTER:+"$FILTER"}
