@@ -1591,6 +1591,12 @@ tc2954bc2 = 戻る
 # Import {n} host | Import {n} hosts
 t040b2da6 = { $n } 件のホストをインポート
 
+# Hide the password
+te44ecfcb = パスワードを隠す
+
+# Show the password
+t6d746fd8 = パスワードを表示
+
 # Not read: the password was not given.
 tf6b727a9 = 読み込めませんでした：パスワードが入力されませんでした。
 

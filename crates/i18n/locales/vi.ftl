@@ -1591,6 +1591,12 @@ tc2954bc2 = Quay lại
 # Import {n} host | Import {n} hosts
 t040b2da6 = Nhập { $n } máy chủ
 
+# Hide the password
+te44ecfcb = Ẩn mật khẩu
+
+# Show the password
+t6d746fd8 = Hiện mật khẩu
+
 # Not read: the password was not given.
 tf6b727a9 = Chưa đọc: mật khẩu chưa được nhập.
 

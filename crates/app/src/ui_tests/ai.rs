@@ -1247,8 +1247,21 @@ scenario!(
         assert!(ui.find("ai-sudo-saved").is_none(), "no saved password to offer");
         ui.click("ai-sudo-password");
         ui.type_text("pa ss");
-        ui.click("ai-sudo-remember");
-        ui.click("ai-allow");
+        // The eye shows what was typed, and hides it again; the field keeps
+        // the keys.
+        let field = |ui: &mut Ui| {
+            ui.ws(|ws, _, cx| ws.active_activity().expect("AI activity").read(cx).sudo_field(cx))
+        };
+        assert_eq!(field(ui), (false, false), "masked at first");
+        ui.click("ai-sudo-eye");
+        assert_eq!(field(ui), (true, false), "shown");
+        ui.click("ai-sudo-eye");
+        assert_eq!(field(ui), (false, false), "masked again");
+        // Tab goes on to Remember, Space ticks it; Shift+Tab goes back to the
+        // field, and Enter there runs it, as Run it does.
+        ui.keys("tab space");
+        assert_eq!(field(ui), (false, true), "ticked from the keys");
+        ui.keys("shift-tab enter");
         let mut rest = String::new();
         for _ in 0..5 {
             let (said, _) = c.tool_in(ui, "job_output", json!({"job": job, "wait_seconds": 5}));

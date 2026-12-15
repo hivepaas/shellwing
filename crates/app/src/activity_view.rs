@@ -66,6 +66,17 @@ pub struct ActivityView {
     /// to keep it a while for that client on that host.
     sudo_input: Entity<crate::input::TextInput>,
     sudo_remember: bool,
+    /// What Tab goes through after the field, in the sudo ask.
+    sudo_keys: SudoKeys,
+}
+
+/// The sudo ask's controls that take the keys, after its field: Tab goes
+/// through them, Enter or Space presses the one that has them.
+struct SudoKeys {
+    remember: FocusHandle,
+    run: FocusHandle,
+    saved: FocusHandle,
+    refuse: FocusHandle,
 }
 
 impl Focusable for ActivityView {
@@ -168,7 +179,83 @@ impl ActivityView {
                 crate::input::TextInput::new("", cx).masked()
             }),
             sudo_remember: false,
+            sudo_keys: SudoKeys {
+                remember: cx.focus_handle(),
+                run: cx.focus_handle(),
+                saved: cx.focus_handle(),
+                refuse: cx.focus_handle(),
+            },
         }
+    }
+
+    /// Whether sudo's password shows as typed, and whether it is to be
+    /// kept: for the UI tests.
+    #[cfg(all(test, feature = "ui-tests"))]
+    pub fn sudo_field(&self, cx: &App) -> (bool, bool) {
+        (self.sudo_input.read(cx).revealed(), self.sudo_remember)
+    }
+
+    /// The sudo ask's stops for Tab, in order: the field, Remember (where
+    /// it may be kept), Run it, the saved password (where the vault keeps
+    /// one), Refuse it.
+    fn sudo_stops(&self, remember: bool, saved: bool, cx: &App) -> Vec<FocusHandle> {
+        let k = &self.sudo_keys;
+        let mut stops = vec![self.sudo_input.focus_handle(cx)];
+        if remember {
+            stops.push(k.remember.clone());
+        }
+        stops.push(k.run.clone());
+        if saved {
+            stops.push(k.saved.clone());
+        }
+        stops.push(k.refuse.clone());
+        stops
+    }
+
+    /// A key in the sudo ask of `id`: Tab and Shift+Tab go round its
+    /// stops; Enter in the field runs it; Enter or Space on a control
+    /// presses it.
+    fn sudo_key(
+        &mut self,
+        id: &str,
+        (remember, saved): (bool, bool),
+        ev: &gpui::KeyDownEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let k = &ev.keystroke;
+        let m = &k.modifiers;
+        match k.key.as_str() {
+            "tab" if !(m.control || m.alt || m.platform) => {
+                let stops = self.sudo_stops(remember, saved, cx);
+                let n = stops.len();
+                let next = match stops.iter().position(|f| f.is_focused(window)) {
+                    Some(i) if m.shift => (i + n - 1) % n,
+                    Some(i) => (i + 1) % n,
+                    None => 0,
+                };
+                window.focus(&stops[next], cx);
+                cx.notify();
+            }
+            "enter" | "space" if !m.modified() => {
+                let keys = &self.sudo_keys;
+                let in_field = self.sudo_input.focus_handle(cx).is_focused(window);
+                if (k.key == "enter" && in_field) || keys.run.is_focused(window) {
+                    self.answer_sudo(id, false, cx);
+                } else if keys.remember.is_focused(window) {
+                    self.sudo_remember = !self.sudo_remember;
+                    cx.notify();
+                } else if keys.saved.is_focused(window) {
+                    self.answer_sudo(id, true, cx);
+                } else if keys.refuse.is_focused(window) {
+                    self.answer(id, Approval::Refuse, cx);
+                } else {
+                    return;
+                }
+            }
+            _ => return,
+        }
+        cx.stop_propagation();
     }
 
     /// The person's answer to `id`, which waits for sudo's password: what
@@ -182,7 +269,10 @@ impl ActivityView {
         if let Some(ws) = self.workspace.upgrade() {
             ws.read(cx).ai_answer_sudo(id, password, self.sudo_remember);
         }
-        self.sudo_input.update(cx, |i, cx| i.set_text("", 0..0, cx));
+        self.sudo_input.update(cx, |i, cx| {
+            i.set_text("", 0..0, cx);
+            i.set_revealed(false, cx);
+        });
         self.sudo_remember = false;
         self.next_waiting(id, cx);
         cx.notify();
@@ -575,7 +665,7 @@ impl ActivityView {
             )
     }
 
-    fn detail(&mut self, a: &Activity, cx: &mut Context<Self>) -> gpui::Div {
+    fn detail(&mut self, a: &Activity, window: &Window, cx: &mut Context<Self>) -> gpui::Div {
         let (state, color) = standing(a);
         let took = match a.ended {
             Some(e) => format!(", {} s", e.saturating_sub(a.started)),
@@ -818,11 +908,17 @@ impl ActivityView {
                         .map_or(0, |w| w.read(cx).ai_snapshot(cx).state.sudo_minutes());
                     let remember = self.sudo_remember;
                     let (run, use_saved, refuse) = (once.clone(), once.clone(), refuse.clone());
+                    let keyed = once.clone();
+                    let keys = &self.sudo_keys;
+                    let on = |f: &FocusHandle| f.is_focused(window);
                     d.child(
                         div()
                             .flex()
                             .flex_col()
                             .gap(px(8.))
+                            .on_key_down(cx.listener(move |v, ev: &gpui::KeyDownEvent, window, cx| {
+                                v.sudo_key(&keyed, (minutes > 0, saved), ev, window, cx)
+                            }))
                             .child(
                                 div()
                                     .debug_selector(|| "ai-sudo-password".into())
@@ -835,13 +931,16 @@ impl ActivityView {
                                     .border_1()
                                     .border_color(rgb(colors().field_edge))
                                     .bg(rgb(colors().field))
-                                    .child(self.sudo_input.clone()),
+                                    .child(self.sudo_input.clone())
+                                    .child(crate::input::eye(&self.sudo_input, "ai-sudo-eye", cx)),
                             )
                             .when(minutes > 0, |d| {
-                                d.child(
+                                d.child(crate::host_editor::focus_ring(
                                     div()
                                         .id("ai-sudo-remember")
                                         .debug_selector(|| "ai-sudo-remember".into())
+                                        .track_focus(&keys.remember)
+                                        .rounded(px(4.))
                                         .flex()
                                         .items_center()
                                         .gap(px(6.))
@@ -856,30 +955,40 @@ impl ActivityView {
                                             "Remember it for {n} minute",
                                             "Remember it for {n} minutes"
                                         )),
-                                )
+                                    on(&keys.remember),
+                                ))
                             })
                             .child(
                                 div()
                                     .flex()
                                     .gap(px(8.))
-                                    .child(primary_button("ai-allow", &tr!("Run it")).on_click(
-                                        cx.listener(move |v, _, _, cx| v.answer_sudo(&run, false, cx)),
+                                    .child(crate::host_editor::focus_ring(
+                                        primary_button("ai-allow", &tr!("Run it"))
+                                            .track_focus(&keys.run)
+                                            .on_click(cx.listener(move |v, _, _, cx| {
+                                                v.answer_sudo(&run, false, cx)
+                                            })),
+                                        on(&keys.run),
                                     ))
                                     .when(saved, |d| {
-                                        d.child(
+                                        d.child(crate::host_editor::focus_ring(
                                             outline_button("ai-sudo-saved", &tr!("Use the saved password"))
+                                                .track_focus(&keys.saved)
                                                 .on_click(cx.listener(move |v, _, _, cx| {
                                                     v.answer_sudo(&use_saved, true, cx)
                                                 })),
-                                        )
+                                            on(&keys.saved),
+                                        ))
                                     })
-                                    .child(
+                                    .child(crate::host_editor::focus_ring(
                                         outline_button("ai-refuse", &tr!("Refuse it"))
                                             .text_color(rgb(colors().bad))
+                                            .track_focus(&keys.refuse)
                                             .on_click(cx.listener(move |v, _, _, cx| {
                                                 v.answer(&refuse, Approval::Refuse, cx)
                                             })),
-                                    ),
+                                        on(&keys.refuse),
+                                    )),
                             ),
                     )
                 })
@@ -1024,7 +1133,7 @@ impl Render for ActivityView {
                 if a.refused.is_some() {
                     self.refused_detail(a)
                 } else {
-                    self.detail(a, cx)
+                    self.detail(a, window, cx)
                 }
             });
         if std::mem::take(&mut self.save_after_drag) {

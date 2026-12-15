@@ -1627,6 +1627,12 @@ t040b2da6 =
        *[other] Importer { $n } serveurs
     }
 
+# Hide the password
+te44ecfcb = Masquer le mot de passe
+
+# Show the password
+t6d746fd8 = Afficher le mot de passe
+
 # Not read: the password was not given.
 tf6b727a9 = Non lu : le mot de passe n'a pas été donné.
 

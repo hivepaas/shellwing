@@ -1591,6 +1591,12 @@ tc2954bc2 = 뒤로
 # Import {n} host | Import {n} hosts
 t040b2da6 = 호스트 { $n }개 가져오기
 
+# Hide the password
+te44ecfcb = 비밀번호 숨기기
+
+# Show the password
+t6d746fd8 = 비밀번호 표시
+
 # Not read: the password was not given.
 tf6b727a9 = 읽지 못함: 암호를 입력하지 않았습니다.
 

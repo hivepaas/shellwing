@@ -1799,6 +1799,21 @@ pub(crate) fn outline_button(id: &str, label: &str) -> gpui::Stateful<gpui::Div>
         .border_color(rgb(colors().field_edge))
 }
 
+/// A ring around what has the keys, Tab having taken them there: drawn
+/// around it, so nothing moves.
+pub(crate) fn focus_ring<E: Styled>(el: E, on: bool) -> E {
+    if !on {
+        return el;
+    }
+    el.shadow(vec![gpui::BoxShadow {
+        color: rgb(colors().text).into(),
+        offset: gpui::point(px(0.), px(0.)),
+        blur_radius: px(0.),
+        spread_radius: px(2.),
+        inset: false,
+    }])
+}
+
 pub(crate) fn primary_button(id: &str, label: &str) -> gpui::Stateful<gpui::Div> {
     div()
         .id(SharedString::from(id.to_string()))

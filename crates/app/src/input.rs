@@ -1,6 +1,7 @@
 //! A one-line text field with input method support (preedit), selection and
-//! the clipboard. A masked one (for passphrases) shows a dot per character
-//! and gives nothing to the clipboard.
+//! the clipboard. A masked one (for passphrases) shows a dot per character,
+//! or its text once revealed by its eye ([`eye`]), and gives nothing to the
+//! clipboard either way.
 //!
 //! Adapted from GPUI's `examples/input.rs` (Apache-2.0, Zed Industries): keys
 //! are handled directly instead of through actions, and the look is shellwing's.
@@ -46,6 +47,8 @@ pub struct TextInput {
     scroll_x: Pixels,
     selecting: bool,
     masked: bool,
+    /// A masked field's text shown, by its eye, until masked again.
+    revealed: bool,
     /// Several lines, wrapped to the width: [`TextInput::multiline`].
     lines: Option<Lines>,
     /// Code: colored by part, its lines numbered, as high as its parent.
@@ -233,6 +236,7 @@ impl TextInput {
             scroll_x: px(0.),
             selecting: false,
             masked: false,
+            revealed: false,
             lines: None,
             code: None,
             history: History::default(),
@@ -370,9 +374,27 @@ impl TextInput {
         self
     }
 
+    /// Whether the text is hidden: masked, and not revealed.
+    fn hides(&self) -> bool {
+        self.masked && !self.revealed
+    }
+
+    /// Whether a masked field's text is shown.
+    pub fn revealed(&self) -> bool {
+        self.revealed
+    }
+
+    /// Shows a masked field's text, or hides it again.
+    pub fn set_revealed(&mut self, revealed: bool, cx: &mut Context<Self>) {
+        if self.revealed != revealed {
+            self.revealed = revealed;
+            cx.notify();
+        }
+    }
+
     /// What is drawn: the text, or a dot per character.
     fn shown(&self) -> SharedString {
-        if self.masked {
+        if self.hides() {
             std::iter::repeat_n(DOT, self.content.graphemes(true).count())
                 .collect::<String>()
                 .into()
@@ -383,7 +405,7 @@ impl TextInput {
 
     /// An offset in the text as one in what is drawn.
     fn shown_offset(&self, offset: usize) -> usize {
-        if self.masked {
+        if self.hides() {
             self.content[..offset.min(self.content.len())]
                 .graphemes(true)
                 .count()
@@ -395,7 +417,7 @@ impl TextInput {
 
     /// An offset in what is drawn as one in the text.
     fn text_offset(&self, shown: usize) -> usize {
-        if self.masked {
+        if self.hides() {
             let n = shown / DOT.len_utf8();
             self.content
                 .grapheme_indices(true)
@@ -711,7 +733,7 @@ impl TextInput {
     /// The word around `offset`; a hidden field's whole text, its words
     /// unsaid.
     fn word_at(&self, offset: usize) -> Range<usize> {
-        if self.masked {
+        if self.hides() {
             return 0..self.content.len();
         }
         word_around(&self.content, offset)
@@ -1162,6 +1184,58 @@ impl Focusable for TextInput {
     fn focus_handle(&self, _: &App) -> FocusHandle {
         self.focus.clone()
     }
+}
+
+/// The eye beside a masked field: shows its text, or hides it again, so
+/// what was typed can be checked. The field keeps its focus.
+pub fn eye(
+    input: &Entity<TextInput>,
+    id: impl Into<SharedString>,
+    cx: &App,
+) -> gpui::Stateful<gpui::Div> {
+    let revealed = input.read(cx).revealed();
+    let input = input.clone();
+    let id: SharedString = id.into();
+    let selector = id.to_string();
+    div()
+        .id(ElementId::Name(id))
+        .debug_selector(move || selector)
+        .flex_shrink_0()
+        .size(px(20.))
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded(px(4.))
+        .cursor_pointer()
+        .hover(|s| s.bg(rgb(colors().hover)))
+        .tooltip(move |_, cx| {
+            cx.new(|_| crate::sidebar::Tip {
+                title: if revealed {
+                    shellwing_i18n::tr!("Hide the password")
+                } else {
+                    shellwing_i18n::tr!("Show the password")
+                }
+                .into(),
+                detail: SharedString::default(),
+            })
+            .into()
+        })
+        // Not a press that takes the focus from the field: what is around
+        // it takes the focus on a press, unless prevented.
+        .on_mouse_down(MouseButton::Left, |_, window, _| window.prevent_default())
+        .on_click(move |_, _, cx| {
+            input.update(cx, |i, cx| i.set_revealed(!i.revealed(), cx));
+        })
+        .child(
+            gpui::svg()
+                .path(if revealed {
+                    "icons/eye-off.svg"
+                } else {
+                    "icons/eye.svg"
+                })
+                .size(px(14.))
+                .text_color(rgb(colors().muted)),
+        )
 }
 
 /// A field of several lines, as [`TextElement`] draws one.
